@@ -180,6 +180,7 @@ nav a{flex:none;padding-inline:24px}
 
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
+<script src="boasvindas.js"></script>
 <script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -328,14 +329,17 @@ addEventListener('click',e=>{const b=e.target.closest?.('button,nav a,.drop,summ
 addEventListener('change',e=>{if(e.target.id!='somOn'&&e.target.matches?.('[type=checkbox],[type=radio]'))som(e.target.checked?'marca':'desmarca')},true);
 
 /* ---------- Dados ---------- */
-const DEF={sexo:'f',idade:'',peso:'',altura:'',obj:'naosei',local:'ambos',meta:'app',orc:'',mkcal:'',mprot:'',magua:'',hist:'',rotina:'',sono:'',acad:[],doe:[],outra:'',rem:[],outrem:'',gi:[],lib:'',lesao:'',food:{},ok:[],troca:{},zera:{},plano:null,hcafe:'07:00',halm:'12:30',hlan:'16:00',hjan:'19:30',hdorme:'23:00',gasto:'medio',estilo:'comum',nivel:'ini',dias:[1,3,5],hora:'18:30',lim:[],dieta:[],evitar:'',nums:'sim'};
+const DEF={pendente:'',sexo:'f',idade:'',peso:'',altura:'',obj:'naosei',local:'ambos',meta:'app',orc:'',mkcal:'',mprot:'',magua:'',hist:'',rotina:'',sono:'',acad:[],doe:[],outra:'',rem:[],outrem:'',gi:[],lib:'',lesao:'',food:{},ok:[],troca:{},zera:{},plano:null,hcafe:'07:00',halm:'12:30',hlan:'16:00',hjan:'19:30',hdorme:'23:00',gasto:'medio',estilo:'comum',nivel:'ini',dias:[1,3,5],hora:'18:30',lim:[],dieta:[],evitar:'',nums:'sim'};
 let prof=null,docs={},col=null,status='load',loaded=false,sel=new Date().getDay(),tab='exercicio',scan=null,sample=null,sampleState='load',menuPick=[0,0,0,0],dirty=false;
 const imc=p=>+p.peso&&+p.altura?p.peso/(p.altura/100)**2:0;
 const base=()=>{const p={...DEF,...(prof||{})};if(p.saude=='sim'&&!p.doe.length)p.doe=['outra'];return p};
-const pf=()=>{const p=base(),c=p.care=care(p);if(c.d.ta)p.nums='nao';if(c.d.ta||c.d.gest)p.obj='saude';if(['nunca','6m'].includes(p.hist)||+p.idade>=70||imc(p)>=40)p.nivel='ini';if(p.obj=='emagrecer'&&(+p.idade&&+p.idade<18||imc(p)&&imc(p)<18.5))p.obj='saude';if(p.obj=='naosei'){const b=imc(p);p.sug=1;p.obj=!b||+p.idade<18||c.noGoal?'saude':b>=25?'emagrecer':b<18.5?'musculo':'saude'}return p};
+/* Sem as respostas de saúde (boas-vindas puladas ou perfil vazio), o app sugere só o mais leve */
+const pend=p=>!p.idade||!!p.pendente,LEVE=['marcha','cadeira','parede','panturrilha'];
+const pf=()=>{const p=base(),c=p.care=care(p);if(c.d.ta)p.nums='nao';if(c.d.ta||c.d.gest)p.obj='saude';if(['nunca','6m'].includes(p.hist)||+p.idade>=70||imc(p)>=40)p.nivel='ini';p.pend=pend(p);if(p.pend){p.nivel='ini';p.sug=1;p.obj='saude'}if(p.obj=='emagrecer'&&(+p.idade&&+p.idade<18||imc(p)&&imc(p)<18.5))p.obj='saude';if(p.obj=='naosei'){const b=imc(p);p.sug=1;p.obj=!b||+p.idade<18||c.noGoal?'saude':b>=25?'emagrecer':b<18.5?'musculo':'saude'}return p};
 /* ---------- Regras de saúde. Não ajustam remédio; só adaptam treino, metas e avisos ---------- */
 const SRC={dm:['Diabetes: ADA, Standards of Care 2026','https://doi.org/10.2337/dc26-S005'],ex:['Exercício no diabetes: ADA, 2016','https://doi.org/10.2337/dc16-1728'],dm1:['Glicemia no treino: consenso sobre diabetes tipo 1, 2017','https://doi.org/10.1016/S2213-8587(17)30014-1'],glp:['Semaglutida e similares: consenso ACLM, ASN, OMA e TOS, 2025','https://doi.org/10.1002/oby.24336'],has:['Pressão alta: Diretriz Brasileira de Hipertensão 2025','https://doi.org/10.36660/abc.20250624'],forca:['Musculação e coração: AHA, 2023','https://doi.org/10.1161/CIR.0000000000001189'],dis:['Colesterol: Diretriz Brasileira de Dislipidemias 2025','https://doi.org/10.36660/abc.20250640'],estat:['Dor muscular e estatina: consenso europeu, 2015','https://doi.org/10.1093/eurheartj/ehv043'],sglt:['Cetoacidose e remédios SGLT2: consenso internacional, 2019','https://doi.org/10.2337/dc18-2316'],jovem:['Musculação para jovens: consenso internacional, 2014','https://doi.org/10.1136/bjsports-2013-092952'],oms:['Atividade física: diretrizes da OMS, 2020','https://doi.org/10.1136/bjsports-2020-102955'],gest:['Exercício na gravidez: diretriz canadense, 2019','https://doi.org/10.1136/bjsports-2018-100056']};
 function care(p){const d={},m={};p.doe.forEach(x=>d[x]=1);p.rem.forEach(x=>m[x]=1);const dm=d.dm1||d.dm2||d.predm,hipo=d.dm1||m.insulina||m.sulf,T=[],F=[],sT=new Set,sF=new Set,t=(x,k)=>{T.push(x);k&&sT.add(k)},f=(x,k)=>{F.push(x);k&&sF.add(k)};
+if(pend(p))t('Ainda não sabemos da sua saúde, então sugerimos só o mais leve. Se você tem alguma doença, toma remédio ou está grávida, fale com um médico antes. <a href="#perfil">Responder agora</a>');
 if(hipo){sT.add('dm1');t('Meça a glicemia de 15 a 30 minutos antes do treino e tenha açúcar de ação rápida por perto. A glicemia pode cair até 48 horas depois, principalmente entre 6 e 15 horas.','ex');f('Não pule refeições nem corte carboidratos por conta própria: com insulina ou sulfonilureia, isso pode causar hipoglicemia.','dm')}
 if(d.dm1||d.dm2){t('Faça força 2 ou 3 vezes por semana, em dias alternados, e levante-se a cada 30 minutos sentado.','ex');t('Use tênis confortável e confira os pés depois de caminhar.','ex');t('Se você tem problema na retina pelo diabetes, fale com o oftalmologista antes de fazer esforço intenso.');if(p.hist=='nunca'||p.hist=='6m')t('Como você está parado, confirme com seu médico antes de aumentar a intensidade.')}
 if(dm)f('Junte carboidrato com feijão, verduras e proteína. Troque suco e refrigerante por água e fruta inteira.','dm');
@@ -355,8 +359,8 @@ if(age>=65)t('Inclua exercícios de equilíbrio 3 vezes por semana ou mais, com 
 if(age>=70||bmi>=40)t('Começamos pelas versões mais fáceis. Suba aos poucos, quando se sentir firme, de preferência com orientação profissional.');
 if(bmi&&bmi<18.5)f('Seu peso está abaixo do recomendado para a altura. Procure um médico ou nutricionista e não faça dieta para emagrecer.');
 if(d.renal)f('Proteína, potássio e líquidos precisam ser definidos pelo nefrologista ou nutricionista.');
-const noGoal=d.renal?'Com doença renal, siga as metas do seu médico ou nutricionista.':d.gest?'Na gravidez e na amamentação, siga as metas do pré-natal.':d.ta?'Mostramos só as refeições, sem números.':d.outra?'Com sua condição de saúde, siga as metas do seu médico ou nutricionista.':'';
-return{d,m,dm,hipo,T,F,srcT:[...sT],srcF:[...sF],noGoal,noWater:d.cardio||d.outra,noDef:hipo,block:(d.cardio||d.dm1||d.renal||d.gest||d.outra)&&p.lib!='sim',check:d.has||d.cardio||hipo||d.outra}}
+const noGoal=d.renal?'Com doença renal, siga as metas do seu médico ou nutricionista.':d.gest?'Na gravidez e na amamentação, siga as metas do pré-natal.':d.ta?'Mostramos só as refeições, sem números.':d.outra?'Com sua condição de saúde, siga as metas do seu médico ou nutricionista.':p.pendente?'Responda às perguntas de saúde para ver as metas.':'';
+return{d,m,dm,hipo,T,F,srcT:[...sT],srcF:[...sF],noGoal,noWater:d.cardio||d.outra||!!p.pendente,noDef:hipo,block:(d.cardio||d.dm1||d.renal||d.gest||d.outra)&&p.lib!='sim',check:d.has||d.cardio||hipo||d.outra}}
 const ON={emagrecer:'emagrecer',saude:'ter mais saúde',musculo:'ganhar músculo'};let lugar=null;const onde=(d=sel)=>{const l=pf().local;return l=='ambos'?(d==sel&&lugar)||(pf().acad.map(Number).includes(+d)?'academia':'casa'):l};
 const KEY='passo-prato-v1',local=()=>{try{localStorage.setItem(KEY,JSON.stringify({prof,docs}));return true}catch{return false}};
 const queue={},busy={};
@@ -368,9 +372,10 @@ const mealsOf=d=>Object.entries(docs).filter(([,v])=>v.type=='meal'&&v.date==d).
 
 /* ---------- Plano ---------- */
 const L={ini:0,int:1,adv:2};
-function weekPlan(){const p=pf(),st=[...p.dias].map(Number).sort((a,b)=>(a||7)-(b||7)),free=[1,2,3,4,5,6,0].filter(d=>!st.includes(d)),rest=free.includes(0)?0:free[free.length-1],w=free.filter(d=>d!==rest),goal=[100,150,200][L[p.nivel]],min=w.length?clamp(Math.ceil(goal/w.length/5)*5+5*(evo().caminhada?.st||0),15,60):0;
+function weekPlan(){const p=pf(),st=[...p.dias].map(Number).sort((a,b)=>(a||7)-(b||7)),free=[1,2,3,4,5,6,0].filter(d=>!st.includes(d)),rest=free.includes(0)?0:free[free.length-1],w=free.filter(d=>d!==rest),goal=[100,150,200][L[p.nivel]],min=w.length?p.pend?15:clamp(Math.ceil(goal/w.length/5)*5+5*(evo().caminhada?.st||0),15,60):0;
 const o={};st.forEach((d,i)=>o[d]={k:'forca',v:'AB'[i%2]});w.forEach(d=>o[d]={k:'caminhada',min});o[rest]={k:'descanso'};return{o,min,walk:min*w.length,n:st.length+w.length}}
 function session(v,d=sel){const p=pf(),l=L[p.nivel],J=p.lim.includes('joelho'),C=p.lim.includes('coluna'),O=p.lim.includes('ombro');
+if(p.pend){tirados=LEVE.filter(doeu);const r=LEVE.filter(x=>!doeu(x));return r.length?r:['alongar']}
 const cs=onde(d)=='academia',perna=J||!l?'cadeira':l==1?'agachamento':C?'agachamento':'goblet',peito=O?'perdigueiro':['parede','joelhos','flexao'][l],nucleo=O?'inseto':l?'prancha':'pranchaj';
 let a=cs?(v=='A'?[J?'ponte':'legpress',O||!l?peito:'supino','remadabaixa','panturrilha',nucleo]:[C||!l?'ponte':'terra',O?'remadabaixa':'puxada',J||!l?'cadeira':'afundo',O?'perdigueiro':'desenvolvimento',l?'inseto':nucleo])
 :v=='A'?[perna,peito,C?'perdigueiro':'remada','panturrilha',nucleo]:['ponte',C?'panturrilha':!l?'cadeira':J?'terra':'afundo',O?(C?'panturrilha':'remada'):'desenvolvimento','perdigueiro',l?'inseto':'panturrilha'];
@@ -381,7 +386,7 @@ a=[...new Set(a)];for(const x of p.care.d.gest?['perdigueiro','remada']:['ponte'
 let tirados=[];const doeu=id=>{const de=Date.parse(today())-60*864e5;return Object.values(docs).filter(v=>v.type=='treino'&&v.fb=='dor'&&v.dor?.includes(id)&&Date.parse(v.date)>=de).length>=2};
 /* Exercícios que não combinam com a limitação informada */
 function podeEx(id){const p=pf(),g=p.care.d.gest;return!(p.lim.includes('joelho')&&['agachamento','goblet','afundo'].includes(id)||p.lim.includes('coluna')&&['goblet','terra','remada'].includes(id)||p.lim.includes('ombro')&&['parede','joelhos','flexao','prancha','pranchaj','supino','desenvolvimento'].includes(id)||g&&['ponte','ponte1','joelhos','flexao','prancha','pranchaj','inseto','supino','goblet','afundo'].includes(id))}
-const viz=(id,d,ids)=>{const q=FILA.find(f=>f.includes(id));if(!q)return'';for(let i=q.indexOf(id)+d;i>=0&&i<q.length;i+=d)if(podeEx(q[i])&&!doeu(q[i])&&!ids.includes(q[i]))return q[i];return''};
+const viz=(id,d,ids)=>{const q=FILA.find(f=>f.includes(id));if(!q||pf().pend)return'';for(let i=q.indexOf(id)+d;i>=0&&i<q.length;i+=d)if(podeEx(q[i])&&!doeu(q[i])&&!ids.includes(q[i]))return q[i];return''};
 function trocar(de,para){if(!ready())return;const t={...base().troca},b=Object.keys(t).find(k=>t[k]==de)||de;if(b==para)delete t[b];else t[b]=para;save('perfil',{...(prof||{}),troca:t});const el=$('exList').querySelector(`details[data-ex="${para}"]`);if(el){el.open=true;el.querySelector('summary').focus()}toast('Trocado por '+EX[para].n.toLowerCase()+'.')}
 const dose=()=>{const p=pf(),l=L[p.nivel],h=p.care.d.has||p.care.d.cardio;return{sets:h?Math.min(3,l+2):[2,3,4][l],reps:[10,12,12][l],sec:h?20:[20,30,45][l],rest:h?90:[60,60,75][l]}};
 /* @evolucao: função pura, testada em tests/. Lê os treinos registrados e devolve o degrau (0 a 4) de cada exercício */
@@ -433,7 +438,7 @@ function pintar(){const p=pf(),d=new Date(),x=planOf(today()),o={treino:x.k!='de
 set('--field',c);set('--fon',f);set('--acL',legivel(c,'#ffffff'));set('--acD',legivel(c,'#0c1118'));set('--corpo',f==P?'#fff':'color-mix(in srgb,'+c+',#000 35%)');e.dataset.momento=m;e.style.colorScheme=m=='sono'?'dark':'';document.querySelector('meta[name=theme-color]').content=c}
 const lento=p=>!!(p.doe.length||p.rem.length||p.lim.length||p.lesao||+p.idade>=60||p.hist=='nunca');
 const evo=()=>{const p=pf();return evoluir(Object.values(docs).filter(v=>v.type=='treino'&&v.ids),{lento:lento(p),hoje:today(),zera:p.zera})};
-const doseDe=(id,E=evo())=>{const d=dose(),st=E[id]?.st||0,c=pf().care,max=c.d.has||c.d.cardio?3:5,pl=plano(),teto=!pl||pl.fim?9:pl.leve?Math.max(1,d.sets-1):pl.semana<=4?2:9,up=st>=3&&d.sets<Math.min(max,teto),k=st>=3?(up?st-3:2):st;return{...d,sets:Math.min(teto,d.sets+(up?1:0)),reps:d.reps+2*k,sec:d.sec+5*k,st}};
+const doseDe=(id,E=evo())=>{const d=dose(),st=pf().pend?0:E[id]?.st||0,c=pf().care,max=c.d.has||c.d.cardio?3:5,pl=plano(),teto=!pl||pl.fim?9:pl.leve?Math.max(1,d.sets-1):pl.semana<=4?2:9,up=st>=3&&d.sets<Math.min(max,teto),k=st>=3?(up?st-3:2):st;return{...d,sets:Math.min(teto,d.sets+(up?1:0)),reps:d.reps+2*k,sec:d.sec+5*k,st}};
 const dtx=(id,d)=>`${d.sets} × ${EX[id].time?d.sec+' s':d.reps}`;
 const mins=(v,d=sel)=>{const E=evo();return Math.round((360+session(v,d).reduce((s,id)=>{const d=doseDe(id,E);return s+d.sets*((EX[id].side?65:42)+d.rest)},0))/300)*5};
 const dateOf=wd=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());d.setDate(d.getDate()+((wd||7)-(n.getDay()||7)));return iso(d)};
@@ -774,7 +779,7 @@ $('icsS').hidden=!!window.claude;$('ics').onclick=()=>{const u=URL.createObjectU
 /* ---------- Navegação e início ---------- */
 function route(first){const h=location.hash.slice(1);tab=['exercicio','dieta','agenda','perfil'].includes(h)?h:'exercicio';for(const t of['exercicio','dieta','agenda','perfil'])$(t).hidden=t!=tab;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(!first){render();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}}
 addEventListener('hashchange',()=>route());
-function render(){if(!dirty)fillF(base());pintar();({exercicio:renderEx,dieta:renderDiet,agenda:renderAg,perfil:renderMed})[tab]?.();window.Jogo?.pintar({docs,hoje:today(),save,ready});$('where').textContent={load:'Carregando seus dados…',conta:'Seus registros ficam na sua conta, visíveis só para você.',local:'Seus registros ficam só neste navegador.',erro:'Não consegui carregar seus dados. Feche e abra o app de novo.'}[status]}
+function render(){if(!dirty)fillF(base());pintar();({exercicio:renderEx,dieta:renderDiet,agenda:renderAg,perfil:renderMed})[tab]?.();window.Jogo?.pintar({docs,hoje:today(),save,ready});window.BoasVindas?.talvez({loaded,prof,docs,salvar:o=>{if(!ready())return;dirty=false;save('perfil',{...base(),...o});location.hash='exercicio'}});$('where').textContent={load:'Carregando seus dados…',conta:'Seus registros ficam na sua conta, visíveis só para você.',local:'Seus registros ficam só neste navegador.',erro:'Não consegui carregar seus dados. Feche e abra o app de novo.'}[status]}
 function useLocal(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');prof=s.prof||null;docs=s.docs||{}}catch{}status='local';loaded=true;render()}
 async function boot(){if(!window.claude?.use){if(location.protocol.startsWith('http')){sample=webSample;sampleState='ok';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();install();barra()}else sampleState='none';useLocal();renderScan();return}
 claude.use('sample').then(s=>{sample=s;sampleState=s?'ok':'none';if(scan&&!scan.items)renderScan()});
