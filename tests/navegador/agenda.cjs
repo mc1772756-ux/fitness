@@ -160,7 +160,7 @@ rodar({
   await p.clock.fastForward(3600e3);const b=await cores(p);A.equal(b.m,'tarde','13:00');A.notEqual(b.f,a.f);
   await p.clock.fastForward(4.5*3600e3);const c=await cores(p);A.equal(c.m,'treino','17:30');A.notEqual(c.f,b.f);
 }),
-'24 Perfil > Cores: escolha persiste após recarregar (viva, fria, hora)': ()=>com('2026-12-23T10:00',{aba:'perfil'},async p=>{
+'24 Perfil > Cores: escolha persiste após recarregar (viva, fria, hora)': ()=>com('2026-12-23T10:00',{aba:'perfil',http:true},async p=>{
   A.equal(await p.$eval('#cor input[value=hora]',i=>i.checked),true);
   await p.check('#cor input[value=viva]');A.equal((await cores(p)).m,'treino','viva às 10h');
   await p.reload();A.equal(await p.$eval('#cor input[value=viva]',i=>i.checked),true,'viva não persistiu');A.equal((await cores(p)).m,'treino');
