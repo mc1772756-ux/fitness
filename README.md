@@ -15,6 +15,10 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 - `evoluir()` lê os treinos registrados e a resposta de cada um (fácil, na medida, difícil, dor) e define repetições e séries.
 - `momento()` e `pintar()` escolhem a cor pela hora: vibrante perto do treino, fria perto do sono.
 
+## Modo jogo
+
+Opcional, ligado no Perfil. `public/jogo.js` calcula nível, missões e capítulos só a partir dos treinos registrados.
+
 ## Testes
 
 `npm test` confere a evolução, as cores e a análise de fotos, sem internet.
