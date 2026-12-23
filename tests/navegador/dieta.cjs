@@ -147,7 +147,7 @@ rodar({
   await p.click('#scanSave');await p.waitForTimeout(100);
   A.equal(await p.evaluate(()=>window.__xss),undefined,'XSS executou ao salvar');
   A.equal(await p.locator('#meals img').count(),0,'img injetada na lista')}),
-'foto: sem IA disponivel desabilita a analise':()=>com({},async p=>{
+'foto: sem IA disponivel desabilita a analise':()=>com({http:false,},async p=>{
   await p.setInputFiles('#gal',__dirname+'/foto.png');await p.waitForSelector('#scan');
   await p.waitForTimeout(200);
   A.ok(await p.isDisabled('#scanGo'),'analisar habilitado sem IA');
@@ -165,7 +165,7 @@ rodar({
   A.ok((await p.textContent('#meals')).includes('Nenhuma refeição registrada'),'refeicao de ontem ainda aparece');
   A.ok(soNum(await p.innerText('#nut')).includes('Calorias0de2850kcal'),'totais nao zeraram: '+await p.innerText('#nut')),
   A.equal(await p.textContent('#waterTxt'),'0 copos de 250 ml, de uma meta de 11.')}),
-'recarregar mantem agua e refeicoes':()=>com({},async p=>{
+'recarregar mantem agua e refeicoes':()=>com({http:true},async p=>{
   await p.click('#wPlus');await p.click('#wPlus');await p.click('#menu [data-eat="0"]');
   await p.reload();await p.waitForTimeout(300);
   A.ok((await p.textContent('#waterTxt')).startsWith('2 copos'),await p.textContent('#waterTxt'));

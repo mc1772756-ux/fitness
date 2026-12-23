@@ -198,7 +198,7 @@ rodar({
   A.equal(await txt(p,'#clk'),'0:04');A.equal(await osc(p),o,'tocou antes dos 3 segundos finais');
   await p.clock.runFor(3000);A.equal(await osc(p)-o,3,'deveria tocar 3 bipes: 3, 2 e 1');
 }),
-'30 sons: desligar em Perfil silencia e persiste após recarregar': ()=>com('2026-12-23T10:00',{aba:'perfil',claude:SONS},async p=>{
+'30 sons: desligar em Perfil silencia e persiste após recarregar': ()=>com('2026-12-23T10:00',{aba:'perfil',claude:SONS,http:true},async p=>{
   A.equal(await p.isChecked('#somOn'),true,'som deveria começar ligado');
   await p.uncheck('#somOn');const o=await osc(p);
   await p.click('#copyR');
