@@ -1,0 +1,95 @@
+// Testa as funções puras do index.html (entre @evolucao e @fim).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const codigo = [...html.matchAll(/\/\* @evolucao[\s\S]*?\/\* @fim \*\//g)].map((m) => m[0]).join('\n');
+const { evoluir, momento, corDe, contraste, legivel, oklab } = new Function(
+  `${codigo}; return { evoluir, momento, corDe, contraste, legivel, oklab };`,
+)();
+
+const treinos = (...lista) => lista.map(([date, fb, extra], i) => ({ date, fb, at: i + 1, ids: ['agachamento'], ...extra }));
+const degrau = (lista, opcoes = {}) => evoluir(lista, { hoje: lista.at(-1).date, ...opcoes }).agachamento.st;
+
+test('dois treinos fáceis seguidos sobem um degrau', () => {
+  assert.equal(degrau(treinos(['2026-01-05', 'facil'])), 0);
+  assert.equal(degrau(treinos(['2026-01-05', 'facil'], ['2026-01-07', 'facil'])), 1);
+});
+
+test('quem tem doença, remédio ou limitação precisa de quatro', () => {
+  const f = (n) => treinos(...Array.from({ length: n }, (_, i) => [`2026-01-${String(5 + i).padStart(2, '0')}`, 'facil']));
+  assert.equal(degrau(f(3), { lento: true }), 0);
+  assert.equal(degrau(f(4), { lento: true }), 1);
+});
+
+test('o degrau para no 4', () => {
+  assert.equal(degrau(treinos(...Array.from({ length: 20 }, (_, i) => [`2026-01-${String(1 + i).padStart(2, '0')}`, 'facil']))), 4);
+});
+
+test('treino na medida zera a sequência', () => {
+  assert.equal(degrau(treinos(['2026-01-05', 'facil'], ['2026-01-07', 'bom'], ['2026-01-09', 'facil'])), 0);
+});
+
+test('dois difíceis descem um degrau, nunca abaixo de zero', () => {
+  const sobe = [['2026-01-01', 'facil'], ['2026-01-02', 'facil']];
+  assert.equal(degrau(treinos(...sobe, ['2026-01-03', 'dificil'])), 1);
+  assert.equal(degrau(treinos(...sobe, ['2026-01-03', 'dificil'], ['2026-01-05', 'dificil'])), 0);
+  assert.equal(degrau(treinos(['2026-01-03', 'dificil'], ['2026-01-05', 'dificil'])), 0);
+});
+
+test('dor desce dois degraus só no exercício que doeu', () => {
+  const ids = ['agachamento', 'ponte'];
+  const lista = [1, 2, 3, 4].map((d) => ({ date: `2026-01-0${d}`, fb: 'facil', ids, at: d }));
+  lista.push({ date: '2026-01-05', fb: 'dor', dor: ['agachamento'], ids, at: 5 });
+  const r = evoluir(lista, { hoje: '2026-01-05' });
+  assert.deepEqual([r.agachamento.st, r.agachamento.dor, r.ponte.st, r.ponte.dor], [0, true, 2, false]);
+});
+
+test('parar 10 dias desce um degrau e 21 dias recomeça', () => {
+  const lista = treinos(...[1, 2, 3, 4].map((d) => [`2026-01-0${d}`, 'facil']));
+  assert.equal(evoluir(lista, { hoje: '2026-01-13' }).agachamento.st, 2);
+  assert.equal(evoluir(lista, { hoje: '2026-01-14' }).agachamento.st, 1);
+  assert.equal(evoluir(lista, { hoje: '2026-01-25' }).agachamento.st, 0);
+});
+
+test('aumentar o peso recomeça as repetições', () => {
+  const lista = treinos(['2026-01-01', 'facil'], ['2026-01-02', 'facil']);
+  assert.equal(evoluir(lista, { hoje: '2026-01-02', zera: { agachamento: 2 } }).agachamento, undefined);
+});
+
+test('registros antigos, sem exercícios ou resposta, não mudam nada', () => {
+  assert.deepEqual(evoluir([{ date: '2026-01-01', at: 1 }], { hoje: '2026-01-02' }), {});
+  assert.equal(degrau(treinos(['2026-01-01'], ['2026-01-02'])), 0);
+});
+
+const h = (t) => { const [a, b] = t.split(':').map(Number); return a * 60 + b; };
+test('o momento segue a hora, com treino em primeiro lugar', () => {
+  const o = { treino: h('18:30') };
+  for (const [t, m] of [['06:00', 'sono'], ['08:00', 'manha'], ['15:00', 'tarde'], ['17:30', 'treino'], ['19:59', 'treino'], ['20:30', 'noite'], ['22:00', 'sono'], ['02:00', 'sono']])
+    assert.equal(momento(h(t), o), m, t);
+  assert.equal(momento(h('18:30')), 'noite');
+  assert.equal(momento(h('05:45'), { treino: h('06:00') }), 'treino');
+});
+
+test('quem dorme de dia tem cores frias de dia', () => {
+  const o = { dorme: h('08:00'), cafe: h('15:00'), almoco: h('19:00'), jantar: h('01:00') };
+  assert.equal(momento(h('11:00'), o), 'sono');
+  assert.equal(momento(h('16:00'), o), 'manha');
+  assert.equal(momento(h('07:30'), o), 'sono');
+});
+
+test('em qualquer minuto do dia o texto tem contraste para ler', () => {
+  for (let t = 0; t < 1440; t++) {
+    const c = corDe(t, { treino: h('18:30') });
+    assert.match(c, /^#[0-9a-f]{6}$/);
+    assert.ok(Math.max(contraste(c, '#0d0f14'), contraste(c, '#ffffff')) >= 4.3, `${t} ${c}`);
+    assert.ok(contraste(legivel(c, '#ffffff'), '#ffffff') >= 4.5, `${t} claro`);
+    assert.ok(contraste(legivel(c, '#0c1118'), '#0c1118') >= 4.5, `${t} escuro`);
+  }
+});
+
+test('a cor muda aos poucos', () => {
+const dif = (a, b) => Math.hypot(...oklab(a).map((x, i) => x - oklab(b)[i]));
+  for (let t = 0; t < 1440; t++) assert.ok(dif(corDe(t), corDe(t + 1)) < 0.03, String(t));
+});

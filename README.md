@@ -10,6 +10,17 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 - Doenças, remédios e medidas ficam só no aparelho e não vão para a IA.
 - As regras de treino e alimentação estão em `care()`, no `index.html`, com as fontes em `SRC`. O app nunca sugere mudar remédio.
 
+## Evolução e cores
+
+- `evoluir()` lê os treinos registrados e a resposta de cada um (fácil, na medida, difícil, dor) e define repetições e séries.
+- `momento()` e `pintar()` escolhem a cor pela hora: vibrante perto do treino, fria perto do sono.
+
+## Testes
+
+`npm test` confere a evolução, as cores e a análise de fotos, sem internet.
+
+Os testes de tela ficam em `tests/navegador/` e precisam do Playwright instalado (`npm install -g playwright`). Rode um por vez, por exemplo `NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs`.
+
 ## Fotos doadas
 
 Quem marcar a permissão envia a foto e a lista corrigida para o KV `FOTOS`, sem nome, IP ou dados de saúde. Cada foto expira em 1 ano, e a pessoa pode apagá-la no perfil. Servem para treinar uma IA própria no futuro.

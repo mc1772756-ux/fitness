@@ -1,3 +1,3 @@
 { "name": "passo-e-prato", "private": true, "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy" },
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test": "node --test" },
   "devDependencies": { "wrangler": "4.177.0" } }
