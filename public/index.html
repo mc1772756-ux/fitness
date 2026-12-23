@@ -306,7 +306,7 @@ const livres=dias.filter(d=>d>=hoje&&planoDe(d).k=='caminhada'&&!feito(d)),f=n=>
 /* prefere dia sem força ao lado; nunca forma três dias de força seguidos */
 return{de,para:livres.find(d=>!colado(d))||livres.find(d=>!tres(d))||null,v:planoDe(de).v}}
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist,alvo,{dor=false,lento=false}={}){const h=[...hist].sort((a,b)=>a.at-b.at),u=h.at(-1);if(!u)return null;const meio=x=>Math.round(x*2)/2,menos=Math.max(.5,Math.min(meio(u.kg*.9),u.kg-.5)),leve=u.kg<5,mais=leve?u.kg+.5:Math.max(u.kg+.5,meio(u.kg*1.05)),n=lento?2:1,cheias=h.slice(-n).filter(x=>x.kg==u.kg&&x.reps>=alvo).length;
+function sugerirCarga(hist,alvo,{dor=false,lento=false}={}){const h=[...hist].sort((a,b)=>a.at-b.at),u=h.at(-1);if(!u)return null;const meio=x=>Math.round(x*2)/2,menos=Math.max(.5,Math.min(meio(u.kg*.9),u.kg-.5)),leve=u.kg<5,mais=leve?u.kg+.5:Math.max(u.kg+.5,meio(u.kg*1.05)),n=lento?2:1,cheias=h.slice(-(n+(leve?1:0))).filter(x=>x.kg==u.kg&&x.reps>=alvo).length;
 if(dor)return{kg:menos,acao:'baixar',txt:`Como doeu, use ${String(menos).replace('.',',')} kg ou pule.`};if(u.reps<alvo-3)return{kg:menos,acao:'baixar',txt:`Pesado demais. Tente ${String(menos).replace('.',',')} kg.`};
 if(cheias>=n+(leve?1:0))return{kg:mais,acao:'subir',txt:`Tente ${String(mais).replace('.',',')} kg no próximo treino.`};return{kg:u.kg,acao:'manter',txt:`Mantenha ${String(u.kg).replace('.',',')} kg até fazer ${alvo} repetições${n+(leve?1:0)>1?` em ${n+(leve?1:0)} treinos`:''}.`}}
 /* Plano de 12 semanas: a semana só avança com pelo menos metade dos treinos; cansaço ou dor deixam a semana leve */

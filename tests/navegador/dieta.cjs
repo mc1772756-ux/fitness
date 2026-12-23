@@ -165,7 +165,7 @@ rodar({
   A.ok((await p.textContent('#meals')).includes('Nenhuma refeição registrada'),'refeicao de ontem ainda aparece');
   A.ok(soNum(await p.innerText('#nut')).includes('Calorias0de2850kcal'),'totais nao zeraram: '+await p.innerText('#nut')),
   A.equal(await p.textContent('#waterTxt'),'0 copos de 250 ml, de uma meta de 11.')}),
-'recarregar mantem agua e refeicoes':()=>com({},async p=>{
+'recarregar mantem agua e refeicoes':()=>com({http:true},async p=>{
   await p.click('#wPlus');await p.click('#wPlus');await p.click('#menu [data-eat="0"]');
   await p.reload();await p.waitForTimeout(300);
   A.ok((await p.textContent('#waterTxt')).startsWith('2 copos'),await p.textContent('#waterTxt'));

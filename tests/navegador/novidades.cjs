@@ -22,6 +22,8 @@ async function percorrer(p){const passos=[];for(let n=0;n<150;n++){if((await tel
 async function ateTitulo(p,nome){for(let n=0;n<150;n++){if((await titulo(p))===nome)return;if((await telaPlay(p)).includes('Como foi'))break;await p.click('#nx')}throw new Error('não chegou em '+nome)}
 const segundos=c=>{const m=(c||'').match(/^(\d+):(\d\d)$/);return m?+m[1]*60+ +m[2]:null};
 const responder=p=>p.click('[data-fb="bom"]');
+// quem tem condição de saúde passa pela checagem antes do treino: não medi hoje, ou pressão normal
+const checagem=async p=>{if(!(await p.locator('#pc').count()))return;if(await p.locator('#pcN').count())return p.click('#pcN');await p.fill('#pcS','120');await p.fill('#pcD','80');await p.click('#pc .btn')};
 
 // t: abre contexto, roda o teste, fecha o contexto e confere erros JS
 const t=(opts,fn)=>async()=>{const p=await abrir(opts);try{await fn(p);A.deepEqual(p.erros,[],'erros JS: '+p.erros.join(' | '))}finally{await p.context().close()}};
@@ -33,28 +35,28 @@ rodar({
 'R01 remarca: sem treino registrado antes da segunda perdida, o aviso não aparece': t({},async p=>{
   A.equal(await p.isVisible('#remarca'),false,'aviso apareceu sem histórico');
 }),
-'R02 remarca: com treino antes da segunda perdida, o aviso oferece quinta': t({docs:treino('2026-12-14')},async p=>{
+'R02 remarca: com treino antes da segunda perdida, o aviso oferece sábado (quinta ficaria entre dois dias de força)': t({docs:treino('2026-12-14')},async p=>{
   A.equal(await p.isVisible('#remarca'),true,'aviso não apareceu');
   A.match(await q(p,'#remarca'),/O treino A de segunda ficou para trás/);
-  A.match(await q(p,'#rmOk'),/Remarcar para quinta/);
+  A.match(await q(p,'#rmOk'),/Remarcar para sábado/);
 }),
-'R03 remarca: clicar move a força para quinta; semana, dia e agenda refletem a troca': t({docs:treino('2026-12-14')},async p=>{
+'R03 remarca: clicar move a força para sábado; semana, dia e agenda refletem a troca': t({docs:treino('2026-12-14')},async p=>{
   await p.click('#rmOk');await p.waitForTimeout(30);
   A.match(await q(p,'#toast'),/Treino remarcado/);
   A.equal(await p.isVisible('#remarca'),false,'aviso continuou aberto');
   A.match(await p.getAttribute('[data-wd="1"]','aria-label'),/segunda: descanso/,'segunda não virou descanso');
-  A.match(await p.getAttribute('[data-wd="4"]','aria-label'),/quinta: força/,'quinta não virou força');
-  await p.click('[data-wd="4"]');
-  A.match(await q(p,'#exTitle'),/Quinta é dia de força, treino A/);
+  A.match(await p.getAttribute('[data-wd="6"]','aria-label'),/sábado: força/,'sábado não virou força');
+  await p.click('[data-wd="6"]');
+  A.match(await q(p,'#exTitle'),/Sábado é dia de força, treino A/);
   await p.click('nav a[href="#agenda"]');
-  A.match(await p.getAttribute('[data-d="2026-12-24"]','aria-label'),/Força/,'agenda não mostra força na quinta');
-  await p.click('[data-d="2026-12-24"]');
-  A.match(await q(p,'#diaT'),/quinta/i);
+  A.match(await p.getAttribute('[data-d="2026-12-26"]','aria-label'),/Força/,'agenda não mostra força no sábado');
+  await p.click('[data-d="2026-12-26"]');
+  A.match(await q(p,'#diaT'),/sábado/i);
   A.equal(await p.locator('#exBtns').count(),1);
 }),
-'R04 remarca: no domingo sem dia livre na semana, mostra o aviso sem botão': t({docs:treino('2026-12-14'),agora:'2026-12-27T10:00'},async p=>{
+'R04 remarca: no domingo sem dia livre na semana, mostra o aviso sem botão e sem juntar três treinos': t({docs:treino('2026-12-14'),agora:'2026-12-27T10:00'},async p=>{
   A.equal(await p.isVisible('#remarca'),true,'aviso não apareceu');
-  A.match(await q(p,'#remarca'),/Não há dia livre nesta semana/);
+  A.match(await q(p,'#remarca'),/Não há dia livre sem juntar três treinos de força/);
   A.equal(await p.locator('#rmOk').count(),0,'botão de remarcar sem dia livre');
 }),
 'R05 remarca: se a segunda foi feita, não há o que remarcar': t({docs:{...treino('2026-12-14'),...treino('2026-12-21')}},async p=>{
@@ -105,17 +107,25 @@ rodar({
   const d=(await p.dados()).docs['carga-remada-2026-12-23'];
   A.ok(d,'carga não salva');A.equal(d.kg,10.5);A.equal(d.reps,12);
   A.match(await q(p,'details[data-ex="remada"] .carga p'),/Última vez: 10,5 kg × 12\. Tente 11 kg no próximo treino\./);
-  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'11','campo não veio com a sugestão');
+  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'10,5','campo não veio com a última carga usada');
 }),
-'C05 guia de carga: peso alto demais (repetições abaixo do alvo) sugere baixar': t({docs:carga('remada','2026-12-16',20,6)},async p=>{
+'C05 guia de carga: peso alto demais (repetições abaixo do alvo) sugere baixar, mas o campo mantém a última carga': t({docs:carga('remada','2026-12-16',20,6)},async p=>{
   await p.click('[data-wd="1"]');
   A.match(await q(p,'details[data-ex="remada"] .carga p'),/Pesado demais\. Tente 18 kg\./);
-  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'18');
+  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'20','campo não veio com a última carga usada');
 }),
-'C06 guia de carga: dor no exercício sugere carga mais leve ou pular': t({docs:{...carga('remada','2026-12-09',10,12),...treino('2026-12-16','dor',TREINO,{dor:['remada']})}},async p=>{
+'C06 guia de carga: dor no exercício sugere carga mais leve ou pular, mas o campo mantém a última carga': t({docs:{...carga('remada','2026-12-09',10,12),...treino('2026-12-16','dor',TREINO,{dor:['remada']})}},async p=>{
   await p.click('[data-wd="1"]');
   A.match(await q(p,'details[data-ex="remada"] .carga p'),/Como doeu, use 9 kg ou pule\./);
-  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'9');
+  A.equal(await p.inputValue('details[data-ex="remada"] [data-kg]'),'10','campo não veio com a última carga usada');
+}),
+'C08 guia de carga: abaixo de 5 kg, um treino cheio não basta para subir': t({docs:carga('remada','2026-12-21',4,12)},async p=>{
+  await p.click('[data-wd="1"]');
+  A.match(await q(p,'details[data-ex="remada"] .carga p'),/Mantenha 4 kg até fazer 12 repetições em 2 treinos/);
+}),
+'C09 guia de carga: abaixo de 5 kg, dois treinos cheios seguidos sobem 0,5 kg': t({docs:{...carga('remada','2026-12-16',4,12),...carga('remada','2026-12-21',4,12)}},async p=>{
+  await p.click('[data-wd="1"]');
+  A.match(await q(p,'details[data-ex="remada"] .carga p'),/Tente 4,5 kg no próximo treino\./);
 }),
 'C07 guia de carga: anotar carga não fecha o exercício que estava aberto': t({},async p=>{
   await p.click('[data-wd="1"]');await p.click('details[data-ex="remada"] summary');
@@ -245,14 +255,26 @@ rodar({
   await percorrer(p);await responder(p);
   A.deepEqual((await p.dados()).docs['treino-2026-12-21'].ids,['remada']);
 }),
-'T08 pular todos os exercícios: não registra exercício que não foi feito (adversarial)': t({},async p=>{
+'T08 pular todos os exercícios: não registra treino, mostra aviso e não abre Como foi (adversarial)': t({},async p=>{
   await p.click('[data-wd="1"]');await p.click('#rapido');
   await p.click('#nx');
   for(let k=0;k<3;k++){await p.click('#tr');await p.click('#pula')}
-  await percorrer(p);await responder(p);
-  const d=(await p.dados()).docs['treino-2026-12-21'];
-  A.ok(d===undefined||d.ids.length===0,'registrou como feitos exercícios pulados: '+(d&&d.ids));
+  for(let n=0;n<50&&await dlgAberto(p);n++){A.ok(!(await telaPlay(p)).includes('Como foi'),'abriu Como foi');await p.click('#nx')}
+  A.equal(await dlgAberto(p),false,'o treino não fechou');
+  A.match(await q(p,'#toast'),/Nenhuma série feita, então o treino não foi registrado/);
+  A.equal((await p.dados()).docs['treino-2026-12-21'],undefined,'registrou treino sem exercício feito');
 }),
+'T09 trocar: "Mais difícil" não aparece para quem tem doença, remédio, limitação ou 60 anos (controle: pessoa sem condição vê)': async()=>{
+  for(const[prof,dif]of[[{},true],[{doe:['has']},false],[{rem:['glp1']},false],[{lim:['joelho']},false],[{idade:'60'},false]]){
+    const p=await abrir({prof});
+    try{
+      await p.click('[data-wd="1"]');await p.click('#go');await checagem(p);await p.click('#nx');await p.click('#tr');
+      A.equal(await p.locator('#play h2').first().textContent().then(t=>/^Trocar /.test(t)),true,'não abriu a troca para '+JSON.stringify(prof));
+      A.equal(await p.locator('#play [data-x]:has-text("Mais difícil")').count()>0,dif,'Mais difícil '+(dif?'sumiu':'apareceu')+' para '+JSON.stringify(prof));
+      A.deepEqual(p.erros,[],'erros JS: '+p.erros.join(' | '));
+    }finally{await p.context().close()}
+  }
+},
 
 // ---------- Plano de 12 semanas ----------
 'P01 plano: começar mostra semana 1 de 12, na fase de adaptação': t({},async p=>{
