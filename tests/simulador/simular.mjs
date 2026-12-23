@@ -123,7 +123,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
           if ((c.d.has || c.d.dislip || c.d.cardio) && op.f.some((k) => ['linguica', 'sardinha', 'atum', 'mussarela'].includes(k))) achar('CARDAPIO-SODIO', 'media', 'Primeira sugestão com muito sódio ou gordura para pressão, colesterol ou coração', ex({ nome: op.x[0] }));
         }
         if (dia.length === 4 && G.kcal) {
-          const k = dia.reduce((a, x) => a + x.x[1], 0), pr = dia.reduce((a, x) => a + x.x[2], 0);
+          const f = app.porcao(), k = f * dia.reduce((a, x) => a + x.x[1], 0), pr = f * dia.reduce((a, x) => a + x.x[2], 0); // porção ajustada à meta, quando o app faz isso
           if (k < G.kcal * 0.7) achar('DIA-FALTA-KCAL', 'media', 'As 4 sugestões somam menos de 70% da meta de calorias', ex({ soma: k, meta: G.kcal }));
           if (k > G.kcal * 1.2) achar('DIA-SOBRA-KCAL', 'media', 'As 4 sugestões passam 20% da meta de calorias', ex({ soma: k, meta: G.kcal }));
           if (pr < G.p * 0.7) achar('DIA-FALTA-PROT', 'media', 'As 4 sugestões somam menos de 70% da meta de proteína', ex({ soma: pr, meta: G.p }));

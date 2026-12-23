@@ -12,7 +12,7 @@ export function carregar(caminho) {
     get(t, k) {
       if (k === Symbol.toPrimitive) return () => '';
       if (k === Symbol.iterator) return function* () {};
-      if (!(k in t) || k === 'name' || k === 'length') t[k] = k === 'value' || k === 'textContent' || k === 'innerHTML' || k === 'hash' ? '' : nada();
+      if (!(k in t) || k === 'name' || k === 'length') Object.defineProperty(t, k, { value: k === 'value' || k === 'textContent' || k === 'innerHTML' || k === 'hash' ? '' : nada(), writable: true, configurable: true });
       return t[k];
     },
     set(t, k, v) { Object.defineProperty(t, k, { value: v, writable: true, configurable: true }); return true; },
@@ -47,6 +47,7 @@ export function carregar(caminho) {
     tela(dia) { sel = dia; render(); },
     metas: () => goals(),
     cardapio: (i) => opts(i),
+    porcao: () => (typeof plano == 'function' ? plano(MENU.map((_, i) => pickOf(i)[2] || null)).f : 1),
     checagem: (s, d, g) => judge(s, d, g),
     evolucao: () => evo(),
     viz: (i, k, ids) => viz(i, k, ids),
