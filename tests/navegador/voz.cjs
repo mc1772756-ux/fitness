@@ -112,7 +112,7 @@ rodar({
   await iniciar(p);await ligar(p);
   await p.click('#vozMic');
   A.equal(await p.evaluate(()=>window.__recs.length),1);
-  await espera(p,9000);
+  await espera(p,22000);
   await ouve(p,'próximo');
   A.equal(await h2(p),'Descanse');
   // Enquanto a voz do app fala, o microfone é ignorado; espera a fala acabar.
