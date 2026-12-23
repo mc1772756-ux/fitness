@@ -206,13 +206,15 @@ const T={
 'glicemia 89 bloqueia; 90 libera o treino':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
   await p.click('#go');await p.fill('#pcG','89');await p.click('#pc .btn');
   A.match(await txt(p,'pcM'),/Glicemia baixa para treinar/);
-  await p.fill('#pcG','90');await p.click('#pc .btn');await p.waitForTimeout(150);
+  await p.fill('#pcG','90');await p.click('#pc .btn');A.match(await txt(p,'pcM'),/toque de novo/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
   A.equal(await libera(p),true);sem(p)}finally{await p.context().close()}},
 
 'glicemia 271 bloqueia e 270 libera (limite de 270)':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
   await p.click('#go');await p.fill('#pcG','271');await p.click('#pc .btn');
   A.match(await txt(p,'pcM'),/acima de 270/);
-  await p.fill('#pcG','270');await p.click('#pc .btn');await p.waitForTimeout(150);
+  await p.fill('#pcG','270');await p.click('#pc .btn');A.match(await txt(p,'pcM'),/toque de novo/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
   A.equal(await libera(p),true);sem(p)}finally{await p.context().close()}},
 
 'glicemia fora de 20–700 é recusada':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
