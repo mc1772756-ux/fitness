@@ -21,6 +21,8 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 
 Os testes de tela ficam em `tests/navegador/` e precisam do Playwright instalado (`npm install -g playwright`). Rode um por vez, por exemplo `NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs`.
 
+`tests/navegador/instalar.cjs` confere a barra "Instale o app no celular" em Android, iPhone e iPad.
+
 ## Fotos doadas
 
 Quem marcar a permissão envia a foto e a lista corrigida para o KV `FOTOS`, sem nome, IP ou dados de saúde. Cada foto expira em 1 ano, e a pessoa pode apagá-la no perfil. Servem para treinar uma IA própria no futuro.

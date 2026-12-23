@@ -20,7 +20,7 @@ function SONS(){window.__osc=0;class F{constructor(){this.state='running';this.c
 // Sem AudioContext nenhum
 function SEM(){for(const k of['AudioContext','webkitAudioContext'])Object.defineProperty(window,k,{value:undefined,configurable:true,writable:true})}
 // Abre, roda o teste e fecha o contexto no fim; qualquer erro de página reprova
-async function com(agora,o,fn){const p=await abrir({agora,...o});await p.emulateMedia({reducedMotion:'reduce'});try{await fn(p);A.deepEqual(p.erros,[],'erro de página: '+p.erros.join(' | '))}finally{await p.context().close()}}
+async function com(agora,o,fn){const p=await abrir({agora,http:true,...o});await p.emulateMedia({reducedMotion:'reduce'});try{await fn(p);A.deepEqual(p.erros,[],'erro de página: '+p.erros.join(' | '))}finally{await p.context().close()}}
 const DIAS=(p)=>p.evaluate(()=>[...document.querySelectorAll('#cal button[data-d]')].map(b=>b.dataset.d));
 const SEMANAS=p=>p.evaluate(()=>[...document.getElementById('sem').children].map(e=>e.textContent));
 const MEDS={'med-a':{type:'med',date:'2026-11-01',at:ts('2026-11-01T08:00'),k:'peso',a:82},'med-b':{type:'med',date:'2026-12-20',at:ts('2026-12-20T08:00'),k:'peso',a:80.5}};
