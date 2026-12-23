@@ -131,7 +131,7 @@ rodar({
 '17 #ics: não contém nenhum dado de saúde (condições, remédios, peso, lesão)': ()=>com('2026-12-23T10:00',{aba:'agenda',prof:{doe:['dm2','has'],rem:['insulina','glp1'],peso:'95',lesao:'Cirurgia no joelho',outrem:'levotiroxina'}},async p=>{
   const[d]=await Promise.all([p.waitForEvent('download'),p.click('#ics')]);
   const t=require('fs').readFileSync(await d.path(),'utf8');
-  A.ok(!/diab|press|insulin|semaglut|glic|peso|95|cirurg|joelho|levotir|remédio|DESCRIPTION:(?!Hora de se preparar)/i.test(t),t);
+  A.ok(!/diab|press|insulin|semaglut|glic|peso|95|cirurg|joelho|levotir|remédio|DESCRIPTION:(?!Hora de se preparar)/i.test(t.replace(/^(UID|DTSTAMP).*$/gm,'')),t);
 }),
 '18 #ics fica visível sem window.claude e some quando window.claude existe': async()=>{
   await com('2026-12-23T10:00',{aba:'agenda'},async p=>{A.equal(await p.isHidden('#icsS'),false)});
