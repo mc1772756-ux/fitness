@@ -282,4 +282,15 @@ rodar({
     await p.waitForTimeout(20);}
   A.deepEqual(p.erros,[]);
 }),
+'dor repetida em todo o treino: a lista nunca fica vazia nem repete exercício': async()=>{
+  const p0=await abrir({});let ids;try{ids=await p0.evaluate(()=>[...document.querySelectorAll('[data-ex]')].map(e=>e.dataset.ex))}finally{await p0.context().close()}
+  A.ok(ids.length>0,'treino padrão sem exercícios');
+  const docs={};for(const [i,d] of ['2026-12-19','2026-12-20'].entries())docs['treino-'+d]={type:'treino',date:d,kind:'forca',min:30,ids,at:i+1,fb:'dor',dor:ids};
+  const p=await abrir({docs});try{
+    const got=await p.evaluate(()=>[...document.querySelectorAll('[data-ex]')].map(e=>e.dataset.ex));
+    A.ok(got.length>0,'treino ficou vazio');
+    A.equal(new Set(got).size,got.length,'exercício repetido: '+got.join(','));
+    A.deepEqual(p.erros,[],'erros JS: '+p.erros.join(' | '));
+  }finally{await p.context().close()}
+},
 });

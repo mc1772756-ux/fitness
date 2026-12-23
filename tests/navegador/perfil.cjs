@@ -221,13 +221,15 @@ const T={
 'glicemia 89 bloqueia; 90 libera o treino':async()=>{const p=await abrir({http:true,prof:saude(['dm1'],{lib:'sim'})});try{
   await p.click('#go');await p.fill('#pcG','89');await p.click('#pc .btn');
   A.match(await txt(p,'pcM'),/Glicemia baixa para treinar/);
-  await p.fill('#pcG','90');await p.click('#pc .btn');await p.waitForTimeout(150);
+  await p.fill('#pcG','90');await p.click('#pc .btn');A.match(await txt(p,'pcM'),/toque de novo/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
   A.equal(await libera(p),true);sem(p)}finally{await p.context().close()}},
 
 'glicemia 271 bloqueia e 270 libera (limite de 270)':async()=>{const p=await abrir({http:true,prof:saude(['dm1'],{lib:'sim'})});try{
   await p.click('#go');await p.fill('#pcG','271');await p.click('#pc .btn');
   A.match(await txt(p,'pcM'),/acima de 270/);
-  await p.fill('#pcG','270');await p.click('#pc .btn');await p.waitForTimeout(150);
+  await p.fill('#pcG','270');await p.click('#pc .btn');A.match(await txt(p,'pcM'),/toque de novo/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
   A.equal(await libera(p),true);sem(p)}finally{await p.context().close()}},
 
 'glicemia fora de 20–700 é recusada':async()=>{const p=await abrir({http:true,prof:saude(['dm1'],{lib:'sim'})});try{
@@ -359,6 +361,18 @@ const T={
     for(const id of Object.keys(M)){vistos.add(id);A.ok(id in F,'falta feminino de '+id);A.notEqual(M[id],F[id],'boneco igual ao feminino em '+id)}
     sem(p)}finally{await p.context().close()}}
   A.ok(vistos.size>=12,'poucos exercícios testados: '+vistos.size);console.log('  exercícios comparados: '+vistos.size)},
+'pressão alta e DM1: a caixa #careT mostra links para doi.org':async()=>{for(const doe of ['has','dm1']){const p=await abrir({prof:saude([doe])});try{
+  const links=await ev(p,()=>[...document.querySelectorAll('#careT a')].map(a=>a.href).filter(h=>h.startsWith('https://doi.org/')));
+  A.ok(links.length>0,doe+': nenhum link doi.org em #careT');sem(p)}finally{await p.context().close()}}},
+
+'glicemia 95 (aviso) não registra a medição de novo no segundo toque':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
+  await p.click('#go');await p.fill('#pcG','95');await p.click('#pc .btn');
+  A.match(await txt(p,'pcM'),/Glicemia entre 90 e 99/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
+  A.equal(await libera(p),true);
+  const meds=Object.keys((await p.dados()).docs).filter(k=>k.startsWith('med-'));
+  A.equal(meds.length,1,'medição registrada '+meds.length+' vezes');sem(p)}finally{await p.context().close()}},
+
 };
 
 rodar(T);
