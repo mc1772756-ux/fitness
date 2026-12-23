@@ -1,5 +1,7 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v4';
+const CACHE = 'passo-prato-v5';
+// O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que não some quando o CACHE muda.
+const CAMERA = 'passo-prato-camera-0.10.21';
 const FILES = ['./', 'voz.js', 'jogo.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +11,7 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== CAMERA).map((k) => caches.delete(k))))
       .then(() => self.clients.claim()),
   );
 });
@@ -19,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
   // Os arquivos do treinador são grandes e a versão está no nome da pasta: baixa uma vez só.
   if (url.pathname.includes('/camera/vendor-')) {
-    e.respondWith(caches.open(CACHE).then(async (c) => {
+    e.respondWith(caches.open(CAMERA).then(async (c) => {
       const salvo = await c.match(e.request);
       if (salvo) return salvo;
       const res = await fetch(e.request);

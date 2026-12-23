@@ -55,6 +55,10 @@
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(texto);
       u.lang = 'pt-BR';
+      // Avisa o treino por voz para a música baixar enquanto a câmera fala
+      const avisa = (on) => () => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
+      u.onstart = avisa(true);
+      u.onend = u.onerror = avisa(false);
       speechSynthesis.speak(u);
     };
     const dizer = (texto) => { $('.msg').textContent = texto; };

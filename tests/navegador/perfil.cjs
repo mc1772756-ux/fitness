@@ -243,7 +243,7 @@ const T={
 
 'gravidez: sem meta de calorias e aviso de treino deitada':async()=>{const p=await abrir({http:true,prof:saude(['gest']),aba:'dieta'});try{
   A.match(await txt(p,'goalNote'),/pré-natal/);A.doesNotMatch(await txt(p,'nut'),/de [\d.]+ kcal/);
-  await p.click('nav a[href="#exercicio"]');
+  await p.ir('exercicio');
   A.match(await txt(p,'careT'),/deitada/);sem(p)}finally{await p.context().close()}},
 
 'transtorno alimentar: sem números nem metas de calorias':async()=>{const p=await abrir({http:true,prof:saude(['ta']),aba:'dieta'});try{
@@ -307,25 +307,25 @@ const T={
   const antes=await lista();const femHero=await figHtml(p);
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'f');
   await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-m)');
-  A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
+  await p.ir('exercicio');A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
   A.notEqual(await lista(),antes,'a primeira figura da lista não mudou');
   const masHero=await figHtml(p);A.ok(masHero.length>500,'boneco masculino vazio');
   A.notEqual(masHero,femHero,'boneco masculino igual ao feminino');
   sem(p)}finally{await p.context().close()}},
 
 'pessoa nova (sem perfil): Masculino muda o boneco e não cria perfil':async()=>{const p=await abrir({http:true,prof:null,aba:'perfil'});try{
-  const femHero=await figHtml(p);
-  await p.click('label:has(#sexo-m)');
+  await p.ir('exercicio');const femHero=await figHtml(p);
+  await p.ir('perfil');await p.click('label:has(#sexo-m)');await p.ir('exercicio');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
   A.notEqual(await figHtml(p),femHero,'boneco não mudou para masculino');
   A.equal((await p.dados()).prof,null,'não deveria criar perfil');sem(p)}finally{await p.context().close()}},
 
-'voltar para Feminino volta o boneco e salva a escolha':async()=>{const p=await abrir({http:true,prof:{sexo:'m'}});try{
-  await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-f)');
+'voltar para Feminino volta o boneco e salva a escolha':async()=>{const p=await abrir({http:true,prof:{sexo:'m'}});try{await p.emulateMedia({reducedMotion:'reduce'});// sem animação, para comparar o boneco parado
+  await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-f)');await p.ir('exercicio');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'f');
   const femDepois=await figHtml(p);
-  await p.click('label:has(#sexo-m)');const masc=await figHtml(p);
-  await p.click('label:has(#sexo-f)');
+  await p.ir('perfil');await p.click('label:has(#sexo-m)');await p.ir('exercicio');const masc=await figHtml(p);
+  await p.ir('perfil');await p.click('label:has(#sexo-f)');await p.ir('exercicio');
   A.equal(await figHtml(p),femDepois,'voltar para Feminino não redesenhou o boneco feminino');
   A.notEqual(femDepois,masc,'o boneco feminino é igual ao masculino');
   A.equal((await p.dados()).prof.sexo,'f');sem(p)}finally{await p.context().close()}},
@@ -333,7 +333,7 @@ const T={
 'a escolha de sexo persiste ao recarregar':async()=>{const p=await abrir({prof:{sexo:'f'},aba:'perfil',http:true});try{
   await p.click('label:has(#sexo-m)');
   A.equal((await p.dados()).prof.sexo,'m');
-  await reabrir(p);
+  await reabrir(p);await p.ir('exercicio');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
   A.equal(await ev(p,()=>document.getElementById('sexo-m').checked),true);sem(p)}finally{await p.context().close()}},
 
@@ -363,7 +363,7 @@ const T={
   sem(m.p)}finally{await m.p.context().close()}},
 'boneco masculino difere do feminino em todos os exercícios da lista':async()=>{const vistos=new Set();
   for(const prof of[{nivel:'ini',local:'casa'},{nivel:'adv',local:'academia',acad:['1','3','5']}]){const p=await abrir({http:true,prof,aba:'perfil'});try{
-    const cole=async sexo=>{await p.click(`label:has(#sexo-${sexo})`);const out={};
+    const cole=async sexo=>{await p.ir('perfil');await p.click(`label:has(#sexo-${sexo})`);await p.ir('exercicio');const out={};
       for(const d of[1,2,3,4,5,6,0]){await ev(p,d=>document.querySelector(`[data-wd="${d}"]`).click(),d);
         Object.assign(out,await ev(p,()=>Object.fromEntries([...document.querySelectorAll('#exList svg[data-id]')].map(s=>[s.dataset.id,s.innerHTML]))))}
       return out};

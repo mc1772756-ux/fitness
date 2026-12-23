@@ -66,10 +66,11 @@
   }
 
   /* ---------- O que dizer em cada passo ---------- */
+  const tempo = (s) => { const m = Math.round(s / 60); return `${m} ${m > 1 ? 'minutos' : 'minuto'}`; };
   function frase(p) {
     if (p.tipo === 'descanso') return `Descanse ${p.sec} segundos. A seguir: ${p.nome}${p.serie ? `, série ${p.serie} de ${p.series}` : ''}.`;
-    if (p.tipo === 'aquecer') return `Aqueça por 3 minutos. ${p.nome}.`;
-    if (p.tipo === 'alongar') return `Último passo: ${p.nome}, por 3 minutos.`;
+    if (p.tipo === 'aquecer') return `Aqueça por ${tempo(p.sec)}. ${p.nome}.`;
+    if (p.tipo === 'alongar') return `Último passo: ${p.nome}, por ${tempo(p.sec)}.`;
     const alvo = p.sec ? `${p.sec} segundos` : `${p.reps} repetições`;
     return `${p.nome}. Série ${p.serie} de ${p.series}: ${alvo}${p.lado ? ' de cada lado' : ''}.`;
   }
@@ -111,6 +112,7 @@
     const tem = (...p) => p.some((x) => t.includes(' ' + x + ' '));
     // Sinal de alerta vale sempre, mesmo em frase longa.
     if (temAlerta(texto)) {
+      window.Treinador?.fechar();
       pausar();
       falar('Parei. Sente e descanse. Com dor no peito, falta de ar ou tontura que não passa, ligue 192.');
       return 'alerta';
@@ -277,5 +279,5 @@
     else if (passo && ligada) { ligarMic(); acordada(); }
   });
 
-  window.Voz = { passo: novoPasso, parar, fim, contar, comando, get falando() { return falas > 0; }, get ligada() { return ligada; } };
+  window.Voz = { passo: novoPasso, parar, fim, contar, comando, pausarContagem: () => { pararContagem(); calar(); pintar(); }, get falando() { return falas > 0; }, get ligada() { return ligada; } };
 })();

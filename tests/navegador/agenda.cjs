@@ -89,7 +89,7 @@ rodar({
     A.equal(await p.$('#dia img'),null);
     A.equal(await p.evaluate(()=>window.__x),undefined);
     A.ok((await txt(p,'#dia')).includes('<img src=x'));
-    await p.click('nav a[href="#dieta"]');
+    await p.ir('dieta');
     A.equal(await p.$('#meals img'),null);A.equal(await p.evaluate(()=>window.__x),undefined);
     A.ok((await txt(p,'#meals')).includes('<img src=x'));
   })},

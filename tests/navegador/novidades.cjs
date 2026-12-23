@@ -278,7 +278,7 @@ rodar({
 
 // ---------- Plano de 12 semanas ----------
 'P01 plano: começar mostra semana 1 de 12, na fase de adaptação': t({},async p=>{
-  await p.click('nav a[href="#agenda"]');
+  await p.ir('agenda');
   A.match(await q(p,'#plano'),/Três fases/);
   await p.click('#plOn');
   A.match(await q(p,'#plano'),/Semana 1 de 12: Adaptação/);
@@ -295,7 +295,7 @@ rodar({
   await p.click('[data-wd="1"]');
   A.match(await q(p,'#listSub'),/Semana 9 de 12, leve/);
   A.match(await q(p,'details[data-ex="agachamento"] .dose'),/2 ×\s*12/,'séries não diminuíram');
-  await p.click('nav a[href="#agenda"]');
+  await p.ir('agenda');
   A.match(await q(p,'#plano'),/Semana 9 de 12: Progressão \(leve\)/);
   A.match(await q(p,'#plano'),/A semana passada foi puxada/);
 }),
@@ -310,17 +310,17 @@ rodar({
   A.equal((await p.dados()).prof.plano?.ini,'2026-12-23','plano apagado no perfil salvo');
 }),
 'P05 plano: semana perdida se repete': t({prof:{plano:{ini:'2026-11-30'}}},async p=>{
-  await p.click('nav a[href="#agenda"]');
+  await p.ir('agenda');
   A.match(await q(p,'#plano'),/Semana 1 de 12: Adaptação/);
   A.match(await q(p,'#plano'),/esta etapa se repete/);
 }),
 'P06 plano: quarta semana é de recuperação (leve) e mostra o motivo': t({prof:{plano:{ini:'2026-11-30'}},docs:semanas('2026-11-30',3)},async p=>{
-  await p.click('nav a[href="#agenda"]');
+  await p.ir('agenda');
   A.match(await q(p,'#plano'),/Semana 4 de 12: Adaptação \(leve\)/);
   A.match(await q(p,'#plano'),/Semana de recuperação/);
 }),
 'P07 plano: depois de 12 semanas completas mostra Plano concluído': t({prof:{plano:{ini:'2026-09-21'}},docs:semanas('2026-09-21',13)},async p=>{
-  await p.click('nav a[href="#agenda"]');
+  await p.ir('agenda');
   A.match(await q(p,'#plano'),/Plano concluído/);
   A.equal(await p.locator('#plOn').count(),1,'falta Recomeçar');
 }),
