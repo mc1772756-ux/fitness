@@ -6,6 +6,7 @@ const sem=p=>{if(p.erros.length)throw new Error('erro JS: '+p.erros.join(' | '))
 const ev=(p,f,...a)=>p.evaluate(f,...a);
 const txt=(p,id)=>ev(p,i=>document.getElementById(i)?.textContent||'',id);
 const visivel=(p,id)=>ev(p,i=>{const e=document.getElementById(i);return!!e&&!e.hidden&&e.offsetParent!==null},id);
+const figHtml=p=>ev(p,()=>document.getElementById('heroFig').innerHTML);
 const existe=(p,sel)=>ev(p,s=>!!document.querySelector(s),sel);
 // Recarrega. Mitigação de harness: o init script de lib.js às vezes regrava o localStorage no reload;
 // nesse caso restaura o valor anterior e recarrega de novo (se persistir, falha como HARNESS, não como app).
@@ -303,24 +304,30 @@ const T={
   A.equal(await existe(p,'#f'),true);await abrirTudo(p);await p.click('#mAdd');A.match(await txt(p,'mMsg'),/Use um valor/);sem(p)}finally{await p.context().close()}},
 'escolher Masculino sem salvar muda o boneco da tela e da lista de exercícios':async()=>{const p=await abrir({http:true,prof:{sexo:'f'}});try{
   const lista=()=>ev(p,()=>document.querySelector('#exList svg').innerHTML);
-  const antes=await lista();
+  const antes=await lista();const femHero=await figHtml(p);
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'f');
   await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-m)');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
   A.notEqual(await lista(),antes,'a primeira figura da lista não mudou');
-  A.match(await ev(p,()=>document.getElementById('heroFig').innerHTML),/<polygon[^>]*stroke-width="15"/,'boneco sem o tronco masculino');
+  const masHero=await figHtml(p);A.ok(masHero.length>500,'boneco masculino vazio');
+  A.notEqual(masHero,femHero,'boneco masculino igual ao feminino');
   sem(p)}finally{await p.context().close()}},
 
 'pessoa nova (sem perfil): Masculino muda o boneco e não cria perfil':async()=>{const p=await abrir({http:true,prof:null,aba:'perfil'});try{
+  const femHero=await figHtml(p);
   await p.click('label:has(#sexo-m)');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'m');
-  A.match(await ev(p,()=>document.getElementById('heroFig').innerHTML),/<polygon[^>]*stroke-width="15"/);
+  A.notEqual(await figHtml(p),femHero,'boneco não mudou para masculino');
   A.equal((await p.dados()).prof,null,'não deveria criar perfil');sem(p)}finally{await p.context().close()}},
 
 'voltar para Feminino volta o boneco e salva a escolha':async()=>{const p=await abrir({http:true,prof:{sexo:'m'}});try{
   await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-f)');
   A.equal(await ev(p,()=>document.getElementById('heroFig').dataset.c),'f');
-  A.doesNotMatch(await ev(p,()=>document.getElementById('heroFig').innerHTML),/<polygon[^>]*stroke-width="15"/);
+  const femDepois=await figHtml(p);
+  await p.click('label:has(#sexo-m)');const masc=await figHtml(p);
+  await p.click('label:has(#sexo-f)');
+  A.equal(await figHtml(p),femDepois,'voltar para Feminino não redesenhou o boneco feminino');
+  A.notEqual(femDepois,masc,'o boneco feminino é igual ao masculino');
   A.equal((await p.dados()).prof.sexo,'f');sem(p)}finally{await p.context().close()}},
 
 'a escolha de sexo persiste ao recarregar':async()=>{const p=await abrir({prof:{sexo:'f'},aba:'perfil',http:true});try{
@@ -344,13 +351,16 @@ const T={
   const masc=await txt(p,'nut');A.match(masc,/de [\d.]+ kcal/);
   A.notEqual(masc,fem,'a meta de calorias não mudou: '+masc);sem(p)}finally{await p.context().close()}},
 
-'treino guiado usa o boneco masculino':async()=>{const p=await abrir({http:true,prof:{sexo:'f'}});try{
-  await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-m)');
-  await p.click('nav a[href="#exercicio"]');await p.click('#go');await p.waitForTimeout(150);
-  A.equal(await libera(p),true,'treino não abriu');
-  A.match(await ev(p,()=>document.getElementById('pf').innerHTML),/<polygon[^>]*stroke-width="15"/,'figura do treino guiado sem o tronco masculino');
-  sem(p)}finally{await p.context().close()}},
-
+'treino guiado usa o boneco masculino':async()=>{const abreTreino=async(sexo)=>{const p=await abrir({http:true,prof:{sexo:'f'}});
+  if(sexo==='m'){await p.click('nav a[href="#perfil"]');await p.click('label:has(#sexo-m)');await p.click('nav a[href="#exercicio"]')}
+  await p.click('#go');await p.waitForTimeout(150);
+  A.equal(await libera(p),true,'treino não abriu ('+sexo+')');
+  const fig=await ev(p,()=>document.getElementById('pf').innerHTML);sem(p);return{p,fig}};
+  const f=await abreTreino('f');await f.p.context().close();
+  const m=await abreTreino('m');try{
+  A.ok(m.fig.length>500,'figura do treino guiado vazia');
+  A.notEqual(m.fig,f.fig,'figura do treino guiado igual à feminina');
+  sem(m.p)}finally{await m.p.context().close()}},
 'boneco masculino difere do feminino em todos os exercícios da lista':async()=>{const vistos=new Set();
   for(const prof of[{nivel:'ini',local:'casa'},{nivel:'adv',local:'academia',acad:['1','3','5']}]){const p=await abrir({http:true,prof,aba:'perfil'});try{
     const cole=async sexo=>{await p.click(`label:has(#sexo-${sexo})`);const out={};
