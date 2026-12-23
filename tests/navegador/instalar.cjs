@@ -160,6 +160,35 @@ const T={
   A.ok(r.barH>0,'barra medida depois de fechar: '+JSON.stringify(r));A.equal(r.ib,r.barH+'px','--ib: '+JSON.stringify(r));
   A.ok(r.pad>=76+r.barH-1,'padding do body: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
 
+'tela deitada 844x390: barra em uma linha compacta, acima do rodapé de navegação e sem cobrir a nav':async()=>{const{c,p}=await celular({ua:'iphone',largura:844,alt:390});try{
+  A.equal(await vis(p,'instBar'),true);
+  const r=await pagina(p,()=>{const b=document.getElementById('instBar').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect(),t=document.querySelector('#instBar p').getBoundingClientRect(),g=document.getElementById('ibGo').getBoundingClientRect();return{h:b.height,bottom:b.bottom,navTop:n.top,navBot:n.bottom,vh:innerHeight,pTop:t.top,gTop:g.top,gBot:g.bottom,bTop:b.top,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}});
+  A.ok(r.h<=60,'barra alta demais: '+JSON.stringify(r));A.ok(r.bottom<=r.navTop+0.5||r.bTop>=r.navBot-0.5,'barra cobre a nav: '+JSON.stringify(r));
+  A.ok(Math.abs(r.pTop-r.gTop)<20,'texto e botão em linhas diferentes: '+JSON.stringify(r));
+  A.ok(r.bTop>=0&&r.bottom<=r.vh,'barra fora da tela: '+JSON.stringify(r));
+  A.ok(r.sw<=r.cw,'rolagem horizontal: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
+
+'tela deitada 667x375: barra compacta e nav visível sem sobrepor':async()=>{const{c,p}=await celular({ua:'iphone',largura:667,alt:375});try{
+  const r=await pagina(p,()=>({h:document.getElementById('instBar').offsetHeight,bottom:document.getElementById('instBar').getBoundingClientRect().bottom,navTop:document.querySelector('nav').getBoundingClientRect().top,navBot:document.querySelector('nav').getBoundingClientRect().bottom,vh:innerHeight}));
+  A.ok(r.h<=60,'altura '+JSON.stringify(r));A.ok(r.bottom<=r.navTop+0.5,'cobre a nav '+JSON.stringify(r));A.equal(r.navBot,r.vh,'nav fora do fundo');sem(p)}finally{await c.close()}},
+
+'tela deitada: a figura do topo cabe na altura da tela (não fica gigante)':async()=>{const{c,p}=await celular({ua:'iphone',largura:844,alt:390});try{
+  const r=await pagina(p,()=>{const f=document.getElementById('heroFig').getBoundingClientRect();return{h:f.height,bottom:f.bottom,vh:innerHeight}});
+  A.ok(r.h<=r.vh*0.5,'figura alta demais: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
+
+'iPad em paisagem (1180x820): a nav fica no topo e a barra no rodapé, sem sobreposição':async()=>{const{c,p}=await celular({ua:'ipad',largura:1180,alt:820});try{
+  A.equal(await vis(p,'instBar'),true);
+  const r=await pagina(p,()=>{const b=document.getElementById('instBar').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return{bTop:b.top,bBot:b.bottom,navBot:n.bottom,navTop:n.top,vh:innerHeight}});
+  A.ok(r.navTop===0&&r.navBot<=60,'nav no topo: '+JSON.stringify(r));A.ok(r.bTop>=r.navBot,'barra sob a nav: '+JSON.stringify(r));A.ok(r.bBot<=r.vh,'barra fora da tela: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
+
+'iPad em retrato (820x1180): nav no topo, barra no rodapé e sem rolagem horizontal':async()=>{const{c,p}=await celular({ua:'ipad',largura:820,alt:1180});try{
+  const r=await pagina(p,()=>{const b=document.getElementById('instBar').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return{bTop:b.top,bBot:b.bottom,navBot:n.bottom,vh:innerHeight,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}});
+  A.ok(r.bTop>=r.navBot,'barra sob a nav: '+JSON.stringify(r));A.ok(r.bBot<=r.vh,'barra fora da tela: '+JSON.stringify(r));A.ok(r.sw<=r.cw,'rolagem horizontal: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
+
+'em 320 px os quatro itens da nav cabem sem texto estourando o botão':async()=>{const{c,p}=await celular({ua:'iphone',largura:320,alt:568});try{
+  const r=await pagina(p,()=>[...document.querySelectorAll('nav a')].map(a=>({t:a.textContent,sw:a.scrollWidth,cw:a.clientWidth})));
+  for(const a of r)A.ok(a.sw<=a.cw+1,'texto "'+a.t+'" estoura: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
+
 'o service worker usa o cache passo-prato-v3':async()=>{const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');A.match(sw,/const CACHE = 'passo-prato-v3';/)},
 };
 

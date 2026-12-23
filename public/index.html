@@ -125,6 +125,11 @@ nav a{flex:none;padding-inline:24px}
 .cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:56px}
 .how{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.menu{grid-template-columns:1fr 1fr}
 #toast{bottom:24px}body.ib{padding-bottom:calc(var(--ib,0px) + env(safe-area-inset-bottom) + 16px)}body.ib #toast{bottom:calc(var(--ib,0px) + 24px + env(safe-area-inset-bottom))}#instBar{bottom:env(safe-area-inset-bottom)}.nut{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px}}
+/* tela deitada de celular: figura do topo com no máximo ~metade da altura; barra da instalação em uma linha */
+@media(min-width:820px) and (max-height:520px){#heroFig[viewBox^="16"]{height:min(400px,40vh)}}
+@media(max-height:520px){#instBar{flex-wrap:nowrap;padding:6px 10px;gap:8px 12px}#instBar p{flex:1 1 auto}#instBar b{font-size:17px}#instBar .ib-b{flex:none;gap:6px}#instBar #ibGo,#instBar #ibNo{min-height:40px}#instBar #ibGo{padding:6px 14px}}
+/* telas de 320 px: o rótulo "Exercício" não estoura a sua parte da nav */
+@media(max-width:359px){nav a{font-size:16px;padding-inline:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <nav aria-label="Seções"><span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#perfil">Perfil</a></nav>
