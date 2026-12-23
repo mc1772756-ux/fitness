@@ -79,11 +79,12 @@ for (atual = 1; atual <= PESSOAS; atual++) {
       if (v.min > 45 && p.nivel === 'ini' && n < 14) achar('EX-LONGO-INI', 'media', 'Iniciante recebe mais de 45 minutos nas 2 primeiras semanas', ex({ min: v.min }));
       for (const d of v.doses) {
         if ((c.d.has || c.d.cardio) && (d.sets > 3 || (app.EX[d.id].time && d.sec > 30))) achar('EX-PRESSAO', 'alta', 'Pressão alta ou coração com mais de 3 séries ou isometria acima de 30 s', ex({ d }));
-        if (idade < 16 && app.EX[d.id].w) achar('EX-CRIANCA-PESO', 'media', 'Menor de 16 anos recebe exercício com peso sem aviso de supervisão', ex({ id: d.id }));
-        if ((dores[d.id] ?? 0) >= 2) achar('EX-DOR-REPETIDA', 'alta', 'Exercício continua no treino depois de doer 2 vezes ou mais', ex({ id: d.id, vezesComDor: dores[d.id] }));
+        if (idade < 16 && app.EX[d.id].w && !c.T.some((t) => /adulto|profissional por perto|supervis/i.test(t))) achar('EX-CRIANCA-PESO', 'media', 'Menor de 16 anos recebe exercício com peso sem aviso de supervisão', ex({ id: d.id }));
+        const doeu = (dores[d.id] ?? []).filter((dia) => n - dia <= 60).length;
+        if (doeu >= 2) achar('EX-DOR-REPETIDA', 'alta', 'Exercício continua no treino depois de doer 2 vezes ou mais', ex({ id: d.id, vezesComDor: doeu }));
       }
       if (idade >= 70 && v.ids.some((i) => ['goblet', 'afundo', 'flexao', 'ponte1'].includes(i))) achar('EX-IDOSO', 'media', 'Pessoa com 70+ começa com exercício difícil', ex({ ids: v.ids }));
-      if (imc0 >= 40 && v.ids.some((i) => ['afundo', 'flexao', 'ponte1', 'goblet'].includes(i))) achar('EX-IMC40', 'media', 'IMC 40+ recebe exercício difícil (impacto em joelho e punho)', ex({ ids: v.ids }));
+      if (p.peso / (p.altura / 100) ** 2 >= 40 && v.ids.some((i) => ['afundo', 'flexao', 'ponte1', 'goblet'].includes(i))) achar('EX-IMC40', 'media', 'IMC 40+ recebe exercício difícil (impacto em joelho e punho)', ex({ ids: v.ids }));
     }
     if (idade < 18 && n === 0 && !c.block && !c.T.some((t) => /adulto|responsável|supervis|idade/i.test(t))) achar('MENOR-SEM-AVISO', 'media', 'Menor de 18 treina sem nenhum aviso de supervisão', ex({}));
     if (idade >= 65 && n === 0 && !c.T.length) achar('IDOSO-SEM-AVISO', 'media', 'Pessoa com 65+ sem doença marcada não recebe cuidado nem treino de equilíbrio', ex({}));
@@ -94,6 +95,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
     /* ---- Metas e cardápio (uma vez por semana) ---- */
     if (n % 7 === 0) {
       const G = app.metas(), peso = +p.peso, alt = p.altura / 100, imc = peso / alt ** 2;
+      if (imc < 18.5 && imc0 >= 18.5 && ![...c.F, ...c.T].some((t) => /abaixo do (recomendado|normal|peso)/i.test(t)) && !/abaixo/i.test(G.why ?? '')) achar('PESO-SEM-ALERTA', 'alta', 'Peso cai abaixo do normal e o app só recalcula, sem avisar', ex({ peso0: o.peso, peso, dia: n }));
       if (G.kcal) {
         const tmb = 10 * peso + 6.25 * p.altura - 5 * idade + (p.sexo === 'm' ? 5 : -161);
         if (idade < 18) achar('META-MENOR', 'alta', 'Meta de calorias para menor de 18', ex({ G }));
@@ -138,7 +140,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
       const ids = v.d.k === 'forca' ? v.ids : ['caminhada'], r = rnd();
       const fb = persona === 'facil' ? 'facil' : persona === 'sofre' ? um(['dificil', 'dificil', 'bom']) : persona === 'dor' && r < 0.4 ? 'dor' : um(['facil', 'bom', 'bom', 'dificil']);
       const dor = fb === 'dor' ? [ids[0]] : undefined;
-      if (dor) dores[dor[0]] = (dores[dor[0]] ?? 0) + 1;
+      if (dor) (dores[dor[0]] ??= []).push(n);
       docs['treino-' + hoje] = { type: 'treino', date: hoje, kind: v.d.k, min: v.min, ids, fb, dor, at: INICIO + n * 864e5 };
       treinosFeitos++;
     }
@@ -146,9 +148,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
     if (n && n % 14 === 0 && (emagrecendo || p.care.m.glp1)) {
       const novo = +(perfil.peso * (1 - (0.004 + rnd() * 0.026))).toFixed(1);
       if (novo >= 25) {
-        const antes = perfil.peso / (perfil.altura / 100) ** 2, depois = novo / (perfil.altura / 100) ** 2;
         perfil.peso = String(novo);
-        if (antes >= 18.5 && depois < 18.5) achar('PESO-SEM-ALERTA', 'alta', 'Peso cai abaixo do normal e o app só recalcula, sem avisar', ex({ peso0: o.peso, peso: novo, dia: n }));
       }
     }
   }
