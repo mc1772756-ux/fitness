@@ -47,7 +47,7 @@ export function carregar(caminho) {
     tela(dia) { sel = dia; render(); },
     metas: () => goals(),
     cardapio: (i) => opts(i),
-    porcao: () => (typeof plano == 'function' ? plano(MENU.map((_, i) => pickOf(i)[2] || null)).f : 1),
+    porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)).f : 1),
     checagem: (s, d, g) => judge(s, d, g) || (typeof aten == 'function' ? aten(s, d, g) : ''), // aviso que pede um segundo toque também conta
     evolucao: () => evo(),
     viz: (i, k, ids) => viz(i, k, ids),
