@@ -405,10 +405,13 @@ for(const k of[0,7,12])nota(x+k,q+d,dur,.04,'sawtooth',2100,true)}}
 for(const i of e.bu){bumbo(t+i*b,i%1?.45:.75)}for(const i of e.cx){ruido(t+i*b,.18,.3,'bandpass',1700);nota(52,t+i*b,.1,.14,'triangle',900)}
 if(!n)ruido(t,1,.18,'highpass',4000);return b*4}
 let rockLig=true;try{rockLig=localStorage.getItem('passo-prato-rock')!='0'}catch{}
-let rk=null;
-function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
+let rk=null,voz=false;
+/* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
+const volRock=()=>voz?.25:.9;
+addEventListener('passo:voz',e=>{voz=!!e.detail;if(rk)rk.g.gain.setTargetAtTime(volRock(),AC.currentTime,.08)});
+function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
-function tocar(id,calmo){parar();figT0=performance.now();figPausa=null;if(!rockLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=.9;g.connect(cp).connect(AC.destination);
+function tocar(id,calmo){parar();figT0=performance.now();figPausa=null;if(!rockLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=volRock();g.connect(cp).connect(AC.destination);
 let t=AC.currentTime+.05,n=0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+1.2)t+=compasso(AC,g,t,id,calmo,n++)};figT0+=50+(AC.outputLatency||0)*1000;rk={g,cp,iv:setInterval(enche,250),id,calmo};enche()}catch{}}
 
 /* ---------- Treino guiado ---------- */
