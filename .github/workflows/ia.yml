@@ -11,8 +11,15 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p ia/resultados && python ia/sonda.py 2>&1 | tee ia/resultados/sonda.txt
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow onnx onnxruntime transformers
+      - run: cd ia && python -m unittest teste_dados -v
+      - run: mkdir -p ia/resultados && rm -f ia/resultados/sonda.txt && set -o pipefail && python -u ia/treino.py 2>&1 | tee ia/resultados/log.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: modelo
+          path: /tmp/comida.onnx
       - if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ia/resultados && git commit -m "ia: resultados" && git pull --rebase && git push || true
+          git add -A ia/resultados && git commit -m "ia: resultados" && git pull --rebase && git push || true
