@@ -50,3 +50,7 @@ Quem marcar a permissão envia a foto e a lista corrigida para o KV `FOTOS`, sem
 3. Use o nome `passo-e-prato` e toque em **Save and Deploy**.
 
 No plano gratuito, ao acabar a cota diária de IA, a análise de fotos para até o dia seguinte e nada é cobrado.
+
+## Letras grandes e modo simples
+
+Opções em Perfil > Ver melhor, guardadas no aparelho. O modo simples só esconde extras, nunca avisos de saúde.

@@ -132,6 +132,16 @@ nav a{flex:none;padding-inline:24px}
 /* telas de 320 px: o rótulo "Exercício" não estoura a sua parte da nav */
 @media(max-width:359px){nav a{font-size:16px;padding-inline:0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Letras grandes: amplia o conteúdo inteiro; a barra de abas só cresce a letra, para caber no celular */
+html[data-grande] :is(main,footer,#play,#toast){zoom:1.2}
+html[data-grande] h1{font-size:clamp(44px,11.5vw,74px)}
+html[data-grande] nav a{font-size:min(22px,5.4vw);padding-inline:0}
+@media(max-width:359px){html[data-grande] :is(main,footer,#play,#toast){zoom:1.1}}
+@media(min-width:820px){html[data-grande] nav a{font-size:23px;padding-inline:24px}}
+/* Modo simples: some o que é extra e os botões ficam maiores. Avisos de saúde nunca são escondidos */
+html[data-simples] :is(nav a[href="#agenda"],#musS,#jogo,#modoJogoS,#semSec){display:none!important}
+html[data-simples] :is(.btn,.ghost){min-height:62px;font-size:19px}
+html[data-simples] .chips span{min-height:54px}
 </style></head><body>
 <nav aria-label="Seções"><span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#perfil">Perfil</a></nav>
 
@@ -166,7 +176,7 @@ nav a{flex:none;padding-inline:24px}
 <section id="icsS" style="padding-bottom:34px" hidden><h2>Lembretes no celular</h2><p style="margin:8px 0 14px">Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos antes. Se mudar os dias, apague os antigos e baixe de novo.</p><button class="ghost" id="ics">Adicionar ao calendário</button></section></div>
 </main>
 
-<main id="perfil" hidden><div class="wrap" style="max-width:720px;padding-block:28px 40px"><h1>Meu perfil</h1><p style="margin:10px 0 26px" id="perfSub">Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.</p><div class="note" id="inst" style="margin-bottom:24px" hidden></div><form id="f" novalidate></form>
+<main id="perfil" hidden><div class="wrap" style="max-width:720px;padding-block:28px 40px"><h1>Meu perfil</h1><p style="margin:10px 0 26px" id="perfSub">Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.</p><div class="note" id="inst" style="margin-bottom:24px" hidden></div><div id="verS" style="margin-bottom:24px"><h2>Ver melhor</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="letraOn"><span>Letras grandes</span></label><label><input type="checkbox" id="simplesOn"><span>Modo simples</span></label></div><p class="small dim" id="simplesT" hidden>Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo de novo.</p></div><form id="f" novalidate></form>
 <section class="b" id="medS"><h2>Minhas medidas</h2><p class="dim" style="margin:6px 0 14px">Registre para acompanhar e mostrar na consulta.</p><div class="two"><label>O que mediu<select id="mk"><option value="peso">Peso (kg)</option><option value="pa">Pressão (mmHg)</option><option value="gli">Glicemia (mg/dL)</option></select></label><label id="maL"><span id="maT">Valor</span><input id="ma" inputmode="decimal" autocomplete="off"></label><label id="mbL" hidden>Mínima<input id="mb" inputmode="numeric" autocomplete="off"></label></div><p class="tip" id="mMsg" role="status" style="margin-top:12px"></p><button class="btn" id="mAdd">Registrar medida</button><div id="mList" style="margin-top:14px"></div></section>
 <section style="padding-bottom:28px"><h2>Cores</h2><div class="chips" id="cor" role="radiogroup" aria-label="Cores do app" style="margin-top:6px"><label><input type="radio" name="cor" value="hora"><span>Mudam com a hora</span></label><label><input type="radio" name="cor" value="viva"><span>Sempre vibrantes</span></label><label><input type="radio" name="cor" value="fria"><span>Sempre frias</span></label></div></section>
 <section style="padding-bottom:28px"><h2>Sons</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="somOn"><span>Tocar sons nos botões e no cronômetro</span></label></div></section>
@@ -178,6 +188,8 @@ nav a{flex:none;padding-inline:24px}
 <div id="instBar" role="region" aria-label="Instalar o app" hidden><p><b>Instale o app no celular</b><span id="ibMsg" hidden></span></p><div class="ib-b"><button id="ibGo" type="button">Instalar app</button><button id="ibNo" type="button">Agora não</button></div></div>
 <div id="toast" role="status" hidden></div>
 
+<script>/* aparência guardada no aparelho; roda antes do resto para a tela não piscar */
+for(const[id,attr,chave]of[['letraOn','data-grande','passo-prato-letra'],['simplesOn','data-simples','passo-prato-simples']]){const c=document.getElementById(id),por=v=>{document.documentElement.toggleAttribute(attr,v);c.checked=v;if(id=='simplesOn')document.getElementById('simplesT').hidden=!v};let v=false;try{v=localStorage.getItem(chave)=='1'}catch{}por(v);c.addEventListener('change',()=>{por(c.checked);try{localStorage.setItem(chave,c.checked?'1':'0')}catch{}})}</script>
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
 <script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
