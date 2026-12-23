@@ -14,7 +14,7 @@ for(let i=0;i<25;i++){
   if(!alvos.length)continue;const a=um(alvos);
   await a.click({timeout:150}).catch(()=>{});
   if(rnd()<.1){const c=await p.$$('input:visible:not([type=radio]):not([type=checkbox]):not([type=file]):not([type=time])');if(c.length)await um(c).fill(um(['','0','-5','abc','99999','1,5','<img src=x onerror=alert(1)>','130'])).catch(()=>{})}
-  if(rnd()<.05)await p.clock.runFor(um([1000,60000,36e5]));
+  if(rnd()<.05)await p.clock.fastForward(um([1000,60000,36e5]));
 }
 for(const aba of['exercicio','dieta','agenda','perfil']){await p.evaluate(a=>{document.querySelector('dialog[open]')?.close();location.hash=a},aba);await p.waitForTimeout(60);
   const sobra=await p.evaluate(()=>document.documentElement.scrollWidth-innerWidth);assert(sobra<=1,`aba ${aba} estoura ${sobra}px`)}
