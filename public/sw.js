@@ -1,6 +1,6 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
 const CACHE = 'passo-prato-v3';
-const FILES = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const FILES = ['./', 'voz.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

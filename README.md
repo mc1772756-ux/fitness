@@ -19,6 +19,10 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 
 `draw()` monta cada boneco em SVG a partir das poses em `EX`, sem biblioteca. `ABRE` define quanto braços e pernas se afastam para o lado.
 
+## Treinador por voz
+
+`public/voz.js` fala o exercício, conta o ritmo e aceita comandos no treino guiado. Começa desligado. Os comandos usam o reconhecimento de fala do navegador, que pode enviar o áudio ao Google ou à Apple.
+
 ## Testes
 
 `npm test` confere a evolução, as cores, os bonecos 3D e a análise de fotos, sem internet.
