@@ -47,7 +47,7 @@
     fechar();
     const d = dialogo(), $ = (s) => d.querySelector(s), video = $('video'), tela = $('canvas'), g = tela.getContext('2d');
     const conta = window.Contagem.criar(opcoes.id), R = window.Contagem.REGRAS[opcoes.id];
-    const s = (atual = { frente: true, falado: {}, ultimoN: 0, completo: false });
+    const s = (atual = { aoFechar: opcoes.aoFechar, frente: true, falado: {}, ultimoN: 0, completo: false });
     const vivo = () => atual === s;
 
     const falar = (texto) => {
@@ -66,8 +66,10 @@
     const parar = () => { s.stream?.getTracks().forEach((t) => t.stop()); s.stream = null; };
     async function ligar() {
       parar();
+      // Só o pedido mais recente vale: um toque duplo em "Virar câmera" não pode deixar outra câmera ligada.
+      const pedido = (s.pedido = (s.pedido || 0) + 1);
       const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: s.frente ? 'user' : 'environment', width: { ideal: 960 }, height: { ideal: 720 } } });
-      if (!vivo()) return stream.getTracks().forEach((t) => t.stop());
+      if (!vivo() || pedido !== s.pedido) return stream.getTracks().forEach((t) => t.stop());
       s.stream = stream;
       video.srcObject = stream;
       video.classList.toggle('espelho', s.frente);
@@ -110,7 +112,12 @@
         if (opcoes.aoConcluir) s.fimEm = setTimeout(concluir, 1800);
         return;
       }
-      if (r.fim) { falar(String(r.n)); opcoes.bip?.(); }
+      if (r.fim) {
+        // Se o treinador por voz estiver ligado, é ele quem fala o número (e para a contagem por ritmo).
+        window.Voz?.contar?.(r.n);
+        if (!window.Voz?.ligada) falar(String(r.n));
+        opcoes.bip?.();
+      }
       if (r.aviso) {
         dizer(r.aviso);
         s.avisoEm = t;
@@ -143,7 +150,7 @@
     dizer('Preparando… na primeira vez baixa cerca de 15 MB.');
     let modelo;
     try { modelo = await obterDetector(); }
-    catch { if (vivo()) dizer('Não consegui carregar o treinador. Confira a internet e abra de novo.'); return; }
+    catch { if (vivo()) { parar(); dizer('Não consegui carregar o treinador. Confira a internet e abra de novo.'); } return; }
     if (!vivo()) return;
     dizer(R.frente ? 'Apoie o celular e apareça da cintura para cima, de frente.' : 'Apoie o celular e fique de lado, com o corpo todo aparecendo.');
     s.avisoEm = performance.now() + 2000;
@@ -159,6 +166,7 @@
     clearTimeout(s.fimEm);
     s.stream?.getTracks().forEach((t) => t.stop());
     s.trava?.release().catch(() => {});
+    s.aoFechar?.();
     window.speechSynthesis?.cancel();
     const d = document.getElementById('treino-camera');
     d.querySelector('video').srcObject = null;

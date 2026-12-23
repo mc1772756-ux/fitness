@@ -5,14 +5,15 @@ const {rodar,BASE}=require('./lib.cjs');
 const A=require('assert'),http=require('http'),fs=require('fs'),os=require('os'),path=require('path'),url=require('url');
 const PUB=path.join(__dirname,'../../public');
 const TIPOS={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.wasm':'application/wasm','.task':'application/octet-stream','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.jpg':'image/jpeg'};
-const FOTO='/tmp/mp/pose.jpg';
+// Foto de teste não versionada: https://storage.googleapis.com/mediapipe-assets/pose.jpg
+const FOTO=process.env.FOTO_POSE||'/tmp/mp/pose.jpg',TEM_FOTO=fs.existsSync(FOTO);
 let navegador, servidor, origem, pasta;
 
 // Serve public/ e uma cópia temporária da foto de teste em /teste/. Nada sai daqui.
 async function subir(){
   navegador=await chromium.launch({args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
   pasta=fs.mkdtempSync(path.join(os.tmpdir(),'passo-cam-'));
-  fs.copyFileSync(FOTO,path.join(pasta,'pose.jpg'));
+  if(TEM_FOTO)fs.copyFileSync(FOTO,path.join(pasta,'pose.jpg'));else console.log('sem foto de teste: detector real não verificado');
   servidor=http.createServer((q,r)=>{
     const caminho=decodeURIComponent(new URL(q.url,'http://x').pathname);
     const arq=caminho==='/'?path.join(PUB,'index.html'):caminho.startsWith('/teste/')?path.join(pasta,path.basename(caminho)):path.join(PUB,caminho);
@@ -208,6 +209,7 @@ pronto.then(()=>rodar({
     A.deepEqual(p.erros,[],p.erros.join(' | '));
   }finally{await p.context().close()}},
 '12 fumaça: detector MediaPipe real acha 33 pontos na foto (GPU, com fallback CPU)': async()=>{
+  if(!TEM_FOTO)return;
   const p=await app({});try{
     const r=await fumaca(p);
     console.log('    ',JSON.stringify(r));

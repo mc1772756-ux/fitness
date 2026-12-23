@@ -66,7 +66,8 @@
       const precisa = R.tempo ? ['ombro', 'quadril', ponta] : MEDIDAS[R.med];
       const c = visivel(lados[0], precisa) >= visivel(lados[1], precisa) ? lados[0] : lados[1];
       if (visivel(c, precisa) < 0.5) return fora('Apareça por inteiro na câmera');
-      const dt = ultimo === null ? 0 : Math.min(t - ultimo, 200);
+      // Depois de sumir por mais de 1 s, o primeiro quadro não soma tempo nem continua a repetição.
+      const dt = ultimo === null || t - ultimo > 1000 ? 0 : Math.min(t - ultimo, 200);
       ultimo = t;
 
       const tronco = Math.hypot(c.ombro.x - c.quadril.x, c.ombro.y - c.quadril.y);

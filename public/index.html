@@ -361,14 +361,14 @@ if(!$('dlg').open)$('dlg').showModal()}
 
 /* ---------- Treino guiado ---------- */
 /* Afundo alterna as pernas, então a meta conta os dois lados */
-const treinar=(id,meta,aoConcluir)=>window.Treinador.abrir({id,nome:EX[id].n,meta:id=='afundo'?meta*2:meta,mudo:!somLig,bip:()=>som('marca'),aoConcluir});
+const treinar=(id,meta,aoConcluir,aoFechar)=>window.Treinador.abrir({id,nome:EX[id].n,meta:id=='afundo'?meta*2:meta,mudo:!somLig,bip:()=>som('marca'),aoConcluir,aoFechar});
 let iv;function play(ids,dt){treinando=true;pintar();const E=evo(),D=id=>doseDe(id,E),t0=Date.now(),steps=[{id:'marcha',warm:1,sec:180}];
 ids.forEach(id=>{const q=D(id);for(let s=1;s<=q.sets;s++){steps.push({id,s,sec:EX[id].time?q.sec:0});steps.push({rest:1,sec:q.rest})}});steps.pop();steps.push({id:'alongar',cool:1,sec:180});
 let i=0;const nx=()=>{i++;i<steps.length?show():(close(),finish(dt,'forca',Math.max(1,Math.round((Date.now()-t0)/60000)),ids))},close=()=>{clearInterval(iv);$('dlg').close()};
 function show(){clearInterval(iv);const s=steps[i],n=s.rest?steps[i+1]:s,e=EX[n.id],q=D(n.id),cam=!!(s.s&&window.Treinador?.suporta(s.id));
 $('play').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${i/steps.length*100}%"></i></div><button class="link" id="quit">Sair</button></div><svg class="stage" data-live id="pf" role="img"></svg><div class="in"><h2>${s.rest?'Descanse':e.n}</h2><p>${s.rest?'A seguir: '+e.n+(n.s?`, série ${n.s} de ${q.sets}`:''):s.warm?'Aqueça por 3 minutos.':s.cool?'Feche com 3 minutos de alongamento.':`Série ${s.s} de ${q.sets}: ${s.sec?s.sec+' segundos':q.reps+' repetições'}${e.side?' de cada lado':''}`}</p>${s.sec?'<div class="clock" id="clk" role="timer"></div>':`<p class="small">${e.s[1]} ${e.s[2]}</p>`}<div class="row"><button class="btn" id="nx">${s.rest?'Pular descanso':s.warm?'Já aqueci':s.cool?'Concluir treino':'Concluí a série'}</button>${s.sec?'<button class="ghost" id="ps">Pausar</button>':''}${cam?'<button class="ghost" id="cm">Contar com a câmera</button>':''}${i?'<button class="link" id="bk">Voltar</button>':''}</div></div>`;
 setFig($('pf'),n.id);$('quit').onclick=close;$('nx').onclick=nx;$('nx').focus();if($('bk'))$('bk').onclick=()=>{i--;show()};
-if(cam)$('cm').onclick=()=>{if(s.sec&&$('ps').textContent=='Pausar')$('ps').click();treinar(s.id,s.sec||q.reps,()=>{if(steps[i]===s)nx()})};
+if(cam)$('cm').onclick=()=>{const pausei=s.sec&&$('ps').textContent=='Pausar';if(pausei)$('ps').click();treinar(s.id,s.sec||q.reps,()=>{if(steps[i]===s)nx()},()=>{if(pausei&&steps[i]===s&&$('ps')?.textContent=='Continuar')$('ps').click()})};
 if(s.sec){let left=s.sec*1000,end=Date.now()+left,run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.max(0,Math.ceil(left/1000));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;if(run)end=Date.now()+left;$('ps').textContent=run?'Pausar':'Continuar'}}}
 $('dlg').showModal();show()}
 $('dlg').addEventListener('close',()=>{clearInterval(iv);window.Treinador?.fechar()});
