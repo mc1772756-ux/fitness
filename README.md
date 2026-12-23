@@ -39,6 +39,11 @@ Os testes de tela ficam em `tests/navegador/` e precisam do Playwright instalado
 
 `tests/navegador/instalar.cjs` confere a barra "Instale o app no celular" em Android, iPhone e iPad.
 
+## Backup e fotos de progresso
+
+- `public/backup.js`: salva perfil, registros e preferências (`localStorage` com prefixo `passo-prato-`) num arquivo JSON e restaura sem apagar nada. Fotos entram só se a pessoa marcar. Ao mudar o formato, aumente `VERSAO`.
+- `public/fotos.js`: fotos de progresso no IndexedDB do aparelho.
+
 ## Fotos doadas
 
 Quem marcar a permissão envia a foto e a lista corrigida para o KV `FOTOS`, sem nome, IP ou dados de saúde. Cada foto expira em 1 ano, e a pessoa pode apagá-la no perfil. Servem para treinar uma IA própria no futuro.
