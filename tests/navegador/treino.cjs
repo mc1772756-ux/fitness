@@ -63,6 +63,8 @@ rodar({
   await p.mouse.move(x.x+40,x.y+80);await p.mouse.down();await p.mouse.move(x.x+90,x.y+80,{steps:5});await p.mouse.up();
   A.equal(await giro(),(antes+60)%360,'arrasto não girou');
   await f.press('ArrowLeft');A.equal(await giro(),(antes+30)%360,'seta não girou');
+  const v=await giro();await f.press('Enter');A.notEqual(await giro(),v,'Enter não trocou a vista');
+  A.match(await f.getAttribute('aria-description'),/Vista em \d+ graus/);
   A.deepEqual(p.erros,[]);
 }),
 '07 figuras animadas: a figura do topo muda com o tempo': t({},async p=>{
