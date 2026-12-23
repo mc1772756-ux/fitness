@@ -147,7 +147,7 @@ rodar({
   await p.click('#scanSave');await p.waitForTimeout(100);
   A.equal(await p.evaluate(()=>window.__xss),undefined,'XSS executou ao salvar');
   A.equal(await p.locator('#meals img').count(),0,'img injetada na lista')}),
-'foto: sem IA disponivel desabilita a analise':()=>com({},async p=>{
+'foto: sem IA disponivel desabilita a analise':()=>com({http:false,},async p=>{
   await p.setInputFiles('#gal',__dirname+'/foto.png');await p.waitForSelector('#scan');
   await p.waitForTimeout(200);
   A.ok(await p.isDisabled('#scanGo'),'analisar habilitado sem IA');
