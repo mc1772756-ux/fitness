@@ -377,7 +377,7 @@ const T={
 
 'glicemia 95 (aviso) não registra a medição de novo no segundo toque':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
   await p.click('#go');await p.fill('#pcG','95');await p.click('#pc .btn');
-  A.match(await txt(p,'pcM'),/Glicemia entre 90 e 99/);
+  A.match(await txt(p,'pcM'),/Glicemia em 95 mg\/dL, perto do limite/);
   await p.click('#pc .btn');await p.waitForTimeout(150);
   A.equal(await libera(p),true);
   const meds=Object.keys((await p.dados()).docs).filter(k=>k.startsWith('med-'));
