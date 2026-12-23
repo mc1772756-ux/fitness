@@ -11,5 +11,5 @@ await p.addInitScript(x=>{if(localStorage.getItem('passo-prato-v1')===null&&!ses
 if(http)await c.route('http://localhost:8199/**',r=>r.request().url().split('#')[0].endsWith('/')?r.fulfill({path:__dirname+'/../../public/index.html',contentType:'text/html'}):r.fulfill({status:404,body:''}));
 await p.goto(http?'http://localhost:8199/#'+aba:require('url').pathToFileURL(__dirname+'/../../public/index.html')+'#'+aba);await p.waitForTimeout(250);p.dados=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('passo-prato-v1')));return p}
 // rodar({'nome do teste':async()=>{...assert...}})
-async function rodar(T){let ok=0,f=[];for(const[n,fn]of Object.entries(T)){try{await fn();ok++}catch(e){f.push(n+' => '+String(e.message).split('\n').slice(0,4).join(' | '))}}console.log(`${ok}/${ok+f.length} passaram`);f.forEach(x=>console.log('FALHOU',x));await b?.close()}
+async function rodar(T){let ok=0,f=[];for(const[n,fn]of Object.entries(T)){try{await fn();ok++}catch(e){f.push(n+' => '+String(e.message).split('\n').slice(0,4).join(' | '))}}console.log(`${ok}/${ok+f.length} passaram`);f.forEach(x=>console.log('FALHOU',x));if(f.length)process.exitCode=1;await b?.close()}
 module.exports={abrir,rodar,BASE};

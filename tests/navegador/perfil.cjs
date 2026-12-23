@@ -284,6 +284,10 @@ const T={
 'localStorage com docs inválido não quebra a aba Perfil':async()=>{const p=await abrir({prof:null,aba:'perfil'});try{
   await setLS(p,'{"prof":null,"docs":"xxx"}');
   A.equal(await existe(p,'#f'),true);await abrirTudo(p);await p.click('#mAdd');A.match(await txt(p,'mMsg'),/Use um valor/);sem(p)}finally{await p.context().close()}},
+'pressão alta e DM1: a caixa #careT mostra links para doi.org':async()=>{for(const doe of ['has','dm1']){const p=await abrir({prof:saude([doe])});try{
+  const links=await ev(p,()=>[...document.querySelectorAll('#careT a')].map(a=>a.href).filter(h=>h.startsWith('https://doi.org/')));
+  A.ok(links.length>0,doe+': nenhum link doi.org em #careT');sem(p)}finally{await p.context().close()}}},
+
 };
 
 rodar(T);
