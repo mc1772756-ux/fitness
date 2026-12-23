@@ -15,9 +15,13 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 - `evoluir()` lê os treinos registrados e a resposta de cada um (fácil, na medida, difícil, dor) e define repetições e séries.
 - `momento()` e `pintar()` escolhem a cor pela hora: vibrante perto do treino, fria perto do sono.
 
+## Bonecos 3D
+
+`draw()` monta cada boneco em SVG a partir das poses em `EX`, sem biblioteca. `ABRE` define quanto braços e pernas se afastam para o lado.
+
 ## Testes
 
-`npm test` confere a evolução, as cores e a análise de fotos, sem internet.
+`npm test` confere a evolução, as cores, os bonecos 3D e a análise de fotos, sem internet.
 
 Os testes de tela ficam em `tests/navegador/` e precisam do Playwright instalado (`npm install -g playwright`). Rode um por vez, por exemplo `NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs`.
 

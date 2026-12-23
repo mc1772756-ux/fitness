@@ -179,7 +179,7 @@ rodar({
     const c=await cores(p);mos.add(c.m);const k=ctr(c.f,c.fon);if(k<pior){pior=k;onde=hh+':'+mm+' '+c.f+' sobre '+c.fon}}
   A.ok(pior>=4.5,'menor contraste '+pior.toFixed(2)+' em '+onde);A.ok(mos.size>=5,'momentos vistos: '+[...mos]);
 }),
-'27 treino guiado é sempre vibrante, mesmo de noite com cor fria escolhida': ()=>com('2026-12-23T23:30',{aba:'exercicio'},async p=>{
+'27 treino guiado é sempre vibrante, mesmo de noite com cor fria escolhida': ()=>com('2026-12-23T23:30',{aba:'exercicio',http:true},async p=>{
   await p.evaluate(()=>localStorage.setItem('passo-prato-cor','fria'));await p.reload();
   A.equal((await cores(p)).m,'sono','antes de treinar deveria estar fria');
   await p.click('#go');A.equal(await p.isVisible('#dlg'),true);
