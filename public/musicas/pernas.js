@@ -41,7 +41,7 @@ Banda.cadastrar('goblet', {
   bateria: { a: { bu:[0,.5,2,2.5], cx:[1,3], chimbal:46 }, refrao: { bu:[0,.5,1.5,2,2.5], cx:[1,3], chimbal:51 } },
 });
 Banda.cadastrar('legpress', {
-  nome: 'Alicerce', frase: 'Empurre o chão para longe.', tom: 41,
+  nome: 'Pilar', frase: 'Empurre o chão para longe.', tom: 41,
   a: [ [[0,0,.2,1],[.5,0,.2,1],[1,0,.2,1],[1.5,0,.2,1],[2,3,.9],[3,0,.9]], [[0,0,.2,1],[.5,0,.2,1],[1,0,.2,1],[1.5,0,.2,1],[2,5,.9],[3,7,.9]] ],
   b: [ [[0,7,.45],[1,7,.45],[2,5,1.9]], [[0,3,.45],[1,3,.45],[2,0,1.9]] ],
   refrao: [0, 0, -4, -2],
@@ -84,7 +84,7 @@ Banda.cadastrar('ponte1', {
   bateria: { a: { bu:[0,2.5], cx:[2], chimbal:51 }, refrao: { bu:[0,.5,2,2.5], cx:[1,3], chimbal:51 } },
 });
 Banda.cadastrar('terra', {
-  nome: 'Contra a Corrente', frase: 'O que pesa também te fortalece.', tom: 38,
+  nome: 'Rio Acima', frase: 'O que pesa também te fortalece.', tom: 38,
   a: [ [[0,10,.45],[.5,7,.45],[1,5,.45],[1.5,3,.45],[2,0,.2,1],[2.5,0,.2,1],[3,0,.9]], [[0,0,.2,1],[.5,0,.2,1],[1,3,.45],[1.5,5,.45],[2,7,.45],[2.5,10,.45],[3,12,.9]] ],
   b: [ [[0,0,.4],[.5,0,.4],[1.5,6,.4],[2,5,.9],[3.5,3,.45]], [[0,0,.4],[.5,0,.4],[1.5,8,.4],[2,7,.9],[3.5,10,.45]] ],
   refrao: [0, -2, 3, 5],
