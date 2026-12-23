@@ -218,8 +218,8 @@ const tronco=seg([H,S],B,TW)+(hl.includes('p')?tr(.62,.9,TW/2-4,6):'')+(hl.inclu
 return fl+pr+cb+wt(a2[1])+seg([S,a2[0],a2[1]],G,7)+leg1(l2,p.fa2,G)+leg1(l1,p.fa,B)+(hl.includes('t')?ln([m2(H,l1[0],.2),m2(H,l1[0],.8)],V,5.500):'')+(hl.includes('k')?ln([m2(l1[0],l1[1],.15),m2(l1[0],l1[1],.55)],V,5):'')+seg([S,hd],B,6)+tronco+`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${ha.toFixed(1)})"><circle r="9.500" fill="${B}" stroke="${K}" stroke-width="2"/>${mas?`<path d="M8.500 -5A10 10 0 0 0 -9.900 1.500C-6 1 -5 -2 -3 -4.500Z" fill="${K}"/>`:`<path d="M8 -6A10.200 10.200 0 1 0 -7 7.500C-7 2 -3 -3 8 -6Z" fill="${K}"/><path d="M-8 -5C-15 -5 -17 2 -14.500 10C-12.500 5 -10 3 -8 3Z" fill="${K}"/>`}</g>`+seg([S,a1[0],a1[1]],B,7)+(hl.includes('s')?`<circle cx="${S[0].toFixed(1)}" cy="${S[1].toFixed(1)}" r="4.500" fill="${V}"/>`:'')+(hl.includes('b')?ln([m2(S,a1[0],.25),m2(S,a1[0],.85)],V,4.500):'')+wt(a1[1])}
 const mid=id=>id=='caminhada'||id=='marcha'?0:1500;
 const setFig=(el,id)=>{el.dataset.fig=id;el.setAttribute('viewBox',EX[id].prop=='mat'?'16 62 168 86':'20 -14 160 160');el.setAttribute('aria-label','Figura demonstrando: '+EX[id].n);el.innerHTML=draw(id,mid(id))};
-let figT0=0;
-function tick(t){if(!still.matches&&!document.hidden)for(const el of document.querySelectorAll('svg[data-live]'))if(el.dataset.fig&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=draw(el.dataset.fig,el.id=='pf'?Math.max(0,t-figT0):t)}requestAnimationFrame(tick)}
+let figT0=0,figPausa=null,retomar=null;
+function tick(t){if(!still.matches&&!document.hidden)for(const el of document.querySelectorAll('svg[data-live]'))if(el.dataset.fig&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=draw(el.dataset.fig,el.id=='pf'?figPausa??Math.max(0,t-figT0):t)}requestAnimationFrame(tick)}
 
 /* ---------- Sons, gerados no aparelho ---------- */
 let AC=null,somLig=true;try{somLig=localStorage.getItem('passo-prato-som')!='0'}catch{}
@@ -396,25 +396,25 @@ bumbo(t,.5);bumbo(t+2*b,.5);bumbo(t+2.5*b,.3);for(const i of[1,3]){ruido(t+i*b,.
 if(!n)ruido(t,1,.18,'highpass',4000);return b*4}
 let rockLig=true;try{rockLig=localStorage.getItem('passo-prato-rock')!='0'}catch{}
 let rk=null;
-function parar(){if(!rk)return;clearInterval(rk.iv);const{g}=rk,t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>g.disconnect(),150);rk=null}
+function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
-function tocar(id,calmo){parar();figT0=performance.now();if(!rockLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=.9;g.connect(cp).connect(AC.destination);
-let t=AC.currentTime+.05,n=0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+1.2)t+=compasso(AC,g,t,id,calmo,n++)};rk={g,iv:setInterval(enche,250),id,calmo};enche()}catch{}}
+function tocar(id,calmo){parar();figT0=performance.now();figPausa=null;if(!rockLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=.9;g.connect(cp).connect(AC.destination);
+let t=AC.currentTime+.05,n=0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+1.2)t+=compasso(AC,g,t,id,calmo,n++)};figT0+=50+(AC.outputLatency||0)*1000;rk={g,cp,iv:setInterval(enche,250),id,calmo};enche()}catch{}}
 
 /* ---------- Treino guiado ---------- */
 let iv;function play(ids,dt){treinando=true;pintar();const E=evo(),D=id=>doseDe(id,E),t0=Date.now(),steps=[{id:'marcha',warm:1,sec:180}];
 ids.forEach(id=>{const q=D(id);for(let s=1;s<=q.sets;s++){steps.push({id,s,sec:EX[id].time?q.sec:0});steps.push({rest:1,sec:q.rest})}});steps.pop();steps.push({id:'alongar',cool:1,sec:180});
 let i=0;const nx=()=>{i++;i<steps.length?show():(close(),finish(dt,'forca',Math.max(1,Math.round((Date.now()-t0)/60000)),ids))},close=()=>{clearInterval(iv);parar();$('dlg').close()};
-const musica=()=>{const s=steps[i];tocar((s.rest?steps[i+1]:s).id,!!(s.rest||s.cool))};
+const musica=()=>{const s=steps[i];tocar((s.rest?steps[i+1]:s).id,!!(s.rest||s.cool));if(s.rest)figPausa=0};/* no descanso a figura fica parada */
 function show(){clearInterval(iv);const s=steps[i],n=s.rest?steps[i+1]:s,e=EX[n.id],q=D(n.id);
 $('play').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${i/steps.length*100}%"></i></div><button class="link" id="quit">Sair</button></div><svg class="stage" data-live id="pf" role="img"></svg><div class="in"><h2>${s.rest?'Descanse':e.n}</h2><p>${s.rest?'A seguir: '+e.n+(n.s?`, série ${n.s} de ${q.sets}`:''):s.warm?'Aqueça por 3 minutos.':s.cool?'Feche com 3 minutos de alongamento.':`Série ${s.s} de ${q.sets}: ${s.sec?s.sec+' segundos':q.reps+' repetições'}${e.side?' de cada lado':''}`}</p>${s.sec?'<div class="clock" id="clk" role="timer"></div>':`<p class="small">${e.s[1]} ${e.s[2]}</p>`}<div class="row"><button class="btn" id="nx">${s.rest?'Pular descanso':s.warm?'Já aqueci':s.cool?'Concluir treino':'Concluí a série'}</button>${s.sec?'<button class="ghost" id="ps">Pausar</button>':''}${i?'<button class="link" id="bk">Voltar</button>':''}<button class="link" id="rk" aria-pressed="${rockLig}">${rockLig?'Desligar música':'Ligar música'}</button></div></div>`;
-let pausado=false;$('rk').onclick=()=>{rockLig=!rockLig;try{localStorage.setItem('passo-prato-rock',rockLig?'1':'0')}catch{}$('rk').textContent=rockLig?'Desligar música':'Ligar música';$('rk').setAttribute('aria-pressed',rockLig);if(!rockLig)parar();else if(!pausado)musica()};
+let pausado=false;retomar=()=>{if(!pausado)musica()};$('rk').onclick=()=>{rockLig=!rockLig;try{localStorage.setItem('passo-prato-rock',rockLig?'1':'0')}catch{}$('rk').textContent=rockLig?'Desligar música':'Ligar música';$('rk').setAttribute('aria-pressed',rockLig);if(!rockLig)parar();else if(!pausado)musica()};
 setFig($('pf'),n.id);$('quit').onclick=close;$('nx').onclick=nx;$('nx').focus();if($('bk'))$('bk').onclick=()=>{i--;show()};
 musica();
-if(s.sec){let left=s.sec*1000,end=Date.now()+left,run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.max(0,Math.ceil(left/1000));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;pausado=!run;if(run){end=Date.now()+left;musica()}else parar();$('ps').textContent=run?'Pausar':'Continuar'}}}
+if(s.sec){let left=s.sec*1000,end=Date.now()+left,run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.max(0,Math.ceil(left/1000));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;pausado=!run;if(run){end=Date.now()+left;musica()}else{parar();figPausa=Math.max(0,performance.now()-figT0)}$('ps').textContent=run?'Pausar':'Continuar'}}}
 $('dlg').showModal();show()}
 $('dlg').addEventListener('close',()=>{clearInterval(iv);parar()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)parar()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)parar();else if($('dlg').open&&$('pf'))retomar?.()});
 
 /* ---------- Dieta ---------- */
 function goals(){const p=pf(),w=+p.peso,h=+p.altura,a=+p.idade;if(!prof||!w||!h||!a)return{why:'Preencha seu perfil para ter metas.'};
