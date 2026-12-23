@@ -1,6 +1,7 @@
 import random, unittest
 from PIL import Image, ImageDraw
 import dados
+from treino_util import medir
 
 def item(c, n):
     r = random.Random(n)
@@ -27,6 +28,12 @@ class T(unittest.TestCase):
         m = Image.new('L', (50, 50)); ImageDraw.Draw(m).ellipse([5, 5, 40, 40], fill=255)
         self.assertTrue(dados.eh_mascara(m))
         self.assertFalse(dados.eh_mascara(Image.new('L', (10, 10), 128)))
+
+class Metricas(unittest.TestCase):
+    def test_medir(self):
+        r = medir([[.9, .1, 0, 0], [.6, .3, .1, 0]], [0, 1])
+        self.assertEqual((r['acerto'], r['entre_3']), (.5, 1.0))
+        self.assertEqual(r['f1_medio'], .333)
 
 if __name__ == '__main__':
     unittest.main()

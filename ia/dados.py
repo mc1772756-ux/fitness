@@ -1,5 +1,5 @@
 """Baixa as fotos, separa treino/validação/teste sem repetir fotos parecidas e cria fundos novos."""
-import io, json, random, urllib.request, concurrent.futures as cf
+import io, json, random, time, urllib.request, concurrent.futures as cf
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -16,9 +16,10 @@ def abrir(url, tentativas=4):
     for n in range(tentativas):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=AGENTE), timeout=90).read()
-        except Exception:
+        except Exception as e:
             if n == tentativas - 1: raise
-            import time; time.sleep(3 * (n + 1))
+            espera = getattr(e, 'headers', None) and e.headers.get('Retry-After')
+            time.sleep(min(int(espera), 60) if espera and espera.isdigit() else 5 * (n + 1))
 
 def baixar(destino=Path('/tmp/fotos')):
     pastas = {f['id']: f for f in json.loads(abrir(BASE + '/folders/2'))}

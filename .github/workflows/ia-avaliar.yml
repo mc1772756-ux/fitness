@@ -1,0 +1,21 @@
+name: ia-avaliar
+on:
+  push:
+    branches: [claude/project-thread-m6c6d3]
+    paths: ['ia/avaliar.py']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  avaliar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: modelo, path: /tmp, run-id: 51421324755, github-token: '${{ github.token }}'}
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow onnxruntime transformers
+      - run: python -u ia/avaliar.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A ia/resultados && git commit -m "ia: teste em fotos comuns" && git pull --rebase && git push

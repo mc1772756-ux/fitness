@@ -2,7 +2,7 @@ name: ia-comida
 on:
   push:
     branches: [claude/project-thread-m6c6d3]
-    paths: ['ia/*.py', '.github/workflows/ia.yml']
+    paths: ['ia/treinar.txt']
 permissions:
   contents: write
 jobs:
