@@ -17,21 +17,21 @@
   const obterDetector = () => (detector ??= (window.Treinador.carregar || carregar)().catch((e) => { detector = null; throw e; }));
 
   function dialogo() {
-    let d = document.getElementById('cam');
+    let d = document.getElementById('treino-camera');
     if (d) return d;
     const css = document.createElement('style');
-    css.textContent = '#cam{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;background:#111;color:#fff}'
-      + '#cam[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}#cam header,#cam footer{display:grid;gap:8px;padding:10px 16px}'
-      + '#cam header{grid-template-columns:1fr auto;align-items:center}#cam h2{margin:0;font-size:1.1rem}'
-      + '#cam .vista{position:relative;min-height:0}#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}'
-      + '#cam .espelho{transform:scaleX(-1)}#cam .num{font-size:4rem;font-weight:800;line-height:1;text-align:center}'
-      + '#cam .msg{min-height:2.6em;margin:0;text-align:center;font-size:1.25rem;font-weight:700;color:#ffd24a}'
-      + '#cam .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}'
-      + '#cam button{font:inherit;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff}'
-      + '#cam button.p{background:#fff;color:#111;font-weight:700}';
+    css.textContent = '#treino-camera{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;background:#111;color:#fff}'
+      + '#treino-camera[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}#treino-camera header,#treino-camera footer{display:grid;gap:8px;padding:10px 16px}'
+      + '#treino-camera header{grid-template-columns:1fr auto;align-items:center}#treino-camera h2{margin:0;font-size:1.1rem}'
+      + '#treino-camera .vista{position:relative;min-height:0}#treino-camera video,#treino-camera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}'
+      + '#treino-camera .espelho{transform:scaleX(-1)}#treino-camera .num{font-size:4rem;font-weight:800;line-height:1;text-align:center}'
+      + '#treino-camera .msg{min-height:2.6em;margin:0;text-align:center;font-size:1.25rem;font-weight:700;color:#ffd24a}'
+      + '#treino-camera .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}'
+      + '#treino-camera button{font:inherit;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff}'
+      + '#treino-camera button.p{background:#fff;color:#111;font-weight:700}';
     document.head.append(css);
     d = document.createElement('dialog');
-    d.id = 'cam';
+    d.id = 'treino-camera';
     d.setAttribute('aria-label', 'Treinador pela câmera');
     d.innerHTML = '<header><h2></h2><button type="button" data-a="sair">Sair</button></header>'
       + '<div class="vista"><video playsinline muted></video><canvas></canvas></div>'
@@ -160,7 +160,7 @@
     s.stream?.getTracks().forEach((t) => t.stop());
     s.trava?.release().catch(() => {});
     window.speechSynthesis?.cancel();
-    const d = document.getElementById('cam');
+    const d = document.getElementById('treino-camera');
     d.querySelector('video').srcObject = null;
     if (d.open) d.close();
   }
