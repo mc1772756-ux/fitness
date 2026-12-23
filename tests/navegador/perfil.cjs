@@ -290,6 +290,14 @@ const T={
   const links=await ev(p,()=>[...document.querySelectorAll('#careT a')].map(a=>a.href).filter(h=>h.startsWith('https://doi.org/')));
   A.ok(links.length>0,doe+': nenhum link doi.org em #careT');sem(p)}finally{await p.context().close()}}},
 
+'glicemia 95 (aviso) não registra a medição de novo no segundo toque':async()=>{const p=await abrir({prof:saude(['dm1'],{lib:'sim'})});try{
+  await p.click('#go');await p.fill('#pcG','95');await p.click('#pc .btn');
+  A.match(await txt(p,'pcM'),/Glicemia entre 90 e 99/);
+  await p.click('#pc .btn');await p.waitForTimeout(150);
+  A.equal(await libera(p),true);
+  const meds=Object.keys((await p.dados()).docs).filter(k=>k.startsWith('med-'));
+  A.equal(meds.length,1,'medição registrada '+meds.length+' vezes');sem(p)}finally{await p.context().close()}},
+
 };
 
 rodar(T);
