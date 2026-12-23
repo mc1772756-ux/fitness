@@ -8,7 +8,11 @@ const c=await b.newContext({viewport:{width:largura,height:844},timezoneId:'Amer
 await p.clock.install({time:new Date(agora+':00-03:00')});
 await p.addInitScript(x=>{if(localStorage.getItem('passo-prato-v1')===null&&!sessionStorage.i){sessionStorage.i=1;localStorage.setItem('passo-prato-v1',JSON.stringify(x))}},{prof:prof&&{...BASE,...prof},docs});if(claude)await p.addInitScript(claude);
 // file:// perde o localStorage ao recarregar em alguns casos; http:true serve o app como um site
-if(http)await c.route('http://localhost:8199/**',r=>{const u=r.request().url().split('#')[0];if(u.endsWith('/banda.mp3'))return r.fulfill({path:__dirname+'/../../public/banda.mp3',contentType:'audio/mpeg'});return /\/(voz|jogo|banda|musica-extra|musicas\/pernas|musicas\/bracos|musicas\/core|camera\/contagem|camera\/treinador)\.js$/.test(u)?r.fulfill({path:__dirname+'/../../public/'+u.replace('http://localhost:8199/',''),contentType:'text/javascript'}):u.endsWith('/')?r.fulfill({path:__dirname+'/../../public/index.html',contentType:'text/html'}):r.fulfill({status:404,body:''})});
+if(http)await c.route('http://localhost:8199/**',r=>{const u=r.request().url().split('#')[0];if(u.endsWith('/avisos.mp3'))return r.fulfill({
+path:__dirname+'/../../public/avisos.mp3',
+contentType:'audio/mpeg'
+});
+if(u.endsWith('/banda.mp3'))return r.fulfill({path:__dirname+'/../../public/banda.mp3',contentType:'audio/mpeg'});return /\/(voz|aviso|jogo|banda|musica-extra|musicas\/pernas|musicas\/bracos|musicas\/core|camera\/contagem|camera\/treinador)\.js$/.test(u)?r.fulfill({path:__dirname+'/../../public/'+u.replace('http://localhost:8199/',''),contentType:'text/javascript'}):u.endsWith('/')?r.fulfill({path:__dirname+'/../../public/index.html',contentType:'text/html'}):r.fulfill({status:404,body:''})});
 await p.goto(http?'http://localhost:8199/#'+aba:require('url').pathToFileURL(__dirname+'/../../public/index.html')+'#'+aba);await p.waitForTimeout(250);p.ir=async a=>{await p.click(`nav a[href="#${a}"]`);await p.waitForFunction(x=>!document.getElementById(x).hidden,a)};p.dados=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('passo-prato-v1')));return p}
 // rodar({'nome do teste':async()=>{...assert...}})
 async function rodar(T){let ok=0,f=[];for(const[n,fn]of Object.entries(T)){try{await fn();ok++;process.env.VER&&console.log("ok",n)}catch(e){f.push(n+' => '+String(e.message).split('\n').slice(0,4).join(' | '))}}console.log(`${ok}/${ok+f.length} passaram`);f.forEach(x=>console.log('FALHOU',x));if(f.length)process.exitCode=1;await b?.close()}

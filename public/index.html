@@ -180,6 +180,7 @@ nav a{flex:none;padding-inline:24px}
 <div id="toast" role="status" hidden></div>
 
 <script src="voz.js"></script>
+<script src="aviso.js"></script>
 <script src="jogo.js"></script>
 <script src="banda.js"></script><script src="musica-extra.js"></script><script src="musicas/pernas.js"></script><script src="musicas/bracos.js"></script><script src="musicas/core.js"></script><script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
 <script>{
@@ -548,7 +549,9 @@ let rk=null,voz=false;
 /* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
 const volRock=()=>(voz?.18:.62)*(window.Extra?.vol('musica')??1);
 addEventListener('passo:voz',e=>{voz=!!e.detail;if(rk)rk.g.gain.setTargetAtTime(volRock(),AC.currentTime,.08)});
-function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
+function parar(){
+window.Aviso?.calar();
+if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
 /* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
 function tocar(id,o){const{calmo,ordem=0,dia=today(),resta=0,voltas={}}=o;parar();figT0=performance.now();figPausa=null;if(!rockLig)return;
@@ -589,6 +592,13 @@ setFig($('pf'),n.id);$('quit').onclick=close;$('nx').onclick=nx;$('nx').focus();
 window.Voz?.passo($('play'),{tipo:s.rest?'descanso':s.warm?'aquecer':s.cool?'alongar':'serie',nome:e.n,serie:s.rest?n.s:s.s,series:q.sets,reps:q.reps,sec:s.falta||s.sec||0,lado:!!e.side});
 if(cam)$('cm').onclick=()=>{window.Voz?.pausarContagem();const pausei=s.sec&&$('ps').textContent=='Pausar';if(pausei)$('ps').click();treinar(s.id,s.falta||s.sec||q.reps,()=>{if(steps[i]===s)nx()},()=>{if(pausei&&steps[i]===s&&$('ps')?.textContent=='Continuar')$('ps').click()})};
 musica();
+if(somLig)AC??=new(window.AudioContext||webkitAudioContext);
+window.Aviso?.passo({
+linha:$('nx').parentNode,
+ctx:somLig?AC:null,
+id:s.rest?n.id:null,
+pausado:()=>pausado
+});
 if(s.sec){let left=(s.falta||s.sec)*1000,end=Date.now()+left+(s.s&&rockLig&&window.Extra?1800:0),run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.min(s.falta||s.sec,Math.max(0,Math.ceil(left/1000)));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;pausado=!run;if(run){end=Date.now()+left;musica()}else{parar();figPausa=Math.max(0,performance.now()-figT0)}$('ps').textContent=run?'Pausar':'Continuar'}}}
 /* Aparelho ocupado ou dor: troca só neste treino */
 function escolher(){clearInterval(iv);parar();window.Voz?.parar();retomar=null;if($('clk')){const[m,q]=$('clk').textContent.split(':');steps[i]={...steps[i],falta:+m*60+ +q}}const de=steps[i].id,usados=steps.map(t=>t.id),op=[[-1,'Mais fácil'],...(lento(pf())?[]:[[1,'Mais difícil']])].map(([k,t])=>[viz(de,k,usados),t]).filter(([x])=>x);
