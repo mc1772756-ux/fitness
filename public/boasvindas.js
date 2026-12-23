@@ -33,12 +33,11 @@
     f.onsubmit = (e) => { e.preventDefault(); avancar(); };
     q('#bvVolta').onclick = () => ir(passo - 1);
     q('#bvDepois').onclick = () => dlg.close();
-    // Fechar sem concluir (botão ou Esc) guarda o que já foi digitado, ainda como pendente.
+    // Fechar sem concluir (botão ou Esc) guarda o que já foi digitado e válido, ainda como pendente.
     dlg.addEventListener('close', () => {
       if (visto) return;
       marcar();
-      const d = dados();
-      if (!erroBasico(d)) ctx.salvar({ ...d, pendente: '1' });
+      ctx.salvar({ ...parcial(), pendente: '1' });
     });
     // "Nada disso" e as outras opções se excluem.
     f.addEventListener('change', (e) => {
@@ -56,11 +55,20 @@
     return o;
   }
 
+  const LIMITES = [['idade', 12, 110, 'sua idade'], ['peso', 25, 350, 'seu peso em quilos'], ['altura', 100, 230, 'sua altura em centímetros']];
+  const fora = (k, v) => { const [, a, b] = LIMITES.find((x) => x[0] === k); return !(+v >= a && +v <= b); };
   function erroBasico(o) {
-    for (const [k, a, b, n] of [['idade', 12, 110, 'sua idade'], ['peso', 25, 350, 'seu peso em quilos'], ['altura', 100, 230, 'sua altura em centímetros']]) {
-      if (!(+o[k] >= a && +o[k] <= b)) return `Confira ${n}: use um valor entre ${a} e ${b}.`;
-    }
+    for (const [k, a, b, n] of LIMITES) if (fora(k, o[k])) return `Confira ${n}: use um valor entre ${a} e ${b}.`;
     return '';
+  }
+
+  // O que vale guardar ao sair sem concluir: campos válidos. Saúde só com a autorização marcada.
+  function parcial() {
+    const o = dados(), d = new FormData(q('form')), out = {};
+    for (const n of ['obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
+    for (const [k] of LIMITES) if (!fora(k, o[k])) out[k] = o[k];
+    if (d.get('ok')) Object.assign(out, { doe: d.getAll('doe'), rem: d.getAll('rem'), lim: d.getAll('lim'), ok: ['1'] });
+    return out;
   }
 
   function erro(texto) { q('#bvErro').textContent = texto; q('#bvErro').hidden = !texto; }
