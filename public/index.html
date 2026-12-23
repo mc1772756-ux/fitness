@@ -38,7 +38,7 @@ nav a[aria-current]{background:var(--field);color:var(--fon)}
 .field{padding-block:22px 58px;clip-path:polygon(0 0,100% 0,100% calc(100% - 34px),0 100%)}
 .hero{display:grid;gap:18px;align-items:center}
 .hero .txt{display:grid;gap:14px;justify-items:start}.hero .txt p{font-size:17px}
-.stage{--k:var(--fon);--pele:var(--corpo,#fff);--longe:color-mix(in srgb,var(--pele),var(--k) 26%)}.stage,.fig,.mini{background:#fff;border-radius:6px;display:block}
+.stage{--k:var(--fon);--pele:var(--corpo,#fff);--longe:color-mix(in srgb,var(--pele),var(--k) 26%)}.stage,.fig,.mini{background:#fff;border-radius:6px;display:block}svg[data-live]{touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
 .stage{width:100%;height:min(38vh,320px);background:none}
 #plate,#heroFig[viewBox^="16"]{height:auto}
 section.b{padding-block:30px}
@@ -198,25 +198,95 @@ const NV={cadeira:1,parede:1,ponte:1,panturrilha:1,pranchaj:1,marcha:1,caminhada
 /* músculos em destaque: t coxa, g glúteo, k panturrilha, p peito, c costas, a abdômen, s ombro, b braço */
 const HL={agachamento:'tg',cadeira:'tg',goblet:'tga',afundo:'tg',legpress:'tg',parede:'pb',joelhos:'pb',flexao:'pb',supino:'pb',remada:'cb',remadabaixa:'cb',puxada:'cb',ponte:'g',ponte1:'g',terra:'gc',desenvolvimento:'sb',prancha:'a',pranchaj:'a',inseto:'a',panturrilha:'k',perdigueiro:'cg',marcha:'t',caminhada:'tk'};
 let corpo='f';
-function draw(id,time){const mas=corpo=='m',K='var(--k)',G='var(--longe)',V='var(--musc)',B='var(--pele)',hl=HL[id]||'';const e=EX[id],n=e.k.length,x=(time/(id=='caminhada'?380:id=='marcha'?480:1500))%n,i=Math.floor(x);let t=x-i;t=id=='caminhada'?t:clamp((t-.12)/.76,0,1);t=t*t*(3-2*t);
+/* ---------- Boneco 3D: as poses dão x e y; a largura do corpo dá z (z>0 é o lado de perto). Gira em torno do eixo vertical ---------- */
+/* vistas do toque; deitado não se vê bem de frente */
+const GIRO=30,VISTAS=[90,180,270],DEITADO=[60,120,180];
+/* quanto cotovelo, mão, joelho e pé se afastam para o lado, em cada pose */
+const ABRE={desenvolvimento:[[16,15],[9,3]],puxada:[[6,13],[18,12]],supino:[[9,7],[20,12]],flexao:[[5,4],[14,4]],joelhos:[[5,4],[14,4]],parede:[[5,4],[13,4]],agachamento:[[2,2,1,1],[4,3,6,3]],goblet:[[9,-5,1,1],[10,-5,7,3]],remada:[[3,2],[9,3]],remadabaixa:[[3,0],[6,0]],alongar:[[3,3],[7,2]],cadeira:[[2,2],[2,2]]};
+const casco=p=>{p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const v=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),meio=l=>{const h=[];for(const q of l){while(h.length>1&&v(h[h.length-2],h[h.length-1],q)<=0)h.pop();h.push(q)}h.pop();return h};return meio(p).concat(meio(p.slice().reverse()))};
+const RODA=Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7),Math.sin(i*Math.PI/7)]);
+function draw(id,time,giro=GIRO){const mas=corpo=='m',K='var(--k)',G='var(--longe)',V='var(--musc)',B='var(--pele)',hl=HL[id]||'';const e=EX[id],n=e.k.length,x=(time/(id=='caminhada'?380:id=='marcha'?480:1500))%n,i=Math.floor(x);let t=x-i;t=id=='caminhada'?t:clamp((t-.12)/.76,0,1);t=t*t*(3-2*t);
 const p=mix(e.k[i],e.k[(i+1)%n],t),pin=p.pin||e.pin,L=28,T=40;let H=[0,0];
 const ft=p.foot||e.foot,off={h:[0,0],k:P(H,p.h||0,L),f:P(P(H,p.h||0,L),p.s||0,L),sh:P(H,p.t,T)}[pin[0]];
 H=[pin[1]-off[0],pin[2]-off[1]];const S=P(H,p.t,T),hd=P(S,p.hd??p.t,17);
 const leg=(h,s,f)=>f?ik(H,f,L,1):[P(H,h,L),P(P(H,h,L),s,L)],arm=(a,b,h)=>h?ik(S,h,20,-1):[P(S,a,20),P(P(S,a,20),b,20)];
 const l1=leg(p.h,p.s,ft),l2=leg(p.h2,p.s2,p.foot2||e.foot2),a1=arm(p.a,p.b,e.hand),a2=arm(p.a2,p.b2,e.hand2);
-const ln=(pts,c,w)=>`<polyline points="${pts.map(q=>q[0].toFixed(1)+','+q[1].toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
-const seg=(pts,c,w)=>ln(pts,K,w+3)+ln(pts,c,w),TW=mas?19:16.5,m2=(a,b,t)=>[lerp(a[0],b[0],t),lerp(a[1],b[1],t)];
-const ux=(S[0]-H[0])/T,uy=(S[1]-H[1])/T,sd=(q,o)=>[q[0]-uy*o,q[1]+ux*o],tr=(a,b,o,w)=>ln([sd(m2(H,S,a),o),sd(m2(H,S,b),o)],V,w); /* faixa de músculo no tronco; o>0 é a frente */
-const leg1=(l,f,c)=>seg([l[1],P(l[1],f,9)],K,5)+seg([l[0],l[1]],c,7.500)+seg([H,l[0]],c,mas?12:11.500);
-const PR='#8791a0',wt=q=>e.w?`<rect x="${(q[0]-9).toFixed(1)}" y="${(q[1]-5).toFixed(1)}" width="18" height="10" rx="2" fill="${K}"/><path d="M${(q[0]-4).toFixed(1)} ${q[1].toFixed(1)}h8" stroke="${B}" stroke-width="2"/>`:'',st=(d,w=6)=>`<path d="${d}" stroke="${PR}" stroke-width="${w}" fill="none"/>`;
-const pr={chair:st('M50 60V140M47 112H85M82 112V140'),wall:`<path d="M152 -14H200V141H152Z" fill="${G}"/><path d="M152 -14V141" stroke="${K}" stroke-width="2.500"/>`,bench:st('M54 114H128M66 114V140M116 114V140'),stool:st('M76 114H108M92 114V140'),low:st('M54 122H104M64 122V140M96 122V140M128 96V140'),press:st('M82 127H62L36 76M66 127V140'),mat:st('M18 141H182',5)}[e.prop]||'';
-const fl=`<path d="M8 ${e.prop=='mat'?145:141.500}H192" stroke="${K}" stroke-width="2"/>`,hx=hd[0],hy=hd[1],ha=(p.hd??p.t)+90;
-const cb=e.cable?`<path d="M${a1[1].map(v=>v.toFixed(1)).join(' ')}L${e.cable.join(' ')}" stroke="${K}" stroke-width="1.800"/><circle cx="${a1[1][0].toFixed(1)}" cy="${a1[1][1].toFixed(1)}" r="6" fill="${K}"/>`:e.prop=='press'?st(`M${(l1[1][0]-3).toFixed(1)} ${(l1[1][1]-24).toFixed(1)}l16 38`,7):'';
-const tronco=seg([H,S],B,TW)+(hl.includes('p')?tr(.62,.9,TW/2-4,6):'')+(hl.includes('c')?tr(.4,.92,-(TW/2-3.500),6):'')+(hl.includes('a')?tr(.2,.55,TW/2-4,6):'')+(hl.includes('g')?`<circle cx="${sd(H,-4)[0].toFixed(1)}" cy="${sd(H,-4)[1].toFixed(1)}" r="5.500" fill="${V}"/>`:'');
-return fl+pr+cb+wt(a2[1])+seg([S,a2[0],a2[1]],G,7)+leg1(l2,p.fa2,G)+leg1(l1,p.fa,B)+(hl.includes('t')?ln([m2(H,l1[0],.2),m2(H,l1[0],.8)],V,5.500):'')+(hl.includes('k')?ln([m2(l1[0],l1[1],.15),m2(l1[0],l1[1],.55)],V,5):'')+seg([S,hd],B,6)+tronco+`<g transform="translate(${hx.toFixed(1)} ${hy.toFixed(1)}) rotate(${ha.toFixed(1)})"><circle r="9.500" fill="${B}" stroke="${K}" stroke-width="2"/>${mas?`<path d="M8.500 -5A10 10 0 0 0 -9.900 1.500C-6 1 -5 -2 -3 -4.500Z" fill="${K}"/>`:`<path d="M8 -6A10.200 10.200 0 1 0 -7 7.500C-7 2 -3 -3 8 -6Z" fill="${K}"/><path d="M-8 -5C-15 -5 -17 2 -14.500 10C-12.500 5 -10 3 -8 3Z" fill="${K}"/>`}</g>`+seg([S,a1[0],a1[1]],B,7)+(hl.includes('s')?`<circle cx="${S[0].toFixed(1)}" cy="${S[1].toFixed(1)}" r="4.500" fill="${V}"/>`:'')+(hl.includes('b')?ln([m2(S,a1[0],.25),m2(S,a1[0],.85)],V,4.500):'')+wt(a1[1])}
+const ab=ABRE[id],A=[0,1,2,3].map(j=>ab?lerp(ab[i%ab.length][j]||0,ab[(i+1)%n%ab.length][j]||0,t):0);
+const OM=mas?12.5:10,QU=mas?6.5:8.5;
+/* câmera: levemente de cima, para o chão ter profundidade */
+const g=giro*Math.PI/180,co=Math.cos(g),se=Math.sin(g),CX=100,CHAO=141.5,
+tela=q=>{const x=q[0]-CX,z=q[2]||0,d=x*se+z*co;return[CX+x*co-z*se,q[1]+d*.16*(q[3]??1),d]};
+const pecas=[],f1=v=>v.toFixed(1),caminho=pts=>'M'+pts.map(q=>f1(q[0])+' '+f1(q[1])).join('L')+'Z';
+const contorno=(bolas,enc=1,dx=0,dy=0)=>{const pts=[];for(const[c,r]of bolas){const q=tela(c);for(const[a,b]of RODA)pts.push([q[0]+a*r*enc+dx,q[1]+b*r*enc+dy])}return caminho(casco(pts))};
+const prof=bolas=>bolas.reduce((s,[c])=>s+tela(c)[2],0)/bolas.length;
+const por=(d,svg)=>pecas.push([d,svg]);
+/* volume: sombra na borda de baixo e luz deslocada para cima */
+const volume=(bolas,d=prof(bolas),extra='')=>{const longe=bolas.reduce((s,[c])=>s+(c[2]||0),0)/bolas.length*co<-3.5,cor=longe?G:B;por(d,`<path d="${contorno(bolas)}" fill="${G}" stroke="${K}" stroke-width="2.2" stroke-linejoin="round"/>`+`<path d="${contorno(bolas,longe?.9:.76,-1,-1.2)}" fill="${cor}"/>`+extra)};
+const musc=(bolas,d,enc=1)=>por(d,`<path d="${contorno(bolas,enc)}" fill="${V}"/>`);
+const v3=(q,z)=>[q[0],q[1],z],m3=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2]||0,b[2]||0,u)];
+/* pernas */
+for(const[l,z,pe]of[[l1,QU,p.fa],[l2,-QU,p.fa2]]){const q=v3(H,z),j=v3(l[0],z+Math.sign(z)*A[2]),c=v3(l[1],z+Math.sign(z)*A[3]),bico=P(l[1],pe,8),tor=m3(j,c,.35);
+const coxa=[[q,mas?6.6:6.8],[m3(q,j,.3),mas?6.4:6.3],[j,3.9]],dc=prof(coxa);volume(coxa,dc);if(hl.includes('t'))musc([[m3(q,j,.2),4.2],[m3(q,j,.5),4.3],[m3(q,j,.85),2.4]],dc+.1);
+const canela=[[j,3.9],[tor,mas?4.6:4.2],[c,2.6]],dn=prof(canela);volume(canela,dn);if(hl.includes('k'))musc([[m3(j,c,.15),2.6],[tor,3.3],[m3(j,c,.62),1.6]],dn+.1);
+const pz=[[c,3.2],[v3(bico,c[2]),2.4]];por(prof(pz)+.2,`<path d="${contorno(pz)}" fill="${K}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`)}
+/* tronco: frente = para onde a pessoa olha, no plano do movimento */
+const ux=(S[0]-H[0])/T,uy=(S[1]-H[1])/T,fx=-uy,fy=ux,
+em=(u,f,z=0)=>[lerp(H[0],S[0],u)+fx*f,lerp(H[1],S[1],u)+fy*f,z];
+const quadril=[[em(0,0,QU),6.4],[em(0,0,-QU),6.4],[em(.28,0,mas?3.6:2.6),mas?5.6:5]],peito=[[em(.28,0,mas?3.6:2.6),mas?5.6:5],[em(.28,0,mas?-3.6:-2.6),mas?5.6:5],[em(.74,.6,OM-4),mas?7.4:6.4],[em(.74,.6,4-OM),mas?7.4:6.4],[em(.94,0,OM-1),mas?4.8:4],[em(.94,0,1-OM),mas?4.8:4]];
+const dq=prof(quadril),dp=prof(peito);
+/* remendo de músculo: só aparece na frente (lado=1) ou nas costas (-1) se esse lado está à vista */
+const ver=lado=>lado*fx*se,remendo=(bolas,lado,d)=>{const v=ver(lado);musc(bolas,v>-.35?d+.3+Math.max(0,v):d-.3)};
+volume([[em(0,0),6],[em(.45,0),mas?5.6:4.6]],(dq+dp)/2-.2);volume(quadril,dq);volume(peito,dp);
+for(const z of[1,-1]){if(hl.includes('p'))remendo([[em(.66,6.4,z*2.5),2.6],[em(.82,6,z*(OM-4)),3.4],[em(.68,5.6,z*(OM-4)),2.4]],1,dp);
+if(hl.includes('c'))remendo([[em(.82,-6,z*3),3],[em(.72,-6,z*(OM-3)),3.6],[em(.4,-4.5,z*2.5),2]],-1,dp);
+if(hl.includes('a'))for(const u of[.22,.37,.52])remendo([[em(u,u<.3?5.4:5,z*2.2),1.9]],1,(dq+dp)/2);
+if(hl.includes('g')){remendo([[em(.04,-5,z*QU*.8),4.6],[em(-.06,-3.5,z*QU),3.2]],-1,dq);if(z*co>.2)musc([[em(.08,-2.5,z*(QU+4.5)),4.2],[em(-.04,-1.5,z*(QU+4)),3.2]],dq+8)}}
+/* pescoço e cabeça */
+volume([[v3(S,0),mas?4.4:3.6],[v3(m3(S,hd,.65),0),mas?3.8:3.1]],dp+.1);
+const ang=(p.hd??p.t)*Math.PI/180,cu=Math.cos(ang),su=Math.sin(ang),cab=(sobe,frente,z=0)=>[hd[0]+cu*sobe-su*frente,hd[1]+su*sobe+cu*frente,z],dh=Math.max(tela(v3(hd,0))[2],dp)+.6;
+volume([[cab(1,0),8.6],[cab(-3,2),6.4]],dh);
+const cabelo=(bolas,d)=>por(d,`<path d="${contorno(bolas)}" fill="${K}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`);
+/* z do rosto: >0 quando a pessoa olha para a câmera */
+const olha=-su*se;
+cabelo([[cab(2,-4.5),mas?5.6:7.4],[cab(mas?0:-3,-4.5),mas?4.8:6.4]],dh+(olha<-.25?.7:-.1));
+cabelo([[cab(7.4,-3.5,3),3],[cab(7.4,-3.5,-3),3],[cab(8,2.5),mas?2.6:2]],dh+.2);
+if(!mas){const c=cab(1,-12);cabelo([[cab(5,-9),3.6],[c,3.4],[cab(-9,-13),1.6]],olha<-.25?dh+1:dh-.2)}
+for(const z of[3.2,-3.2]){const o=cab(.6,8,z);if(olha>-.25&&olha+z/9*co>.05){const q=tela(o);por(dh+.3,`<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="1.2" fill="${K}"/>`)}}
+/* braços e pesos */
+const peso=(q,z)=>{const a=[q[0],q[1],z-5.5],b=[q[0],q[1],z+5.5],r=prof([[a],[b]]),u=tela(a),w=tela(b);por(r+2,`<path d="M${f1(u[0])} ${f1(u[1])}L${f1(w[0])} ${f1(w[1])}" stroke="${K}" stroke-width="2.6"/>`);for(const c of[a,b])por(tela(c)[2]+2.1,`<path d="${contorno([[c,4.6]])}" fill="${K}" stroke="${B}" stroke-width=".8"/>`)};
+const maos=[];
+for(const[a,s]of[[a1,1],[a2,-1]]){const o=[S[0],S[1],s*(OM+1.5)],c=[a[0][0],a[0][1],s*(OM+2+A[0])],m=[a[1][0],a[1][1],s*(OM+2+A[1])];maos.push(m);
+const cima=[[o,mas?5.2:4.2],[m3(o,c,.45),mas?4.5:3.6],[c,2.9]],dc=prof(cima);volume(cima,dc);
+if(hl.includes('s'))musc([[o,mas?4.6:3.8],[m3(o,c,.25),3]],dc+.1);if(hl.includes('b'))musc([[m3(o,c,.35),mas?3.2:2.6],[m3(o,c,.65),2.6],[m3(o,c,.85),1.6]],dc+.15);
+const ante=[[c,2.9],[m3(c,m,.3),mas?3.4:2.9],[m,2]];volume(ante);volume([[m,mas?3:2.6]],tela(m)[2]+1.9);if(e.w)peso(m,m[2])}
+/* aparelhos */
+const PR='#8791a0',barra=(a,b,w=5,cor=PR)=>{const u=tela(a),v=tela(b);por((u[2]+v[2])/2,`<path d="M${f1(u[0])} ${f1(u[1])}L${f1(v[0])} ${f1(v[1])}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`)},
+par=(x1,y1,x2,y2,w,z=13)=>{for(const s of[z,-z])barra([x1,y1,s],[x2,y2,s],w)},
+placa=(pts,cor,d,op=1)=>por(d??pts.reduce((s,q)=>s+tela(q)[2],0)/pts.length,`<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`),
+banco=(x1,x2,y,z=12)=>placa([[x1,y,z],[x2,y,z],[x2,y,-z],[x1,y,-z]],PR,tela([(x1+x2)/2,y,0])[2]-12);
+const pr=e.prop;
+if(pr=='chair'){par(50,60,50,140,5);par(82,112,85,140,5);barra([50,62,13],[50,62,-13],7);barra([50,80,13],[50,80,-13],4);banco(47,85,112,13)}
+if(pr=='wall')placa([[153,-14,30],[153,141,30],[153,141,-30],[153,-14,-30]],G,se>.15?90:-90,se>.15?.22:1);
+if(pr=='bench'){banco(54,128,114,11);par(66,114,66,140,5,9);par(116,114,116,140,5,9)}
+if(pr=='stool'){banco(76,108,114);par(92,114,92,140,5,9)}
+if(pr=='low'){banco(54,104,122);par(64,122,64,140,5,9);par(96,122,96,140,5,9);par(128,96,128,140,6,11)}
+if(pr=='press'){banco(62,92,127);par(36,76,62,127,7,9);par(66,127,66,140,5,9);const a=[l1[1][0]-3,l1[1][1]-24],b=[a[0]+16,a[1]+38];placa([[...a,15],[...b,15],[...b,-15],[...a,-15]],PR)}
+if(e.cable){const c=[...e.cable,0],m=m3(maos[0],maos[1],.5);barra(maos[0],maos[1],3,K);barra(m,c,1.6,K);por(tela(c)[2],`<circle cx="${f1(tela(c)[0])}" cy="${f1(tela(c)[1])}" r="4" fill="${K}"/>`)}
+/* chão: sempre por baixo de tudo */
+const y=pr=='mat'?143:CHAO,chao=[[8,y,30,.9],[192,y,30,.9],[192,y,-30,.9],[8,y,-30,.9]];
+placa(chao,G,-1e3,pr=='mat'?.85:.35);
+return pecas.sort((a,b)=>a[0]-b[0]).map(q=>q[1]).join('')}
 const mid=id=>id=='caminhada'||id=='marcha'?0:1500;
-const setFig=(el,id)=>{el.dataset.fig=id;el.setAttribute('viewBox',EX[id].prop=='mat'?'16 62 168 86':'20 -14 160 160');el.setAttribute('aria-label','Figura demonstrando: '+EX[id].n);el.innerHTML=draw(id,mid(id))};
-function tick(t){if(!still.matches&&!document.hidden)for(const el of document.querySelectorAll('svg[data-live]'))if(el.dataset.fig&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight)el.innerHTML=draw(el.dataset.fig,t)}requestAnimationFrame(tick)}
+const setFig=(el,id)=>{el.dataset.fig=id;el.setAttribute('viewBox',EX[id].prop=='mat'?'16 60 168 92':'20 -14 160 166');el.setAttribute('aria-label','Figura demonstrando: '+EX[id].n);delete el.dataset.giro;el.dataset.t=mid(id);el.innerHTML=draw(id,mid(id));if(el.hasAttribute('data-live')){el.setAttribute('tabindex','0');el.setAttribute('aria-description','Arraste, toque ou use as setas para girar.')}};
+function tick(t){if(!still.matches&&!document.hidden)for(const el of document.querySelectorAll('svg[data-live]'))if(el.dataset.fig&&el.getClientRects().length){const r=el.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){el.dataset.t=t;pintaFig(el)}}requestAnimationFrame(tick)}
+const giroDe=el=>+(el.dataset.giro??GIRO),pintaFig=el=>el.innerHTML=draw(el.dataset.fig,+el.dataset.t||0,giroDe(el)),girar=(el,g)=>{el.dataset.giro=((g%360)+360)%360;pintaFig(el)};
+/* girar: arrastar de lado, tocar (próxima vista) ou setas. As miniaturas da lista não giram */
+let pega=null;const figDe=e=>e.target.closest?.('svg[data-live][data-fig]');
+addEventListener('pointerdown',e=>{const el=figDe(e);if(el)pega={el,x:e.clientX,y:e.clientY,g:giroDe(el),mexeu:false}});
+addEventListener('pointermove',e=>{if(!pega)return;const d=e.clientX-pega.x;if(Math.abs(d)>6){pega.mexeu=true;girar(pega.el,pega.g+d*1.2)}});
+addEventListener('pointerup',e=>{if(pega&&!pega.mexeu&&Math.hypot(e.clientX-pega.x,e.clientY-pega.y)<8)girar(pega.el,(EX[pega.el.dataset.fig].prop=='mat'?DEITADO:VISTAS).find(v=>v>pega.g)??(pega.g==0?GIRO:0));pega=null});
+addEventListener('pointercancel',()=>pega=null);
+addEventListener('keydown',e=>{const el=figDe(e);if(el&&(e.key=='ArrowLeft'||e.key=='ArrowRight')){e.preventDefault();girar(el,giroDe(el)+(e.key=='ArrowLeft'?-30:30))}});
 
 /* ---------- Sons, gerados no aparelho ---------- */
 let AC=null,somLig=true;try{somLig=localStorage.getItem('passo-prato-som')!='0'}catch{}
@@ -326,7 +396,7 @@ $('weekSum').textContent=`${[0,1,2,3,4,5,6].filter(w=>docs['treino-'+dateOf(w)])
 $('listTitle').textContent=d.k=='forca'?'Exercícios do treino '+d.v:d.k=='caminhada'?'Como caminhar':'Para relaxar';
 $('listSub').textContent=d.k=='forca'?'Toque em um exercício para ver como fazer ou trocar a dificuldade.':'';
 const sig=ids.join()+JSON.stringify(p.lim)+!!p.care.d.gest+JSON.stringify(D)+JSON.stringify(E)+M+p.nivel+p.sexo;if($('exList').dataset.sig!=sig){$('exList').dataset.sig=sig;
-$('exList').innerHTML=ids.map((id,i)=>{const e=EX[id];return`<details class="ex" data-ex="${id}" ${ids.length==1?'open':''}><summary><svg class="mini" data-id="${id}"></svg><span><h3>${e.n}</h3>${d.k=='forca'?`<span class="nv" data-n="${NV[id]}">${NN[NV[id]]}</span>${E[id]?.st?' <span class="small">Evoluiu</span>':''}`:''}</span><span class="dose">${d.k=='forca'?dtx(id,doseDe(id,E))+`<small>${e.side?'cada lado':e.time?'segundos':'repetições'}</small>`:M+'<small>minutos</small>'}</span></summary><div class="how"><svg class="fig" data-live data-id="${id}" role="img"></svg><div style="display:grid;gap:12px;align-content:start">${aviso(id,E,ids)}<p class="dim">${e.m}. A cor na figura mostra onde trabalha.</p><ol>${e.s.map(s=>`<li>${s}</li>`).join('')}</ol><p><b class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ${e.l}</p>${d.k=='forca'?`<div class="row">${[[-1,'Trocar por mais fácil'],[1,'Trocar por mais difícil']].map(([k,t])=>{const x=viz(id,k,ids);return x?`<button class="ghost" data-de="${id}" data-para="${x}">${t}</button>`:''}).join('')}</div>`:''}</div></div></details>`}).join('');
+$('exList').innerHTML=ids.map((id,i)=>{const e=EX[id];return`<details class="ex" data-ex="${id}" ${ids.length==1?'open':''}><summary><svg class="mini" data-id="${id}"></svg><span><h3>${e.n}</h3>${d.k=='forca'?`<span class="nv" data-n="${NV[id]}">${NN[NV[id]]}</span>${E[id]?.st?' <span class="small">Evoluiu</span>':''}`:''}</span><span class="dose">${d.k=='forca'?dtx(id,doseDe(id,E))+`<small>${e.side?'cada lado':e.time?'segundos':'repetições'}</small>`:M+'<small>minutos</small>'}</span></summary><div class="how"><svg class="fig" data-live data-id="${id}" role="img"></svg><div style="display:grid;gap:12px;align-content:start">${aviso(id,E,ids)}<p class="dim">${e.m}. A cor na figura mostra onde trabalha. Arraste ou toque na figura para girar.</p><ol>${e.s.map(s=>`<li>${s}</li>`).join('')}</ol><p><b class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ${e.l}</p>${d.k=='forca'?`<div class="row">${[[-1,'Trocar por mais fácil'],[1,'Trocar por mais difícil']].map(([k,t])=>{const x=viz(id,k,ids);return x?`<button class="ghost" data-de="${id}" data-para="${x}">${t}</button>`:''}).join('')}</div>`:''}</div></div></details>`}).join('');
 $('exList').querySelectorAll('svg[data-id]').forEach(s=>{setFig(s,s.dataset.id);if(!s.dataset.live&&!s.hasAttribute('data-live'))s.setAttribute('aria-hidden','true')})}
 const days=[...p.dias].map(Number).sort((a,b)=>(a||7)-(b||7)).map(x=>DN[x]);
 $('facts').innerHTML=[['Força',`${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],['Seu objetivo',`${ON[p.obj][0].toUpperCase()+ON[p.obj].slice(1)}${p.sug?prof?.idade?', sugerido pelas suas respostas.':'. Responda ao perfil para receber uma sugestão.':'.'}`],['Caminhada',W.walk?`${W.walk} minutos por semana, em blocos de ${W.min}, na rua ou na esteira. ${p.nivel=='ini'?'É um começo: suba aos poucos até 150.':'A meta da OMS é de 150 a 300.'}`:'Encaixe caminhadas curtas ao longo do dia.'],['Séries',`Começam em ${D.sets} por exercício, com ${D.rest} segundos de descanso.`],['Carga certa','As duas últimas repetições devem ser difíceis, mas com boa técnica.'],['Evolução',`Depois de cada treino, diga como foi. Com ${lento(p)?4:2} treinos fáceis seguidos, o app aumenta as repetições, depois as séries. Se ficar difícil, doer ou você parar por 10 dias, ele diminui.`]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}

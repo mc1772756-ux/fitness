@@ -55,6 +55,16 @@ rodar({
   A.match(await q(p,'details[data-ex="agachamento"] .how'),/Joelhos caindo para dentro/);
   A.equal(await p.getAttribute('details[data-ex="agachamento"] svg.fig','aria-label'),'Figura demonstrando: Agachamento');
 }),
+'07b boneco gira por toque, arrasto e setas': t({},async p=>{
+  await p.locator('#exList summary').first().click();
+  const f=p.locator('#exList details[open] svg.fig'),giro=async()=>+(await f.getAttribute('data-giro')??30);
+  await f.click();A.ok(await giro()>30,'toque não girou');
+  const antes=await giro(),x=await f.boundingBox();
+  await p.mouse.move(x.x+40,x.y+80);await p.mouse.down();await p.mouse.move(x.x+90,x.y+80,{steps:5});await p.mouse.up();
+  A.equal(await giro(),(antes+60)%360,'arrasto não girou');
+  await f.press('ArrowLeft');A.equal(await giro(),(antes+30)%360,'seta não girou');
+  A.deepEqual(p.erros,[]);
+}),
 '07 figuras animadas: a figura do topo muda com o tempo': t({},async p=>{
   const a=await p.evaluate(()=>document.getElementById('heroFig').innerHTML);
   await p.clock.fastForward(900);await p.waitForTimeout(50);
