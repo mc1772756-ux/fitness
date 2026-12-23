@@ -1,0 +1,264 @@
+/* Treinador por voz: fala o exercício, conta o ritmo e aceita comandos.
+   Usa só o que o navegador já tem (sem custo). Começa desligado.
+   Para outras partes do app:
+   - evento window 'passo:voz' (detail true/false) enquanto a voz fala, para a música baixar o volume;
+   - Voz.contar(n) fala a repetição contada por outro meio (câmera) e desliga a contagem por ritmo. */
+(() => {
+  const synth = window.speechSynthesis;
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ler = (k) => { try { return localStorage.getItem('passo-prato-voz' + k); } catch { return null; } };
+  const gravar = (k, v) => { try { localStorage.setItem('passo-prato-voz' + k, v); } catch {} };
+
+  let ligada = ler('') === '1', ouvir = ler('-mic') === '1', ritmo = +ler('-ritmo') || 3;
+  if (![2, 3, 4, 5].includes(ritmo)) ritmo = 3;
+
+  let passo = null, raiz = null, obs = null, trava = null;
+  let falas = 0, fimFala = 0, vigia = 0;
+  let timer = 0, rep = 0, lado = 1, contando = false;
+  let rec = null, ultimoCmd = 0, ultimoSeg = null;
+
+  /* ---------- Fala ---------- */
+  const avisar = (on) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
+  const acabou = () => { falas = 0; clearTimeout(vigia); fimFala = Date.now(); avisar(false); };
+  const calar = () => { if (!synth) return; synth.cancel(); if (falas) acabou(); };
+  function falar(texto, { corta = true } = {}) {
+    if (!ligada || !synth) return;
+    if (corta) calar();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR';
+    u.rate = 1.05;
+    const v = synth.getVoices().find((x) => /pt[-_]BR/i.test(x.lang));
+    if (v) u.voice = v;
+    let feito = false;
+    const fim = () => { if (feito) return; feito = true; if (falas && --falas === 0) acabou(); };
+    u.onend = u.onerror = fim;
+    if (!falas++) avisar(true);
+    // Alguns navegadores não avisam o fim da fala.
+    clearTimeout(vigia);
+    vigia = setTimeout(acabou, 2500 + texto.length * 90);
+    synth.speak(u);
+  }
+
+  /* ---------- Contagem de ritmo ---------- */
+  const pararContagem = () => { clearInterval(timer); contando = false; };
+  function contarRitmo(doInicio) {
+    if (!passo || passo.tipo !== 'serie' || passo.sec) return;
+    pararContagem();
+    if (doInicio || (rep >= passo.reps && lado === (passo.lado ? 2 : 1))) { rep = 0; lado = 1; }
+    contando = true;
+    falar(rep ? 'Continuando.' : 'Prepare.');
+    timer = setInterval(() => {
+      if (rep < passo.reps) { falar(String(++rep)); }
+      else if (passo.lado && lado === 1) { lado = 2; rep = 0; falar('Agora o outro lado.'); }
+      else { pararContagem(); falar('Série concluída. Diga próximo ou toque no botão.'); }
+      pintar();
+    }, ritmo * 1000);
+    pintar();
+  }
+  function contar(n) {
+    pararContagem();
+    rep = n;
+    falar(String(n));
+    pintar();
+  }
+
+  /* ---------- O que dizer em cada passo ---------- */
+  function frase(p) {
+    if (p.tipo === 'descanso') return `Descanse ${p.sec} segundos. A seguir: ${p.nome}${p.serie ? `, série ${p.serie} de ${p.series}` : ''}.`;
+    if (p.tipo === 'aquecer') return `Aqueça por 3 minutos. ${p.nome}.`;
+    if (p.tipo === 'alongar') return `Último passo: ${p.nome}, por 3 minutos.`;
+    const alvo = p.sec ? `${p.sec} segundos` : `${p.reps} repetições`;
+    return `${p.nome}. Série ${p.serie} de ${p.series}: ${alvo}${p.lado ? ' de cada lado' : ''}.`;
+  }
+
+  /* Acompanha o relógio da tela, assim pausa e voltar já valem para a voz. */
+  function relogio() {
+    const c = raiz?.querySelector('#clk');
+    if (!c || !passo) return;
+    const [m, s] = c.textContent.split(':').map(Number), seg = m * 60 + s;
+    if (!Number.isFinite(seg) || seg === ultimoSeg) return;
+    ultimoSeg = seg;
+    if (seg === passo.sec) return;
+    if (seg >= 1 && seg <= 3) falar(String(seg));
+    else if (seg === 10 && passo.sec >= 20) falar('Faltam 10 segundos.', { corta: false });
+    else if (seg * 2 === passo.sec && passo.sec >= 40) falar('Metade do tempo.', { corta: false });
+  }
+
+  /* ---------- Comandos ---------- */
+  const botao = (id) => raiz?.querySelector('#' + id);
+  const pausado = () => botao('ps')?.textContent === 'Continuar';
+  function pausar() {
+    if (botao('ps') && !pausado()) botao('ps').click();
+    pararContagem();
+    pintar();
+  }
+  const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  function comando(texto) {
+    const t = ' ' + norm(texto) + ' ';
+    const tem = (...p) => p.some((x) => t.includes(' ' + x + ' '));
+    // Sinal de alerta vale sempre, mesmo em frase longa.
+    if (tem('dor', 'doendo', 'tontura', 'tonto', 'tonta', 'passando mal', 'falta de ar')) {
+      pausar();
+      falar('Parei. Sente e descanse. Com dor no peito, falta de ar ou tontura que não passa, ligue 192.');
+      return 'alerta';
+    }
+    // Frases longas costumam ser conversa ou letra de música.
+    if (t.trim().split(' ').length > 4 || Date.now() - ultimoCmd < 1200) return null;
+    let c = null;
+    if (tem('pausar', 'pausa', 'pause', 'parar', 'para', 'espera')) c = 'pausar';
+    else if (tem('continuar', 'continua', 'retomar', 'volta a contar')) c = 'continuar';
+    else if (tem('proximo', 'proxima', 'pronto', 'feito', 'pular', 'concluir', 'conclui')) c = 'proximo';
+    else if (tem('voltar', 'anterior')) c = 'voltar';
+    else if (tem('repetir', 'repete', 'de novo')) c = 'repetir';
+    else if (tem('contar', 'conta', 'comecar', 'comeca')) c = 'contar';
+    if (!c || !passo) return null;
+    ultimoCmd = Date.now();
+    if (c === 'pausar') { pausar(); falar('Pausado.'); }
+    else if (c === 'continuar') {
+      if (pausado()) botao('ps').click();
+      if (rep && !passo.sec && passo.tipo === 'serie') contarRitmo(); else falar('Continuando.');
+    }
+    else if (c === 'proximo') botao('nx')?.click();
+    else if (c === 'voltar') botao('bk')?.click();
+    else if (c === 'repetir') falar(frase(passo));
+    else if (c === 'contar') contarRitmo(true);
+    return c;
+  }
+
+  /* ---------- Microfone ---------- */
+  function desligarMic() {
+    const r = rec;
+    rec = null;
+    try { r?.abort(); } catch {}
+  }
+  function ligarMic() {
+    if (!Rec || !ouvir || !passo || rec) return;
+    const r = new Rec();
+    r.lang = 'pt-BR';
+    r.continuous = true;
+    r.interimResults = false;
+    let inicio = Date.now();
+    r.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (!e.results[i].isFinal) continue;
+        const texto = e.results[i][0].transcript;
+        // Ignora o que o microfone ouviu da própria voz do app (alerta nunca é dito por uma pessoa nesse instante).
+        if (falas || Date.now() - fimFala < 400) continue;
+        comando(texto);
+      }
+    };
+    r.onerror = (e) => {
+      if (!['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) return;
+      ouvir = false;
+      gravar('-mic', '0');
+      desligarMic();
+      pintar('Não consegui usar o microfone. Os botões continuam funcionando.');
+    };
+    r.onend = () => {
+      if (rec !== r) return;
+      rec = null;
+      // O navegador encerra a escuta de tempos em tempos; espera um pouco se caiu logo.
+      setTimeout(ligarMic, Date.now() - inicio < 1000 ? 2000 : 250);
+    };
+    rec = r;
+    try { r.start(); } catch { rec = null; }
+  }
+
+  /* ---------- Controles na tela do treino ---------- */
+  function pintar(aviso) {
+    const b = raiz?.querySelector('#vozBox');
+    if (!b) return;
+    const q = (id) => b.querySelector('#' + id);
+    q('vozOn').textContent = ligada ? 'Desligar voz' : 'Ligar voz';
+    q('vozOn').setAttribute('aria-pressed', ligada);
+    q('vozMic').hidden = !ligada || !Rec;
+    q('vozMic').textContent = ouvir ? 'Desligar comandos' : 'Comandos de voz';
+    q('vozMic').setAttribute('aria-pressed', ouvir);
+    const serie = ligada && passo?.tipo === 'serie' && !passo.sec;
+    q('vozConta').hidden = q('vozRitmo').hidden = !serie;
+    q('vozConta').textContent = contando ? 'Parar contagem' : 'Contar ritmo';
+    q('vozRitmo').textContent = `Ritmo: ${ritmo} s`;
+    q('vozNum').hidden = !serie || (!rep && lado === 1);
+    q('vozNum').textContent = `${rep} de ${passo?.reps}${passo?.lado ? `, lado ${lado}` : ''}`;
+    q('vozDica').hidden = !(ligada && ouvir && Rec) && !aviso;
+    q('vozDica').textContent = aviso || 'Diga: pausar, continuar, próximo, voltar, repetir ou contar. O navegador pode enviar o áudio ao Google ou à Apple.';
+  }
+
+  async function acordada() {
+    if (trava || !ligada || !passo || !navigator.wakeLock) return;
+    try {
+      trava = await navigator.wakeLock.request('screen');
+      trava.addEventListener('release', () => { trava = null; });
+      if (!passo) soltar();
+    } catch {}
+  }
+  const soltar = () => { trava?.release().catch(() => {}); trava = null; };
+
+  function montar() {
+    const caixa = raiz.querySelector('.in');
+    if (!caixa || !synth) return;
+    const b = document.createElement('div');
+    b.id = 'vozBox';
+    b.innerHTML = '<div class="row"><button type="button" class="link" id="vozOn"></button><button type="button" class="link" id="vozMic"></button><button type="button" class="link" id="vozConta"></button><button type="button" class="link" id="vozRitmo"></button></div><p id="vozNum" role="status" style="font-weight:700;font-size:28px"></p><p class="small dim" id="vozDica"></p>';
+    caixa.append(b);
+    b.querySelector('#vozOn').onclick = () => {
+      ligada = !ligada;
+      gravar('', ligada ? '1' : '0');
+      if (ligada) { falar(frase(passo)); ligarMic(); acordada(); }
+      else { pararContagem(); calar(); desligarMic(); soltar(); }
+      pintar();
+    };
+    b.querySelector('#vozMic').onclick = () => {
+      ouvir = !ouvir;
+      gravar('-mic', ouvir ? '1' : '0');
+      if (ouvir) ligarMic(); else desligarMic();
+      pintar();
+    };
+    b.querySelector('#vozConta').onclick = () => {
+      if (contando) { pararContagem(); calar(); pintar(); } else contarRitmo();
+    };
+    b.querySelector('#vozRitmo').onclick = () => {
+      ritmo = ritmo === 5 ? 2 : ritmo + 1;
+      gravar('-ritmo', ritmo);
+      if (contando) contarRitmo(); else pintar();
+    };
+    // O botão Pausar da tela também pausa a contagem.
+    raiz.querySelector('#ps')?.addEventListener('click', () => { if (pausado()) calar(); });
+    pintar();
+  }
+
+  /* Chamado pelo treino guiado a cada passo, depois de desenhar a tela. */
+  function novoPasso(el, p) {
+    pararContagem();
+    obs?.disconnect();
+    raiz = el;
+    passo = p;
+    rep = 0;
+    lado = 1;
+    ultimoSeg = null;
+    montar();
+    const c = el.querySelector('#clk');
+    if (c) {
+      obs = new MutationObserver(relogio);
+      obs.observe(c, { childList: true, characterData: true, subtree: true });
+    }
+    falar(frase(p));
+    if (ligada) { ligarMic(); acordada(); }
+  }
+  function parar() {
+    pararContagem();
+    obs?.disconnect();
+    passo = null;
+    desligarMic();
+    soltar();
+    calar();
+  }
+  const fim = () => { parar(); falar('Treino concluído. Bom trabalho!'); };
+
+  addEventListener('visibilitychange', () => {
+    if (document.hidden) { pararContagem(); desligarMic(); calar(); pintar(); }
+    else if (passo && ligada) { ligarMic(); acordada(); }
+  });
+
+  window.Voz = { passo: novoPasso, parar, fim, contar, comando, get falando() { return falas > 0; }, get ligada() { return ligada; } };
+})();

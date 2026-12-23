@@ -15,6 +15,10 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 - `evoluir()` lê os treinos registrados e a resposta de cada um (fácil, na medida, difícil, dor) e define repetições e séries.
 - `momento()` e `pintar()` escolhem a cor pela hora: vibrante perto do treino, fria perto do sono.
 
+## Treinador por voz
+
+`public/voz.js` fala o exercício, conta o ritmo e aceita comandos no treino guiado. Começa desligado. Os comandos usam o reconhecimento de fala do navegador, que pode enviar o áudio ao Google ou à Apple.
+
 ## Testes
 
 `npm test` confere a evolução, as cores e a análise de fotos, sem internet.
