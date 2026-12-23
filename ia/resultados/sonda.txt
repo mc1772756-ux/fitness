@@ -1,3 +1,25 @@
-https://data.mendeley.com/public-api/datasets/7n36jtcpv3/files?folder_id=root&version=2 b'[]'
-https://data.mendeley.com/public-api/datasets/7n36jtcpv3/folders/2 b'[{"id":"9a243d5d-46d8-4d61-855a-4dc836a37999","name":"origin","parent_id":"24d8ebc3-f48c-4a06-a8eb-919bdc61d557","created_date":"2023-04-08T21:17:12.566"},{"id":"8dc0ec39-5915-4a35-8322-0d839f252fc3","name":"refs","parent_id":"317eab06-8527-4f37-a53c-f6b3e3aa570f","created_date":"2023-04-08T21:17:11.489"},{"id":"f9bcb34b-c9a0-4b82-b5d9-588e3766b0ba","name":"heads","parent_id":"61cbbac1-8a61-4201-805e-31b891945ca5","created_date":"2023-04-08T21:17:12.449"},{"id":"9fe25431-c844-49ee-8342-08bd62b3b573","name":"remotes","parent_id":"61cbbac1-8a61-4201-805e-31b891945ca5","created_date":"2023-04-08T21:17:12.452"},{"id":"adc1267a-7752-4671-a35e-7c65ee0cb305","name":"heads","parent_id":"6f2849d3-f9fd-4147-b8d4-0ddf575c59e6","created_date":"2023-04-08T21:17:12.559"},{"id":"24d8ebc3-f48c-4a06-a8eb-919bdc61d557","name":"remotes","parent_id":"6f2849d3-f9fd-4147-b8d4-0ddf575c59e6","created_date":"2023-04-08T21:17:12.563"},{"id":"20c2e704-1e64-4ffe-9680-c69abc1b8f38","name":"heads","parent_id":"8dc0ec39-5915-4a35-8322-0d839f252fc3","created_date":"2023-04-08T21:17:11.493"},{"id":"a69d11cf-a448-4139-8736-09cabcf0a496","name":"remotes","parent_id":"8dc0ec39-5915-4a35-8322-0d839f252fc3","created_date":"2023-04-08T21:17:11.497"},{"id":"9c30aa51-8fbb-4565-a1a7-e123e95558d8","name":"refs","parent_id":"930bfdf4-d23b-4a24-8bbb-bddfac642703","created_date":"2023-04-08T21:17:12.533"},{"id":"1a11bc30-7e1e-4bd2-8554-2e503857e9cc","name":"origin","parent_id":"9a92db39-c77b-4420-a3d8-8be2426a2ed0","created_date":"2023-04-08T21:17:12.544"},{"id":"cee62edc-1896-4335-b717-44e700b53a50","name":"heads","parent_id":"9c30aa51-8fbb-4565-a1a7-e123e95558d8","created_date":"2023-04-08T21:17:12.537"},{"id":"9a92db39-c77b-4420-a3d8-8be2426a2ed0","name":"remotes","parent_id":"9c30aa51-8fbb-4565-a1a7-e123e95558d8","created_date":"2023-04-08T21:17:12.541"},{"id":"e4c254c2-6a8a-4db8-9459-117385a3ceac","name":"hooks","parent_id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","created_date":"2023-04-08T21:17:12.512"},{"id":"e27d70e9-a7a4-4eca-b06e-975caf7c95e3","name":"info","parent_id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","created_date":"2023-04-08T21:17:12.519"},{"id":"930bfdf4-d23b-4a24-8bbb-bddfac642703","name":"logs","parent_id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","created_date":"2023-04-08T21:17:12.523"},{"id":"ce8e3220-26e3-4108-bcc9-b7cd00ae66c3","name":"objects","parent_id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","created_date":"2023-04-08T21:17:12.548"},{"id":"6f2849d3-f9fd-4147-b8d4-0ddf575c59e6","name":"refs","parent_id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","created_date":"2023-04-08T21:17:12.555"},{"id":"9c613ea6-a444-4e3c-a062-f6f5cd336db7","name":".git","parent_id":"9d632fcb-72c6-4322-ae2f-9c10b5b7b18e","created_date":"2023-04-08T21:17:12.493"},{"id":"f265a307-756e-4c9b-b81d-405d960f08b5","name":"origin","parent_id":"9fe25431-c844-49ee-8342-08bd62b3b573","created_date":"2023-04-08T21:17:12.456"},{"id":"cf45e8a8-91ea-4300-af2a-dd501d05faf1","name":"origin","parent_id":"a69d11cf-a4'
-zip HTTP Error 403: Forbidden
+23
+test_set 160 ['meal0000.jpg', 'meal0001.jpg', 'meal0002.jpg']
+training_set 0 []
+training_set/beans 158 ['beans0000_.jpg', 'beans0000.jpg', 'beans0001_.jpg']
+training_set/beef 170 ['beef0000_.jpg', 'beef0000.jpg', 'beef0001_.jpg']
+training_set/beet 66 ['beet0000_.jpg', 'beet0000.jpg', 'beet0001_.jpg']
+training_set/cabbage 36 ['cabbage0000_.jpg', 'cabbage0000.jpg', 'cabbage0001_.jpg']
+training_set/carrot 140 ['carrot0000_.jpg', 'carrot0000.jpg', 'carrot0001_.jpg']
+training_set/cassava 32 ['cassava0000_.jpg', 'cassava0000.jpg', 'cassava0001_.jpg']
+training_set/chicken 116 ['chicken0000_.jpg', 'chicken0000.jpg', 'chicken0001_.jpg']
+training_set/corn 36 ['corn0000_.jpg', 'corn0000.jpg', 'corn0001_.jpg']
+training_set/dataset 1 ['README.md']
+training_set/egg 54 ['egg0000_.jpg', 'egg0000.jpg', 'egg0001_.jpg']
+training_set/farofa 68 ['farofa0000_.jpg', 'farofa0000.jpg', 'farofa0001_.jpg']
+training_set/fries 106 ['fries0000_.jpg', 'fries0000.jpg', 'fries0001_.jpg']
+training_set/mashed 62 ['ex03_.jpg', 'ex03.jpg', 'ex04_.jpg']
+training_set/mayo(potato salad) 34 ['mayo0000_.jpg', 'mayo0000.jpg', 'mayo0001_.jpg']
+training_set/milanesesteak 70 ['milanesesteak0000_.jpg', 'milanesesteak0000.jpg', 'milanesesteak0001_.jpg']
+training_set/noodles 50 ['noodles0000_.jpg', 'noodles0000.jpg', 'noodles0001_.jpg']
+training_set/pastaredsauce 60 ['pastaredsauce0000_.jpg', 'pastaredsauce0000.jpg', 'pastaredsauce0001_.jpg']
+training_set/pumpkin 72 ['pumpkin0000_.jpg', 'pumpkin0000.jpg', 'pumpkin0001_.jpg']
+training_set/rice 160 ['rice0000_.jpg', 'rice0000.jpg', 'rice0001_.jpg']
+training_set/salad 194 ['salad0000_.jpg', 'salad0000.jpg', 'salad0001_.jpg']
+training_set/tomato 146 ['tomato0000_.jpg', 'tomato0000.jpg', 'tomato0001_.jpg']
+{"filename": "tomato0000_.jpg", "id": "3ed2e6ad-9699-4339-aec8-dd10b5c7c9e6", "folder_id": "66e9c6cf-564d-4000-a22b-6db18bee0841", "content_details": {"id": "fc913e4f-919e-4b71-9478-dbc6656c5451", "sha256_hash": "7275f4b42212d8f26d2c0f2a4ecfab4a1f4aea9f1b82104b060bf76afdb2a6af", "content_type": "image/jpeg", "size": 6611, "created_date": "2023-04-08T21:20:44.944Z", "download_url": "https://data.mendeley.com/public-files/datasets/7n36jtcpv3/files/3ed2e6ad-9699-4339-aec8-dd10b5c7c9e6/file_downloaded", "view_url": "https://data.mendeley.com/public-files/datasets/7n36jtcpv3/files/3ed2e6ad-9699-4339-aec8-dd10b5c7c9e6/file_viewed", "download_expiry_time": "2126-12-23T19:38:02.195620039Z"}, "size": 6611, "last_modified_date": "2023-04-08T21:20:44.944Z", "status": "COMPLETED"}
