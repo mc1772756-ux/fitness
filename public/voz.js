@@ -13,14 +13,15 @@
   if (![2, 3, 4, 5].includes(ritmo)) ritmo = 3;
 
   let passo = null, raiz = null, obs = null, trava = null;
-  let falas = 0, fimFala = 0, vigia = 0;
+  let falas = 0, fimFala = 0, vigia = 0, geracao = 0, ultimaFrase = '', jaOuviu = false;
   let timer = 0, rep = 0, lado = 1, contando = false;
   let rec = null, ultimoCmd = 0, ultimoSeg = null;
 
   /* ---------- Fala ---------- */
   const avisar = (on) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
   const acabou = () => { falas = 0; clearTimeout(vigia); fimFala = Date.now(); avisar(false); };
-  const calar = () => { if (!synth) return; synth.cancel(); if (falas) acabou(); };
+  // A geração nova faz os avisos de fim das falas canceladas serem ignorados.
+  const calar = () => { if (!synth) return; geracao++; synth.cancel(); if (falas) acabou(); };
   function falar(texto, { corta = true } = {}) {
     if (!ligada || !synth) return;
     if (corta) calar();
@@ -30,12 +31,14 @@
     const v = synth.getVoices().find((x) => /pt[-_]BR/i.test(x.lang));
     if (v) u.voice = v;
     let feito = false;
-    const fim = () => { if (feito) return; feito = true; if (falas && --falas === 0) acabou(); };
+    const g = geracao;
+    ultimaFrase = texto;
+    const fim = () => { if (feito || g !== geracao) return; feito = true; if (falas && --falas === 0) acabou(); };
     u.onend = u.onerror = fim;
     if (!falas++) avisar(true);
     // Alguns navegadores não avisam o fim da fala.
     clearTimeout(vigia);
-    vigia = setTimeout(acabou, 2500 + texto.length * 90);
+    vigia = setTimeout(acabou, 3000 + texto.length * 150);
     synth.speak(u);
   }
 
@@ -93,24 +96,37 @@
     pintar();
   }
   const norm = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
+  const ALERTA = / (dor|doendo|tontura|tonto|tonta|passando mal|falta de ar) /;
+  const temAlerta = (t) => ALERTA.test((' ' + norm(t) + ' ').replace(/ (sem|nenhuma|nao (tenho|sinto|estou com|to com)) (dor|tontura|falta de ar)(?= )/g, ''));
+  /* O microfone também ouve o próprio app. */
+  function eco(texto) {
+    const passou = Date.now() - fimFala;
+    if ((falas || passou < 2000) && temAlerta(ultimaFrase)) return true;
+    if (temAlerta(texto)) return false;
+    if (falas || passou < 400) return true;
+    return passou < 1200 && (' ' + norm(ultimaFrase) + ' ').includes(' ' + norm(texto) + ' ');
+  }
   function comando(texto) {
     const t = ' ' + norm(texto) + ' ';
     const tem = (...p) => p.some((x) => t.includes(' ' + x + ' '));
     // Sinal de alerta vale sempre, mesmo em frase longa.
-    if (tem('dor', 'doendo', 'tontura', 'tonto', 'tonta', 'passando mal', 'falta de ar')) {
+    if (temAlerta(texto)) {
       pausar();
       falar('Parei. Sente e descanse. Com dor no peito, falta de ar ou tontura que não passa, ligue 192.');
       return 'alerta';
     }
     // Frases longas costumam ser conversa ou letra de música.
-    if (t.trim().split(' ').length > 4 || Date.now() - ultimoCmd < 1200) return null;
+    const palavras = t.trim().split(' ').length;
+    if (palavras > 4 || Date.now() - ultimoCmd < 1200) return null;
+    // "para", "pronto", "feito" e "conta" são comuns em conversa: só valem em frase curta.
+    const curto = (...p) => palavras <= 2 && tem(...p);
     let c = null;
-    if (tem('pausar', 'pausa', 'pause', 'parar', 'para', 'espera')) c = 'pausar';
+    if (tem('pausar', 'pausa', 'pause', 'parar', 'espera') || t === ' para ') c = 'pausar';
     else if (tem('continuar', 'continua', 'retomar', 'volta a contar')) c = 'continuar';
-    else if (tem('proximo', 'proxima', 'pronto', 'feito', 'pular', 'concluir', 'conclui')) c = 'proximo';
+    else if (tem('proximo', 'proxima', 'pular', 'concluir', 'conclui') || curto('pronto', 'feito')) c = 'proximo';
     else if (tem('voltar', 'anterior')) c = 'voltar';
     else if (tem('repetir', 'repete', 'de novo')) c = 'repetir';
-    else if (tem('contar', 'conta', 'comecar', 'comeca')) c = 'contar';
+    else if (tem('contar', 'comecar', 'comeca') || curto('conta')) c = 'contar';
     if (!c || !passo) return null;
     ultimoCmd = Date.now();
     if (c === 'pausar') { pausar(); falar('Pausado.'); }
@@ -132,7 +148,7 @@
     try { r?.abort(); } catch {}
   }
   function ligarMic() {
-    if (!Rec || !ouvir || !passo || rec) return;
+    if (!Rec || !ouvir || !passo || rec || document.hidden) return;
     const r = new Rec();
     r.lang = 'pt-BR';
     r.continuous = true;
@@ -142,17 +158,17 @@
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (!e.results[i].isFinal) continue;
         const texto = e.results[i][0].transcript;
-        // Ignora o que o microfone ouviu da própria voz do app (alerta nunca é dito por uma pessoa nesse instante).
-        if (falas || Date.now() - fimFala < 400) continue;
-        comando(texto);
+        jaOuviu = true;
+        if (!eco(texto)) comando(texto);
       }
     };
     r.onerror = (e) => {
       if (!['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(e.error)) return;
       ouvir = false;
-      gravar('-mic', '0');
+      // Se já funcionou, a falha foi ao religar sozinho: mantém a escolha da pessoa.
+      if (!jaOuviu) gravar('-mic', '0');
       desligarMic();
-      pintar('Não consegui usar o microfone. Os botões continuam funcionando.');
+      pintar(jaOuviu ? 'Os comandos pararam. Toque em Comandos de voz para voltar.' : 'Não consegui usar o microfone. Os botões continuam funcionando.');
     };
     r.onend = () => {
       if (rec !== r) return;
@@ -187,9 +203,10 @@
   async function acordada() {
     if (trava || !ligada || !passo || !navigator.wakeLock) return;
     try {
-      trava = await navigator.wakeLock.request('screen');
-      trava.addEventListener('release', () => { trava = null; });
-      if (!passo) soltar();
+      const t = await navigator.wakeLock.request('screen');
+      if (!ligada || !passo || trava) { t.release().catch(() => {}); return; }
+      trava = t;
+      t.addEventListener('release', () => { if (trava === t) trava = null; });
     } catch {}
   }
   const soltar = () => { trava?.release().catch(() => {}); trava = null; };
@@ -223,7 +240,7 @@
       if (contando) contarRitmo(); else pintar();
     };
     // O botão Pausar da tela também pausa a contagem.
-    raiz.querySelector('#ps')?.addEventListener('click', () => { if (pausado()) calar(); });
+    raiz.querySelector('#ps')?.addEventListener('click', () => { if (!pausado()) calar(); });
     pintar();
   }
 
