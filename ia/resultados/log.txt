@@ -1,0 +1,51 @@
+{'treino': 639, 'val': 138, 'teste': 138}
+Downloading: "https://download.pytorch.org/models/mobilenet_v3_large-5c1a4163.pth" to /home/runner/.cache/torch/hub/checkpoints/mobilenet_v3_large-5c1a4163.pth
+  0%|          | 0.00/21.1M [00:00<?, ?B/s] 57%|█████▋    | 12.1M/21.1M [00:00<00:00, 125MB/s]100%|██████████| 21.1M/21.1M [00:00<00:00, 137MB/s]
+época 1 val fundo novo 0.391 fundo preto 0.333 (194s)
+época 2 val fundo novo 0.696 fundo preto 0.688 (223s)
+época 3 val fundo novo 0.674 fundo preto 0.652 (253s)
+época 4 val fundo novo 0.804 fundo preto 0.725 (283s)
+época 5 val fundo novo 0.812 fundo preto 0.804 (312s)
+época 6 val fundo novo 0.812 fundo preto 0.812 (342s)
+época 7 val fundo novo 0.812 fundo preto 0.761 (371s)
+época 8 val fundo novo 0.833 fundo preto 0.877 (400s)
+época 9 val fundo novo 0.848 fundo preto 0.87 (430s)
+época 10 val fundo novo 0.819 fundo preto 0.841 (460s)
+época 11 val fundo novo 0.877 fundo preto 0.862 (490s)
+época 12 val fundo novo 0.87 fundo preto 0.906 (519s)
+época 13 val fundo novo 0.884 fundo preto 0.855 (549s)
+época 14 val fundo novo 0.884 fundo preto 0.877 (579s)
+época 15 val fundo novo 0.891 fundo preto 0.877 (609s)
+época 16 val fundo novo 0.884 fundo preto 0.884 (638s)
+época 17 val fundo novo 0.92 fundo preto 0.899 (668s)
+época 18 val fundo novo 0.913 fundo preto 0.913 (698s)
+época 19 val fundo novo 0.92 fundo preto 0.906 (728s)
+época 20 val fundo novo 0.913 fundo preto 0.899 (758s)
+época 21 val fundo novo 0.928 fundo preto 0.906 (788s)
+/home/runner/work/fitness/fitness/ia/treino.py:95: DeprecationWarning: You are using the legacy TorchScript-based ONNX export. Starting in PyTorch 2.9, the new torch.export-based ONNX exporter has become the default. Learn more about the new export logic: https://docs.pytorch.org/docs/stable/onnx_export.html. For exporting control flow: https://pytorch.org/tutorials/beginner/onnx/export_control_flow_model_to_onnx_tutorial.html
+  torch.onnx.export(modelo, torch.zeros(1, 3, 224, 224), str(onnx), input_names=['foto'], output_names=['notas'],
+[0;93m2026-12-23 19:53:56.357990421 [W:onnxruntime:Default, device_discovery.cc:95 GetPciBusId] Skipping pci_bus_id for PCI path at "/sys/devices/LNXSYSTM:00/LNXSYBUS:00/ACPI0004:00/MSFT1000:00/5620e0c7-8062-4dce-aeb7-520c7ef76171" because filename "5620e0c7-8062-4dce-aeb7-520c7ef76171" did not match expected pattern of [0-9a-f]+:[0-9a-f]+:[0-9a-f]+[.][0-9a-f]+[m
+{'separacao': {'treino': 639, 'val': 138, 'teste': 138}, 'classes': ['feijão', 'carne bovina', 'beterraba', 'repolho roxo', 'cenoura', 'mandioca', 'frango', 'milho', 'ovo', 'farofa', 'batata frita', 'purê', 'maionese de batata', 'bife à milanesa', 'macarrão', 'macarrão ao molho vermelho', 'abóbora', 'arroz', 'salada', 'tomate'], 'teste_fundo_preto': {'fotos': 138, 'acerto': 0.906, 'entre_3': 0.986, 'f1_medio': 0.873}, 'teste_fundo_inventado': {'fotos': 138, 'acerto': 0.906, 'entre_3': 0.986, 'f1_medio': 0.897}, 'onnx_mb': 16.9, 'onnx_diferenca_maxima': 9.179115295410156e-06}
+beans 8
+beef 0
+beet 0
+carrot 0
+cassava 0
+chicken 0
+corn 0
+egg 8
+farofa 0
+fries 0
+mashed 0
+busca falhou mayo(potato salad) HTTP Error 429: Too Many Requests
+busca falhou milanesesteak HTTP Error 429: Too Many Requests
+noodles 0
+pastaredsauce 0
+pumpkin 0
+rice 0
+salad 8
+tomato 8
+cabbage 8
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Loading weights:   0%|          | 0/182 [00:00<?, ?it/s]Loading weights: 100%|██████████| 182/182 [00:00<00:00, 4856.12it/s]
+{'separacao': {'treino': 639, 'val': 138, 'teste': 138}, 'classes': ['feijão', 'carne bovina', 'beterraba', 'repolho roxo', 'cenoura', 'mandioca', 'frango', 'milho', 'ovo', 'farofa', 'batata frita', 'purê', 'maionese de batata', 'bife à milanesa', 'macarrão', 'macarrão ao molho vermelho', 'abóbora', 'arroz', 'salada', 'tomate'], 'teste_fundo_preto': {'fotos': 138, 'acerto': 0.906, 'entre_3': 0.986, 'f1_medio': 0.873}, 'teste_fundo_inventado': {'fotos': 138, 'acerto': 0.906, 'entre_3': 0.986, 'f1_medio': 0.897}, 'onnx_mb': 16.9, 'onnx_diferenca_maxima': 9.179115295410156e-06, 'fotos_comuns_nosso': {'fotos': 40, 'acerto': 0.575, 'entre_3': 0.75, 'f1_medio': 0.63}, 'fotos_comuns_modelo_aberto': {'fotos': 40, 'acerto': 0.6, 'entre_3': 0.75, 'f1_medio': 0.613}}

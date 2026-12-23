@@ -1,0 +1,55 @@
+{
+ "separacao": {
+  "treino": 639,
+  "val": 138,
+  "teste": 138
+ },
+ "classes": [
+  "feijão",
+  "carne bovina",
+  "beterraba",
+  "repolho roxo",
+  "cenoura",
+  "mandioca",
+  "frango",
+  "milho",
+  "ovo",
+  "farofa",
+  "batata frita",
+  "purê",
+  "maionese de batata",
+  "bife à milanesa",
+  "macarrão",
+  "macarrão ao molho vermelho",
+  "abóbora",
+  "arroz",
+  "salada",
+  "tomate"
+ ],
+ "teste_fundo_preto": {
+  "fotos": 138,
+  "acerto": 0.906,
+  "entre_3": 0.986,
+  "f1_medio": 0.873
+ },
+ "teste_fundo_inventado": {
+  "fotos": 138,
+  "acerto": 0.906,
+  "entre_3": 0.986,
+  "f1_medio": 0.897
+ },
+ "onnx_mb": 16.9,
+ "onnx_diferenca_maxima": 9.179115295410156e-06,
+ "fotos_comuns_nosso": {
+  "fotos": 40,
+  "acerto": 0.575,
+  "entre_3": 0.75,
+  "f1_medio": 0.63
+ },
+ "fotos_comuns_modelo_aberto": {
+  "fotos": 40,
+  "acerto": 0.6,
+  "entre_3": 0.75,
+  "f1_medio": 0.613
+ }
+}

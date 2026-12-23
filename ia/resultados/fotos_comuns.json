@@ -1,0 +1,322 @@
+[
+ {
+  "n": 0,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cozido_de_feij%C3%A3o_(3840216485).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "salad",
+  "confianca": 0.499
+ },
+ {
+  "n": 1,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cozido_de_feij%C3%A3o_(3841014450).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "beans",
+  "confianca": 0.786
+ },
+ {
+  "n": 2,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cozido_de_feij%C3%A3o_(3840207083).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "salad",
+  "confianca": 0.153
+ },
+ {
+  "n": 3,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cozido_de_feij%C3%A3o_(3841010354).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "salad",
+  "confianca": 0.647
+ },
+ {
+  "n": 4,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Cozido_de_feij%C3%A3o_(3840227899).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "beans",
+  "confianca": 0.674
+ },
+ {
+  "n": 5,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Baked_bean_sandwich.jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "farofa",
+  "confianca": 0.254
+ },
+ {
+  "n": 6,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Entrecosto_com_feij%C3%A3o_(Azores).jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "beans",
+  "confianca": 0.818
+ },
+ {
+  "n": 7,
+  "classe": "beans",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Feij%C3%A3o_Diverso.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "beef",
+  "confianca": 0.194
+ },
+ {
+  "n": 8,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Arroz_feij%C3%A3o_salada_frango_frito_e_ovo_frito,20221021_121356.jpg",
+  "licenca": "CC0",
+  "previsto": "egg",
+  "confianca": 0.408
+ },
+ {
+  "n": 9,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ovo_frito_da_Padaria_Nova_Arcoverde_em_Pinheiros,_S%C3%A3o_Paulo,_Brasil.jpg",
+  "licenca": "CC BY 4.0",
+  "previsto": "egg",
+  "confianca": 0.746
+ },
+ {
+  "n": 10,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Prato_com_arroz_e_feij%C3%A3o,_frango_grelhado,_batata_frita,_salada_e_ovo_frito_como_adicionais.jpg",
+  "licenca": "CC0",
+  "previsto": "beef",
+  "confianca": 0.229
+ },
+ {
+  "n": 11,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mexido_%C3%A0_mineira_com_ovo_frito.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "mayo(potato salad)",
+  "confianca": 0.135
+ },
+ {
+  "n": 12,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Leberk%C3%A4s_mit_Spiegelei_in_Prien_02.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "tomato",
+  "confianca": 0.255
+ },
+ {
+  "n": 13,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bolo_frito.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "noodles",
+  "confianca": 0.214
+ },
+ {
+  "n": 14,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Vegetable_gurasa_1.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "mayo(potato salad)",
+  "confianca": 0.386
+ },
+ {
+  "n": 15,
+  "classe": "egg",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Bubble_Breakfast_-_Belchers_2024-03-07.jpg",
+  "licenca": "CC0",
+  "previsto": "egg",
+  "confianca": 0.195
+ },
+ {
+  "n": 16,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Green_Salad_-_Flat_Iron_2026-02-24.jpg",
+  "licenca": "CC0",
+  "previsto": "salad",
+  "confianca": 0.283
+ },
+ {
+  "n": 17,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mixed_Green_Salad_(15977106804).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "salad",
+  "confianca": 0.342
+ },
+ {
+  "n": 18,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mixed_green_salad.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "salad",
+  "confianca": 0.661
+ },
+ {
+  "n": 19,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Mixed_green_salad_with_salt_and_vinegar_sauce.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "pastaredsauce",
+  "confianca": 0.144
+ },
+ {
+  "n": 20,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fritta_with_goats_cheese_and_beets_%2B_salad_-_The_Green_Room_2025-07-17.jpg",
+  "licenca": "CC0",
+  "previsto": "salad",
+  "confianca": 0.32
+ },
+ {
+  "n": 21,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fresh_Green_Salad_(13328172145).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "salad",
+  "confianca": 0.432
+ },
+ {
+  "n": 22,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Salad_-_Boston_Symphony_Orchestra_cafe.jpg",
+  "licenca": "CC0",
+  "previsto": "salad",
+  "confianca": 0.347
+ },
+ {
+  "n": 23,
+  "classe": "salad",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Green_Bean_Salad_(17119484051).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "salad",
+  "confianca": 0.351
+ },
+ {
+  "n": 24,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Tomatoes_plain_and_sliced.jpg",
+  "licenca": "CC BY-SA 3.0",
+  "previsto": "tomato",
+  "confianca": 0.685
+ },
+ {
+  "n": 25,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sliced_Tomatoes,_Pepper,_Onion_and_Vegetables.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "tomato",
+  "confianca": 0.291
+ },
+ {
+  "n": 26,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sliced_Tomatoes_on_a_plate.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "tomato",
+  "confianca": 0.657
+ },
+ {
+  "n": 27,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:A_sliced_tomato_on_a_saucer.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "tomato",
+  "confianca": 0.372
+ },
+ {
+  "n": 28,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fresh_sliced_tomatoes_and_lettuce_(3312910735).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "tomato",
+  "confianca": 0.31
+ },
+ {
+  "n": 29,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Fresh_sliced_tomatoes_and_lettuce_(3312910853).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "tomato",
+  "confianca": 0.359
+ },
+ {
+  "n": 30,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:A_sliced_tomato_at_home.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "tomato",
+  "confianca": 0.423
+ },
+ {
+  "n": 31,
+  "classe": "tomato",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Sliced_cucumbers_and_tomatoes.JPG",
+  "licenca": "CC0",
+  "previsto": "salad",
+  "confianca": 0.446
+ },
+ {
+  "n": 32,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Salad_with_red_cabbage,_pepper_and_unidentified_ingredient_(probably_potato).jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "pumpkin",
+  "confianca": 0.353
+ },
+ {
+  "n": 33,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Red_Cabbage_%26_Grapefruit_Salad_(8444492669).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "cabbage",
+  "confianca": 0.611
+ },
+ {
+  "n": 34,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Ensalada_de_col_con_pesto_rojo_-_Cabbage_salad_with_red_pesto_(4686301708).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "beef",
+  "confianca": 0.202
+ },
+ {
+  "n": 35,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Apples,_Cabbage_and_Radish_Salad_(8493359771).jpg",
+  "licenca": "CC BY-SA 2.0",
+  "previsto": "salad",
+  "confianca": 0.256
+ },
+ {
+  "n": 36,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Purple_cabbage_coleslaw.jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "cabbage",
+  "confianca": 0.824
+ },
+ {
+  "n": 37,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Hong_Kong_locals_salad_vegetables_and_cabbage_in_local_market_at_tsuen_wan.jpg",
+  "licenca": "CC BY-SA 4.0",
+  "previsto": "salad",
+  "confianca": 0.582
+ },
+ {
+  "n": 38,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Young_boy_slicing_cabbage.jpg",
+  "licenca": "Public domain",
+  "previsto": "cabbage",
+  "confianca": 0.193
+ },
+ {
+  "n": 39,
+  "classe": "cabbage",
+  "pagina": "https://commons.wikimedia.org/wiki/File:Red_Cabbage,_Walnuts_and_Avocado_-_Ensalada_de_aguacate,_nueces_y_col_lombarda_(6680698251).jpg",
+  "licenca": "CC BY 2.0",
+  "previsto": "salad",
+  "confianca": 0.346
+ }
+]
