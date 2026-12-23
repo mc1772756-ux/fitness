@@ -10,6 +10,10 @@ App de exercício e dieta em português, sem login. Os registros ficam no aparel
 - Doenças, remédios e medidas ficam só no aparelho e não vão para a IA.
 - As regras de treino e alimentação estão em `care()`, no `index.html`, com as fontes em `SRC`. O app nunca sugere mudar remédio.
 
+## Treinador pela câmera
+
+Em `public/camera/`. `contagem.js` conta repetições e gera os avisos de postura; `treinador.js` liga a câmera e usa o MediaPipe Pose (na pasta `vendor-*`, sem custo). A imagem não sai do aparelho e nada é gravado. Só funciona no site (https), não no claude.ai.
+
 ## Evolução e cores
 
 - `evoluir()` lê os treinos registrados e a resposta de cada um (fácil, na medida, difícil, dor) e define repetições e séries.

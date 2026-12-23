@@ -1,6 +1,6 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
 const CACHE = 'passo-prato-v4';
-const FILES = ['./', 'voz.js', 'jogo.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const FILES = ['./', 'voz.js', 'jogo.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,6 +17,17 @@ self.addEventListener('activate', (e) => {
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  // Os arquivos do treinador são grandes e a versão está no nome da pasta: baixa uma vez só.
+  if (url.pathname.includes('/camera/vendor-')) {
+    e.respondWith(caches.open(CACHE).then(async (c) => {
+      const salvo = await c.match(e.request);
+      if (salvo) return salvo;
+      const res = await fetch(e.request);
+      if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
+      return res;
+    }));
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then((res) => {
