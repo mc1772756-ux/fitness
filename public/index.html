@@ -180,7 +180,7 @@ nav a{flex:none;padding-inline:24px}
 
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
-<script src="banda.js"></script><script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
+<script src="banda.js"></script><script src="musicas/pernas.js"></script><script src="musicas/bracos.js"></script><script src="musicas/core.js"></script><script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -509,7 +509,7 @@ if(!$('dlg').open)$('dlg').showModal()}
 
 /* ---------- Rock instrumental do treino, gerado no aparelho (sem arquivo e sem direito autoral) ---------- */
 /* Cada exercício tem sua música (tom e riff). Um compasso dura o mesmo que metade da repetição da figura: desce em um, sobe no outro */
-const bpmDe=id=>id=='marcha'?125:160;
+const bpmDe=id=>id=='marcha'?125:id=='caminhada'?158:160;
 /* Estilos inspirados na energia do rock clássico, com riffs próprios (nada copiado de música existente).
    r: nota de cada colcheia sobre o tom (null = pausa); g: colcheias em galope; bu e cx: tempos do bumbo e da caixa */
 const ESTILOS=[

@@ -23,6 +23,17 @@
     const a = (n * 3 + ordem) % RIFFS.length;
     return { tom: TONS[(n + ordem) % TONS.length], a, b: (a + 1 + h % (RIFFS.length - 1)) % RIFFS.length, batida: BATIDAS[(n + ordem) % BATIDAS.length], solo: h >>> 8 };
   }
+  /* Acervo: uma música por exercício (public/musicas/*.js). Sem música cadastrada, a banda improvisa com musica() */
+  const ACERVO = {};
+  function cadastrar(id, m) { ACERVO[id] = m; }
+  function improviso(id, dia, ordem) {
+    const m = musica(id, dia, ordem), solo = [];
+    for (let k = 0; k < 4; k++) {
+      let h = semente(`${m.solo}:${k}`);
+      solo.push([[[0, 1.5], [1.5, .5], [2, 2]], [[0, .5], [.5, .5], [1, 1], [2, 2]], [[0, 1], [1, 1], [2, 2]]][h % 3].map(([q, dur]) => { h = semente(String(h)); return [q, PENTA[h % PENTA.length], dur]; }));
+    }
+    return { tom: m.tom, a: [RIFFS[m.a]], b: [RIFFS[m.b]], refrao: [0, -4, 3, -2], solo, bateria: { a: { ...m.batida, cx: [1, 3] }, refrao: { bu: m.batida.bu, cx: [1, 3], chimbal: 51 } } };
+  }
   let buf = null, desvio = 0, pedido = null, sala = null;
   /* Baixa e abre as amostras uma vez. Sem elas (arquivo aberto do disco, sem rede na 1ª vez), o app usa o som sintetizado */
   function carregar(c) {
@@ -45,7 +56,8 @@
     const [ini, len] = MAPA[nome], s = c.createBufferSource(), g = c.createGain();
     const d = Math.min(dur ?? len, len / taxa - .02);
     s.buffer = buf; s.playbackRate.value = taxa;
-    g.gain.setValueAtTime(v * (.92 + Math.random() * .16), t); g.gain.setValueAtTime(g.gain.value, t + Math.max(.01, d - .04)); g.gain.linearRampToValueAtTime(0, t + d + .02);
+    const vol = v * (.92 + Math.random() * .16);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.setValueAtTime(vol, t + Math.max(.01, d - .04)); g.gain.linearRampToValueAtTime(0, t + d + .02);
     let no = s;
     if (corte) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = corte; no = no.connect(f); }
     no = no.connect(g);
@@ -57,13 +69,13 @@
   function afinar(prefixo, bases, m) { const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x)); return [prefixo + b, 2 ** ((m - b) / 12)]; }
   /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso antes de voltar ao movimento */
   function compasso(c, saida, t, { id, dia, ordem = 0, calmo, n, bpm, ultimo }) {
-    const m = musica(id, dia, ordem), b = 60 / (calmo ? bpm / 2 : bpm), sl = eco(c, saida);
+    const m = ACERVO[id] ?? improviso(id, dia, ordem), b = 60 / (calmo ? bpm / 2 : bpm), sl = eco(c, saida);
     const quando = (tempo) => Math.max(t, t + tempo * b + (Math.random() - .5) * .012);
     const bat = (tempo, peca, v, pan = 0) => tocarNota(c, saida, quando(tempo), 'd' + peca, { v, pan, molhado: peca === 38 ? sl : null });
     const baixo = (tempo, nota, dur, v = .8) => { const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12); tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa }); };
     const guitarra = (tempo, nota, dur, abafado) => { for (const lado of [-1, 1]) { const [nome, taxa] = afinar('g', [40, 43, 46, 49], nota); tocarNota(c, saida, quando(tempo) + (lado > 0 ? .009 : 0), nome, { v: abafado ? .5 : .36, dur: abafado ? Math.min(.11, dur * b) : dur * b, taxa: taxa * (1 + lado * .002), pan: lado * .6, corte: abafado ? 1400 : 0 }); } };
     if (calmo) {
-      const raiz = m.tom + 12 + PROG[n % 4], terca = n % 4 ? 4 : 3;
+      const prog = m.calma ?? PROG, grau = prog[n % prog.length], raiz = m.tom + 12 + grau, terca = grau ? 4 : 3;
       [0, 7, 12, 12 + terca, 19, 12 + terca, 12, 7].forEach((x, i) => { const [nome, taxa] = afinar('c', [52, 57, 64, 69], raiz + x); tocarNota(c, saida, quando(i / 2), nome, { v: i ? .5 : .65, dur: 1.6 * b, taxa, pan: i % 2 ? .3 : -.3, molhado: sl }); });
       baixo(0, raiz - (raiz > 50 ? 12 : 0), 3.6, .45);
       if (n) { bat(0, 36, .3); bat(2, 42, .2); }
@@ -71,28 +83,27 @@
       if (ultimo) [38, 38, 50, 50, 47, 47, 43, 43].forEach((p, i) => bat(2 + i / 4, p, .25 + i * .07));   // chama para a próxima
       return 4 * b;
     }
-    /* 8 compassos: 4 de riff, 4 de refrão com solo; a cada volta troca o riff */
-    const fase = n % 8, refrao = fase >= 4, virada = fase === 3 || fase === 7, tom = m.tom;
-    if (fase === 0 || fase === 4) bat(0, 49, .6, -.3);
-    for (let i = 0; i < 8; i++) { if (virada && i >= 4) break; bat(i / 2, refrao ? 51 : m.batida.chimbal, i % 2 ? .28 : .45, .35); }
-    for (const x of m.batida.bu) if (!virada || x < 2) bat(x, 36, .95);
-    bat(1, 38, .8);
+    /* 16 compassos: riff A (4), refrão com solo (4), riff B (4), refrão (4) */
+    const parte = (n >> 2) % 4, fase = n % 4, refrao = parte % 2 === 1, virada = fase === 3, tom = m.tom;
+    const kit = refrao ? m.bateria.refrao : m.bateria.a;
+    if (fase === 0) bat(0, 49, .6, -.3);
+    for (let i = 0; i < 8; i++) { if (virada && i >= 4) break; bat(i / 2, kit.chimbal, i % 2 ? .28 : .45, .35); }
+    for (const x of kit.bu) if (!virada || x < 2) bat(x, 36, .95);
+    for (const x of kit.cx) if (!virada || x < 2) bat(x, 38, .82);
     if (virada) [38, 38, 50, 50, 47, 47, 43, 43].forEach((p, i) => bat(2 + i / 4, p, .4 + i * .07, i / 10 - .3));
-    else bat(3, 38, .85);
     if (!refrao) {
-      for (const [q, semi, dur, abafado] of RIFFS[n % 16 < 8 ? m.a : m.b]) { guitarra(q, tom + semi, dur, abafado); baixo(q, tom + semi, dur); }
+      const riff = parte === 0 ? m.a : m.b;
+      for (const [q, semi, dur, abafado] of riff[fase % riff.length]) { guitarra(q, tom + semi, dur, abafado); baixo(q, tom + semi, dur); }
     } else {
-      const raiz = tom + [0, -4, 3, -2][fase - 4];
+      const raiz = tom + m.refrao[fase % m.refrao.length];
       guitarra(0, raiz, 1.4); guitarra(1.5, raiz, .9); for (const q of [2.5, 3, 3.5]) guitarra(q, raiz, .4);
       for (let i = 0; i < 8; i++) baixo(i / 2, raiz + (i === 3 || i === 7 ? 12 : 0), .45, i % 2 ? .65 : .8);
-      let h = semente(`${m.solo}:${fase}:${n % 16 >> 3}`);
-      for (const [q, dur] of [[[0, 1.5], [1.5, .5], [2, 2]], [[0, .5], [.5, .5], [1, 1], [2, 2]], [[0, 1], [1, 1], [2, 2]]][h % 3]) {
-        h = semente(String(h));
-        const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + 24 + PENTA[h % PENTA.length]);
+      for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
+        const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + 24 + semi);
         tocarNota(c, saida, quando(q), nome, { v: .34, dur: dur * b, taxa, pan: .15, molhado: sl });
       }
     }
     return 4 * b;
   }
-  window.Banda = { carregar, compasso, musica, MAPA, pronta: () => !!buf };
+  window.Banda = { carregar, compasso, musica, cadastrar, ACERVO, MAPA, pronta: () => !!buf };
 })();
