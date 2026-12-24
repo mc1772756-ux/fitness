@@ -182,6 +182,7 @@ function finish(dt, k, m, ids, ritmo) {
   if (ritmo) doc.ritmo = ritmo;
   save('treino-' + dt, doc);
   som('fim');
+  if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), 900);
   pergunta(dt, doc);
 }
 /* Resposta depois do treino: é o que faz o plano evoluir */

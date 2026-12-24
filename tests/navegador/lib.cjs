@@ -1,5 +1,19 @@
 // Uso: const {abrir,rodar}=require('./lib.cjs')
 const { chromium } = require('playwright');
+const TIPOS = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.webmanifest': 'application/manifest+json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.mp3': 'audio/mpeg',
+  '.wasm': 'application/wasm',
+};
 const BASE = {
   sexo: 'm',
   idade: '35',
@@ -50,17 +64,13 @@ async function abrir({
   // file:// perde o localStorage ao recarregar em alguns casos; http:true serve o app como um site
   if (http)
     await c.route('http://localhost:8199/**', r => {
-      const u = r.request().url().split('#')[0];
-      return /\/(voz|jogo|repetir|boasvindas|sono|duracao|camera\/contagem|camera\/treinador)\.js$/.test(
-        u,
-      )
-        ? r.fulfill({
-            path: __dirname + '/../../public/' + u.replace('http://localhost:8199/', ''),
-            contentType: 'text/javascript',
-          })
-        : u.endsWith('/')
-          ? r.fulfill({ path: __dirname + '/../../public/index.html', contentType: 'text/html' })
-          : r.fulfill({ status: 404, body: '' });
+      // serve qualquer arquivo de public/, como o site de verdade
+      const u = new URL(r.request().url());
+      const rel = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1));
+      const arq = require('path').join(__dirname, '../../public', rel);
+      const tipo = TIPOS[require('path').extname(arq)];
+      if (!require('fs').existsSync(arq)) return r.fulfill({ status: 404, body: '' });
+      return r.fulfill({ path: arq, contentType: tipo || 'application/octet-stream' });
     });
   await p.goto(
     http

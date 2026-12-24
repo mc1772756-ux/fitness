@@ -962,7 +962,8 @@ function tick(t) {
   });
   for (const el of vis) {
     if (el.id == 'pf' && figPausa != null && +el.dataset.t == figPausa) continue;
-    el.dataset.t = el.id == 'pf' ? (figPausa ?? Math.max(0, t - figT0)) : t;
+    el.dataset.t =
+      el.id == 'pf' ? (figPausa ?? Math.max(0, t - figT0) * (window.Extra?.ritmo() ?? 1)) : t;
     pintaFig(el);
   }
 }

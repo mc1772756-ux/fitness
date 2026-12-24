@@ -66,3 +66,6 @@ Opções em Perfil > Ver melhor, guardadas no aparelho. O modo simples só escon
 ## Design novo
 
 Anéis, treino em tela cheia, capas, mapa do corpo, comemorações, temas, boneco, enfeites e deslize ficam em `public/design/`.
+
+## Créditos do som
+Guitarra e baixo: tonejs-instruments (CC BY 3.0). Bateria: The Black Pearl 1.0, de Glen MacArthur (GPL). Gerado por tools/banda.py.

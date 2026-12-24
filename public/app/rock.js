@@ -1,6 +1,7 @@
 /* ---------- Rock instrumental do treino, gerado no aparelho (sem arquivo e sem direito autoral) ---------- */
 /* Cada exercício tem sua música (tom e riff). Um compasso dura o mesmo que metade da repetição da figura: desce em um, sobe no outro */
-const bpmDe = id => (id == 'marcha' ? 125 : 160);
+const BPM = { marcha: 125, caminhada: 158, marchasentada: 100, bicicleta: 100, escalador: 120 };
+const bpmDe = id => BPM[id] || 160;
 /* Estilos inspirados na energia do rock clássico, com riffs próprios (nada copiado de música existente).
    r: nota de cada colcheia sobre o tom (null = pausa); g: colcheias em galope; bu e cx: tempos do bumbo e da caixa */
 const ESTILOS = [
@@ -159,7 +160,7 @@ try {
 let rk = null,
   voz = false;
 /* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
-const volRock = () => (voz ? 0.25 : 0.9);
+const volRock = () => (voz ? 0.18 : 0.62) * (window.Extra?.vol('musica') ?? 1);
 addEventListener('passo:voz', e => {
   voz = !!e.detail;
   if (rk) rk.g.gain.setTargetAtTime(volRock(), AC.currentTime, 0.08);
@@ -179,26 +180,76 @@ function parar() {
   rk = null;
 }
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
-function tocar(id, calmo) {
+/* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
+function tocar(id, o) {
+  const { calmo, ordem = 0, dia = today(), resta = 0, voltas = {} } = o;
   parar();
   figT0 = performance.now();
   figPausa = null;
-  if (!rockLig || document.hidden) return;
+  if (!rockLig) return;
+  window.Extra?.sessao();
   try {
     AC ??= new (window.AudioContext || webkitAudioContext)();
     if (AC.state != 'running') AC.resume();
     const g = AC.createGain(),
       cp = AC.createDynamicsCompressor();
     g.gain.value = volRock();
+    cp.threshold.value = -10;
+    cp.knee.value = 12;
+    cp.ratio.value = 3;
+    cp.attack.value = 0.004;
+    cp.release.value = 0.3;
     g.connect(cp).connect(AC.destination);
-    let t = AC.currentTime + 0.05,
-      n = 0;
+    const chave = (calmo ? 'd' : 'm') + ordem,
+      bpm = bpmDe(id) * (window.Extra?.ritmo() ?? 1),
+      fim = resta ? AC.currentTime + resta : 0;
+    /* A segunda série continua a música de onde a primeira parou */
+    let t = 0,
+      n = voltas[chave] || 0;
     const enche = () => {
       if (t < AC.currentTime) t = AC.currentTime + 0.05;
-      while (t < AC.currentTime + 1.2) t += compasso(AC, g, t, id, calmo, n++);
+      while (t < AC.currentTime + (document.hidden ? 3 : 1.2)) {
+        const durC = 240 / (calmo ? bpm / 2 : bpm);
+        t += window.Banda?.pronta()
+          ? Banda.compasso(AC, g, t, {
+              id,
+              dia,
+              ordem,
+              calmo,
+              n,
+              bpm,
+              camadas: o.camadas,
+              final: !!o.final?.(),
+              ultimo: !!fim && t + 2 * durC > fim && t + durC <= fim,
+            })
+          : compasso(AC, g, t, id, calmo, n);
+        n++;
+        voltas[chave] = n;
+      }
     };
-    figT0 += 50 + (AC.outputLatency || 0) * 1000;
-    rk = { g, cp, iv: setInterval(enche, 250), id, calmo };
-    enche();
+    rk = { g, cp, iv: null, id, calmo, contar: o.contar };
+    /* Espera os instrumentos abrirem, para não começar no som sintetizado e trocar no meio */
+    const comecar = () => {
+      if (rk?.g !== g || rk.iv) return;
+      t = AC.currentTime + 0.05;
+      if (rk.contar && window.Extra) t = Extra.contagem(AC, g, t);
+      if (figPausa == null)
+        figT0 = performance.now() + (t - AC.currentTime + (AC.outputLatency || 0)) * 1000;
+      rk.iv = setInterval(enche, 250);
+      enche();
+    };
+    window.Banda && !Banda.pronta() ? Banda.carregar(AC).then(comecar) : comecar();
   } catch {}
 }
+
+/* Uma playlist por série de exercícios. A música de cada exercício está em musicas/ */
+const PLAYLISTS = {
+  ignicao: ['Ignição', 'Coragem para dar o primeiro passo.'],
+  raiz: ['Raiz', 'Força que se constrói devagar.'],
+  mare: ['Contra a Maré', 'Superação nos dias difíceis.'],
+  folego: ['Fôlego', 'Liberdade e leveza.'],
+  ultima: ['Última Série', 'Garra e orgulho de terminar.'],
+  calmaria: ['Calmaria', 'Paz e recuperação.'],
+};
+const playlistDe = (dt, curto) =>
+  curto ? 'ultima' : weekPlan().o[new Date(dt + 'T12:00').getDay()]?.v == 'B' ? 'mare' : 'raiz';

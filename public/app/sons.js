@@ -40,7 +40,7 @@ function som(n) {
       o.type = w;
       o.frequency.setValueAtTime(f, t + i);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + i + d);
-      g.gain.setValueAtTime(v, t + i);
+      g.gain.setValueAtTime(Math.max(0.0002, v * (window.Extra?.vol('avisos') ?? 1)), t + i);
       g.gain.exponentialRampToValueAtTime(0.0001, t + i + d);
       o.connect(g).connect(AC.destination);
       o.start(t + i);
