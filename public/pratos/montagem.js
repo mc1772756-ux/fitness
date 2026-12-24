@@ -3,7 +3,7 @@
 (() => {
   const P = window.Pratos;
   const { peca, em, oval, caminho, linha, traco, espalha, sorteio } = P;
-  const { madeira, louca, centro, apoiado, comida } = P.mesa;
+  const { madeira, louca, centro, apoiado, comida, suave } = P.mesa;
   /* Ordem no prato: primeiro a base, depois a proteína e por fim o resto. */
   const BASES = 'arroz integral macarrao cuscuz feijao preto fradinho lentilha grao'.split(' ');
   const CARNES =
@@ -112,10 +112,11 @@
     const molho = P.cozido(
       f.filter((k) => !SECOS.includes(k)),
       r,
-      secos.length ? 44 : 62,
+      true,
     );
-    const lado = secos.map((k, i) => em(-38, -14 + i * 36, peca[k](r), 1.15)).join('');
-    return louca(84) + centro() + em(secos.length ? 23 : 0, 4, molho) + comida(lado);
+    const lado = secos.map((k, i) => em(-47, -14 + i * 36, peca[k](r), 1.1)).join('');
+    const onde = secos.length ? 'translate(23 4) scale(.8)' : 'scale(1.05)';
+    return louca(84) + centro() + `<g transform="${onde}">${molho}</g>` + apoiado(suave(lado));
   };
 
   const copo = (f) => {

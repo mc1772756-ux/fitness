@@ -44,8 +44,8 @@
       return `<g transform="rotate(${i * 15}) translate(0 -69)">${chama}</g>`;
     }).join('');
 
-  const panela = (fundo) =>
-    fogo() +
+  const panela = (fundo, aceso = true) =>
+    (aceso ? fogo() : '') +
     apoiado(
       linha('M-92 0h24M68 0h24', '#4b525c', 17) +
         circ(0, 0, 72, '#aeb6c0', '') +
@@ -53,17 +53,8 @@
         circ(0, 0, 59, fundo, ''),
     );
 
-  const naPanela = (lista, r) =>
-    lista
-      .map((k, i) => {
-        const a = (i / lista.length) * Math.PI * 2 - Math.PI / 2;
-        const d = lista.length > 1 ? 30 : 0;
-        const escala = lista.length > 2 ? 0.8 : 1.05;
-        return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), escala);
-      })
-      .join('');
-
-  const oleo = (r) => `<g opacity=".75">${monte(36, '#e8b62c', r, '')}</g>`;
+  /* Óleo já tingido pelo colorau: é daí que vem a cor do caldo. */
+  const oleo = (r) => `<g opacity=".85">${monte(36, '#d9701c', r, '')}</g>`;
 
   const colher = () =>
     linha('M34 30L96 82', '#8a5a2b', 11) +
@@ -73,14 +64,15 @@
   const potinho = (x, y, dentro) =>
     em(x, y, apoiado(circ(0, 0, 22, '#f4f1ea', '') + circ(0, 0, 17, '#ded7c9', '')) + dentro);
   const dente = caminho('M-6 6C-12-4-2-10 4-14C6-6 12 2 4 9C0 12-4 10-6 6Z', '#fbf3df');
+  const sal = (r) =>
+    circ(0, 0, 14, '#fff', '') + espalha(60, 14, r, (x, y) => circ(x, y, 0.7, '#c3bdb0', ''));
+  const colorau = (r) =>
+    monte(14, '#c8371c', r, '') + espalha(30, 12, r, (x, y) => circ(x, y, 0.8, '#8f1f0c', ''));
   const temperos = (r) =>
-    potinho(
-      -78,
-      -66,
-      espalha(40, 13, r, (x, y) => circ(x, y, 1.8, '#fff', traco('#b8b2a4', 0.6))),
-    ) +
+    potinho(-78, -66, sal(r)) +
     potinho(78, -66, comida(em(-5, -2, dente, 1, -20) + em(7, 3, dente, 0.9, 30))) +
-    potinho(-78, 66, circ(0, 0, 14, '#e8b62c', ''));
+    potinho(-78, 66, circ(0, 0, 14, '#e8b62c', '')) +
+    potinho(78, 66, colorau(r));
 
   /* Jarra vista de cima: boca redonda, bico, alça e a água saindo. */
   const jarra = () =>
@@ -115,25 +107,31 @@
     '<svg class="passo" viewBox="-110 -100 220 200" aria-hidden="true" focusable="false">' +
     `${madeira}${corpo}</svg>`;
 
+  const { pedacos, caldo, veu } = P.panelada;
+  const refogado = (itens, r) => panela('#3b332c') + oleo(r) + comida(pedacos(itens, r));
+
   const CENAS = {
-    tempere: (itens, r) => panela('#3b332c') + oleo(r) + comida(naPanela(itens, r)) + temperos(r),
-    refogue: (itens, r) =>
-      panela('#3b332c') + oleo(r) + comida(naPanela(itens, r)) + comida(colher()),
+    tempere: (itens, r) => refogado(itens, r) + temperos(r),
+    refogue: (itens, r) => refogado(itens, r) + comida(colher()),
+    /* A água quase cobre os legumes e já pega a cor do refogado. */
     agua: (itens, r) =>
       panela('#4a3f35') +
-      oval(-12, 6, 40, 30, '#8fd3f5', 30, 'opacity=".55"') +
-      comida(naPanela(itens, r)) +
+      caldo('#e3a050', 55) +
+      comida(pedacos(itens, r)) +
+      veu('#e3a050', 0.42) +
       jarra(),
     cozinhe: (itens, r) =>
       panela('#d98a2b') +
-      P.cozido(itens, r, 58) +
-      `<g transform="translate(44 32) scale(.8)">${tampa()}</g>` +
+      P.cozido(itens, r) +
+      `<g transform="translate(42 24) scale(.86)">${tampa()}</g>` +
       vapor(),
+    finalize: (itens, r) => panela('#d98a2b', false) + P.cozido(itens, r, true),
   };
 
   const escolher = (t) => {
     if (/água/.test(t)) return 'agua';
-    if (/tampe|cozinhe/.test(t)) return 'cozinhe';
+    if (/cozinhe/.test(t)) return 'cozinhe';
+    if (/finalize|cheiro-verde/.test(t)) return 'finalize';
     if (/tempere/.test(t)) return 'tempere';
     return 'refogue';
   };

@@ -20,7 +20,7 @@
     '<feGaussianBlur in="SourceAlpha" stdDeviation="3.2" result="alto"/>' +
     '<feDiffuseLighting in="alto" surfaceScale="4" diffuseConstant="1.18"' +
     ` lighting-color="#fff6e8" result="dif">${luz(52)}</feDiffuseLighting>` +
-    '<feComposite in="SourceGraphic" in2="dif" operator="arithmetic" k1=".78" k2=".3"' +
+    '<feComposite in="SourceGraphic" in2="dif" operator="arithmetic" k1=".62" k2=".45"' +
     ' result="som"/>' +
     '<feSpecularLighting in="alto" surfaceScale="5" specularConstant=".4"' +
     ` specularExponent="22" result="esp">${luz(48)}</feSpecularLighting>` +
@@ -90,8 +90,10 @@
   /* Troca o contorno preto por uma borda fina no tom da própria peça. */
   const tom = (hex) => {
     const h = hex.length === 4 ? hex.replace(/[0-9a-f]/gi, '$&$&') : hex;
+    /* Peça muito clara (arroz, ovo) ganha borda suave, para não parecer pedra. */
+    const claro = parseInt(h.slice(3, 5), 16) > 225;
     const parte = (i) =>
-      Math.round(parseInt(h.slice(i, i + 2), 16) * 0.62)
+      Math.round(parseInt(h.slice(i, i + 2), 16) * (claro ? 0.88 : 0.62))
         .toString(16)
         .padStart(2, '0');
     return `#${parte(1)}${parte(3)}${parte(5)}`;
@@ -105,5 +107,5 @@
     );
   const comida = (svg) => `<g filter="url(#pratos-volume)">${suave(svg)}</g>`;
 
-  P.mesa = { madeira, louca, centro, apoiado, comida };
+  P.mesa = { madeira, louca, centro, apoiado, comida, suave };
 })();

@@ -1,28 +1,31 @@
-/* Ensopado: pedaços cozidos, misturados e meio cobertos pelo caldo. */
+/* Ensopado: os mesmos pedaços, nas mesmas quantidades e lugares, do começo ao fim. */
 (() => {
   const P = window.Pratos;
   const { peca, em, circ, espalha, oval } = P;
   const { comida } = P.mesa;
 
-  P.cozido = (itens, r, raio) => {
-    /* Cada ingrediente vai em dois montinhos, em lados diferentes. */
-    const dois = [...itens, ...itens];
-    const pedacos = dois
+  /* Cada ingrediente tem um lugar fixo, na ordem em que entra na panela. */
+  const pedacos = (itens, r) =>
+    itens
       .map((k, i) => {
-        const a = (i / dois.length) * Math.PI * 2 + r() * 0.5;
-        const d = raio * (i % 2 ? 0.6 : 0.32) * (dois.length > 2 ? 1 : 0);
-        const escala = (raio / 66) * (i % 2 ? 0.8 : 0.9);
-        const giro = r() * 90 - 45;
-        return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), escala, giro);
+        const a = (i / Math.max(itens.length, 4)) * Math.PI * 2 - Math.PI / 2;
+        const d = itens.length > 1 ? 30 : 0;
+        return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), 0.82);
       })
       .join('');
-    const veu = circ(0, 0, raio, '#c9661a', 'opacity=".3"');
-    const bolhas = espalha(9, raio * 0.85, r, (x, y) =>
-      circ(x, y, 1.6 + r() * 2, '#ffd27a', 'opacity=".75"'),
-    );
-    const cheiro = espalha(14, raio * 0.8, r, (x, y) =>
-      oval(x, y, 2.8, 1.5, '#3f8f3a', r() * 180, ''),
-    );
-    return circ(0, 0, raio, '#d98a2b', '') + comida(pedacos) + veu + bolhas + cheiro;
-  };
+
+  const caldo = (cor, raio = 58) => circ(0, 0, raio, cor, '');
+  const veu = (cor, forca) => circ(0, 0, 58, cor, `opacity="${forca}"`);
+  const cheiro = (r) =>
+    espalha(22, 44, r, (x, y) => oval(x, y, 3.2, 1.6, '#2f8f36', r() * 180, ''));
+
+  /* Pronto: molho por baixo e um véu por cima; o cheiro-verde só entra no fim. */
+  const cozido = (itens, r, finalizado = false) =>
+    caldo('#dc8f34') +
+    comida(pedacos(itens, r)) +
+    veu('#d27a22', 0.28) +
+    (finalizado ? cheiro(r) : '');
+
+  P.panelada = { pedacos, caldo, veu };
+  P.cozido = cozido;
 })();
