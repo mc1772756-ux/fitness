@@ -176,7 +176,7 @@ function podeEx(id) {
     g = p.care.d.gest;
   return (
     !(
-      (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo', 'extensora'].includes(id)) ||
+      (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo', 'extensora', 'legpress'].includes(id)) ||
       (p.lim.includes('coluna') && ['goblet', 'terra', 'remada'].includes(id)) ||
       (p.lim.includes('ombro') &&
         [

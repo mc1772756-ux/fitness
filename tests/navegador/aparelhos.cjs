@@ -599,4 +599,21 @@ rodar({
       'usou aparelho não marcado: ' + sem,
     );
   },
+  '10 joelho: a regra de limitação também barra o leg press, nunca só a lista de treino':
+    async () => {
+      const p = await abrir({ prof: { lim: ['joelho'] } });
+      try {
+        const r = await p.evaluate(() =>
+          ['legpress', 'extensora', 'agachamento', 'ponte'].map(id => [id, podeEx(id)]),
+        );
+        A.deepEqual(
+          r.filter(([, ok]) => ok).map(([id]) => id),
+          ['ponte'],
+          'podeEx com joelho: ' + JSON.stringify(r),
+        );
+        A.deepEqual(p.erros, []);
+      } finally {
+        await p.context().close();
+      }
+    },
 });
