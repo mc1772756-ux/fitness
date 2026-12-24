@@ -73,7 +73,7 @@
       '<div class="vista"><video playsinline muted></video><canvas></canvas></div>' +
       '<footer><div class="num" role="status">0</div><p class="msg" aria-live="polite"></p>' +
       '<div class="bts"><button type="button" data-a="virar">Virar câmera</button><button type="button" data-a="zerar">Zerar</button><button type="button" class="p" data-a="fim">Concluir</button></div>' +
-      '<small>A imagem fica só no seu aparelho. A contagem é uma ajuda e pode errar. Pare se sentir dor.</small></footer>';
+      '<small class="nota"></small><small>A imagem fica só no seu aparelho. A contagem é uma ajuda e pode errar. Pare se sentir dor.</small></footer>';
     document.body.append(d);
     return d;
   }
@@ -225,6 +225,7 @@
     };
 
     $('h2').textContent = opcoes.nome;
+    $('.nota').textContent = window.Contagem.nota(opcoes.id);
     $('[data-a=fim]').textContent = opcoes.aoConcluir ? 'Concluí a série' : 'Concluir';
     numero({ n: 0, seg: 0 });
     g.clearRect(0, 0, tela.width, tela.height);
@@ -288,5 +289,7 @@
     if (document.hidden) fechar();
   });
 
-  window.Treinador = { abrir, fechar, suporta, disponivel, carregar: null };
+  const nota = id => window.Contagem.nota(id);
+
+  window.Treinador = { abrir, fechar, suporta, disponivel, nota, carregar: null };
 })();

@@ -1,4 +1,6 @@
-// Testa a contagem pura (public/camera/contagem.js) com pontos sintéticos de um corpo filmado de lado.
+// Testa a contagem pura (public/camera/contagem.js) com poses sintéticas de um corpo filmado de lado.
+// Cada exercício tem a sua pose. Os ossos têm comprimento fixo e os ângulos são montados a partir
+// deles, então a medida do teste é exatamente a que a câmera calcula. Graus com y para baixo.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -6,18 +8,323 @@ import { readFileSync } from 'node:fs';
 new Function(readFileSync(new URL('../public/camera/contagem.js', import.meta.url), 'utf8'))();
 const C = globalThis.Contagem;
 
-// geometria: graus com y para baixo (como na imagem); r é o comprimento do segmento
-const dir = (p, g, r) => ({
-  x: p.x + r * Math.cos((g * Math.PI) / 180),
-  y: p.y + r * Math.sin((g * Math.PI) / 180),
-});
-const R = 0.2;
-const IDX = [
-  { ombro: 11, cotovelo: 13, punho: 15, quadril: 23, joelho: 25, tornozelo: 27 },
-  { ombro: 12, cotovelo: 14, punho: 16, quadril: 24, joelho: 26, tornozelo: 28 },
-];
-// 33 pontos; lados = [articulações do lado esquerdo, do direito]; vis = visibilidade de cada lado
+const L = 0.2; // comprimento de cada osso (braço, antebraço, coxa, canela)
+const B = 0.3; // comprimento do tronco e do corpo deitado
+const rad = g => (g * Math.PI) / 180;
+const ponto = (p, g, r = L) => ({ x: p.x + r * Math.cos(rad(g)), y: p.y + r * Math.sin(rad(g)) });
+const direcao = (p, q) => (Math.atan2(q.y - p.y, q.x - p.x) * 180) / Math.PI;
+// Ponto que forma com `pai`, visto de `meio`, o ângulo `a`. `lado` (1 ou -1) escolhe o lado.
+const filho = (meio, pai, a, lado = 1, r = L) => ponto(meio, direcao(meio, pai) + lado * a, r);
+
+// Perna com o pé no chão: o joelho tem ângulo a; `lean` inclina a coxa (0 = vertical).
+function perna(a, lean = -10, pe = { x: 0.5, y: 0.9 }) {
+  const th = -90 + lean;
+  const d = 2 * L * Math.sin(rad(a / 2));
+  const H = ponto(pe, th, d);
+  const m = { x: (H.x + pe.x) / 2, y: (H.y + pe.y) / 2 };
+  const h = Math.sqrt(Math.max(0, L * L - (d / 2) ** 2));
+  const n = { x: -Math.sin(rad(th)), y: Math.cos(rad(th)) };
+  return { quadril: H, joelho: { x: m.x + h * n.x, y: m.y + h * n.y }, tornozelo: pe };
+}
+// Braço solto ao lado do corpo, a partir do ombro O.
+const solto = O => {
+  const E = ponto(O, 90);
+  return { cotovelo: E, punho: ponto(E, 90) };
+};
+const emPe = () => {
+  const Q = { x: 0.5, y: 0.5 },
+    O = ponto(Q, -90, B),
+    K = ponto(Q, 90);
+  return { ombro: O, cotovelo: O, punho: O, quadril: Q, joelho: K, tornozelo: ponto(K, 90) };
+};
+
+// Família de pose de cada exercício. `a` traz os ângulos medidos (joelho, cotovelo, quadril,
+// braco, linha); `v` traz as variações de postura (tronco, coxa, dq, lean).
+const FAMILIA = {
+  agachamento: 'perna',
+  goblet: 'perna',
+  cadeira: 'perna',
+  afundo: 'perna',
+  agachaafastado: 'perna',
+  agachaparede: 'parede',
+  flexajoelho: 'curl',
+  extensaojoelho: 'extensao',
+  flexao: 'empurra',
+  joelhos: 'empurra',
+  parede: 'empurra',
+  flexaoinclinada: 'empurra',
+  supino: 'supino',
+  supinochao: 'supino',
+  mergulho: 'mergulho',
+  rosca: 'rosca',
+  triceps: 'triceps',
+  elevacaofrontal: 'frontal',
+  desenvolvimento: 'desenv',
+  anjoparede: 'anjo',
+  remada: 'remada',
+  remadaunilateral: 'remada',
+  remadabaixa: 'puxada',
+  puxada: 'puxada',
+  pullover: 'pullover',
+  ponte: 'ponte',
+  ponte1: 'ponte',
+  pelvica: 'ponte',
+  terra: 'terra',
+  bomdia: 'terra',
+  coice: 'coice',
+  prancha: 'prancha',
+  pranchaj: 'prancha',
+  pranchaalta: 'prancha',
+};
+
+function esqueleto(id, a = {}, v = {}) {
+  switch (FAMILIA[id]) {
+    case 'perna': {
+      // em pé, de lado: agachamentos, afundo, goblet
+      const leg = perna(a.joelho ?? 170, v.lean ?? -10);
+      const O = ponto(leg.quadril, -90 + (v.tronco ?? 20), B);
+      return { ombro: O, ...solto(O), ...leg };
+    }
+    case 'parede': {
+      // agachamento na parede: costas encostadas, coxas quase paralelas ao chão
+      const leg = perna(a.joelho ?? 90, 0);
+      const O = ponto(leg.quadril, -90 + (v.tronco ?? 0), B);
+      return { ombro: O, ...solto(O), ...leg };
+    }
+    case 'curl': {
+      // em pé num pé só: calcanhar até o glúteo; coxa vertical salvo `coxa`
+      const Q = { x: 0.5, y: 0.5 },
+        K = ponto(Q, 90 - (v.coxa ?? 0));
+      const O = ponto(Q, -90, B);
+      return {
+        ombro: O,
+        ...solto(O),
+        quadril: Q,
+        joelho: K,
+        tornozelo: filho(K, Q, a.joelho ?? 170, -1),
+      };
+    }
+    case 'extensao': {
+      // sentado: estica a perna para a frente
+      const Q = { x: 0.4, y: 0.6 },
+        K = ponto(Q, 0),
+        O = ponto(Q, -90 + (v.tronco ?? 0), B);
+      return {
+        ombro: O,
+        ...solto(O),
+        quadril: Q,
+        joelho: K,
+        tornozelo: filho(K, Q, a.joelho ?? 95, -1),
+      };
+    }
+    case 'empurra': {
+      // flexões: deitado (T = pé ou joelho) ou com o corpo inclinado
+      const dirB = id === 'flexaoinclinada' ? -150 : id === 'parede' ? -120 : 180;
+      const T = dirB === 180 ? { x: 0.8, y: 0.45 } : { x: 0.75, y: 0.85 };
+      const Q0 = ponto(T, dirB, B),
+        S = ponto(Q0, dirB, B);
+      const E = ponto(S, 90);
+      return {
+        ombro: S,
+        cotovelo: E,
+        punho: filho(E, S, a.cotovelo ?? 165, 1),
+        // dq afasta o quadril do corpo, perpendicular à linha ombro-pé (positivo = para o chão)
+        quadril: {
+          x: Q0.x + (v.dq ?? 0) * Math.sin(rad(dirB)),
+          y: Q0.y - (v.dq ?? 0) * Math.cos(rad(dirB)),
+        },
+        joelho: T,
+        tornozelo: T,
+      };
+    }
+    case 'supino': {
+      // deitado de costas, braços para cima
+      const S = { x: 0.3, y: 0.5 },
+        Q = { x: 0.5, y: 0.5 },
+        K = ponto(Q, -45),
+        E = ponto(S, -90);
+      return {
+        ombro: S,
+        cotovelo: E,
+        punho: filho(E, S, a.cotovelo ?? 165, -1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'mergulho': {
+      // paralelas ou cadeira: cotovelo para trás, corpo na vertical
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90, B),
+        E = ponto(O, 110);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'rosca': {
+      // em pé: braço junto ao corpo (`braco`), antebraço sobe
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90 + (v.tronco ?? 0), B);
+      const E = filho(O, Q, a.braco ?? 10, -1);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'triceps': {
+      // braço acima da cabeça, cotovelo apontando para o teto
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90 + (v.tronco ?? 0), B);
+      const E = filho(O, Q, a.braco ?? 160, -1);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'frontal': {
+      // elevação frontal: braço sobe à frente (`braco`)
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90 + (v.tronco ?? 0), B);
+      const E = filho(O, Q, a.braco ?? 15, -1);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'desenv': {
+      // de frente: cotovelo ao lado, mão acima do cotovelo
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90 + (v.tronco ?? 0), B),
+        E = ponto(O, 180);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 85, -1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'anjo': {
+      // de frente: braços sobem pelos lados
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90, B),
+        E = filho(O, Q, a.braco ?? 60, -1);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'remada': {
+      // inclinado para a frente, braço cai e puxa para trás
+      const Q = { x: 0.5, y: 0.6 },
+        O = ponto(Q, -90 + (v.tronco ?? 60), B),
+        E = ponto(O, 90);
+      const K = ponto(Q, 90);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 160, -1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'puxada': {
+      // sentado: puxa a barra para baixo
+      const Q = { x: 0.4, y: 0.6 },
+        K = ponto(Q, 0),
+        O = ponto(Q, -90 + (v.tronco ?? 0), B);
+      const E = ponto(O, -40);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 160, -1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'pullover': {
+      // deitado num banco: braços vão para trás da cabeça
+      const Q = { x: 0.5, y: 0.5 },
+        O = ponto(Q, 180, 0.2),
+        E = filho(O, Q, a.braco ?? 95, -1);
+      const K = ponto(Q, 0);
+      return {
+        ombro: O,
+        cotovelo: E,
+        punho: filho(E, O, a.cotovelo ?? 165, 1),
+        quadril: Q,
+        joelho: K,
+        tornozelo: ponto(K, 90),
+      };
+    }
+    case 'ponte': {
+      // deitado de costas: quadril sobe (`quadril` é o ângulo no quadril)
+      const Q = { x: 0.5, y: 0.7 },
+        O = ponto(Q, 180, B),
+        K = filho(Q, O, a.quadril ?? 130, 1);
+      return { ombro: O, cotovelo: O, punho: O, quadril: Q, joelho: K, tornozelo: ponto(K, 90) };
+    }
+    case 'terra': {
+      // em pé, joelho pouco dobrado: dobra o quadril (`quadril`) e os joelhos
+      const leg = perna(a.joelho ?? 160, 0);
+      const O = filho(leg.quadril, leg.joelho, a.quadril ?? 170, -1);
+      return { ombro: O, ...solto(O), ...leg };
+    }
+    case 'coice': {
+      // de quatro: perna sai para trás (`quadril`)
+      const Q = { x: 0.5, y: 0.5 },
+        O = ponto(Q, 180, B),
+        K = filho(Q, O, a.quadril ?? 100, -1);
+      return { ombro: O, cotovelo: O, punho: O, quadril: Q, joelho: K, tornozelo: ponto(K, 20) };
+    }
+    case 'prancha': {
+      // prancha: `dq` desloca o quadril (positivo = cai, negativo = sobe)
+      const O = { x: 0.3, y: 0.5 },
+        T = { x: 0.7, y: 0.5 },
+        Q = { x: 0.5, y: 0.5 + (v.dq ?? 0) };
+      return { ombro: O, cotovelo: O, punho: O, quadril: Q, joelho: T, tornozelo: T };
+    }
+    default:
+      throw new Error('sem família para ' + id);
+  }
+}
+
+// 33 pontos da câmera: os dois lados iguais (ou o lado 1 escondido, se `vis` pedir).
 function montar(lados, vis = [1, 1]) {
+  const IDX = [
+    { ombro: 11, cotovelo: 13, punho: 15, quadril: 23, joelho: 25, tornozelo: 27 },
+    { ombro: 12, cotovelo: 14, punho: 16, quadril: 24, joelho: 26, tornozelo: 28 },
+  ];
   const pts = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 0 }));
   lados.forEach((j, k) => {
     for (const [nome, i] of Object.entries(IDX[k]))
@@ -25,95 +332,17 @@ function montar(lados, vis = [1, 1]) {
   });
   return pts;
 }
+const pose = (id, ang = {}, v = {}, vis = [1, 1]) => {
+  const j = esqueleto(id, ang, v);
+  return montar([j, j], vis);
+};
 const deslocar = (j, dx) =>
   Object.fromEntries(Object.entries(j).map(([k, p]) => [k, { x: p.x + dx, y: p.y }]));
 
-// Agachamento, afundo, goblet e cadeira: joelho com ângulo a; tronco inclinado em graus
-function joelho(a, tronco = 0) {
-  const J = { x: 0.5, y: 0.6 },
-    Q = dir(J, -90, R),
-    ombro = dir(Q, -90 + tronco, R);
-  return {
-    ombro,
-    cotovelo: ombro,
-    punho: ombro,
-    quadril: Q,
-    joelho: J,
-    tornozelo: dir(J, -90 + a, R),
-  };
-}
-// Flexão, joelhos, parede, supino, remada e puxada: cotovelo com ângulo a; corpo deitado e reto
-function cotovelo(a) {
-  const S = { x: 0.2, y: 0.45 },
-    E = { x: 0.2, y: 0.65 };
-  return {
-    ombro: S,
-    cotovelo: E,
-    punho: dir(E, -90 + a, R),
-    quadril: { x: 0.5, y: 0.45 },
-    joelho: { x: 0.8, y: 0.45 },
-    tornozelo: { x: 0.8, y: 0.45 },
-  };
-}
-// Ponte e terra: quadril com ângulo a
-function quadril(a, id) {
-  const Q = { x: 0.5, y: 0.5 },
-    fo = id === 'terra' ? -90 : 180,
-    J = dir(Q, fo + a, R);
-  return {
-    ombro: dir(Q, fo, 0.3),
-    cotovelo: Q,
-    punho: Q,
-    quadril: Q,
-    joelho: J,
-    tornozelo: dir(J, fo + a + 180 + 170, R),
-  };
-}
-// Prancha: ombro, quadril e tornozelo formam o ângulo a
-function prancha(a) {
-  const Q = { x: 0.5, y: 0.5 },
-    O = dir(Q, 180, R),
-    T = dir(Q, 180 - a, R);
-  return { ombro: O, cotovelo: O, punho: O, quadril: Q, joelho: T, tornozelo: T };
-}
-// Desenvolvimento: cotovelo com ângulo a e punho sempre acima do cotovelo; tronco em pé
-function desenvolvimento(a) {
-  const E = { x: 0.5, y: 0.5 },
-    P = dir(E, -10, R),
-    O = dir(E, -10 - a, R),
-    Q = dir(O, 90, 0.3);
-  return {
-    ombro: O,
-    cotovelo: E,
-    punho: P,
-    quadril: Q,
-    joelho: dir(Q, 90, 0.2),
-    tornozelo: dir(Q, 90, 0.4),
-  };
-}
-
-const FAMILIA = {
-  joelho: ['agachamento', 'goblet', 'cadeira', 'afundo'],
-  cotovelo: ['flexao', 'joelhos', 'parede', 'supino', 'remada', 'remadabaixa', 'puxada'],
-  quadril: ['ponte', 'terra'],
-  desenvolvimento: ['desenvolvimento'],
-  prancha: ['prancha', 'pranchaj'],
-};
-function poseDe(id, a, extra = {}) {
-  if (FAMILIA.joelho.includes(id)) return joelho(a, extra.tronco);
-  if (FAMILIA.cotovelo.includes(id)) return cotovelo(a);
-  if (FAMILIA.quadril.includes(id)) return quadril(a, id);
-  if (FAMILIA.desenvolvimento.includes(id)) return desenvolvimento(a);
-  if (FAMILIA.prancha.includes(id)) return prancha(a);
-  throw new Error('sem pose para ' + id);
-}
-const todos = Object.keys(C.REGRAS);
-const repetidos = todos.filter(id => !C.REGRAS[id].tempo);
-
-// Sessão com um quadro a cada 100 ms. faz(a) devolve os 33 pontos para o ângulo a.
-function sessao(id, faz = a => montar([poseDe(id, a), poseDe(id, a)])) {
+// Sessão com um quadro a cada 100 ms. faz(a) devolve os 33 pontos para o valor a.
+function sessao(id, faz) {
   const c = C.criar(id);
-  const s = { t: 0, n: 0, seg: 0, avisos: [], faz };
+  const s = { t: 0, n: 0, seg: 0, avisos: [] };
   s.quadro = pts => {
     const r = c.quadro(pts, s.t, 1);
     s.t += 100;
@@ -122,8 +351,8 @@ function sessao(id, faz = a => montar([poseDe(id, a), poseDe(id, a)])) {
     s.avisos.push(r.aviso);
     return r;
   };
-  s.angulos = lista => {
-    for (const a of lista) s.quadro(s.faz(a));
+  s.rodar = lista => {
+    for (const a of lista) s.quadro(faz(a));
     return s;
   };
   return s;
@@ -131,7 +360,7 @@ function sessao(id, faz = a => montar([poseDe(id, a), poseDe(id, a)])) {
 const rampa = (de, ate, passos) =>
   Array.from({ length: passos + 1 }, (_, i) => de + ((ate - de) * i) / passos);
 const repetir = (vezes, a) => Array(vezes).fill(a);
-// Repetição completa: parte de de, vai até um pouco além de ate e volta. Com a suavização, a pausa no fundo é de 4 quadros.
+// Repetição completa: sai de de, passa um pouco de ate e volta. Pausa de 4 quadros no fundo.
 const repeticao = (de, ate) => {
   const alvo = ate + 0.1 * (ate - de);
   return [
@@ -152,203 +381,273 @@ const parcial = (de, ate) => {
     ...repetir(5, de),
   ];
 };
+const ritmoNormal = (de, ate) => {
+  const alvo = ate + 0.1 * (ate - de);
+  return [
+    ...repetir(3, de),
+    ...rampa(de, alvo, 5),
+    ...repetir(2, alvo),
+    ...rampa(alvo, de, 5),
+    ...repetir(3, de),
+  ];
+};
 const tremor = (a, n, amplitude = 3) =>
   Array.from({ length: n }, (_, i) => a + (i % 2 ? amplitude : -amplitude));
 
-test('todo exercício de repetição conta uma repetição completa', () => {
+const todos = Object.keys(C.REGRAS);
+const repetidos = todos.filter(id => !C.REGRAS[id].tempo);
+const tempos = todos.filter(id => C.REGRAS[id].tempo);
+const porRep = id => a => pose(id, { [C.REGRAS[id].med]: a });
+const dicaDe = av => av.dica ?? 'Suba o quadril';
+
+// Para cada aviso: a postura errada, a certa, e a dica esperada.
+function casosDoAviso(av) {
+  switch (av.tipo) {
+    case 'troncoMax':
+      return { ruim: { v: { tronco: av.lim + 15 } }, certo: { v: { tronco: av.lim - 15 } } };
+    // Negativo inclina para trás; o certo aqui é a mesma inclinação para a frente.
+    case 'troncoAtras':
+      return { ruim: { v: { tronco: -(av.lim + 15) } }, certo: { v: { tronco: av.lim + 15 } } };
+    case 'troncoMin':
+      return { ruim: { v: { tronco: av.lim - 15 } }, certo: { v: { tronco: av.lim + 15 } } };
+    case 'min':
+      return {
+        ruim: { ang: { [av.med]: av.lim - 15 } },
+        certo: { ang: { [av.med]: av.lim + 15 } },
+      };
+    case 'max':
+      return {
+        ruim: { ang: { [av.med]: av.lim + 15 } },
+        certo: { ang: { [av.med]: av.lim - 15 } },
+      };
+    case 'coxa':
+      return { ruim: { v: { coxa: av.lim + 15 } }, certo: { v: { coxa: av.lim - 15 } } };
+    case 'linha':
+      return { ruim: { v: { dq: 0.1 } }, certo: { v: { dq: 0 } } };
+    default:
+      throw new Error('aviso desconhecido ' + av.tipo);
+  }
+}
+
+test('todo exercício tem família de pose e regra', () => {
+  for (const id of todos) assert.ok(FAMILIA[id], `${id} sem família`);
+  for (const id of Object.keys(FAMILIA)) assert.ok(C.REGRAS[id], `${id} sem regra`);
+});
+
+test('cada pose de repetição sai da posição inicial com o ângulo pedido', () => {
   for (const id of repetidos) {
-    const { de, ate } = C.REGRAS[id];
-    const s = sessao(id).angulos(repeticao(de, ate));
-    assert.equal(s.n, 1, `${id} deveria contar 1 e contou ${s.n}`);
+    const { med, de } = C.REGRAS[id];
+    const j = esqueleto(id, { [med]: de });
+    const ang = {
+      joelho: ['quadril', 'joelho', 'tornozelo'],
+      cotovelo: ['ombro', 'cotovelo', 'punho'],
+      quadril: ['ombro', 'quadril', 'joelho'],
+      braco: ['quadril', 'ombro', 'cotovelo'],
+    }[med];
+    const g = C.angulo(...ang.map(x => j[x]));
+    assert.ok(Math.abs(g - de) < 0.01, `${id}: ${med} = ${g}, esperado ${de}`);
   }
 });
 
-test('repetições seguidas somam', () => {
-  for (const id of repetidos) {
+for (const id of repetidos) {
+  test(`${id}: repetição completa conta 1`, () => {
     const { de, ate } = C.REGRAS[id];
-    const s = sessao(id).angulos([
+    const s = sessao(id, porRep(id)).rodar(repeticao(de, ate));
+    assert.equal(s.n, 1);
+  });
+  test(`${id}: três repetições seguidas somam 3`, () => {
+    const { de, ate } = C.REGRAS[id];
+    const s = sessao(id, porRep(id)).rodar([
       ...repeticao(de, ate),
       ...repeticao(de, ate),
       ...repeticao(de, ate),
     ]);
-    assert.equal(s.n, 3, id);
-  }
-});
-
-test('repetição parcial não conta e avisa que está curta', () => {
-  for (const id of repetidos) {
+    assert.equal(s.n, 3);
+  });
+  test(`${id}: repetição parcial não conta e avisa que está curta`, () => {
     const { de, ate, curto } = C.REGRAS[id];
-    const s = sessao(id).angulos(parcial(de, ate));
-    assert.equal(s.n, 0, `${id} não deveria contar a parcial`);
-    assert.ok(
-      s.avisos.includes(curto),
-      `${id} deveria avisar "${curto}"; avisos: ${[...new Set(s.avisos)]}`,
-    );
-  }
+    const s = sessao(id, porRep(id)).rodar(parcial(de, ate));
+    assert.equal(s.n, 0);
+    assert.ok(s.avisos.includes(curto), `avisos: ${[...new Set(s.avisos)]}`);
+  });
+  test(`${id}: repetição em ritmo de 1 segundo conta`, () => {
+    const { de, ate } = C.REGRAS[id];
+    assert.equal(sessao(id, porRep(id)).rodar(ritmoNormal(de, ate)).n, 1);
+  });
+  test(`${id}: parado na posição inicial não conta`, () => {
+    const { de } = C.REGRAS[id];
+    assert.equal(sessao(id, porRep(id)).rodar(repetir(40, de)).n, 0);
+  });
+}
+
+for (const id of tempos.filter(x => FAMILIA[x] === 'prancha')) {
+  test(`${id}: segundos somam só quando alinhado`, () => {
+    const s = sessao(id, dq => pose(id, {}, { dq })).rodar([
+      ...repetir(30, 0),
+      ...repetir(20, 0.1),
+      ...repetir(30, 0),
+    ]);
+    // O relógio só para quando o aviso aparece, depois de 500 ms fora da linha.
+    assert.ok(Math.abs(s.seg - 6.4) < 0.05, `seg = ${s.seg}`);
+  });
+}
+
+// Avisos de postura: cada um dispara com a postura errada, não dispara com a certa,
+// e não dispara com o ponto pouco visível.
+for (const id of todos) {
+  const R = C.REGRAS[id];
+  R.avisos.forEach((av, i) => {
+    const dica = dicaDe(av);
+    const { ruim, certo } = casosDoAviso(av);
+    test(`${id}: aviso "${dica}" aparece depois de 500 ms na postura errada`, () => {
+      const s = sessao(id, () => pose(id, ruim.ang, ruim.v)).rodar(repetir(8, 0));
+      assert.equal(s.avisos[4], '', 'não deveria avisar aos 400 ms');
+      assert.equal(s.avisos[5], dica, `avisos: ${[...new Set(s.avisos)]}`);
+    });
+    test(`${id}: aviso "${dica}" não aparece na postura certa`, () => {
+      const s = sessao(id, () => pose(id, certo.ang, certo.v)).rodar(repetir(8, 0));
+      assert.ok(!s.avisos.includes(dica), `avisos: ${[...new Set(s.avisos)]}`);
+    });
+    test(`${id}: aviso "${dica}" não dispara com ponto de visibilidade baixa`, () => {
+      const s = sessao(id, () => pose(id, ruim.ang, ruim.v, [0.3, 0.3])).rodar(repetir(8, 0));
+      assert.ok(!s.avisos.includes(dica));
+      assert.ok(
+        s.avisos.every(x => x === 'Apareça por inteiro na câmera'),
+        [...new Set(s.avisos)].join(),
+      );
+    });
+    if (i === 0) {
+      test(`${id}: postura errada de pouco tempo, interrompida, não avisa`, () => {
+        const s = sessao(id, k =>
+          k === 1 ? pose(id, certo.ang, certo.v) : pose(id, ruim.ang, ruim.v),
+        ).rodar([0, 0, 0, 1, 0, 0, 0]);
+        assert.ok(
+          s.avisos.every(x => x !== dica),
+          [...new Set(s.avisos)].join(),
+        );
+      });
+    }
+  });
+}
+
+for (const id of todos.filter(x => C.REGRAS[x].deitado || C.REGRAS[x].inclinado)) {
+  test(`${id}: parado em pé não conta nem soma tempo`, () => {
+    const R = C.REGRAS[id];
+    if (R.tempo) {
+      assert.equal(sessao(id, () => montar([emPe(), emPe()])).rodar(repetir(40, 0)).seg, 0);
+    } else {
+      assert.equal(sessao(id, () => montar([emPe(), emPe()])).rodar(repeticao(R.de, R.ate)).n, 0);
+    }
+  });
+}
+
+test('agachamento na parede: segundos somam na postura certa e não somam com o tronco inclinado', () => {
+  const certo = sessao('agachaparede', () =>
+    pose('agachaparede', { joelho: 90 }, { tronco: 0 }),
+  ).rodar(repetir(31, 0));
+  assert.ok(Math.abs(certo.seg - 3) < 0.05, `seg = ${certo.seg}`);
+  const torto = sessao('agachaparede', () =>
+    pose('agachaparede', { joelho: 90 }, { tronco: 40 }),
+  ).rodar(repetir(31, 0));
+  // Só os primeiros 500 ms contam, até o aviso aparecer.
+  assert.ok(torto.seg <= 0.5, `seg = ${torto.seg}`);
 });
 
-// Cerca de 1 s por repetição (5 quadros de 100 ms para cada lado): ritmo normal, não de competição.
-test('repetição em ritmo normal (cerca de 1 segundo) também conta', () => {
-  for (const id of repetidos) {
-    const { de, ate } = C.REGRAS[id];
-    const alvo = ate + 0.1 * (ate - de);
-    const rapida = [
-      ...repetir(3, de),
-      ...rampa(de, alvo, 5),
-      ...repetir(2, alvo),
-      ...rampa(alvo, de, 5),
-      ...repetir(3, de),
-    ];
-    const s = sessao(id).angulos(rapida);
-    assert.equal(s.n, 1, `${id} não contou uma repetição de 1 s`);
-  }
+test('visibilidade abaixo de 0,5 conta como invisível (agachamento)', () => {
+  const { de, ate } = C.REGRAS.agachamento;
+  const s = sessao('agachamento', a => pose('agachamento', { joelho: a }, {}, [0.4, 0.4])).rodar(
+    repeticao(de, ate),
+  );
+  assert.equal(s.n, 0);
+  assert.ok(s.avisos.every(x => x === 'Apareça por inteiro na câmera'));
+});
+
+test('com um só lado visível, a contagem continua (agachamento)', () => {
+  const { de, ate } = C.REGRAS.agachamento;
+  const s = sessao('agachamento', a => pose('agachamento', { joelho: a }, {}, [1, 0])).rodar(
+    repeticao(de, ate),
+  );
+  assert.equal(s.n, 1);
 });
 
 test('tremida no fundo da repetição não conta duas vezes', () => {
   const { de, ate } = C.REGRAS.agachamento;
   const alvo = ate + 0.1 * (ate - de);
-  const s = sessao('agachamento').angulos([...repeticao(de, ate), ...tremor(alvo, 30)]);
+  const s = sessao('agachamento', porRep('agachamento')).rodar([
+    ...repeticao(de, ate),
+    ...tremor(alvo, 30),
+  ]);
   assert.equal(s.n, 1);
 });
 
 test('tremida em pé, sem descer, não conta', () => {
   const { de } = C.REGRAS.agachamento;
-  const s = sessao('agachamento').angulos([...repetir(5, de), ...tremor(de, 40)]);
-  assert.equal(s.n, 0);
+  assert.equal(
+    sessao('agachamento', porRep('agachamento')).rodar([...repetir(5, de), ...tremor(de, 40)]).n,
+    0,
+  );
 });
 
 test('tremida perto do limite de início não entra numa repetição', () => {
   const { de, ate } = C.REGRAS.agachamento;
-  const perto = de + 0.3 * (ate - de); // p = 0,3: passou do início (0,25), mas não chega a 0,4
-  const s = sessao('agachamento').angulos([...repetir(5, de), ...tremor(perto, 40, 1)]);
+  const perto = de + 0.3 * (ate - de);
+  const s = sessao('agachamento', porRep('agachamento')).rodar([
+    ...repetir(5, de),
+    ...tremor(perto, 40, 1),
+  ]);
   assert.equal(s.n, 0);
   assert.ok(!s.avisos.some(x => x), 'não deveria avisar nada');
 });
 
-test('pontos invisíveis não contam nem liberam a contagem', () => {
-  const { de, ate } = C.REGRAS.agachamento;
-  const s = sessao('agachamento', a =>
-    montar([poseDe('agachamento', a), poseDe('agachamento', a)], [0, 0]),
-  );
-  s.angulos(repeticao(de, ate));
-  assert.equal(s.n, 0);
-  assert.ok(
-    s.avisos.every(x => x === 'Apareça por inteiro na câmera'),
-    [...new Set(s.avisos)].join(),
-  );
-});
-
-test('visibilidade abaixo de 0,5 conta como invisível', () => {
-  const { de, ate } = C.REGRAS.agachamento;
-  const s = sessao('agachamento', a =>
-    montar([poseDe('agachamento', a), poseDe('agachamento', a)], [0.4, 0.4]),
-  );
-  s.angulos(repeticao(de, ate));
-  assert.equal(s.n, 0);
-});
-
-test('com um só lado visível, a contagem continua', () => {
-  const { de, ate } = C.REGRAS.agachamento;
-  const s = sessao('agachamento', a =>
-    montar([poseDe('agachamento', a), poseDe('agachamento', a)], [1, 0]),
-  );
-  s.angulos(repeticao(de, ate));
-  assert.equal(s.n, 1);
-});
-
-test('aviso de postura só aparece depois de 500 ms seguidos', () => {
-  const s = sessao('agachamento', () => montar([joelho(170, 70), joelho(170, 70)]));
-  s.angulos(repetir(7, 0));
-  assert.equal(s.avisos[4], '', 'aos 400 ms ainda não avisa');
-  assert.equal(s.avisos[5], 'Levante o peito', 'aos 500 ms avisa');
-});
-
-test('postura ruim de pouco tempo, interrompida, não avisa', () => {
-  const ruim = () => montar([joelho(170, 70), joelho(170, 70)]);
-  const certa = () => montar([joelho(170, 0), joelho(170, 0)]);
-  const s = sessao('agachamento', a => (a === 1 ? certa() : ruim()));
-  s.angulos([0, 0, 0, 1, 0, 0, 0]);
-  assert.ok(
-    s.avisos.every(x => x === ''),
-    [...new Set(s.avisos)].join(),
-  );
-});
-
-test('prancha soma segundos só quando alinhada', () => {
-  const s = sessao('prancha', a => montar([poseDe('prancha', a), poseDe('prancha', a)]));
-  s.angulos([...repetir(30, 170), ...repetir(20, 120), ...repetir(30, 170)]);
-  assert.ok(Math.abs(s.seg - 5.9) < 0.05, `seg = ${s.seg}`);
-});
-
-test('prancha torta avisa o alinhamento só depois de 500 ms', () => {
-  const s = sessao('prancha', a => montar([poseDe('prancha', a), poseDe('prancha', a)]));
-  s.angulos([...repetir(30, 170), ...repetir(10, 120)]);
-  assert.equal(s.avisos[34], '');
-  assert.equal(s.avisos[35], 'Alinhe o quadril com o corpo');
-  assert.equal(s.seg > 2.9 && s.seg < 3.1, true, `seg = ${s.seg}`);
-});
-
-test('pranchaj (joelho no chão) soma segundos alinhada', () => {
-  const s = sessao('pranchaj', a => montar([poseDe('pranchaj', a), poseDe('pranchaj', a)]));
-  s.angulos(repetir(30, 170));
-  assert.ok(s.seg > 2.8 && s.seg < 3.0, `seg = ${s.seg}`);
-});
-
 test('de frente para a câmera, pede para ficar de lado', () => {
-  const esq = joelho(170),
-    dir2 = deslocar(joelho(170), 0.5);
-  const s = sessao('agachamento', () => montar([esq, dir2]));
-  s.angulos(repetir(3, 0));
+  const j = esqueleto('agachamento', { joelho: 170 }),
+    k = deslocar(j, 0.5);
+  const s = sessao('agachamento', () => montar([j, k])).rodar(repetir(3, 0));
   assert.equal(s.avisos.at(-1), 'Fique de lado para a câmera');
 });
 
 test('de frente, o desenvolvimento não pede para ficar de lado', () => {
-  const j = desenvolvimento(85),
-    k = deslocar(desenvolvimento(85), 0.5);
-  const s = sessao('desenvolvimento', () => montar([j, k]));
-  s.angulos(repetir(3, 85));
+  const j = esqueleto('desenvolvimento', { cotovelo: 85 }),
+    k = deslocar(j, 0.5);
+  const s = sessao('desenvolvimento', () => montar([j, k])).rodar(repetir(3, 85));
   assert.ok(s.avisos.every(x => x !== 'Fique de lado para a câmera'));
 });
 
-test('afundo: a perna mais dobrada conta, mesmo que a outra esteja esticada', () => {
+test('afundo: a perna mais dobrada conta, mesmo com a outra esticada', () => {
   const { de, ate } = C.REGRAS.afundo;
-  const s = sessao('afundo', a => montar([joelho(a), joelho(170)]));
-  s.angulos(repeticao(de, ate));
+  const dobrada = esqueleto('afundo', { joelho: de });
+  const esticada = perna(170);
+  const s = sessao('afundo', a => {
+    const d = perna(a);
+    return montar([
+      { ...dobrada, ...d },
+      { ...dobrada, ...esticada },
+    ]);
+  }).rodar(repeticao(de, ate));
   assert.equal(s.n, 1);
 });
 
 test('desenvolvimento: mão abaixo do cotovelo não conta e pede a posição inicial', () => {
   const baixo = a => {
-    const j = desenvolvimento(a);
+    const j = esqueleto('desenvolvimento', { cotovelo: a });
     j.punho = { x: j.cotovelo.x, y: j.cotovelo.y + 0.1 };
     return montar([j, j]);
   };
-  const s = sessao('desenvolvimento', baixo);
-  s.angulos(repeticao(85, 155));
+  const s = sessao('desenvolvimento', baixo).rodar(repeticao(85, 155));
   assert.equal(s.n, 0);
   assert.equal(s.avisos.at(-1), 'Comece com as mãos na altura dos ombros');
 });
 
-test('terra: joelho dobrado demais (menos de 115 graus) avisa depois de 500 ms', () => {
-  // quadril em pé, joelho com 90 graus: o aviso é do joelho, não da contagem
-  const Q = { x: 0.5, y: 0.5 },
-    J = dir(Q, 60, R);
-  const j = {
-    ombro: dir(Q, -90, 0.3),
-    cotovelo: Q,
-    punho: Q,
-    quadril: Q,
-    joelho: J,
-    tornozelo: dir(J, 150 + 90, R),
-  };
-  const s = sessao('terra', () => montar([j, j]));
-  s.angulos(repetir(7, 0));
-  assert.equal(s.avisos[4], '');
-  assert.equal(s.avisos[5], 'Dobre menos os joelhos');
+test('prancha: o quadril caído avisa Suba e o quadril alto avisa Baixe', () => {
+  const caido = sessao('prancha', dq => pose('prancha', {}, { dq })).rodar(repetir(8, 0.1));
+  assert.equal(caido.avisos[5], 'Suba o quadril');
+  const alto = sessao('prancha', dq => pose('prancha', {}, { dq })).rodar(repetir(8, -0.1));
+  assert.equal(alto.avisos[5], 'Baixe o quadril');
 });
 
-test('todo exercício tem pose sintética (cobertura da família)', () => {
-  for (const id of todos) assert.doesNotThrow(() => poseDe(id, 120), id);
+test('prancha alinhada e segurada soma os segundos certos', () => {
+  const s = sessao('prancha', dq => pose('prancha', {}, { dq })).rodar(repetir(31, 0));
+  assert.ok(Math.abs(s.seg - 3) < 0.05, `seg = ${s.seg}`);
 });
 
 test('exercício sem regra devolve nulo', () => {
