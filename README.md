@@ -3,7 +3,7 @@
 App de exercício e dieta em português, sem login. Os registros ficam no aparelho de cada pessoa.
 
 - `public/`: o app (um único `index.html`), ícones e arquivos de instalação.
-- `src/worker.js`: analisa a foto do prato com a Workers AI.
+- `src/worker.ts`: analisa a foto do prato com a Workers AI.
 
 ## Dados de saúde
 
