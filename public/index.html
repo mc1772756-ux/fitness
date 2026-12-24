@@ -169,7 +169,8 @@ nav a{flex:none;padding-inline:24px}
 <main id="perfil" hidden><div class="wrap" style="max-width:720px;padding-block:28px 40px"><h1>Meu perfil</h1><p style="margin:10px 0 26px" id="perfSub">Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.</p><div class="note" id="inst" style="margin-bottom:24px" hidden></div><form id="f" novalidate></form>
 <section class="b" id="medS"><h2>Minhas medidas</h2><p class="dim" style="margin:6px 0 14px">Registre para acompanhar e mostrar na consulta.</p><div class="two"><label>O que mediu<select id="mk"><option value="peso">Peso (kg)</option><option value="pa">Pressão (mmHg)</option><option value="gli">Glicemia (mg/dL)</option></select></label><label id="maL"><span id="maT">Valor</span><input id="ma" inputmode="decimal" autocomplete="off"></label><label id="mbL" hidden>Mínima<input id="mb" inputmode="numeric" autocomplete="off"></label></div><p class="tip" id="mMsg" role="status" style="margin-top:12px"></p><button class="btn" id="mAdd">Registrar medida</button><div id="mList" style="margin-top:14px"></div></section>
 <section style="padding-bottom:28px"><h2>Cores</h2><div class="chips" id="cor" role="radiogroup" aria-label="Cores do app" style="margin-top:6px"><label><input type="radio" name="cor" value="hora"><span>Mudam com a hora</span></label><label><input type="radio" name="cor" value="viva"><span>Sempre vibrantes</span></label><label><input type="radio" name="cor" value="fria"><span>Sempre frias</span></label></div></section>
-<section style="padding-bottom:28px"><h2>Sons</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="somOn"><span>Tocar sons nos botões e no cronômetro</span></label></div></section>
+<section style="padding-bottom:28px"><h2>Sons</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="somOn"><span>Tocar sons nos botões e no cronômetro</span></label></div>
+<div id="musCfg" style="display:grid;gap:12px;margin-top:14px;max-width:360px"></div></section>
 <section style="padding-bottom:28px" id="modoJogoS"><h2>Modo jogo</h2><p class="dim" style="margin:6px 0">Níveis, missões e uma história que avança a cada treino. É opcional.</p><div class="chips"><label><input type="checkbox" id="jogoOn"><span>Ligar o modo jogo</span></label></div></section>
 <section><h2>Meus dados</h2><p style="margin:8px 0 14px" id="privT"></p><div class="row"><button class="ghost" id="copyR">Copiar resumo para o médico</button><button class="link" id="wipe">Apagar todos os meus dados</button></div><div id="doaBox" style="margin-top:14px" hidden><p id="doaT"></p><button class="link" id="doaX">Apagar minhas fotos doadas</button></div><textarea id="rep" rows="8" readonly hidden style="margin-top:14px" aria-label="Resumo para o médico"></textarea></section></div></main>
 
@@ -180,7 +181,7 @@ nav a{flex:none;padding-inline:24px}
 
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
-<script src="banda.js"></script><script src="musicas/pernas.js"></script><script src="musicas/bracos.js"></script><script src="musicas/core.js"></script><script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
+<script src="banda.js"></script><script src="musica-extra.js"></script><script src="musicas/pernas.js"></script><script src="musicas/bracos.js"></script><script src="musicas/core.js"></script><script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const still=matchMedia('(prefers-reduced-motion:reduce)');
@@ -308,7 +309,7 @@ let ultimo=0;
 let figT0=0,figPausa=null,retomar=null;
 function tick(t){requestAnimationFrame(tick);if(still.matches||document.hidden||t-ultimo<30)return;ultimo=t;if($('treino-camera')?.open)return;const aberto=$('dlg').open;
 const vis=[...document.querySelectorAll('svg[data-live][data-fig]')].filter(el=>{if(aberto&&!$('dlg').contains(el))return false;const r=el.getBoundingClientRect();return r.width>0&&r.bottom>0&&r.top<innerHeight});
-for(const el of vis){if(el.id=='pf'&&figPausa!=null&&+el.dataset.t==figPausa)continue;el.dataset.t=el.id=='pf'?figPausa??Math.max(0,t-figT0):t;pintaFig(el)}}
+for(const el of vis){if(el.id=='pf'&&figPausa!=null&&+el.dataset.t==figPausa)continue;el.dataset.t=el.id=='pf'?figPausa??Math.max(0,t-figT0)*(window.Extra?.ritmo()??1):t;pintaFig(el)}}
 const giroDe=el=>+(el.dataset.giro??GIRO),pintaFig=el=>el.innerHTML=draw(el.dataset.fig,+el.dataset.t||0,giroDe(el)),girar=(el,g)=>{el.dataset.giro=((g%360)+360)%360;pintaFig(el)};
 const proxima=(el,g)=>{girar(el,(EX[el.dataset.fig].prop=='mat'?DEITADO:VISTAS).find(v=>v>g)??(g==0?GIRO:0));el.setAttribute('aria-description','Vista em '+giroDe(el)+' graus. Arraste, toque ou use as setas para girar.')};
 /* girar: arrastar de lado, tocar (próxima vista) ou setas. As miniaturas da lista não giram */
@@ -323,7 +324,7 @@ addEventListener('keydown',e=>{const el=figDe(e);if(el&&(e.key=='Enter'||e.key==
 let AC=null,somLig=true;try{somLig=localStorage.getItem('passo-prato-som')!='0'}catch{}
 /* [frequência, início, duração, volume, tipo, frequência final] */
 const SOM={toque:[[1900,0,.022,.05,'square',900]],aba:[[520,0,.05,.09,'triangle',380]],marca:[[1250,0,.03,.07,'triangle',1700]],desmarca:[[1200,0,.03,.06,'triangle',800]],acao:[[180,0,.07,.2,'sine',90],[760,.012,.05,.06,'triangle']],carimbo:[[120,0,.11,.35,'sine',55],[2200,0,.018,.04,'square',700]],conta:[[660,0,.09,.13,'triangle']],ja:[[990,0,.22,.16,'triangle']],fim:[[120,0,.11,.35,'sine',55],[523,.16,.14,.12,'triangle'],[659,.28,.14,.12,'triangle'],[784,.4,.3,.13,'triangle']],erro:[[220,0,.13,.13,'triangle',170]]};
-function som(n){if(!somLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const t=AC.currentTime+.005;for(const[f,i,d,v,w,f2]of SOM[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+i);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+i+d);g.gain.setValueAtTime(v,t+i);g.gain.exponentialRampToValueAtTime(.0001,t+i+d);o.connect(g).connect(AC.destination);o.start(t+i);o.stop(t+i+d+.02)}}catch{}}
+function som(n){if(!somLig)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const t=AC.currentTime+.005;for(const[f,i,d,v,w,f2]of SOM[n]){const o=AC.createOscillator(),g=AC.createGain();o.type=w;o.frequency.setValueAtTime(f,t+i);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+i+d);g.gain.setValueAtTime(Math.max(.0002,v*(window.Extra?.vol('avisos')??1)),t+i);g.gain.exponentialRampToValueAtTime(.0001,t+i+d);o.connect(g).connect(AC.destination);o.start(t+i);o.stop(t+i+d+.02)}}catch{}}
 addEventListener('click',e=>{const b=e.target.closest?.('button,nav a,.drop,summary');if(!b||b.disabled||e.target.matches('input'))return;som(b.id=='mark'||b.dataset.eat||b.id=='scanSave'?'carimbo':b.matches('nav a')?'aba':b.classList.contains('btn')||b.classList.contains('drop')||b.dataset.fb?'acao':'toque')},true);
 addEventListener('change',e=>{if(e.target.id!='somOn'&&e.target.matches?.('[type=checkbox],[type=radio]'))som(e.target.checked?'marca':'desmarca')},true);
 
@@ -498,7 +499,7 @@ const m=judge(S,D,G);if(m)return say(m);const w=aten(S,D,G);if(w&&visto!=w){vist
 function aten(S,D,G){if(S&&(S<90||D<60))return 'Pressão baixa. Com tontura, fraqueza ou desmaio, não treine e procure atendimento.';if(G>250)return 'Glicemia acima de 250. Verifique cetonas, se puder. Com cetonas moderadas ou altas, não treine.';if(G&&G<70)return 'Glicemia baixa ('+G+' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco, e meça de novo em 15 minutos. Se não subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a pessoa não conseguir engolir ou estiver desmaiada, não dê comida nem bebida e ligue 192.';if(G&&G<100)return 'Glicemia em '+G+' mg/dL, perto do limite. Coma um lanche pequeno, com 15 a 30 g de carboidrato, antes de começar.';return ''}
 function judge(S,D,G){if(S>=180||D>=120)return 'Pressão muito alta. Descanse 5 minutos e meça de novo. Se continuar assim, procure atendimento hoje. Com dor no peito, falta de ar, fraqueza ou visão turva, ligue 192.';if(S>160||D>105)return 'Não treine com a pressão acima de 160 por 105. Descanse, meça de novo mais tarde e avise seu médico se repetir.';if(G&&G<70)return 'Glicemia baixa ('+G+' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco ou uma colher de sopa de açúcar, e meça de novo em 15 minutos. Se não subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a pessoa não conseguir engolir ou estiver desmaiada, não dê comida nem bebida e ligue 192. Não treine agora.';if(G&&G<90)return 'Glicemia baixa para treinar. Coma de 15 a 30 g de carboidrato, como uma fruta, e meça de novo antes de começar.';if(G>270)return 'Glicemia acima de 270. Não treine agora. Verifique cetonas, se puder, e siga a orientação do seu médico.';return ''}
 const logMed=(k,a,b)=>{if(ready())save('med-'+Date.now()+'-'+k,{type:'med',date:today(),at:Date.now(),k,a,...(b?{b}:{})})};
-function finish(dt,k,m,ids){if(!ready())return;const doc={type:'treino',date:dt,kind:k,min:m,ids,at:Date.now()};save('treino-'+dt,doc);som('fim');pergunta(dt,doc)}
+function finish(dt,k,m,ids){if(!ready())return;const doc={type:'treino',date:dt,kind:k,min:m,ids,at:Date.now()};save('treino-'+dt,doc);som('fim');if(somLig&&AC)setTimeout(()=>window.Extra?.tema(AC,true),900);pergunta(dt,doc)}
 /* Resposta depois do treino: é o que faz o plano evoluir */
 function pergunta(dt,doc){treinando=true;pintar();const antes=evo(),ids=doc.ids,fecha=()=>$('dlg').open&&$('dlg').close();
 $('play').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Pular</button></div><div class="in" style="align-content:center"><span class="selo" style="margin:0;font-size:30px">Feito</span><h1 style="margin-top:10px">Como foi?</h1><div class="fb"><button data-fb="facil"><b>Fácil</b>Eu faria mais</button><button data-fb="bom"><b>Na medida</b>Cansou, mas deu certo</button><button data-fb="dificil"><b>Difícil</b>Quase não terminei</button><button data-fb="dor"><b>Senti dor</b>Dor no corpo ou na articulação durante o movimento</button></div></div>`;
@@ -545,18 +546,20 @@ if(!n)ruido(t,1,.18,'highpass',4000);return b*4}
 let rockLig=true;try{rockLig=localStorage.getItem('passo-prato-rock')!='0'}catch{}
 let rk=null,voz=false;
 /* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
-const volRock=()=>voz?.18:.62;
+const volRock=()=>(voz?.18:.62)*(window.Extra?.vol('musica')??1);
 addEventListener('passo:voz',e=>{voz=!!e.detail;if(rk)rk.g.gain.setTargetAtTime(volRock(),AC.currentTime,.08)});
 function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
 /* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
-function tocar(id,o){const{calmo,ordem=0,dia=today(),resta=0,voltas={}}=o;parar();figT0=performance.now();figPausa=null;if(!rockLig||document.hidden)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=volRock();cp.threshold.value=-10;cp.knee.value=12;cp.ratio.value=3;cp.attack.value=.004;cp.release.value=.3;g.connect(cp).connect(AC.destination);
-const chave=(calmo?'d':'m')+ordem,bpm=bpmDe(id),fim=resta?AC.currentTime+resta:0;
+function tocar(id,o){const{calmo,ordem=0,dia=today(),resta=0,voltas={}}=o;parar();figT0=performance.now();figPausa=null;if(!rockLig)return;
+window.Extra?.sessao();try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=volRock();cp.threshold.value=-10;cp.knee.value=12;cp.ratio.value=3;cp.attack.value=.004;cp.release.value=.3;g.connect(cp).connect(AC.destination);
+const chave=(calmo?'d':'m')+ordem,bpm=bpmDe(id)*(window.Extra?.ritmo()??1),fim=resta?AC.currentTime+resta:0;
 /* A segunda série continua a música de onde a primeira parou */
-let t=0,n=voltas[chave]||0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+1.2){const durC=240/(calmo?bpm/2:bpm);
-t+=window.Banda?.pronta()?Banda.compasso(AC,g,t,{id,dia,ordem,calmo,n,bpm,ultimo:!!fim&&t+2*durC>fim&&t+durC<=fim}):compasso(AC,g,t,id,calmo,n);n++;voltas[chave]=n}};rk={g,cp,iv:null,id,calmo};
+let t=0,n=voltas[chave]||0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+(document.hidden?3:1.2)){const durC=240/(calmo?bpm/2:bpm);
+t+=window.Banda?.pronta()?Banda.compasso(AC,g,t,{id,dia,ordem,calmo,n,bpm,camadas:o.camadas,final:!!o.final?.(),ultimo:!!fim&&t+2*durC>fim&&t+durC<=fim}):compasso(AC,g,t,id,calmo,n);n++;voltas[chave]=n}};rk={g,cp,iv:null,id,calmo,contar:o.contar};
 /* Espera os instrumentos abrirem, para não começar no som sintetizado e trocar no meio */
-const comecar=()=>{if(rk?.g!==g||rk.iv)return;t=AC.currentTime+.05;if(figPausa==null)figT0=performance.now()+50+(AC.outputLatency||0)*1000;rk.iv=setInterval(enche,250);enche()};
+const comecar=()=>{if(rk?.g!==g||rk.iv)return;t=AC.currentTime+.05;if(rk.contar&&window.Extra)t=Extra.contagem(AC,g,t);
+if(figPausa==null)figT0=performance.now()+(t-AC.currentTime+(AC.outputLatency||0))*1000;rk.iv=setInterval(enche,250);enche()};
 window.Banda&&!Banda.pronta()?Banda.carregar(AC).then(comecar):comecar()}catch{}}
 
 /* Uma playlist por série de exercícios. A música de cada exercício está em musicas/ */
@@ -569,25 +572,35 @@ const treinar=(id,meta,aoConcluir,aoFechar)=>window.Treinador.abrir({id,nome:EX[
 let iv;function play(ids,dt,curto){treinando=true;pintar();const E=evo(),D=id=>{const q=doseDe(id,E);return curto?{...q,sets:Math.min(2,q.sets)}:q},t0=Date.now(),steps=[{id:'marcha',warm:1,sec:curto?120:180}],feitos=new Set;
 ids.forEach(id=>{const q=D(id);for(let s=1;s<=q.sets;s++){steps.push({id,s,sec:EX[id].time?q.sec:0});steps.push({rest:1,sec:q.rest})}});steps.pop();steps.push({id:'alongar',cool:1,sec:curto?60:180});
 let i=0;const nx=()=>{const f=steps[i];if(f.s)feitos.add(f.id);i++;i<steps.length?show():(close(),feitos.size?(window.Voz?.fim(),finish(dt,'forca',Math.max(1,Math.round((Date.now()-t0)/60000)),[...feitos])):toast('Nenhuma série feita, então o treino não foi registrado.'))},close=()=>{clearInterval(iv);parar();window.Voz?.parar();$('dlg').close()};
-const voltas={},musica=()=>{const s=steps[i],x=s.rest?steps[i+1]:s,c=$('clk')?.textContent.split(':');tocar(x.id,{calmo:!!(s.rest||s.cool),dia:dt,ordem:Math.max(0,[...new Set(steps.map(y=>y.id).filter(Boolean))].indexOf(x.id)),resta:s.rest&&c?.length==2?+c[0]*60+ +c[1]||s.sec:s.rest?s.sec:0,voltas});if(s.rest)figPausa=0};/* no descanso a figura fica parada */
-function show(){window.Treinador?.fechar();clearInterval(iv);const s=steps[i],n=s.rest?steps[i+1]:s,e=EX[n.id],q=D(n.id),cam=!!(s.s&&window.Treinador?.suporta(s.id));
+let inicioSerie=0;
+/* a primeira série começa só com baixo e bateria; a última tem a banda completa */
+const camadasDe=(s,n)=>!s.s?3:s.s==n?3:s.s==1?1:2;
+/* últimos 6 segundos da série: virada e solo. Em repetições, 3 s cada uma */
+const finalDe=(s,reps)=>()=>{if(!s.s)return false;const r=window.Extra?.ritmo()??1;
+if(s.sec){const c=$('clk')?.textContent.split(':');return !!c&&+c[0]*60+ +c[1]<=6}
+return Date.now()-inicioSerie>(reps*3/r-6)*1000};
+const voltas={},musica=()=>{const s=steps[i],q=D((s.rest?steps[i+1]:s).id),x=s.rest?steps[i+1]:s,c=$('clk')?.textContent.split(':');tocar(x.id,{calmo:!!(s.rest||s.cool),dia:dt,ordem:Math.max(0,[...new Set(steps.map(y=>y.id).filter(Boolean))].indexOf(x.id)),resta:s.rest&&c?.length==2?+c[0]*60+ +c[1]||s.sec:s.rest?s.sec:0,voltas,camadas:camadasDe(s,q.sets),final:finalDe(s,q.reps),contar:!!s.s});if(s.rest)figPausa=0};/* no descanso a figura fica parada */
+function show(){window.Treinador?.fechar();clearInterval(iv);inicioSerie=Date.now();const s=steps[i],n=s.rest?steps[i+1]:s,e=EX[n.id],q=D(n.id),cam=!!(s.s&&window.Treinador?.suporta(s.id));
 $('play').innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${i/steps.length*100}%"></i></div><button class="link" id="quit">Sair</button></div><svg class="stage" data-live id="pf" role="img"></svg><div class="in"><h2>${s.rest?'Descanse':e.n}</h2><p>${s.rest?'A seguir: '+e.n+(n.s?`, série ${n.s} de ${q.sets}`:''):s.warm?`Aqueça por ${s.sec/60} minutos.`:s.cool?`Feche com ${s.sec/60} ${s.sec>60?'minutos':'minuto'} de alongamento.`:`Série ${s.s} de ${q.sets}: ${s.sec?s.sec+' segundos':q.reps+' repetições'}${e.side?' de cada lado':''}`}</p>${s.sec?'<div class="clock" id="clk" role="timer"></div>':`<p class="small">${e.s[1]} ${e.s[2]}</p>`}<p class="small" id="faixa"></p><div class="row"><button class="btn" id="nx">${s.rest?'Pular descanso':s.warm?'Já aqueci':s.cool?'Concluir treino':'Concluí a série'}</button>${s.sec?'<button class="ghost" id="ps">Pausar</button>':''}${cam?'<button class="ghost" id="cm">Contar com a câmera</button>':''}${s.s?'<button class="link" id="tr">Trocar ou pular</button>':''}${i?'<button class="link" id="bk">Voltar</button>':''}<button class="link" id="rk" aria-pressed="${rockLig}">${rockLig?'Desligar música':'Ligar música'}</button></div></div>`;
 const[pl,ideia]=PLAYLISTS[s.warm?'ignicao':s.cool?'calmaria':playlistDe(dt,curto)],mu=window.Banda?.faixaDe(n.id,dt);$('faixa').innerHTML=`♪ <b>${pl}</b>${mu?` · ${esc(mu.nome)}<br>${esc(mu.frase)}`:`<br>${ideia}`}`;$('faixa').hidden=!rockLig;
+window.Extra?.botoes($('faixa'),mu?.nome,()=>show());
 let pausado=false;retomar=()=>{if(!pausado)musica()};$('rk').onclick=()=>{rockLig=!rockLig;try{localStorage.setItem('passo-prato-rock',rockLig?'1':'0')}catch{}$('rk').textContent=rockLig?'Desligar música':'Ligar música';$('rk').setAttribute('aria-pressed',rockLig);$('faixa').hidden=!rockLig;if(!rockLig)parar();else if(!pausado)musica()};
 setFig($('pf'),n.id);$('quit').onclick=close;$('nx').onclick=nx;$('nx').focus();if($('bk'))$('bk').onclick=()=>{i--;show()};if($('tr'))$('tr').onclick=escolher;
 window.Voz?.passo($('play'),{tipo:s.rest?'descanso':s.warm?'aquecer':s.cool?'alongar':'serie',nome:e.n,serie:s.rest?n.s:s.s,series:q.sets,reps:q.reps,sec:s.falta||s.sec||0,lado:!!e.side});
 if(cam)$('cm').onclick=()=>{window.Voz?.pausarContagem();const pausei=s.sec&&$('ps').textContent=='Pausar';if(pausei)$('ps').click();treinar(s.id,s.falta||s.sec||q.reps,()=>{if(steps[i]===s)nx()},()=>{if(pausei&&steps[i]===s&&$('ps')?.textContent=='Continuar')$('ps').click()})};
 musica();
-if(s.sec){let left=(s.falta||s.sec)*1000,end=Date.now()+left,run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.max(0,Math.ceil(left/1000));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;pausado=!run;if(run){end=Date.now()+left;musica()}else{parar();figPausa=Math.max(0,performance.now()-figT0)}$('ps').textContent=run?'Pausar':'Continuar'}}}
+if(s.sec){let left=(s.falta||s.sec)*1000,end=Date.now()+left+(s.s&&rockLig&&window.Extra?1800:0),run=true,ult=9;const f=()=>{if(run)left=end-Date.now();const q=Math.min(s.falta||s.sec,Math.max(0,Math.ceil(left/1000)));$('clk').textContent=Math.floor(q/60)+':'+String(q%60).padStart(2,'0');if(run&&q>0&&q<=3&&q!=ult){ult=q;som('conta')}if(left<=0){navigator.vibrate?.(200);som('ja');nx()}};iv=setInterval(f,200);f();$('ps').onclick=()=>{run=!run;pausado=!run;if(run){end=Date.now()+left;musica()}else{parar();figPausa=Math.max(0,performance.now()-figT0)}$('ps').textContent=run?'Pausar':'Continuar'}}}
 /* Aparelho ocupado ou dor: troca só neste treino */
 function escolher(){clearInterval(iv);parar();window.Voz?.parar();retomar=null;if($('clk')){const[m,q]=$('clk').textContent.split(':');steps[i]={...steps[i],falta:+m*60+ +q}}const de=steps[i].id,usados=steps.map(t=>t.id),op=[[-1,'Mais fácil'],...(lento(pf())?[]:[[1,'Mais difícil']])].map(([k,t])=>[viz(de,k,usados),t]).filter(([x])=>x);
 $('play').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="link" id="volta">Voltar ao treino</button></div><div class="in" style="align-content:center;justify-items:stretch"><h2>Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais fácil ou pule.</p>${op.map(([x,t])=>`<button class="ghost" data-x="${x}">${t}: ${EX[x].n}</button>`).join('')}<button class="btn" id="pula">Pular este exercício</button></div>`;
 $('volta').onclick=show;$('play').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{const x=b.dataset.x,q=D(x);for(let j=i;j<steps.length;j++)if(steps[j].id==de)steps[j]={...steps[j],id:x,sec:EX[x].time?q.sec:0,falta:0};show()});
 $('pula').onclick=()=>{const resto=steps.slice(i).filter(t=>t.id!=de).filter((t,j,a)=>!t.rest||(j>0&&!a[j-1].rest&&!a[j+1]?.cool));steps.splice(i,steps.length-i,...resto);if(i>0&&steps[i].cool&&steps[i-1].rest){steps.splice(i-1,1);i--}show()}}
 try{if(rockLig){AC??=new(window.AudioContext||webkitAudioContext);window.Banda?.carregar(AC)}}catch{}
+window.Extra?.acordar(true);
 $('dlg').showModal();show()}
-$('dlg').addEventListener('close',()=>{if($('dlg').open)return;clearInterval(iv);parar();window.Treinador?.fechar();if(!$('dlg').open)window.Voz?.parar()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)parar();else if($('dlg').open&&$('pf'))retomar?.()});
+$('dlg').addEventListener('close',()=>{if($('dlg').open)return;window.Extra?.acordar(false);clearInterval(iv);parar();window.Treinador?.fechar();if(!$('dlg').open)window.Voz?.parar()});
+/* a música segue com o app em segundo plano; ao voltar, religa só se o aparelho a parou */
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('dlg').open&&$('pf')&&(!rk||AC?.state!='running'))retomar?.()});
 $('exList').addEventListener('click',e=>{const id=e.target.closest('[data-cam]')?.dataset.cam;if(id){const q=doseDe(id);treinar(id,EX[id].time?q.sec:q.reps)}});
 
 /* ---------- Dieta ---------- */

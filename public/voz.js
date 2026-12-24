@@ -27,6 +27,7 @@
     if (corta) calar();
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = 'pt-BR';
+    u.volume = window.Extra?.vol('voz') ?? 1;
     u.rate = 1.05;
     const v = synth.getVoices().find((x) => /pt[-_]BR/i.test(x.lang));
     if (v) u.voice = v;

@@ -14,6 +14,7 @@ Banda.cadastrar('agachamento', {
   refrao: [0, -4, 3, -2],             // acorde de cada compasso do refrão, em semitons sobre o tom
   solo: [ [[0,7,1.5],[1.5,10,.5],[2,12,2]], [[0,10,1],[1,7,1],[2,5,2]] ],                 // melodia do refrão
   bateria: { a: { bu:[0,2,2.5], cx:[1,3], chimbal:42 }, refrao: { bu:[0,1.5,2], cx:[1,3], chimbal:51 } },
+  timbre: 'limpa',                    // opcional: guitarra limpa (surf, baladas)
   calma: [0, -4, -7, -2],             // opcional: acordes do descanso
 });
 ```

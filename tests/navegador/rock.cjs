@@ -56,8 +56,11 @@ rodar({
 '02 descanso usa parte calma e movimento a agitada': caso({},async p=>{
   await abreTreino(p);
   // compassos do descanso duram 3 s e os do movimento 1,5 s: a janela é de 4 s em cada caso
-  const a0=(await notas(p)).length;
+  // a primeira série é só baixo e bateria: a guitarra entra na segunda
   await p.click('#nx');                       // aquecimento -> primeira série
+  await p.click('#nx');                       // série -> descanso
+  const a0=(await notas(p)).length;
+  await p.click('#nx');                       // descanso -> segunda série
   await p.waitForSelector('text=Concluí a série');
   await espera(p,4000);
   const mov=(await notas(p)).slice(a0),taxaMov=mov.length/4;
