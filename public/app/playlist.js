@@ -201,7 +201,7 @@ function renderEx() {
                     ? `<button class="ghost" data-de="${id}" data-para="${x}">${t}</button>`
                     : '';
                 })
-                .join('')}</div>`
+                .join('')}</div>${variacoesHTML(id, ids)}`
             : ''
         }</div></div></details>`;
       })

@@ -165,6 +165,7 @@ function play(ids, dt, curto) {
       op = [[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])]
         .map(([k, t]) => [viz(de, k, usados), t])
         .filter(([x]) => x);
+    outras(de, usados).forEach(x => op.push([x, 'Outra opção']));
     $('play').innerHTML =
       `<div class="row" style="justify-content:flex-end"><button class="link" id="volta">Voltar ao treino</button></div><div class="in" style="align-content:center;justify-items:stretch"><h2>Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais fácil ou pule.</p>${op.map(([x, t]) => `<button class="ghost" data-x="${x}">${t}: ${EX[x].n}</button>`).join('')}<button class="btn" id="pula">Pular este exercício</button></div>`;
     $('volta').onclick = show;

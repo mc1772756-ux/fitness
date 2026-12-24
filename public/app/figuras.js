@@ -712,10 +712,10 @@ function draw(id, time, giro = GIRO) {
     hl = HL[id] || '';
   const e = EX[id],
     n = e.k.length,
-    x = (time / (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500)) % n,
+    x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
     i = Math.floor(x);
   let t = x - i;
-  t = id == 'caminhada' ? t : clamp((t - 0.12) / 0.76, 0, 1);
+  t = id == 'caminhada' || e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
   t = t * t * (3 - 2 * t);
   const p = mix(e.k[i], e.k[(i + 1) % n], t),
     pin = p.pin || e.pin,
@@ -1133,6 +1133,8 @@ function draw(id, time, giro = GIRO) {
     barra(m, c, 1.6, K);
     por(tela(c)[2], `<circle cx="${f1(tela(c)[0])}" cy="${f1(tela(c)[1])}" r="4" fill="${K}"/>`);
   }
+  /* aparelho próprio do exercício */
+  e.apar?.({ barra, par, placa, banco, G, K });
   /* chão: sempre por baixo de tudo */
   const y = pr == 'mat' ? 143 : CHAO,
     chao = [

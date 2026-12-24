@@ -127,26 +127,34 @@ const doeu = id => {
 function podeEx(id) {
   const p = pf(),
     g = p.care.d.gest;
-  return !(
-    (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo'].includes(id)) ||
-    (p.lim.includes('coluna') && ['goblet', 'terra', 'remada'].includes(id)) ||
-    (p.lim.includes('ombro') &&
-      ['parede', 'joelhos', 'flexao', 'prancha', 'pranchaj', 'supino', 'desenvolvimento'].includes(
-        id,
-      )) ||
-    (g &&
-      [
-        'ponte',
-        'ponte1',
-        'joelhos',
-        'flexao',
-        'prancha',
-        'pranchaj',
-        'inseto',
-        'supino',
-        'goblet',
-        'afundo',
-      ].includes(id))
+  return (
+    !(
+      (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo'].includes(id)) ||
+      (p.lim.includes('coluna') && ['goblet', 'terra', 'remada'].includes(id)) ||
+      (p.lim.includes('ombro') &&
+        [
+          'parede',
+          'joelhos',
+          'flexao',
+          'prancha',
+          'pranchaj',
+          'supino',
+          'desenvolvimento',
+        ].includes(id)) ||
+      (g &&
+        [
+          'ponte',
+          'ponte1',
+          'joelhos',
+          'flexao',
+          'prancha',
+          'pranchaj',
+          'inseto',
+          'supino',
+          'goblet',
+          'afundo',
+        ].includes(id))
+    ) && !vetado(id)
   );
 }
 const viz = (id, d, ids) => {

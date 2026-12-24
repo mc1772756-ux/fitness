@@ -1,0 +1,36 @@
+// Exercícios extras: dados completos, desenho sem número quebrado e famílias coerentes.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const ler = f => readFileSync(new URL(`../public/app/${f}`, import.meta.url), 'utf8');
+const codigo = ['figuras', 'novos/registro', 'novos/pernas', 'novos/bracos', 'novos/tronco']
+  .map(f => ler(`${f}.js`).split('/* girar: arrastar')[0])
+  .join('\n');
+const { EX, INFO, FAMILIAS, draw } = new Function(
+  `const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),
+   still={matches:true},requestAnimationFrame=()=>{},addEventListener=()=>{};
+   ${codigo}; return { EX, INFO, FAMILIAS, draw };`,
+)();
+
+test('24 exercícios novos, cada um com todos os dados', () => {
+  assert.equal(Object.keys(INFO).length, 24);
+  for (const [id, info] of Object.entries(INFO)) {
+    const e = EX[id];
+    assert.ok(e.n && e.m && e.e && e.l && e.s.length >= 3, id);
+    assert.ok(info.nivel >= 1 && info.musc && info.eq && info.evitar, id);
+  }
+});
+
+test('desenha em várias vistas sem número quebrado', () => {
+  for (const id of Object.keys(INFO))
+    for (const giro of [0, 30, 90, 180, 270])
+      for (const t of [0, 400, 750, 1500, 2300])
+        assert.doesNotMatch(draw(id, t, giro), /NaN|undefined|Infinity/, `${id} ${giro} ${t}`);
+});
+
+test('todo exercício novo está numa família', () => {
+  const todos = FAMILIAS.flat();
+  for (const id of Object.keys(INFO)) assert.ok(todos.includes(id), id);
+  for (const id of todos) assert.ok(EX[id], id);
+});
