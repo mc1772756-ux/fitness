@@ -1,10 +1,10 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v7';
+const CACHE = 'passo-prato-v8';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
 const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'boasvindas.js', 'sono.js',
   'pratos/base.js', 'pratos/graos.js', 'pratos/proteinas.js', 'pratos/vegetais.js',
-  'pratos/outros.js', 'pratos/montagem.js', 'pratos/regionais.js',
+  'pratos/outros.js', 'pratos/mesa.js', 'pratos/montagem.js', 'pratos/regionais.js',
   'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
