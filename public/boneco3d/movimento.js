@@ -47,21 +47,21 @@ B3D.mov = (() => {
   function pontas(art, mas) {
     const QU = mas ? 5.6 : 6.4,
       OM = mas ? 12 : 10,
-      { H, S: ombro, l1, l2, a1, a2, A, lz2 = 0 } = art;
+      { H, S: ombro, l1, l2, a1, a2, A, lz2 = 0, az2 = 0 } = art;
     const perna = (l, k, z = 0) => [
       [H, QU * k],
       [l[0], (QU + A[2] + z) * k],
       [l[1], (QU + A[3] + 2 * z) * k],
     ];
-    const braco = (a, k) => [
+    const braco = (a, k, z = 0) => [
       [ombro, OM * k],
-      [a[0], (OM + 2 + A[0]) * k],
-      [a[1], (OM + 2 + A[1]) * k],
+      [a[0], (OM + 2 + A[0] + z) * k],
+      [a[1], (OM + 2 + A[1] + 2 * z) * k],
     ];
     /* z positivo no desenho = lado direito da pessoa */
     return {
       perna: { r: perna(l1, 1), l: perna(l2, -1, lz2) },
-      braco: { r: braco(a1, 1), l: braco(a2, -1) },
+      braco: { r: braco(a1, 1), l: braco(a2, -1, az2) },
     };
   }
 

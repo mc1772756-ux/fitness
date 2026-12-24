@@ -70,6 +70,7 @@ novo(
   {
     n: 'Elevação lateral sentado',
     m: 'Ombros',
+    giro: 70,
     w: 1,
     abre: [
       [2, 3],
@@ -111,6 +112,7 @@ novo(
   {
     n: 'Elevar os braços em V',
     m: 'Ombros e costas',
+    giro: 65,
     w: 1,
     abre: [
       [3, 6],
@@ -135,6 +137,7 @@ novo(
   {
     n: 'Puxar os pesos até o peito',
     m: 'Ombros e costas',
+    giro: 65,
     w: 1,
     abre: [
       [1, 0],
@@ -162,6 +165,7 @@ novo(
   {
     n: 'Círculos com os braços abertos',
     m: 'Ombros',
+    giro: 70,
     time: 1,
     ms: 450,
     pin: ['f', 100, 134],

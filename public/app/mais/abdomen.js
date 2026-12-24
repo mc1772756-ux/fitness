@@ -340,7 +340,7 @@ novo(
     time: 1,
     side: 1,
     prop: 'mat',
-    pin: ['f', 40, 129],
+    pin: ['sh', 129, 93],
     hand: [131, 135],
     hand2: [134, 135],
     abre: [
@@ -348,8 +348,8 @@ novo(
       [5, 4],
     ],
     k: [
-      { t: -22, fa: 75, fa2: 75, h: 172, s: 172, h2: 158, s2: 158 },
-      { t: -22, fa: 75, fa2: 75, h: 158, s: 158, h2: 172, s2: 172 },
+      { t: -22, fa: 75, fa2: 75, h: 182, s: 182, h2: 158, s2: 158 },
+      { t: -22, fa: 75, fa2: 75, h: 158, s: 158, h2: 182, s2: 182 },
     ],
     s: [
       'Prancha com braços esticados.',
@@ -370,7 +370,7 @@ novo(
     m: 'Abdômen e coração',
     side: 1,
     prop: 'mat',
-    pin: ['f', 40, 129],
+    pin: ['sh', 129, 93],
     hand: [131, 135],
     hand2: [134, 135],
     abre: [

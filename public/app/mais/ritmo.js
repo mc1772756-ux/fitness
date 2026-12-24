@@ -28,7 +28,7 @@ novo(
     time: 1,
     ms: 330,
     k: [
-      { ...UP, h: 100, s: 215, a: 120, b: 40, a2: 60, b2: -30, pin: ['f', 100, 134], h2: 90 },
+      { ...UP, h: 100, s: 215, a: 120, b: 40, a2: 60, b2: -30, pin: ['h', 100, 78], h2: 90 },
       { ...UP, a: 90, b: 0, a2: 92, b2: 2, pin: ['h', 100, 74] },
       { ...UP, h2: 100, s2: 215, a2: 120, b2: 40, a: 60, b: -30, pin: ['h', 100, 78] },
       { ...UP, a: 90, b: 0, a2: 92, b2: 2, pin: ['h', 100, 74] },
@@ -97,6 +97,7 @@ novo(
   {
     n: 'Passo para o lado',
     m: 'Pernas e coração',
+    giro: 70,
     time: 1,
     ms: 650,
     abre: [
@@ -119,6 +120,7 @@ novo(
   {
     n: 'Polichinelo sem salto',
     m: 'Coração e corpo todo',
+    giro: 70,
     time: 1,
     side: 1,
     ms: 650,

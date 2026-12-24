@@ -12,6 +12,7 @@ novo(
     ],
   },
   {
+    giro: 70,
     n: 'Elevação lateral com peso',
     m: 'Ombros',
     w: 1,

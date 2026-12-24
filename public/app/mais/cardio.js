@@ -12,6 +12,7 @@ novo(
     ],
   },
   {
+    giro: 70,
     n: 'Polichinelo',
     m: 'Coração e corpo todo',
     time: 1,

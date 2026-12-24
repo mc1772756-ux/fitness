@@ -9,7 +9,8 @@ function novo(id, info, fig) {
   INFO[id] = info;
   NV[id] = info.nivel;
   HL[id] = info.musc;
-  if (info.abre) ABRE[id] = info.abre;
+  const abre = info.abre || fig.abre;
+  if (abre) ABRE[id] = abre;
 }
 
 const emPe = mais => ({ ...UP, ...mais });

@@ -150,6 +150,7 @@ novo(
   {
     n: 'Ponte com joelhos abertos',
     m: 'Glúteos',
+    giro: 100,
     abre: [
       [1, 1, 7, 2],
       [1, 1, 8, 2],
@@ -205,6 +206,7 @@ novo(
   {
     n: 'Abrir a perna em quatro apoios',
     m: 'Glúteos, lateral do quadril',
+    giro: 300,
     prop: 'mat',
     side: 1,
     pin: ['k', 78, 133],

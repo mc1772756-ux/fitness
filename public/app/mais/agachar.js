@@ -140,6 +140,7 @@ novo(
   {
     n: 'Agachamento para o lado',
     m: 'Pernas e glúteos',
+    giro: 70,
     side: 1,
     pin: ['f', 98, 134],
     abre: [

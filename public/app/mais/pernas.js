@@ -136,6 +136,7 @@ novo(
     evitar: [],
   },
   {
+    giro: 250,
     n: 'Abrir a perna em pé com apoio',
     m: 'Glúteos, lateral do quadril',
     side: 1,
