@@ -8,12 +8,7 @@ const cansou = id =>
 function cargaHTML(id, E) {
   const h = cargas(id),
     u = h.at(-1),
-    g = sugerirCarga(h, doseDe(id, E).reps, {
-      dor: !!E[id]?.dor,
-      lento: lento(pf()),
-      segurar: cansou(id),
-      agora: Date.now(),
-    });
+    g = sugestaoDe(id, E);
   return (
     `<div class="carga" style="display:grid;gap:8px"><b>Sua carga</b>` +
     `<div class="two"><label>Peso (kg)<input data-kg inputmode="decimal" ` +
@@ -38,10 +33,12 @@ function anotar(id, box) {
     return;
   }
   const u = cargas(id).at(-1),
-    at = Date.now();
+    at = Date.now(),
+    antes = recorde(cargas(id).filter(c => c.date != today())),
+    novo = antes && kg > antes.kg && !pf().care.d.gest;
   if (u && kg > u.kg) save('perfil', { ...(prof || {}), zera: { ...base().zera, [id]: at } });
   save('carga-' + id + '-' + today(), { type: 'carga', id, date: today(), at, kg, reps });
-  toast('Carga anotada.');
+  toast(novo ? 'Carga anotada. Novo recorde!' : 'Carga anotada.');
 }
 /* Próximo passo de quem chegou ao topo do exercício, ou aviso de dor */
 function aviso(id, E, ids) {

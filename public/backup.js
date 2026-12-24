@@ -78,6 +78,10 @@
         (v.b === undefined || num(v.b))
       );
     if (v.type === 'agua') return dia(v.date) && num(v.n);
+    if (v.type === 'carga')
+      return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
+    if (v.type === 'teste')
+      return dia(v.date) && objeto(v.v) && Object.values(v.v).every(x => objeto(x) && num(x.n));
     return true;
   }
 
