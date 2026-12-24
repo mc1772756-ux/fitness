@@ -13,6 +13,7 @@ const TIPOS = {
   '.jpg': 'image/jpeg',
   '.mp3': 'audio/mpeg',
   '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
 };
 const BASE = {
   sexo: 'm',
@@ -25,6 +26,14 @@ const BASE = {
   hora: '18:30',
   local: 'casa',
 };
+// Os testes rodam com os mesmos cabeçalhos de segurança do site publicado.
+const CABECALHOS = Object.fromEntries(
+  require('fs')
+    .readFileSync(__dirname + '/../../public/_headers', 'utf8')
+    .split('\n')
+    .filter(l => l.startsWith('  '))
+    .map(l => [l.slice(2, l.indexOf(':')), l.slice(l.indexOf(':') + 2)]),
+);
 let b;
 // abrir({prof, docs, agora:'2026-12-23T10:00', aba, largura}) -> page (perfil BASE por padrão; prof:null = pessoa nova)
 async function abrir({
@@ -75,7 +84,11 @@ async function abrir({
       const arq = require('path').join(__dirname, '../../public', rel);
       const tipo = TIPOS[require('path').extname(arq)];
       if (!require('fs').existsSync(arq)) return r.fulfill({ status: 404, body: '' });
-      return r.fulfill({ path: arq, contentType: tipo || 'application/octet-stream' });
+      return r.fulfill({
+        path: arq,
+        contentType: tipo || 'application/octet-stream',
+        headers: CABECALHOS,
+      });
     });
   await p.goto(
     http

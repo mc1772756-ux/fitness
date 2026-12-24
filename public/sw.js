@@ -5,6 +5,9 @@ const CACHE = 'passo-prato-v9';
 const CAMERA = 'passo-prato-camera-0.10.21';
 const FILES = [
   './',
+  'estilo.css',
+  'fontes/archivo-latin.woff2',
+  'fontes/archivo-latin-ext.woff2',
   'lembretes.js',
   'voz.js',
   'repetir.js',
