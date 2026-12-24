@@ -267,7 +267,6 @@ function readF() {
     o = {};
   for (const k in DEF) o[k] = MULTI.includes(k) ? d.getAll(k) : (d.get(k) ?? '').trim();
   o.dias = o.dias.map(Number);
-  if (o.sexo == 'm') o.doe = o.doe.filter(x => x != 'gest');
   o.food = { ...fp };
   o.zera = { ...base().zera };
   o.plano = base().plano;
@@ -288,8 +287,9 @@ function fillF(p) {
     }
   vis(p);
 }
-function vis(p) {
-  const c = care(p);
+function vis(q) {
+  const p = { ...q, doe: doencas(q) },
+    c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
   $('doe-gest').closest('label').hidden = p.sexo == 'm';
   $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
@@ -383,13 +383,13 @@ F.onsubmit = e => {
     if (o.magua && !(+o.magua >= 1 && +o.magua <= 16 && +o.magua % 1 == 0))
       return no('Use de 1 a 16 copos de água.', 'magua');
   }
-  if (sens(o) && !o.ok.length)
+  if (sens({ ...o, doe: doencas(o) }) && !o.ok.length)
     return no('Para usar os dados de saúde, marque a autorização acima.', 'ok-1');
   if (!ready()) return;
   $('fErr').hidden = true;
   dirty = false;
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
-  o.pendente = prof?.pendente && !sens(o) && !$('nada-1').checked ? '1' : '';
+  o.pendente = prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
   save('perfil', o);
   fillF(o);
   location.hash = 'exercicio';

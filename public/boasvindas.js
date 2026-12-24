@@ -92,6 +92,13 @@
     });
     // "Nada disso" e as outras opções se excluem.
     f.addEventListener('change', e => {
+      // Gravidez e amamentação somem (e desmarcam) quando a pessoa escolhe Masculino.
+      if (e.target.name === 'sexo') {
+        const g = f.querySelector('input[name="doe"][value="gest"]');
+        const homem = e.target.value === 'm';
+        g.closest('label').hidden = homem;
+        if (homem) g.checked = false;
+      }
       if (e.target.name === 'nada' && e.target.checked)
         f.querySelectorAll('[name=doe],[name=rem],[name=lim]').forEach(i => {
           i.checked = false;

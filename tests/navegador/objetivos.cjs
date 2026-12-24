@@ -32,6 +32,26 @@ rodar({
     assert.equal((await obj(p)).planos.posparto.passo, 3);
     semErros(p);
   },
+  'salvar como homem não apaga a gestação guardada': async () => {
+    const prof = { sexo: 'f', doe: ['gest'], lib: 'sim', ok: ['1'] };
+    const p = await abrir({ prof, aba: 'perfil' });
+    await p.evaluate(() => document.querySelectorAll('#f details').forEach(d => (d.open = true)));
+    await p.click('label:has(#sexo-m)');
+    await p.fill('#idade', '36');
+    await p.click('#f button:not([type=button])');
+    const d = (await p.dados()).prof;
+    assert.deepEqual([d.sexo, d.idade, d.doe], ['m', '36', ['gest']]);
+    semErros(p);
+  },
+  'boas-vindas: escolher Masculino esconde a gestação': async () => {
+    const p = await abrir({ boasVindas: true, prof: null });
+    const gest = p.locator('#bv label:has(input[value=gest])');
+    await p.click('#bv label:has(input[name=sexo][value=m])');
+    assert.equal(await gest.getAttribute('hidden'), '');
+    await p.click('#bv label:has(input[name=sexo][value=f])');
+    assert.equal(await gest.getAttribute('hidden'), null);
+    semErros(p);
+  },
   'sem perfil respondido, ou sem sexo, o pós-parto não aparece': async () => {
     for (const prof of [null, { sexo: '' }, { sexo: 'f', idade: '' }, { pendente: '1' }]) {
       const p = await abrir({ prof });
@@ -43,7 +63,8 @@ rodar({
     }
   },
   'boas-vindas e perfil começam sem sexo marcado': async () => {
-    const p = await abrir({ prof: null });
+    const p = await abrir({ boasVindas: true, prof: null });
+    assert.ok(await p.locator('#bv[open]').count());
     assert.equal(await p.locator('#bv input[name=sexo]:checked').count(), 0);
     assert.equal(await p.locator('#f input[name=sexo]:checked').count(), 0);
     semErros(p);
