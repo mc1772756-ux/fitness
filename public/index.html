@@ -139,6 +139,7 @@ nav a{flex:none;padding-inline:24px}
 <div class="field"><div class="wrap hero"><svg class="stage" id="heroFig" role="img"></svg><div class="txt"><h1 id="exTitle"></h1><p id="exSub"></p><div class="chips" id="lug" role="group" aria-label="Onde você vai treinar" hidden><label><input type="radio" name="lugar" value="casa"><span>Em casa</span></label><label><input type="radio" name="lugar" value="academia"><span>Na academia</span></label></div><p id="blk" class="tip" style="color:inherit" hidden></p><div class="row" id="exBtns"></div></div></div></div>
 <div class="wrap"><div class="note" id="remarca" style="margin-top:20px" hidden></div><section class="b"><div class="row" style="justify-content:space-between"><h2>Sua semana</h2><span id="weekSum" class="dim"></span></div><div class="week" id="week"></div></section>
 <section class="b" id="jogo" hidden></section>
+<section class="b" id="objS"></section>
 <div class="cols"><section><h2 id="listTitle"></h2><p class="dim" id="listSub" style="margin-top:6px"></p><div id="exList" style="margin-top:8px"></div></section>
 <aside><h2>Quanto e quando</h2><dl class="facts" id="facts"></dl></aside></div>
 <section class="b" id="musS"><h2>Música de hoje</h2><p id="musT" style="margin:6px 0 12px"></p><div class="row"><a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a><a class="ghost" id="musYt" target="_blank" rel="noopener">Abrir no YouTube Music</a></div><p class="dim small" style="margin:14px 0 6px">Marque os estilos que você gosta. A sugestão muda a cada dia.</p><div class="chips" id="mus" role="group" aria-label="Estilos de música"></div></section>
@@ -180,6 +181,13 @@ nav a{flex:none;padding-inline:24px}
 
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
+<script src="objetivos/corrida.js"></script>
+<script src="objetivos/forca.js"></script>
+<script src="objetivos/posparto.js"></script>
+<script src="objetivos/lesao.js"></script>
+<script src="objetivos/regras.js"></script>
+<script src="objetivos/relogio.js"></script>
+<script src="objetivos/tela.js"></script>
 <script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -485,8 +493,8 @@ $('lug').onchange=e=>{lugar=e.target.value;renderEx()};
 $('week').onclick=e=>{const b=e.target.closest('button');if(b){sel=+b.dataset.wd;lugar=null;renderEx()}};
 function careBox(id,list,c,title){const b=$(id),S=list===c.T?c.srcT:c.srcF;b.hidden=!list.length;b.innerHTML=`<h3>${title}</h3><ul>${list.map(x=>`<li>${x}</li>`).join('')}</ul><p class="small dim">Não mude dose nem horário de remédio por causa do app. ${S.length?'Fontes: '+S.map(k=>`<a href="${SRC[k][1]}">${SRC[k][0]}</a>`).join('; ')+'.':''}</p>`}
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
-function precheck(ids,dt,curto){const c=pf().care,bp=c.d.has||c.d.cardio;$('play').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Sair</button></div><form class="in" id="pc" novalidate style="align-content:center;justify-items:stretch"><h2>Antes de começar</h2>${bp?'<div class="two"><label>Pressão máxima<input id="pcS" inputmode="numeric" placeholder="Ex.: 130" autocomplete="off"></label><label>Pressão mínima<input id="pcD" inputmode="numeric" placeholder="Ex.: 80" autocomplete="off"></label></div>':''}${c.hipo?'<label>Glicemia agora (mg/dL)<input id="pcG" inputmode="numeric" placeholder="Ex.: 120" autocomplete="off"></label>':''}<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="pcX" style="width:24px;height:24px;flex:none">Estou com dor no peito, tontura, vômitos ou mal-estar</label><p id="pcM" role="alert" style="font-weight:600"></p><div class="row"><button class="btn">Conferir e treinar</button>${bp&&!c.hipo?'<button type="button" class="link" id="pcN">Não medi hoje</button>':''}</div></form>`;
-$('quit').onclick=()=>$('dlg').close();const say=m=>$('pcM').textContent=m,run=()=>{$('dlg').close();play(ids,dt,curto)};
+function precheck(ids,dt,curto,depois){const c=pf().care,bp=c.d.has||c.d.cardio;$('play').innerHTML=`<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Sair</button></div><form class="in" id="pc" novalidate style="align-content:center;justify-items:stretch"><h2>Antes de começar</h2>${bp?'<div class="two"><label>Pressão máxima<input id="pcS" inputmode="numeric" placeholder="Ex.: 130" autocomplete="off"></label><label>Pressão mínima<input id="pcD" inputmode="numeric" placeholder="Ex.: 80" autocomplete="off"></label></div>':''}${c.hipo?'<label>Glicemia agora (mg/dL)<input id="pcG" inputmode="numeric" placeholder="Ex.: 120" autocomplete="off"></label>':''}<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="pcX" style="width:24px;height:24px;flex:none">Estou com dor no peito, tontura, vômitos ou mal-estar</label><p id="pcM" role="alert" style="font-weight:600"></p><div class="row"><button class="btn">Conferir e treinar</button>${bp&&!c.hipo?'<button type="button" class="link" id="pcN">Não medi hoje</button>':''}</div></form>`;
+$('quit').onclick=()=>$('dlg').close();const say=m=>$('pcM').textContent=m,run=()=>{$('dlg').close();depois?depois():play(ids,dt,curto)};
 const sick=()=>{if($('pcX').checked){say('Não treine agora. Descanse e procure atendimento se não melhorar. Com dor no peito, ligue 192.');return true}};
 if($('pcN'))$('pcN').onclick=()=>{if(!sick())run()};
 let semP=false,visto='',logado='';$('pc').onsubmit=e=>{e.preventDefault();if(sick())return;const S=+($('pcS')?.value||0),D=+($('pcD')?.value||0),G=+($('pcG')?.value||0);
@@ -774,7 +782,9 @@ $('icsS').hidden=!!window.claude;$('ics').onclick=()=>{const u=URL.createObjectU
 /* ---------- Navegação e início ---------- */
 function route(first){const h=location.hash.slice(1);tab=['exercicio','dieta','agenda','perfil'].includes(h)?h:'exercicio';for(const t of['exercicio','dieta','agenda','perfil'])$(t).hidden=t!=tab;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+tab?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));if(!first){render();scrollTo(0,0);requestAnimationFrame(()=>scrollTo(0,0))}}
 addEventListener('hashchange',()=>route());
-function render(){if(!dirty)fillF(base());pintar();({exercicio:renderEx,dieta:renderDiet,agenda:renderAg,perfil:renderMed})[tab]?.();window.Jogo?.pintar({docs,hoje:today(),save,ready});$('where').textContent={load:'Carregando seus dados…',conta:'Seus registros ficam na sua conta, visíveis só para você.',local:'Seus registros ficam só neste navegador.',erro:'Não consegui carregar seus dados. Feche e abra o app de novo.'}[status]}
+function render(){if(!dirty)fillF(base());pintar();({exercicio:renderEx,dieta:renderDiet,agenda:renderAg,perfil:renderMed})[tab]?.();window.Jogo?.pintar({docs,hoje:today(),save,ready});
+window.Objetivos?.pintar({docs,hoje:today(),save,ready,p:pf(),antes:f=>precheck([],'',false,f)});
+$('where').textContent={load:'Carregando seus dados…',conta:'Seus registros ficam na sua conta, visíveis só para você.',local:'Seus registros ficam só neste navegador.',erro:'Não consegui carregar seus dados. Feche e abra o app de novo.'}[status]}
 function useLocal(){try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');prof=s.prof||null;docs=s.docs||{}}catch{}status='local';loaded=true;render()}
 async function boot(){if(!window.claude?.use){if(location.protocol.startsWith('http')){sample=webSample;sampleState='ok';if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();install();barra()}else sampleState='none';useLocal();renderScan();return}
 claude.use('sample').then(s=>{sample=s;sampleState=s?'ok':'none';if(scan&&!scan.items)renderScan()});

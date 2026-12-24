@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'regras', 'relogio']) {
+  await import(`../public/objetivos/${f}.js`);
+}
+const R = globalThis.ObjRegras;
+const P = globalThis.ObjPlanos;
+const perfil = (x = {}, care = {}) => ({
+  idade: '30', lim: [], ...x, care: { block: false, d: {}, T: [], ...care },
+});
+const hoje = '2026-12-24';
+
+test('há cinco planos, cada um com fontes https e sinais de alerta', () => {
+  assert.deepEqual(P.map((p) => p.id), ['corrida', 'barra', 'futebol', 'posparto', 'lesao']);
+  for (const p of P) {
+    assert.ok(p.sinais.length && p.sessoes.length, p.id);
+    assert.ok(p.fontes.every(([n, u]) => n && u.startsWith('https://')), p.id);
+    assert.ok(p.sessoes.every((s) => s.titulo && s.itens.every(Boolean)), p.id);
+  }
+});
+
+test('5 km: 27 sessões com a duração total do NHS', () => {
+  const p = R.achar('corrida');
+  const min = p.sessoes.map((s) => s.blocos.reduce((t, b) => t + b[1], 0) / 60);
+  assert.equal(min.length, 27);
+  assert.deepEqual([0, 3, 6, 9, 12, 13, 14, 15, 16, 17, 18, 21, 24].map((i) => min[i]),
+    [28.5, 29, 25, 31.5, 31, 31, 30, 34, 33, 35, 35, 38, 40]);
+});
+
+test('pós-parto e lesão exigem liberação e resposta sobre sintomas', () => {
+  for (const id of ['posparto', 'lesao']) {
+    const p = R.achar(id);
+    const base = { parto: '2026-11-01', regiao: 'joelho' };
+    assert.ok(R.iniciar(p, perfil(), { ...base, antes: 'nao' }, hoje).erro);
+    assert.ok(R.iniciar(p, perfil(), { ...base, lib: 'on' }, hoje).erro);
+    assert.ok(R.iniciar(p, perfil(), { ...base, lib: 'on', antes: 'sim' }, hoje).erro);
+    assert.ok(R.iniciar(p, perfil(), { ...base, lib: 'on', antes: 'nao' }, hoje).estado);
+  }
+});
+
+test('data do parto no futuro, vazia ou antiga demais é recusada', () => {
+  const p = R.achar('posparto');
+  for (const parto of ['', '2027-01-01', '2020-01-01', 'abc']) {
+    assert.ok(R.iniciar(p, perfil(), { lib: 'on', antes: 'nao', parto }, hoje).erro, parto);
+  }
+});
+
+test('perfil bloqueado, gravidez e idade impedem o plano', () => {
+  const c = R.achar('corrida');
+  assert.ok(R.impede(c, perfil({}, { block: true })));
+  assert.ok(R.impede(c, perfil({}, { d: { gest: 1 } })));
+  assert.ok(R.impede(c, perfil({ idade: '10' })));
+  assert.equal(R.impede(c, perfil()), '');
+  assert.equal(R.impede(R.achar('posparto'), perfil({}, { d: { gest: 1 } })), '');
+});
+
+test('limitação no perfil pede liberação nos planos que usam a região', () => {
+  assert.ok(R.iniciar(R.achar('corrida'), perfil({ lim: ['joelho'] }), {}, hoje).erro);
+  assert.ok(R.iniciar(R.achar('corrida'), perfil({ lim: ['ombro'] }), {}, hoje).estado);
+  assert.ok(R.iniciar(R.achar('barra'), perfil({ lim: ['ombro'] }), {}, hoje).erro);
+});
+
+test('avança, repete com dor, para no alerta e volta com liberação', () => {
+  const p = R.achar('corrida');
+  let e = { passo: 5 };
+  assert.equal(R.registrar(p, e, 'ok', hoje).passo, 6);
+  assert.equal(R.registrar(p, e, 'dor', hoje).passo, 4);
+  e = R.registrar(p, e, 'alerta', hoje);
+  assert.equal(e.pausa, true);
+  assert.equal(R.retomar(e, false).pausa, true);
+  assert.deepEqual([R.retomar(e, true).pausa, R.retomar(e, true).passo], [false, 2]);
+});
+
+test('descanso entre sessões e fim do plano', () => {
+  const p = R.achar('corrida');
+  assert.equal(R.atual(p, { passo: 1, ult: hoje }, hoje).falta, 2);
+  assert.equal(R.atual(p, { passo: 1, ult: '2026-12-23' }, hoje).falta, 1);
+  assert.equal(R.atual(p, { passo: 1, ult: '2026-12-22' }, hoje).falta, 0);
+  assert.ok(R.atual(p, { passo: 27 }, hoje).fim);
+});
+
+test('pós-parto não passa de fase antes das semanas', () => {
+  const p = R.achar('posparto');
+  const e = { passo: 6, parto: '2026-12-01' };
+  const a = R.atual(p, e, hoje);
+  assert.equal(a.indice, 5);
+  assert.equal(a.trava, 3);
+  assert.equal(R.registrar(p, e, 'ok', hoje).passo, 6);
+  assert.equal(R.atual(p, e, '2027-01-15').indice, 6);
+});
+
+test('lesão usa os exercícios do local escolhido', () => {
+  const p = R.achar('lesao');
+  assert.match(R.sessoes(p, { regiao: 'ombro' })[0].itens[0], /braço/);
+  assert.match(R.sessoes(p, { regiao: 'x' })[0].itens[0], /coxa/);
+});
+
+test('cronômetro acha o trecho certo', () => {
+  const b = [['Corra', 60], ['Caminhe', 90]];
+  const { posicao, tempo } = globalThis.ObjRelogio;
+  assert.deepEqual(posicao(b, 0), { i: 0, resta: 60 });
+  assert.deepEqual(posicao(b, 60), { i: 1, resta: 90 });
+  assert.equal(posicao(b, 150).i, 2);
+  assert.equal(tempo(90), '1:30');
+});
