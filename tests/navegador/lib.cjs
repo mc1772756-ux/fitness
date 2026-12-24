@@ -36,7 +36,6 @@ const CABECALHOS = Object.fromEntries(
 );
 let b;
 // abrir({prof, docs, agora:'2026-12-23T10:00', aba, largura}) -> page (perfil BASE por padrão; prof:null = pessoa nova)
-<<<<<<< HEAD
 async function abrir({
   prof = {},
   docs = {},
@@ -104,15 +103,6 @@ async function abrir({
   p.dados = () => p.evaluate(() => JSON.parse(localStorage.getItem('passo-prato-v1')));
   return p;
 }
-=======
-async function abrir({prof={},docs={},agora='2026-12-23T10:00',aba='exercicio',largura=390,claude=null,http=true}={}){b??=await chromium.launch();
-const c=await b.newContext({viewport:{width:largura,height:844},timezoneId:'America/Sao_Paulo',locale:'pt-BR',acceptDownloads:true});const p=await c.newPage();p.setDefaultTimeout(4000);p.erros=[];p.on('pageerror',e=>p.erros.push(e.message));
-await p.clock.install({time:new Date(agora+':00-03:00')});
-await p.addInitScript(x=>{if(localStorage.getItem('passo-prato-v1')===null&&!sessionStorage.i){sessionStorage.i=1;localStorage.setItem('passo-prato-v1',JSON.stringify(x))}},{prof:prof&&{...BASE,...prof},docs});if(claude)await p.addInitScript(claude);
-// file:// perde o localStorage ao recarregar em alguns casos; http:true serve o app como um site
-if(http)await c.route('http://localhost:8199/**',r=>{const u=r.request().url().split('#')[0];return /\/(voz|viagem|jogo|camera\/contagem|camera\/treinador)\.js$/.test(u)?r.fulfill({path:__dirname+'/../../public/'+u.replace('http://localhost:8199/',''),contentType:'text/javascript'}):u.endsWith('/')?r.fulfill({path:__dirname+'/../../public/index.html',contentType:'text/html'}):r.fulfill({status:404,body:''})});
-await p.goto(http?'http://localhost:8199/#'+aba:require('url').pathToFileURL(__dirname+'/../../public/index.html')+'#'+aba);await p.waitForTimeout(250);p.ir=async a=>{await p.click(`nav a[href="#${a}"]`);await p.waitForFunction(x=>!document.getElementById(x).hidden,a)};p.dados=()=>p.evaluate(()=>JSON.parse(localStorage.getItem('passo-prato-v1')));return p}
->>>>>>> origin/claude/project-thread-ezkjuq
 // rodar({'nome do teste':async()=>{...assert...}})
 async function rodar(T) {
   let ok = 0,
