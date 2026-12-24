@@ -101,6 +101,9 @@
     'Descanso de 90 segundos para quem tem pressão alta ou doença do coração.',
     'Mínimo de calorias que o app aceita.',
     'Água calculada em 35 ml por quilo e os fatores de atividade das calorias.',
+    'Não treinar com a pressão abaixo de 90 por 60.',
+    'Começar pelas versões fáceis aos 70 anos ou com IMC de 40 ou mais.',
+    'Mandar ao médico ou nutricionista em doença renal e em IMC abaixo de 18,5.',
   ];
 
   const item = i => `<details><summary>${i.t}</summary><p>${i.x}</p>`
