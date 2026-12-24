@@ -1,10 +1,12 @@
 // Desenha todos os bonecos 3D, sem navegador: ambos os sexos, várias vistas e momentos da animação.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { codigoDoApp } from './fonte.mjs';
 
-const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
-const codigo = html.slice(html.indexOf('const UP='), html.indexOf('const mid=id=>'));
+const html = codigoDoApp();
+// o boneco (app/boneco) vem antes das figuras, como no index.html
+const boneco = html.slice(html.indexOf('/* ---------- Boneco: geometria'));
+const codigo = boneco.slice(0, boneco.indexOf('const mid = id =>'));
 const { EX, HL, desenhar } = new Function(
   `const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));${codigo};
    return { EX, HL, desenhar: (sexo, ...a) => { corpo = sexo; return draw(...a); } };`,

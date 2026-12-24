@@ -3,11 +3,11 @@
 (() => {
   const CHAVE = 'passo-prato-tutorial';
   const TEXTOS = {
-    exercicio: 'Aqui fica o treino do dia. Comece o treino guiado e, no fim, diga como foi.',
-    dieta: 'Veja o que comer e registre refeições. A foto do prato estima calorias e proteínas.',
-    agenda: 'Seus dias e horários de treino.',
-    sono: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
-    perfil: 'Mude seus dados, saúde e preferências. Dá para rever este tutorial aqui.',
+    exercicio: 'O treino do dia. Toque em começar, siga os passos e no fim diga como foi.',
+    dieta: 'Fotografe o prato para ver calorias e proteínas. Aqui ficam também água e cardápio.',
+    agenda: 'Seu plano de 12 semanas, sua evolução e os lembretes.',
+    dormir: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
+    perfil: 'Seus dados, saúde, cores e letras grandes. Aqui dá para rever este tutorial.',
   };
   const ESTILO = `
 #tut{width:min(92vw,420px);height:fit-content;min-height:0;
@@ -19,13 +19,29 @@
 #tut p{margin:0 0 14px}
 #tut .row{justify-content:space-between}
 nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
-  let dlg, passos = [], n = 0, antes = '', esperando = false;
+  let dlg,
+    passos = [],
+    n = 0,
+    antes = '',
+    esperando = false;
 
-  const lido = () => { try { return localStorage.getItem(CHAVE); } catch { return '1'; } };
-  const marcar = () => { try { localStorage.setItem(CHAVE, '1'); } catch {} };
-  const q = (s) => dlg.querySelector(s);
-  const abas = () => [...document.querySelectorAll('nav a[href^="#"]')];
-  const destacar = (link) => abas().forEach((a) => a.classList.toggle('tut-aqui', a === link));
+  const lido = () => {
+    try {
+      return localStorage.getItem(CHAVE);
+    } catch {
+      return '1';
+    }
+  };
+  const marcar = () => {
+    try {
+      localStorage.setItem(CHAVE, '1');
+    } catch {}
+  };
+  const q = s => dlg.querySelector(s);
+  // Só as abas visíveis: o modo simples esconde a Agenda.
+  const abas = () =>
+    [...document.querySelectorAll('nav a[href^="#"]')].filter(a => a.getClientRects().length);
+  const destacar = link => abas().forEach(a => a.classList.toggle('tut-aqui', a === link));
 
   function montar() {
     if (dlg) return;
@@ -72,8 +88,8 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     if (dlg.open) return;
     antes = location.hash || '#exercicio';
     passos = abas()
-      .map((link) => ({ link, texto: TEXTOS[link.hash.slice(1)] }))
-      .filter((p) => p.texto);
+      .map(link => ({ link, texto: TEXTOS[link.hash.slice(1)] }))
+      .filter(p => p.texto);
     if (!passos.length) return;
     dlg.showModal();
     ir(0);
@@ -99,14 +115,21 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     talvez({ loaded }) {
       botaoRever();
       if (!loaded || lido() || dlg?.open) return;
+      // No app instalado, espera a tela de abertura sair.
+      if (document.getElementById('abertura'))
+        return setTimeout(() => this.talvez({ loaded }), 300);
       const outra = document.querySelector('dialog[open]');
       if (!outra) return abrir();
       if (esperando) return;
       esperando = true;
-      outra.addEventListener('close', () => {
-        esperando = false;
-        setTimeout(() => this.talvez({ loaded }));
-      }, { once: true });
+      outra.addEventListener(
+        'close',
+        () => {
+          esperando = false;
+          setTimeout(() => this.talvez({ loaded }));
+        },
+        { once: true },
+      );
     },
   };
 })();

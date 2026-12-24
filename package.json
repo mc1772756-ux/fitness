@@ -1,3 +1,17 @@
-{ "name": "passo-e-prato", "private": true, "type": "module",
-  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "test": "node --test" },
-  "devDependencies": { "wrangler": "4.177.0" } }
+{
+  "name": "passo-e-prato",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test",
+    "formatar": "prettier --write \"public/**/*.{js,mjs,html,css}\" \"tests/**/*.{js,mjs,cjs}\" \"src/**/*.ts\"",
+    "tipos": "tsc"
+  },
+  "devDependencies": {
+    "wrangler": "4.177.0",
+    "prettier": "3.10.3",
+    "typescript": "5.9.3"
+  }
+}

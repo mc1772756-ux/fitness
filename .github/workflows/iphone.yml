@@ -1,0 +1,30 @@
+# Testes no motor do Safari (WebKit), rodados à mão; não publicam nada.
+# No WebKit sem tela o vídeo de teste não toca: 4 testes da câmera e 1 da fala da câmera falham.
+name: iphone
+on:
+  workflow_dispatch:
+jobs:
+  webkit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps webkit
+      - name: Telas de celular e iPhone
+        run: NAVEGADOR=webkit node tests/telas.cjs
+      - name: Testes de navegador
+        if: always()
+        run: |
+          falhou=0
+          for f in tests/navegador/*.cjs; do
+            [ "$f" = tests/navegador/lib.cjs ] && continue
+            echo "== $f"
+            saida=$(NAVEGADOR=webkit timeout 600 node "$f" 2>&1) || falhou=1
+            echo "$saida" | grep -E 'passaram|FALHOU' || echo "$saida" | tail -20
+          done
+          exit $falhou

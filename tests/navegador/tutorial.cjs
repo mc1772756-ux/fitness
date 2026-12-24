@@ -2,7 +2,7 @@ const { abrir, rodar } = require('./lib.cjs');
 const assert = require('assert');
 
 const novo = (extra = {}) => abrir({ tutorial: true, ...extra });
-const aberto = (p) => p.evaluate(() => !!document.querySelector('#tut[open]'));
+const aberto = p => p.evaluate(() => !!document.querySelector('#tut[open]'));
 
 rodar({
   'passa por todas as abas e não volta': async () => {
@@ -27,6 +27,14 @@ rodar({
     assert.equal(await aberto(p), false);
     await p.click('#bvDepois');
     await p.waitForSelector('#tut[open]');
+  },
+  'modo simples pula a Agenda': async () => {
+    const p = await novo();
+    await p.click('#tutPula');
+    await p.evaluate(() => document.documentElement.setAttribute('data-simples', ''));
+    await p.evaluate(() => window.Tutorial.abrir());
+    const visiveis = await p.locator('nav a:visible').count();
+    assert.equal(await p.textContent('#tutN'), `1 de ${visiveis}`);
   },
   'dá para rever pelo Perfil': async () => {
     const p = await abrir({ aba: 'perfil' });

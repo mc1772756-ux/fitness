@@ -1,0 +1,157 @@
+/* Dossiê "Por que esse treino?".
+   Cada frase com fonte diz só o que o estudo sustenta. O que é escolha do app
+   fica dito como escolha do app, em LIMITES. Fontes conferidas no PubMed em 2026-12-23. */
+(() => {
+  const link = ([nome, doi]) =>
+    `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${nome}</a>`;
+
+  const TREINO = [
+    {
+      t: 'Por que fazer força?',
+      x:
+        'Quem faz exercícios de força tem, em média, risco menor de morrer cedo e de ter ' +
+        'doença do coração, câncer e diabetes. São estudos de observação: mostram ' +
+        'ligação, não prova de causa.',
+      f: [['Momma e colegas, 2022', '10.1136/bjsports-2021-105061']],
+    },
+    {
+      t: 'Por que 8 a 12 repetições, 2 a 3 vezes por semana?',
+      x:
+        'É a faixa que o Colégio Americano de Medicina do Esporte indica para quem está ' +
+        'começando. O app fica em 10 a 12.',
+      f: [['ACSM, 2009', '10.1249/MSS.0b013e3181915670']],
+    },
+    {
+      t: 'Por que aumentar as séries aos poucos?',
+      x: 'Mais séries por semana costumam trazer mais ganho de músculo.',
+      f: [['Schoenfeld e colegas, 2017', '10.1080/02640414.2016.1210197']],
+    },
+    {
+      t: 'Quanto descansar entre as séries?',
+      x:
+        'Descansos curtos (até 1 minuto) e longos podem funcionar para ganhar músculo. ' +
+        'Os longos talvez ajudem quem já treina há tempo.',
+      f: [['Grgic e colegas, 2017', '10.1080/17461391.2017.1340524']],
+    },
+    {
+      t: 'Como o treino fica mais pesado?',
+      x:
+        'A recomendação é aumentar a carga quando você passa da meta de repetições. ' +
+        'A regra do app de esperar treinos fáceis seguidos é uma escolha cautelosa nossa.',
+      f: [['ACSM, 2009', '10.1249/MSS.0b013e3181915670']],
+    },
+    {
+      t: 'Por que aquecer?',
+      x: 'Na maioria das medidas estudadas, quem aqueceu teve desempenho melhor.',
+      f: [['Fradkin e colegas, 2010', '10.1519/JSC.0b013e3181c643a0']],
+    },
+    {
+      t: 'Por que alongar no fim?',
+      x: 'Alongar com regularidade aumenta a amplitude dos movimentos.',
+      f: [['Konrad e colegas, 2024', '10.1016/j.jshs.2023.06.002']],
+    },
+    {
+      t: 'Por que caminhar?',
+      x:
+        'A OMS indica de 150 a 300 minutos por semana de atividade moderada. Dar mais ' +
+        'passos por dia também aparece ligado a viver mais.',
+      f: [
+        ['OMS, 2020', '10.1136/bjsports-2020-102955'],
+        ['Paluch e colegas, 2022', '10.1016/S2468-2667(21)00302-9'],
+      ],
+    },
+    {
+      t: 'Por que o treino diminui depois de uma pausa?',
+      x:
+        'Parar reduz a força, mais quanto maior a pausa, e mais em quem passou dos 65. ' +
+        'Os prazos de 10 e 21 dias são escolha do app.',
+      f: [['Bosquet e colegas, 2013', '10.1111/sms.12047']],
+    },
+  ];
+
+  const DIETA = [
+    {
+      t: 'Como a meta de calorias é calculada?',
+      x:
+        'Pela fórmula de Mifflin-St Jeor. Entre as fórmulas comparadas, foi a que mais ' +
+        'chegou perto do medido, mas ainda pode errar bastante em algumas pessoas.',
+      f: [
+        ['Mifflin e colegas, 1990', '10.1093/ajcn/51.2.241'],
+        ['Frankenfield e colegas, 2005', '10.1016/j.jada.2005.02.005'],
+      ],
+    },
+    {
+      t: 'Quanta proteína?',
+      x:
+        'Em quem faz musculação, passar de cerca de 1,6 g por quilo por dia não trouxe ' +
+        'mais músculo, em média.',
+      f: [['Morton e colegas, 2018', '10.1136/bjsports-2017-097608']],
+    },
+    {
+      t: 'E a água?',
+      x:
+        'A necessidade muda muito com o corpo, a atividade e o clima. A meta do app é só ' +
+        'uma referência.',
+      f: [['Yamada e colegas, 2022', '10.1126/science.abm8668']],
+    },
+  ];
+
+  // Só para quem toma betabloqueador: a fala como medida de esforço.
+  const FALA = {
+    t: 'Por que se guiar pela fala?',
+    x:
+      'Conseguir falar com conforto acompanha bem o limite do esforço moderado em ' +
+      'pessoas com doença do coração.',
+    f: [['Vieira e colegas, 2022', '10.31083/j.rcm2307225']],
+  };
+
+  const LIMITES = [
+    'Tirar um exercício que doeu 2 vezes em 60 dias.',
+    'Prazos de 10 e 21 dias para aliviar o treino depois de uma pausa.',
+    'Descanso de 90 segundos para quem tem pressão alta ou doença do coração.',
+    'Mínimo de calorias que o app aceita.',
+    'Água calculada em 35 ml por quilo e os fatores de atividade das calorias.',
+    'Não treinar com a pressão abaixo de 90 por 60.',
+    'Começar pelas versões fáceis aos 70 anos ou com IMC de 40 ou mais.',
+    'Mandar ao médico ou nutricionista em doença renal e em IMC abaixo de 18,5.',
+  ];
+
+  const item = i =>
+    `<details><summary>${i.t}</summary><p>${i.x}</p>` +
+    `<p class="dim small">Fonte: ${i.f.map(link).join('; ')}.</p></details>`;
+
+  // fontes: pares [nome, endereço] dos cuidados de saúde mostrados a esta pessoa.
+  function montar(perfil, fontes) {
+    const treino = perfil.care?.m?.betab ? [...TREINO, FALA] : TREINO;
+    const suas = fontes.length
+      ? '<h3>Cuidados da sua saúde</h3><ul>' +
+        fontes
+          .map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`)
+          .join('') +
+        '</ul>'
+      : '';
+    return (
+      '<h2>Por que esse treino?</h2>' +
+      treino.map(item).join('') +
+      '<h3>De onde vêm as metas de comida</h3>' +
+      DIETA.map(item).join('') +
+      suas +
+      '<h3>O que é escolha do app</h3><p class="small">Não achamos estudo que fixe estes ' +
+      'números. Ficamos do lado cauteloso:</p><ul class="small">' +
+      LIMITES.map(x => `<li>${x}</li>`).join('') +
+      '</ul><p class="dim small">Isto não substitui médico, nutricionista ou professor.</p>'
+    );
+  }
+
+  let ultimo = '';
+  function mostrar(caixa, perfil, fontes) {
+    if (!caixa) return;
+    const html = montar(perfil, fontes);
+    if (html === ultimo) return; // não fecha o que a pessoa abriu
+    ultimo = html;
+    caixa.innerHTML = html;
+    caixa.hidden = false;
+  }
+
+  window.Porque = { montar, mostrar, TREINO, DIETA, FALA };
+})();
