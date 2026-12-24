@@ -91,7 +91,9 @@ void main() {
     base += sulco * vec3(.07, .10, .15);
     if (treino) base = mix(vec3(1., .23, .03), vec3(1., .62, .18), fibra * .35) *
       (1. - sulco * .5);
-    if (roupaTreino) base = vec3(.035, .04, .05);
+    /* roupa branca, com o desenho do músculo marcado em cinza azulado */
+    if (roupaTreino)
+      base = mix(vec3(.82, .84, .88), vec3(.36, .42, .56), sulco * 2.6);
     if (pano == 6) base = vec3(.9, .24, .06);
     if (pano == 8) base = cabelo;
     brilho = .25; dureza = 30.;
@@ -109,11 +111,12 @@ void main() {
   if (pano == 9) { base = vec3(.78, .79, .82); brilho = .05; }
   /* o músculo trabalhado aparece também por cima da bermuda */
   if (treino && (pano == 1 || pano == 2))
-    base = mix(base, vec3(.93, .2, .05), .55 * (1. - sulco));
+    base = mix(base, vec3(.93, .2, .05),
+      (estilo == 2 ? .9 : .55) * (1. - sulco));
   vec3 c = luz(base, n, brilho, dureza);
   if (estilo == 2) {
     float borda = pow(1. - max(dot(n, normalize(olhar)), 0.), 2.2);
-    c += borda * vec3(.16, .36, .75) * .55;
+    c += borda * vec3(.16, .36, .75) * (roupaTreino ? .3 : .55);
     if (treino) c += base * .28;
   }
   cor = vec4(c, 1.);
