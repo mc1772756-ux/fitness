@@ -30,7 +30,7 @@ let navegador, servidor, origem, pasta;
 
 // Serve public/ e uma cópia temporária da foto de teste em /teste/. Nada sai daqui.
 async function subir() {
-  navegador = await chromium.launch({
+  navegador = await require('playwright')[process.env.NAVEGADOR || 'chromium'].launch({
     args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
   });
   pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'passo-cam-'));

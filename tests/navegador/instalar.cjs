@@ -66,7 +66,7 @@ async function celular({
   aba = 'exercicio',
   alt = 844,
 } = {}) {
-  browser ??= await chromium.launch();
+  browser ??= await require('playwright')[process.env.NAVEGADOR || 'chromium'].launch();
   const [agent, platform, touch, mobile] = UA[ua];
   const c = await browser.newContext({
     userAgent: agent,

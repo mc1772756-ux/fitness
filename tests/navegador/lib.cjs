@@ -1,5 +1,7 @@
 // Uso: const {abrir,rodar}=require('./lib.cjs')
-const { chromium } = require('playwright');
+const playwright = require('playwright');
+// NAVEGADOR=webkit roda os mesmos testes no motor do Safari
+const motor = playwright[process.env.NAVEGADOR || 'chromium'];
 const TIPOS = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -46,7 +48,7 @@ async function abrir({
   http = true,
   boasVindas = false,
 } = {}) {
-  b ??= await chromium.launch();
+  b ??= await motor.launch();
   const c = await b.newContext({
     viewport: { width: largura, height: 844 },
     timezoneId: 'America/Sao_Paulo',
