@@ -334,7 +334,7 @@
     const { camadas = 3, final = false, semBateria = false } = opcoes;
     /* parte: na gravação, separa 'base' (bateria e baixo), 'guitarra' e 'solo' */
     const { parte: so } = opcoes;
-    const leve = LEVES.has(id);
+    const leve = opcoes.leve ?? LEVES.has(id);
     const forcaBateria = leve ? 0.6 : 1;
     const toca = qual => !so || so === qual;
     const m = faixaDe(id, dia, versao) ?? improviso(id, dia, ordem),

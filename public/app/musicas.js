@@ -3,9 +3,8 @@
 (() => {
   /* cerca de um minuto por música */
   const COMPASSOS = 48;
-  /* na caminhada o passo não muda de uma música para outra */
-  const PASSO = 158;
-  const DO_PASSEIO = ['caminhada', 'marcha'];
+  /* nas playlists com duração, o fim é calmo para desacelerar */
+  const DESACELERA = 90;
   const CAMINHAR = ['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador'];
   const CALMAS = ['alongar', 'bomdia'];
 
@@ -67,7 +66,8 @@
     pintar();
   }
 
-  async function tocar(lista, inicio, passo) {
+  /* plano: {passo: bpm fixo, leve: bateria macia, segundos: duração total} */
+  async function tocar(lista, inicio, plano = {}) {
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();
@@ -83,7 +83,7 @@
     comp.attack.value = 0.004;
     comp.release.value = 0.3;
     saida.connect(comp).connect(ac.destination);
-    const pedido = { lista, i: inicio, passo };
+    const pedido = { lista, i: inicio, ...plano };
     atual = pedido;
     pintar();
     const abriu = await Banda.carregar(ac);
@@ -95,17 +95,25 @@
     }
     let t = ac.currentTime + 0.1;
     let n = 0;
+    const fim = pedido.segundos ? t + pedido.segundos : Infinity;
+    pedido.fim = fim;
+    pintar();
     const encher = () => {
       /* com a tela apagada o relógio atrasa: agenda mais longe */
       const folga = document.hidden ? 3 : 1.2;
       if (t < ac.currentTime) t = ac.currentTime + 0.05;
-      while (t < ac.currentTime + folga) {
+      if (ac.currentTime >= fim) {
+        parar();
+        return;
+      }
+      while (t < Math.min(ac.currentTime + folga, fim)) {
         const f = pedido.lista[pedido.i];
         t += Banda.compasso(ac, saida, t, {
           id: f.id,
           versao: f.versao,
           dia: today(),
-          calmo: f.calmo,
+          calmo: f.calmo || fim - t <= DESACELERA,
+          leve: pedido.leve,
           n,
           bpm: (pedido.passo ?? bpmDe(f.id)) * (window.Extra?.ritmo() ?? 1),
           ultimo: n === COMPASSOS - 1,
@@ -130,19 +138,10 @@
     else tocar(lista, inicio);
   }
 
-  /* Botão do dia de caminhada */
-  function caminhar() {
-    if (tocando()?.chave === 'folego') {
-      parar();
-      return;
-    }
-    const [, , ids] = grupos().find(g => g[0] === 'folego');
-    const passeio = ids.filter(id => DO_PASSEIO.includes(id));
-    tocar(faixas('folego', passeio), 0, PASSO);
-  }
-
+  /* Botão do dia de caminhada: a playlist com a duração do plano */
+  const caminhar = () => window.Roteiros?.alternar('caminhada');
   const textoCaminhar = () =>
-    tocando()?.chave === 'folego' ? 'Parar a música' : 'Ouvir música para caminhar';
+    tocando()?.chave === 'caminhada' ? 'Parar a música' : 'Ouvir música para caminhar';
 
   function botao(texto, classe, aoTocar) {
     const b = document.createElement('button');
@@ -156,13 +155,16 @@
   /* Atualiza os botões sem refazer a lista, para ela não fechar */
   function pintar() {
     const f = tocando();
+    window.Roteiros?.pintar();
     const andar = document.getElementById('caminhar');
     if (andar) andar.textContent = textoCaminhar();
     const agora = document.getElementById('musAgora');
     agora.hidden = !f;
     if (f) {
+      const resta = atual.segundos && atual.fim - ac.currentTime;
+      const falta = resta > 0 ? `· faltam ${Math.ceil((resta - 1) / 60)} min ` : '';
       agora.replaceChildren(
-        `♪ Tocando: ${f.nome} (${EX[f.id]?.n ?? f.id}) `,
+        `♪ Tocando: ${f.nome} (${EX[f.id]?.n ?? f.id}) ${falta}`,
         botao('Parar', 'link', parar),
       );
     }
@@ -209,5 +211,5 @@
     if (!caixa.hidden) montar();
   });
 
-  window.Musicas = { parar, caminhar, textoCaminhar };
+  window.Musicas = { parar, tocar, tocando, faixas, pintar, caminhar, textoCaminhar };
 })();
