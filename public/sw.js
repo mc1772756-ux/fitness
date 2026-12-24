@@ -2,7 +2,9 @@
 const CACHE = 'passo-prato-v6';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
-const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'boasvindas.js', 'sono.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'design/design.css', 'design/comum.js', 'design/aneis.js', 'design/treino.js', 'design/mapa.js', 'design/festa.js', 'design/aparencia.js', 'design/abas.js', 'design/abertura.js'];
+const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'boasvindas.js', 'sono.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'design/design.css', 'design/comum.js', 'design/aneis.js', 'design/treino.js', 'design/mapa.js', 'design/festa.js', 'design/aparencia.js', 'design/abas.js', 'design/abertura.js',
+  'app/boneco/forma.js', 'app/boneco/musculos.js', 'app/boneco/roupa.js',
+  'app/boneco/cabeca.js', 'app/boneco/corpo.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
