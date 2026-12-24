@@ -25,6 +25,8 @@ async function celular({ua='android',largura=390,prof={},claude=false,display=nu
   await c.route('**/*',r=>{const u=new URL(r.request().url());
     if(u.protocol==='file:')return r.continue();
     if(u.origin!==BASEURL.slice(0,-1))return r.abort();
+    // a boas-vindas tem suite própria (boasvindas.cjs); aqui ela taparia a barra do celular
+    if(u.pathname==='/boasvindas.js')return r.fulfill({status:200,body:'',contentType:'text/javascript'});
     const f=path.join(PUB,u.pathname==='/'?'index.html':u.pathname.slice(1));
     if(!f.startsWith(PUB)||!fs.existsSync(f)||fs.statSync(f).isDirectory())return r.fulfill({status:404,body:''});
     return r.fulfill({path:f,contentType:MIME[path.extname(f)]||'application/octet-stream'})});
@@ -189,7 +191,7 @@ const T={
   const r=await pagina(p,()=>[...document.querySelectorAll('nav a')].map(a=>({t:a.textContent,sw:a.scrollWidth,cw:a.clientWidth})));
   for(const a of r)A.ok(a.sw<=a.cw+1,'texto "'+a.t+'" estoura: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
 
-'o service worker usa o cache passo-prato-v5':async()=>{const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');A.match(sw,/const CACHE = 'passo-prato-v5';/)},
+'o service worker usa o cache passo-prato-v6':async()=>{const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');A.match(sw,/const CACHE = 'passo-prato-v6';/)},
 };
 
 (async()=>{try{await rodar(T)}finally{await browser?.close()}})();
