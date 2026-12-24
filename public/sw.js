@@ -51,7 +51,7 @@ const FILES = [
   'icon-192.png',
   'icon-512.png',
   'icon-180.png',
-  'design/design.css',
+  'design/design.css', 'design/acesso.css', 'design/acesso.js',
   'design/comum.js',
   'design/aneis.js',
   'design/treino.js',
