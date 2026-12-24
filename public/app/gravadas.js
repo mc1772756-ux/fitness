@@ -30,7 +30,8 @@
   }
 
   function tocarFaixa() {
-    audio.src = `passos/${atual.lista[atual.i].arq}`;
+    const { arq, v } = atual.lista[atual.i];
+    audio.src = `passos/${arq}${v ? `?v=${v}` : ''}`;
     audio.volume = Math.min(1, window.Extra?.vol('musica') ?? 1);
     /* arquivo que não abre é tratado em onerror */
     audio.play().catch(() => {});

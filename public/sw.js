@@ -109,6 +109,8 @@ const FILES = [
   'app/musicas.js',
   'app/roteiros.js',
   'app/gravadas.js',
+  'app/baixar.js',
+  'passos/lista.json',
   'app/treino.js',
   'app/dieta.js',
   'app/foto.js',
@@ -117,6 +119,26 @@ const FILES = [
   'app/agenda.js',
   'app/inicio.js',
 ];
+
+// Faixas gravadas, baixadas aos poucos por app/baixar.js
+const AUDIO = 'passo-prato-audio';
+
+// O iPhone pede o áudio em pedaços: do que está guardado, devolve só o pedaço pedido
+async function pedaco(pedido, salvo) {
+  const faixa = /bytes=(\d+)-(\d*)/.exec(pedido.headers.get('range') || '');
+  if (!faixa) return salvo;
+  const tudo = await salvo.blob();
+  const ini = Number(faixa[1]);
+  const fim = faixa[2] ? Math.min(Number(faixa[2]), tudo.size - 1) : tudo.size - 1;
+  return new Response(tudo.slice(ini, fim + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Content-Range': `bytes ${ini}-${fim}/${tudo.size}`,
+      'Content-Length': String(fim - ini + 1),
+    },
+  });
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -132,7 +154,9 @@ self.addEventListener('activate', e => {
     caches
       .keys()
       .then(keys =>
-        Promise.all(keys.filter(k => k !== CACHE && k !== CAMERA).map(k => caches.delete(k))),
+        Promise.all(
+          keys.filter(k => k !== CACHE && k !== CAMERA && k !== AUDIO).map(k => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -155,6 +179,16 @@ self.addEventListener('fetch', e => {
         const res = await fetch(e.request);
         if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
         return res;
+      }),
+    );
+    return;
+  }
+  // Faixa gravada: a do aparelho primeiro; quem guarda é o app/baixar.js
+  if (/\/(passos|faixas)\/.*\.mp3$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(AUDIO).then(async c => {
+        const salvo = await c.match(e.request.url);
+        return salvo ? pedaco(e.request, salvo) : fetch(e.request);
       }),
     );
     return;
