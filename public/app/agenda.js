@@ -181,6 +181,8 @@ function renderAg() {
     );
   }
   renderPlano();
+  renderCargas();
+  renderTeste();
   $('evo').innerHTML =
     li.join('') ||
     '<p style="margin-top:10px">Depois do primeiro treino, você verá ' +
