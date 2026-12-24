@@ -62,7 +62,7 @@ function play(ids, dt, curto) {
                 Math.max(1, Math.round((Date.now() - t0) / 60000)),
                 [...feitos],
                 ritmo(),
-                curto?.semPeso,
+                !!curto,
               ))
             : toast('Nenhuma série feita, então o treino não foi registrado.'));
     },
@@ -294,6 +294,9 @@ function play(ids, dt, curto) {
             for (let j = i; j < steps.length; j++)
               if (steps[j].id == de)
                 steps[j] = { ...steps[j], id: x, sec: EX[x].time ? q.sec : 0, falta: 0 };
+            /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
+            for (let j = steps.length - 1; j > i; j--)
+              if (steps[j].id == x && steps[j].s > q.sets) steps.splice(j - 1, 2);
             show();
           }),
       );

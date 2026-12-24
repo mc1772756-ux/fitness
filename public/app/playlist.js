@@ -129,7 +129,7 @@ function renderEx() {
           const t = Viagem.montar(+b.dataset.viagem, {
             nivel: L[p.nivel],
             cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70),
-            pode: x => podeEx(x) && !doeu(x),
+            pode: x => podeEx(x) && !doeu(x) && (!p.pend || LEVE.includes(x)),
             dose: x => doseDe(x),
             EX,
           });

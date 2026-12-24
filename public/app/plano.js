@@ -209,9 +209,17 @@ function podeEx(id) {
 }
 const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
-  if (!q || pf().pend) return '';
+  const p = pf();
+  /* "mais difícil" não vale para quem evolui devagar, nem passa do nível da pessoa */
+  if (!q || p.pend || (d > 0 && lento(p))) return '';
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
-    if (podeEx(q[i]) && temEq(q[i], onde() == 'academia') && !doeu(q[i]) && !ids.includes(q[i]))
+    if (
+      (d < 0 || NV[q[i]] <= L[p.nivel] + 2) &&
+      podeEx(q[i]) &&
+      temEq(q[i], onde() == 'academia') &&
+      !doeu(q[i]) &&
+      !ids.includes(q[i])
+    )
       return q[i];
   return '';
 };
