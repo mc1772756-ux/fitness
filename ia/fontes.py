@@ -54,11 +54,12 @@ for divisao, ds in load_dataset('EduardoPacheco/FoodSeg103').items():
             x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
             if (rot[y0:y1, x0:x1] == i).mean() < .4: continue   # recorte dominado por outra coisa
             c = ids[i]
-            if conta.get(c, 0) >= 450: continue
-            conta[c] = conta.get(c, 0) + 1
+            if conta.get((divisao, c), 0) >= (450 if divisao == 'train' else 100): continue
+            conta[(divisao, c)] = conta.get((divisao, c), 0) + 1
             corte = im.crop((int(x0), int(y0), int(x1), int(y1)))
             if not repetida(corte):
-                salvar(corte, 'real_val' if rnd.random() < .1 else 'real_treino', c, f'fs{divisao}{k}_{i}')
+                grupo = 'teste_foodseg' if divisao == 'validation' else ('real_val' if rnd.random() < .1 else 'real_treino')
+                salvar(corte, grupo, c, f'fs{divisao}{k}_{i}')
 print('foodseg', conta, flush=True)
 
 # 4) Wikimedia Commons, filtrado pelo CLIP (MIT): só fica a foto que parece mesmo o alimento buscado.
@@ -97,10 +98,13 @@ while filas and time.time() - inicio < 100 * 60:   # um de cada classe por vez
 print('commons', aceitos, flush=True)
 (DEST / 'fontes_commons.json').write_text(json.dumps(fontes, ensure_ascii=False, indent=0))
 
-# Referência: acerto do CLIP sozinho no teste conferido (grande demais para o app).
-certos = total = 0
-for p in (DEST / 'teste_real').rglob('*.jpg'):
-    with torch.no_grad():
-        s = clip(**proc(text=textos[:len(NOMES)], images=Image.open(p), return_tensors='pt', padding=True)).logits_per_image[0]
-    certos += int(s.argmax().item() == int(p.parent.name)); total += 1
-(DEST / 'referencia_clip.json').write_text(json.dumps({'fotos': total, 'acerto': round(certos / max(total, 1), 3)}))
+# Referência: acerto do CLIP sozinho nos testes (grande demais para o app).
+ref = {}
+for grupo in ('teste_real', 'teste_foodseg'):
+    certos = total = 0
+    for p in (DEST / grupo).rglob('*.jpg'):
+        with torch.no_grad():
+            s = clip(**proc(text=textos[:len(NOMES)], images=Image.open(p), return_tensors='pt', padding=True)).logits_per_image[0]
+        certos += int(s.argmax().item() == int(p.parent.name)); total += 1
+    ref[grupo] = {'fotos': total, 'acerto': round(certos / max(total, 1), 3)}
+(DEST / 'referencia_clip.json').write_text(json.dumps(ref))

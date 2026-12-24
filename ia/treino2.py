@@ -71,7 +71,7 @@ while True:
 modelo.load_state_dict(estado); modelo.eval()
 
 res = {'modelo': NOME, 'epocas': ep, 'nota_validacao': round(float(melhor), 3), 'fotos_treino': len(treino),
-       'val_real': avaliar(modelo, val_real), 'teste_real': avaliar(modelo, listar('teste_real')),
+       'val_real': avaliar(modelo, val_real), 'teste_real': avaliar(modelo, listar('teste_real')), 'teste_foodseg': avaliar(modelo, listar('teste_foodseg')),
        'teste_recortes': avaliar(modelo, listar('mendeley_teste'), preto=True)}
 import onnx
 from onnxconverter_common import float16

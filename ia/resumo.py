@@ -15,12 +15,13 @@ nome = 'aitalo/convnext-tiny-comida-brasileira'
 m = AutoModelForImageClassification.from_pretrained(nome).eval(); pr = AutoImageProcessor.from_pretrained(nome)
 rot = [m.config.id2label[i].lower() for i in range(len(m.config.id2label))]
 col = [next(i for i, r in enumerate(rot) if r in (dados.CLASSES[c], c)) for c in NOMES]
-p, y = [], []
-for f in sorted(Path('/tmp/fotos2/teste_real').rglob('*.jpg')):
-    with torch.no_grad():
-        p.append(m(**pr(images=Image.open(f).convert('RGB').resize((224, 224)), return_tensors='pt')).logits.softmax(1)[0, col].numpy())
-    y.append(int(f.parent.name))
-res['modelo_aberto_teste_real'] = medir(np.array(p), np.array(y))
+for grupo in ('teste_real', 'teste_foodseg'):
+    p, y = [], []
+    for f in sorted(Path('/tmp/fotos2', grupo).rglob('*.jpg')):
+        with torch.no_grad():
+            p.append(m(**pr(images=Image.open(f).convert('RGB').resize((224, 224)), return_tensors='pt')).logits.softmax(1)[0, col].numpy())
+        y.append(int(f.parent.name))
+    res[f'modelo_aberto_{grupo}'] = medir(np.array(p), np.array(y))
 SAIDA.mkdir(exist_ok=True)
 (SAIDA / 'rodada2.json').write_text(json.dumps(res, ensure_ascii=False, indent=1))
 (SAIDA / 'fontes_commons.json').write_text(Path('/tmp/fotos2/fontes_commons.json').read_text())
