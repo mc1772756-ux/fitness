@@ -108,7 +108,7 @@ window.Boneco3D = (() => {
       tela.style.cssText = 'position:absolute;pointer-events:none;margin:0';
       if (getComputedStyle(pai).position == 'static') pai.style.position = 'relative';
       el.after(tela);
-      new ResizeObserver(() => el.isConnected && pintaFig(el)).observe(el);
+      new ResizeObserver(() => el.isConnected && el.dataset.fig && pintaFig(el)).observe(el);
     }
     const r = el.getBoundingClientRect(),
       p = pai.getBoundingClientRect();
