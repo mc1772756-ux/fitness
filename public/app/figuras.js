@@ -950,7 +950,7 @@ function draw(id, time, giro = GIRO) {
   const cabelo = (bolas, d) =>
     por(
       d,
-      `<path d="${contorno(bolas)}" fill="${K}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`,
+      `<path d="${contorno(bolas)}" fill="var(--cabelo,${K})" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`,
     );
   /* z do rosto: >0 quando a pessoa olha para a câmera */
   const olha = -su * se;

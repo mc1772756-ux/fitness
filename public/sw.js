@@ -15,6 +15,15 @@ const FILES = [
   'icon-192.png',
   'icon-512.png',
   'icon-180.png',
+  'design/design.css',
+  'design/comum.js',
+  'design/aneis.js',
+  'design/treino.js',
+  'design/mapa.js',
+  'design/festa.js',
+  'design/aparencia.js',
+  'design/abas.js',
+  'design/abertura.js',
 ];
 
 self.addEventListener('install', e => {

@@ -58,3 +58,7 @@ No plano gratuito, ao acabar a cota diária de IA, a análise de fotos para até
 ## Letras grandes e modo simples
 
 Opções em Perfil > Ver melhor, guardadas no aparelho. O modo simples só esconde extras, nunca avisos de saúde.
+
+## Design novo
+
+Anéis, treino em tela cheia, capas, mapa do corpo, comemorações, temas, boneco, enfeites e deslize ficam em `public/design/`.
