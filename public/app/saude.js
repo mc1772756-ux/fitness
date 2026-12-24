@@ -27,6 +27,10 @@ const SRC = {
     'Cetoacidose e remédios SGLT2: consenso internacional, 2019',
     'https://doi.org/10.2337/dc18-2316',
   ],
+  sinais: [
+    'Sinais de alerta no exercício: ACSM, 2015',
+    'https://doi.org/10.1249/MSS.0000000000000664',
+  ],
   jovem: [
     'Musculação para jovens: consenso internacional, 2014',
     'https://doi.org/10.1136/bjsports-2013-092952',
@@ -84,9 +88,10 @@ function care(p) {
     t('Use tênis confortável e confira os pés depois de caminhar.', 'ex');
     t(
       'Se você tem problema na retina pelo diabetes, fale com o oftalmologista antes de fazer esforço intenso.',
+      'ex',
     );
     if (p.hist == 'nunca' || p.hist == '6m')
-      t('Como você está parado, confirme com seu médico antes de aumentar a intensidade.');
+      t('Como você está parado, confirme com seu médico antes de aumentar a intensidade.', 'ex');
   }
   if (dm)
     f(
@@ -137,7 +142,10 @@ function care(p) {
       );
   }
   if (m.diur || m.sglt2)
-    t('Seu remédio aumenta a perda de líquido. Evite treinar no calor forte e levante-se devagar.');
+    t(
+      'Seu remédio aumenta a perda de líquido. Evite treinar no calor forte e levante-se devagar.',
+      'ex',
+    );
   if (m.sglt2)
     f(
       'Não faça jejum nem dieta muito pobre em carboidrato sem falar com seu médico, por risco de cetoacidose.',
@@ -146,7 +154,8 @@ function care(p) {
   if (m.estatina)
     t('Dor muscular forte sem explicação ou urina escura: procure seu médico.', 'estat');
   if (d.has || d.cardio) t('Não comece o treino com a pressão acima de 160 por 105.', 'has');
-  if (d.cardio) t('Pare se tiver aperto no peito, falta de ar fora do normal ou palpitação.');
+  if (d.cardio)
+    t('Pare se tiver aperto no peito, falta de ar fora do normal ou palpitação.', 'sinais');
   if (d.gest)
     t(
       'Evite exercícios deitada de costas ou de barriga para baixo. Pare se tiver sangramento, contrações ou perda de líquido.',

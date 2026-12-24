@@ -41,7 +41,17 @@ function goals() {
       kcal: +p.mkcal,
       p: +p.mprot,
       water: p.care.noWater ? 0 : +p.magua || water,
-      why: 'Metas definidas por você',
+      why:
+        'Metas definidas por você' +
+        [
+          p.care.noDef
+            ? 'Com insulina ou sulfonilureia, combine qualquer redução de calorias com seu médico.'
+            : '',
+          glp ? 'Com esse remédio, não pule refeições e mantenha a proteína.' : '',
+        ]
+          .filter(Boolean)
+          .map(x => '. ' + x.replace(/\.$/, ''))
+          .join(''),
     };
   if (p.care.noDef && f < 1) {
     f = 1;
