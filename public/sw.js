@@ -1,9 +1,12 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-6b638891e7';
+const CACHE = 'passo-prato-143d9033c2';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
+// Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
+const DADOS = 'passo-prato-3d-ae416decae';
+const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',
   'estilo.css',
@@ -173,12 +176,26 @@ async function pedaco(pedido, salvo) {
   });
 }
 
+// Quem já usou o 3D continua com ele sem internet depois de atualizar
+async function guardarDados() {
+  const novo = await caches.open(DADOS);
+  for (const nome of await caches.keys()) {
+    const antigo = await caches.open(nome);
+    for (const pedido of await antigo.keys()) {
+      if (!ehDado(pedido.url) || (await novo.match(pedido))) continue;
+      // falhou? baixa de novo quando o 3D for aberto
+      await novo.add(new Request(pedido.url, { cache: 'reload' })).catch(() => {});
+    }
+  }
+}
+
 self.addEventListener('install', e => {
   e.waitUntil(
     caches
       .open(CACHE)
       // 'reload' pula o cache do navegador: a cópia nova vem toda da mesma publicação
       .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+      .then(guardarDados)
       .then(() => self.skipWaiting()),
   );
 });
@@ -189,7 +206,7 @@ self.addEventListener('activate', e => {
       .keys()
       .then(keys =>
         Promise.all(
-          keys.filter(k => k !== CACHE && k !== CAMERA && k !== AUDIO).map(k => caches.delete(k)),
+          keys.filter(k => ![CACHE, CAMERA, AUDIO, DADOS].includes(k)).map(k => caches.delete(k)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -244,9 +261,9 @@ async function responder(e) {
     const salvo = await c.match(url.href);
     return salvo ? pedaco(e.request, salvo) : fetch(e.request);
   }
-  // Malhas do boneco 3D: grandes, baixam no primeiro uso e ficam até a próxima versão
-  if (url.pathname.includes('/boneco3d/dados/')) {
-    const c = await caches.open(CACHE);
+  // Malhas do boneco 3D: grandes, baixam só no primeiro uso
+  if (ehDado(url.pathname)) {
+    const c = await caches.open(DADOS);
     const salvo = await c.match(e.request);
     if (salvo) return salvo;
     const res = await fetch(e.request, { cache: 'reload' });

@@ -9,14 +9,18 @@ const sw = readFileSync(`${pasta}/sw.js`, 'utf8');
 const bloco = sw.match(/const FILES = \[([\s\S]*?)\];/)[1];
 const arquivos = [...bloco.matchAll(/'([^']+)'/g)].map(m => m[1]);
 
-// o próprio sw.js entra na conta, sem a linha do nome
-const soma = createHash('sha256').update(sw.replace(/const CACHE = .*;/, ''));
-for (const f of arquivos) soma.update(readFileSync(`${pasta}/${f === './' ? 'index.html' : f}`));
-// as malhas do 3D não estão na lista, mas uma mudança nelas também é versão nova
+// as malhas do 3D têm cache próprio: o nome só muda quando elas mudam
+const malhas = createHash('sha256');
 for (const f of readdirSync(`${pasta}/boneco3d/dados`).sort())
-  soma.update(readFileSync(`${pasta}/boneco3d/dados/${f}`));
+  malhas.update(f).update(readFileSync(`${pasta}/boneco3d/dados/${f}`));
+const dados = `passo-prato-3d-${malhas.digest('hex').slice(0, 10)}`;
+const comDados = sw.replace(/const DADOS = .*;/, `const DADOS = '${dados}';`);
+
+// o próprio sw.js entra na conta, sem a linha do nome
+const soma = createHash('sha256').update(comDados.replace(/const CACHE = .*;/, ''));
+for (const f of arquivos) soma.update(readFileSync(`${pasta}/${f === './' ? 'index.html' : f}`));
 
 const nome = `passo-prato-${soma.digest('hex').slice(0, 10)}`;
-const novo = sw.replace(/const CACHE = .*;/, `const CACHE = '${nome}';`);
+const novo = comDados.replace(/const CACHE = .*;/, `const CACHE = '${nome}';`);
 if (novo !== sw) writeFileSync(`${pasta}/sw.js`, novo);
 console.log(nome);

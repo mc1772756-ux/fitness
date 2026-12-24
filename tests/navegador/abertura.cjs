@@ -36,6 +36,17 @@ async function iniciar() {
   await pagina.waitForFunction(() => navigator.serviceWorker.controller);
 }
 
+// muda o sw.js como uma publicação faria e espera a cópia nova assumir
+async function publicar() {
+  execFileSync('node', [ferramenta, pasta]);
+  const troca = pagina.evaluate(
+    () =>
+      new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', () => ok())),
+  );
+  await pagina.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
+  await troca;
+}
+
 rodar({
   'reabrir não pede os arquivos do app à rede': async () => {
     await iniciar();
@@ -54,15 +65,20 @@ rodar({
     assert.deepEqual(pagina.erros, []);
     fora = false;
   },
+  'boneco 3D já usado abre sem internet depois de atualizar': async () => {
+    const malha = 'boneco3d/dados/m.json';
+    // como a versão antiga guardava: no cache geral
+    await pagina.evaluate(async m => (await caches.open('passo-prato-v15')).add(m), malha);
+    fs.appendFileSync(path.join(pasta, 'app/base.js'), '\n// outra versão\n');
+    await publicar();
+    fora = true;
+    const ok = await pagina.evaluate(async m => (await fetch(m)).ok, malha);
+    fora = false;
+    assert.ok(ok);
+  },
   'publicação nova chega na abertura seguinte': async () => {
     fs.appendFileSync(path.join(pasta, 'app/inicio.js'), '\nwindow.NOVA = 1;\n');
-    execFileSync('node', [ferramenta, pasta]);
-    const troca = pagina.evaluate(
-      () =>
-        new Promise(ok => navigator.serviceWorker.addEventListener('controllerchange', () => ok())),
-    );
-    await pagina.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
-    await troca;
+    await publicar();
     await pagina.waitForSelector('#versaoNova', { state: 'attached' });
     await pagina.reload();
     assert.equal(await pagina.evaluate(() => window.NOVA), 1);
