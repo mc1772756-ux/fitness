@@ -52,7 +52,12 @@ const setLS = async (p, v) => {
   await reabrir(p);
 };
 const perfil = (prof = {}, extra = {}) => abrir({ http: true, aba: 'perfil', ...extra, prof });
-const saude = (doe, extra = {}) => ({ doe, ok: ['1'], ...extra });
+const saude = (doe, extra = {}) => ({
+  doe,
+  ok: ['1'],
+  ...(doe.includes('gest') ? { sexo: 'f' } : {}),
+  ...extra,
+});
 
 const T = {
   'trocar o sexo para Masculino com meta própria de 1300 kcal salva 1500 e avisa': async () => {
@@ -973,7 +978,7 @@ const T = {
       await abrirTudo(p);
       A.equal(await ev(p, () => document.getElementById('idade').value), '50');
       A.equal(await ev(p, () => document.getElementById('hcafe').value), '07:00');
-      A.equal(await ev(p, () => document.getElementById('sexo-f').checked), true);
+      A.equal(await ev(p, () => document.getElementById('sexo-f').checked), false);
       A.equal(await visivel(p, 'okBox'), false);
       sem(p);
     } finally {

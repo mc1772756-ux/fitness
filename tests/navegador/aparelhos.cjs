@@ -255,7 +255,7 @@ const marcados = p =>
 const testes = {
   '01 matriz: toda combinação de aparelhos, limitações, níveis e gravidez/pressão alta respeita o oráculo e nunca fica vazia':
     async () => {
-      const p = await abrir({ prof: {} });
+      const p = await abrir({ prof: { sexo: 'f' } });
       const falhas = [];
       try {
         await p.evaluate(() =>
@@ -558,7 +558,7 @@ const testes = {
     async () => {
       for (const doe of [['has'], ['gest']]) {
         const p = await abrir({
-          prof: { doe, ok: ['1'], local: 'academia', eqacad: EQA.slice(), lim: [] },
+          prof: { sexo: 'f', doe, ok: ['1'], local: 'academia', eqacad: EQA.slice(), lim: [] },
         });
         try {
           await p.click('[data-wd="3"]');

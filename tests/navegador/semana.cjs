@@ -53,6 +53,31 @@ const ingredientes = p =>
   });
 
 rodar({
+  'glp1 com enjoo: porção não cresce e os reforços são pequenos': () =>
+    com({ prof: { rem: ['glp1'], gi: ['enjoo'] } }, async p => {
+      const planos = await p.evaluate(() => semana().planos);
+      A.ok(planos.every(x => x.f === 1));
+      A.ok(
+        planos.some(x => x.extras.length > 0),
+        'sem lanche pequeno para completar',
+      );
+      A.ok(planos.every(x => x.extras.every(e => e.x[1] <= 250)));
+    }),
+  'vegano sem glúten: proteína do dia chega a 70% da meta': () =>
+    com({ prof: { dieta: ['e', 'g'], obj: 'saude' } }, async p => {
+      const r = await p.evaluate(() => {
+        const { dias, planos } = semana();
+        const soma = l => l.reduce((a, o) => a + (o ? o.x[2] : 0), 0);
+        return {
+          meta: goals().p,
+          prot: dias.map((d, n) => soma(d) * planos[n].f + soma(planos[n].extras)),
+        };
+      });
+      A.ok(
+        r.prot.every(x => x >= r.meta * 0.7),
+        r.prot.join() + ' meta ' + r.meta,
+      );
+    }),
   'semana: 7 dias, hoje primeiro, e cada dia com as 4 refeicoes': () =>
     com({}, async p => {
       A.ok(await p.isVisible('#semSec'), '#semSec escondida');

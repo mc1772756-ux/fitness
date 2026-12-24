@@ -32,9 +32,12 @@
     `<input type="checkbox" name="${nome}" style="width:24px;height:24px;flex:none">` +
     `<span>${texto}</span></label>`;
 
+  // Pós-parto só aparece para quem informou que é mulher. O progresso fica guardado.
+  const serve = p => !p.parto || R().informouMulher(ctx.p);
+
   function menu() {
     const d = doc();
-    const itens = globalThis.ObjPlanos.map(
+    const itens = globalThis.ObjPlanos.filter(serve).map(
       p =>
         `<p style="margin-top:12px">` +
         botao('ver:' + p.id, p.nome) +
@@ -175,7 +178,9 @@
     const el = caixa();
     if (!el || !ctx) return;
     const d = doc(),
-      p = R().achar(d.ativo);
+      ativoSalvo = R().achar(d.ativo),
+      p = ativoSalvo && serve(ativoSalvo) ? ativoSalvo : null;
+    if (escolhido && !serve(R().achar(escolhido))) escolhido = null;
     const html = d.alerta
       ? parado()
       : p && d.planos[p.id]

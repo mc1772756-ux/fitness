@@ -9,8 +9,14 @@
   const semanasDoParto = (e, hoje) =>
     DATA.test(e.parto || '') ? Math.floor(dias(e.parto, hoje) / 7) : null;
 
+  // Só vale o que a pessoa respondeu: perfil pendente ou sem idade não conta.
+  const informouMulher = p => p.sexo === 'f' && !p.pend;
+
   // Motivo que impede o plano, ou '' quando pode. p é o perfil com p.care.
   function impede(plano, p) {
+    if (plano.parto && !informouMulher(p)) {
+      return 'Para este plano, responda o Perfil e marque o sexo feminino.';
+    }
     const c = p.care,
       idade = +p.idade;
     if (c.block) {
@@ -106,6 +112,7 @@
 
   globalThis.ObjRegras = {
     achar,
+    informouMulher,
     sessoes,
     dias,
     semanasDoParto,

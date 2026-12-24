@@ -14,8 +14,90 @@ const semSobra = async p =>
   );
 
 rodar({
+  'homem não vê pós-parto nem gestação, mesmo com o plano já começado': async () => {
+    const docs = {
+      objetivo: {
+        type: 'objetivo',
+        ativo: 'posparto',
+        planos: { posparto: { passo: 3, parto: '2026-11-01' } },
+      },
+    };
+    const p = await abrir({ prof: { sexo: 'm', doe: ['gest'] }, docs });
+    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 4);
+    assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
+    assert.doesNotMatch(await p.textContent('#exercicio'), /gravidez|amamenta/i);
+    await p.ir('perfil');
+    assert.ok(await p.locator('#doe-gest').isHidden());
+    assert.ok(!(await p.locator('label:has(#doe-gest)').isVisible()));
+    assert.equal((await obj(p)).planos.posparto.passo, 3);
+    semErros(p);
+  },
+  'salvar como homem não apaga a gestação guardada': async () => {
+    const prof = { sexo: 'f', doe: ['gest'], lib: 'sim', ok: ['1'] };
+    const p = await abrir({ prof, aba: 'perfil' });
+    await p.evaluate(() => document.querySelectorAll('#f details').forEach(d => (d.open = true)));
+    await p.click('label:has(#sexo-m)');
+    await p.fill('#idade', '36');
+    await p.click('#f button:not([type=button])');
+    const d = (await p.dados()).prof;
+    assert.deepEqual([d.sexo, d.idade, d.doe], ['m', '36', ['gest']]);
+    semErros(p);
+  },
+  'boas-vindas: escolher Masculino esconde a gestação': async () => {
+    const p = await abrir({ boasVindas: true, prof: null });
+    const gest = p.locator('#bv label:has(input[value=gest])');
+    await p.click('#bv label:has(input[name=sexo][value=m])');
+    assert.equal(await gest.getAttribute('hidden'), '');
+    await p.click('#bv label:has(input[name=sexo][value=f])');
+    assert.equal(await gest.getAttribute('hidden'), null);
+    semErros(p);
+  },
+  'sem perfil respondido, ou sem sexo, o pós-parto não aparece': async () => {
+    for (const prof of [null, { sexo: '' }, { sexo: 'f', idade: '' }, { pendente: '1' }]) {
+      const p = await abrir({ prof });
+      if (await p.locator('#bv[open]').count()) await p.click('#bvDepois');
+      assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 4);
+      assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
+      semErros(p);
+      await p.context().close();
+    }
+  },
+  'boas-vindas e perfil começam sem sexo marcado': async () => {
+    const p = await abrir({ boasVindas: true, prof: null });
+    assert.ok(await p.locator('#bv[open]').count());
+    assert.equal(await p.locator('#bv input[name=sexo]:checked').count(), 0);
+    assert.equal(await p.locator('#f input[name=sexo]:checked').count(), 0);
+    semErros(p);
+  },
+  'trocar o sexo no perfil mostra e esconde na hora': async () => {
+    const docs = {
+      objetivo: {
+        type: 'objetivo',
+        ativo: 'posparto',
+        planos: { posparto: { passo: 3, parto: '2026-11-01' } },
+      },
+    };
+    const p = await abrir({ prof: { sexo: 'f', doe: ['gest'], lib: 'sim' }, docs, aba: 'perfil' });
+    const sexo = async v => {
+      await p.evaluate(x => {
+        const r = document.getElementById('sexo-' + x);
+        r.closest('details').open = true;
+      }, v);
+      await p.click(`label:has(#sexo-${v})`);
+    };
+    await sexo('m');
+    await p.ir('exercicio');
+    assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
+    await p.ir('perfil');
+    await sexo('f');
+    await p.ir('exercicio');
+    assert.match(await p.textContent('#objS'), /Pós-parto/);
+    assert.equal((await obj(p)).planos.posparto.passo, 3);
+    assert.deepEqual((await p.dados()).prof.doe, ['gest']);
+    semErros(p);
+  },
   'mostra os cinco planos sem erros nem rolagem lateral': async () => {
-    const p = await abrir({ largura: 320 });
+    const p = await abrir({ largura: 320, prof: { sexo: 'f' } });
     assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
     await semSobra(p);
     semErros(p);
