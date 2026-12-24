@@ -42,6 +42,7 @@
   ];
   (globalThis.ObjPlanos ??= []).push({
     id: 'corrida',
+    impacto: true,
     nome: 'Primeira corrida de 5 km',
     resumo: 'De caminhar até correr 30 minutos seguidos, 3 vezes por semana, em 9 semanas.',
     folga: 2,

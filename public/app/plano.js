@@ -47,8 +47,10 @@ const PRECISA = {
 const PESO_NIVEL = id => NV[id] || 1,
   temEq = (id, cs) => {
     const t = cs ? pf().eqacad : pf().eqcasa,
-      n = PRECISA[id] || (cs && EX[id].w ? ['halteres'] : []);
-    return n.every(x => t.includes(x));
+      n = PRECISA[id] || (cs && EX[id].w ? ['halteres'] : []),
+      /* exercícios extras dizem o que usam; em casa o peso pode ser improvisado */
+      extra = (INFO[id]?.eq || []).filter(x => cs || x != 'halteres');
+    return [...n, ...extra].every(x => t.includes(x));
   };
 const SEM = {
   legpress: ['extensora', 'agachamento', 'cadeira', 'ponte'],
@@ -209,9 +211,18 @@ function podeEx(id) {
 }
 const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
-  if (!q || pf().pend) return '';
+  const p = pf();
+  if (!q || p.pend) return '';
+  /* com 70 anos ou mais, ou IMC 40 ou mais, não oferece nível difícil */
+  const teto = +p.idade >= 70 || imc(p) >= 40 ? 2 : 3;
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
-    if (podeEx(q[i]) && temEq(q[i], onde() == 'academia') && !doeu(q[i]) && !ids.includes(q[i]))
+    if (
+      PESO_NIVEL(q[i]) <= teto &&
+      podeEx(q[i]) &&
+      temEq(q[i], onde() == 'academia') &&
+      !doeu(q[i]) &&
+      !ids.includes(q[i])
+    )
       return q[i];
   return '';
 };
@@ -447,7 +458,10 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
 /* Plano de 12 semanas: a semana só avança com pelo menos metade dos treinos; cansaço ou dor deixam a semana leve */
 function plano12({ ini, hoje, treinos, porSemana }) {
   const atual = segD(hoje),
-    na = x => treinos.filter(t => t.kind == 'forca' && t.date >= x && t.date <= somaD(x, 6));
+    na = x => {
+      const ate = somaD(x, 6); // uma vez só: com um ano de treinos, repetir pesa no celular
+      return treinos.filter(t => t.kind == 'forca' && t.date >= x && t.date <= ate);
+    };
   let s = 1,
     rep = false;
   for (let w = segD(ini); w < atual; w = somaD(w, 7)) {
