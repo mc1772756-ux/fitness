@@ -673,7 +673,9 @@ const poupar = dt =>
       c = pf().care,
       max = c.d.has || c.d.cardio ? 3 : 5,
       pl = plano(),
-      teto = !pl || pl.fim ? 9 : pl.leve ? Math.max(1, d.sets - 1) : pl.semana <= 4 ? 2 : 9,
+      noPlano = pl && !pl.fim,
+      /* depois das 4 semanas de adaptação o teto sobe 1 série por semana, sem saltar de 2 para 4 */
+      teto = !noPlano ? 9 : pl.semana <= 4 ? 2 : pl.semana <= 6 ? pl.semana - 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),
       k = st >= 3 ? (up ? st - 3 : 2) : st;
     return {
@@ -681,6 +683,8 @@ const poupar = dt =>
       sets: Math.max(
         1,
         Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
+          /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
+          (noPlano && pl.leve ? 1 : 0) -
           (poupar(dt) ? 1 : 0),
       ),
       reps: d.reps + 2 * k,

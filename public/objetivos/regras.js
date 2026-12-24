@@ -19,6 +19,9 @@
     }
     const c = p.care,
       idade = +p.idade;
+    if (!plano.parto && (p.pend || !idade)) {
+      return 'Antes de começar, responda o Perfil (idade e saúde).';
+    }
     if (c.block) {
       return 'Pelo seu perfil, peça a liberação do médico e marque na aba Perfil antes.';
     }
