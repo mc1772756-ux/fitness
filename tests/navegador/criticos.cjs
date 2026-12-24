@@ -136,6 +136,7 @@ rodar({
     await p.evaluate(() => play(['cadeira'], '2026-12-23'));
     await p.click('#nx'); // aquecimento
     await p.click('#nx'); // série leve, que não conta
+    await p.click('#nx'); // descanso
     await p.click('#nx'); // primeira série
     await p.click('#quit');
     A.ok(await p.evaluate(() => document.getElementById('dlg').open));
