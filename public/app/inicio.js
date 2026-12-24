@@ -23,6 +23,7 @@ function render() {
   pintar();
   ({ exercicio: renderEx, dieta: renderDiet, agenda: renderAg, perfil: renderMed })[tab]?.();
   window.Jogo?.pintar({ docs, hoje: today(), save, ready });
+  window.pintarRelatorio?.();
   window.Sono?.pintar({ docs, hoje: today(), prof: base(), save, ready });
   window.BoasVindas?.talvez({
     loaded,

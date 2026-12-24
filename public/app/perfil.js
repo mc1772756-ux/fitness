@@ -332,7 +332,12 @@ F.onsubmit = e => {
 };
 
 /* ---------- Medidas, resumo e exclusão ---------- */
-const MK = { peso: ['Peso', 'kg'], pa: ['Pressão', 'mmHg'], gli: ['Glicemia', 'mg/dL'] },
+const MK = {
+    peso: ['Peso', 'kg'],
+    pa: ['Pressão', 'mmHg'],
+    gli: ['Glicemia', 'mg/dL'],
+    cintura: ['Cintura', 'cm'],
+  },
   meds = () =>
     Object.entries(docs)
       .filter(([, v]) => v.type == 'med')
@@ -376,7 +381,7 @@ $('mAdd').onclick = () => {
   const k = $('mk').value,
     a = +$('ma').value.replace(',', '.'),
     b = +$('mb').value,
-    R1 = { peso: [25, 350], pa: [60, 280], gli: [20, 700] }[k];
+    R1 = { peso: [25, 350], pa: [60, 280], gli: [20, 700], cintura: [40, 200] }[k];
   if (!(a >= R1[0] && a <= R1[1]) || (k == 'pa' && !(b >= 30 && b <= 180 && b < a))) {
     $('mMsg').textContent =
       k == 'pa'
@@ -385,6 +390,10 @@ $('mAdd').onclick = () => {
     return;
   }
   logMed(k, a, k == 'pa' ? b : 0);
+  if (k == 'cintura' && prof) {
+    save('perfil', { ...prof, cintura: String(a) });
+    if (dirty && $('cintura')) $('cintura').value = a;
+  }
   if (k == 'peso' && prof) {
     save('perfil', { ...prof, peso: String(a) });
     if (dirty) $('peso').value = a;

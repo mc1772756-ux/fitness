@@ -37,6 +37,12 @@ const FILES = [
   'app/boneco/roupa.js',
   'app/boneco/cabeca.js',
   'app/boneco/corpo.js',
+  'relatorio/dados.js',
+  'relatorio/graficos.js',
+  'relatorio/pdf.js',
+  'relatorio/blocos.js',
+  'relatorio/relatorio.js',
+  'relatorio/app.js',
 ];
 
 self.addEventListener('install', e => {
