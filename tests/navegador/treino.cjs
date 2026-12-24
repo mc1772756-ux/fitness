@@ -20,7 +20,9 @@ const fazer = p =>
 const t = (opts, fn) => async () => {
   const p = await abrir(opts);
   // a comemoração de conquista cobre a tela: fecha, como a pessoa faria
-  await p.addLocatorHandler(p.locator('#festaFechar'), () => p.click('#festaFechar'));
+  await p.addLocatorHandler(p.locator('#festaFechar'), () =>
+    p.evaluate(() => document.getElementById('festa')?.close()),
+  );
   try {
     await fn(p);
     A.deepEqual(p.erros, [], 'erros JS: ' + p.erros.join(' | '));
