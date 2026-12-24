@@ -15,7 +15,7 @@ async function medir() {
     for (const id of Object.keys(Banda.ACERVO)) {
       const sr = 44100, calmo = id === 'alongar', bpm = id === 'marcha' ? 125 : id === 'caminhada' ? 158 : 160, barra = 240 / (calmo ? bpm / 2 : bpm), total = barra * (calmo ? 8 : 16);
       const c = new OfflineAudioContext(1, sr * (total + 1) | 0, sr); await Banda.carregar(c);
-      const g = c.createGain(), cp = c.createDynamicsCompressor(); g.gain.value = .9; cp.threshold.value = -10; cp.knee.value = 12; cp.ratio.value = 3; cp.attack.value = .004; cp.release.value = .3; g.connect(cp).connect(c.destination);
+      const g = c.createGain(), cp = c.createDynamicsCompressor(); g.gain.value = .7; cp.threshold.value = -10; cp.knee.value = 12; cp.ratio.value = 3; cp.attack.value = .004; cp.release.value = .3; g.connect(cp).connect(c.destination);
       notas.length = 0; estouros.length = 0;
       for (let n = 0, t = 0; t < total - .01; n++) t += Banda.compasso(c, g, t, { id, dia: '2026-12-23', calmo, n, bpm });
       const x = (await c.startRendering()).getChannelData(0);

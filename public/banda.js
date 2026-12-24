@@ -1,8 +1,9 @@
-/* Banda do treino: rock instrumental tocado com notas gravadas (banda.mp3, FluidR3_GM, de Frank Wen, licença livre).
+/* Banda do treino: rock instrumental tocado com gravações de instrumentos de verdade (banda.mp3): guitarra e
+   baixo elétricos do tonejs-instruments (CC BY 3.0) e a bateria acústica The Black Pearl, de Glen MacArthur (GPL). Ver tools/banda.py.
    Cada exercício do dia tem sua música; o dia muda o tom, os riffs, a batida e o solo. Composições próprias.
    Um compasso de 4 tempos dura o mesmo que meia repetição da figura. */
 (() => {
-  const MAPA = {d36:[.5,.6],d38:[1.3,.6],d42:[2.1,.6],d46:[2.9,1.2],d49:[4.3,1.8],d51:[6.3,1.2],d50:[7.7,.6],d47:[8.5,.6],d43:[9.3,.6],g40:[10.1,1.6],g43:[11.9,1.6],g46:[13.7,1.6],g49:[15.5,1.6],b28:[17.3,1.2],b33:[18.7,1.2],b38:[20.1,1.2],b43:[21.5,1.2],s64:[22.9,1.6],s69:[24.7,1.6],s74:[26.5,1.6],s79:[28.3,1.6],c52:[30.1,2.4],c57:[32.7,2.4],c64:[35.3,2.4],c69:[37.9,2.4]};
+  const MAPA = {d36:[0.5,0.6],e36:[1.3,0.6],d38:[2.1,0.6],e38:[2.9,0.6],d42:[3.7,0.35],e42:[4.25,0.35],d46:[4.8,1.2],d49:[6.2,2.2],d51:[8.6,1.4],e51:[10.2,1.4],d50:[11.8,0.7],d47:[12.7,0.7],d43:[13.6,0.8],g40:[14.6,1.8],m40:[16.6,0.5],g43:[17.3,1.8],m43:[19.3,0.5],g46:[20.0,1.8],m46:[22.0,0.5],g49:[22.7,1.8],m49:[24.7,0.5],b28:[25.4,1.3],b33:[26.9,1.3],b38:[28.4,1.3],b43:[29.9,1.3],s64:[31.4,1.6],s69:[33.2,1.6],s74:[35.0,1.6],s79:[36.8,1.6],c52:[38.6,2.4],c57:[41.2,2.4],c64:[43.8,2.4],c69:[46.4,2.4]};
   /* riffs: [tempo, semitons acima do tom, duração em tempos, abafado] */
   const RIFFS = [
     [[0,0,.4],[.5,0,.2,1],[1,3,.4],[1.5,5,.9],[2.5,0,.2,1],[3,7,.4],[3.5,6,.45]],
@@ -52,11 +53,12 @@
     const cv = c.createConvolver(), g = c.createGain(); cv.buffer = ir; g.gain.value = .12; cv.connect(g).connect(saida);
     sala = { saida, no: cv }; return cv;
   }
-  function tocarNota(c, saida, t, nome, { v = 1, dur, taxa = 1, pan = 0, corte, molhado } = {}) {
+  function tocarNota(c, saida, t, nome, { v = 1, dur, taxa = 1, pan = 0, corte, molhado, vibrato } = {}) {
     const [ini, len] = MAPA[nome], s = c.createBufferSource(), g = c.createGain();
     /* A nota morre aos poucos, como num instrumento: corte seco soa como estalo */
     const max = len / taxa - .02, fim = Math.min(dur ?? max, max), tau = corte ? .09 : .16, d = Math.min(fim + tau * 4, max);
     s.buffer = buf; s.playbackRate.value = taxa;
+    if (vibrato && (dur ?? 0) > .5) { const o = c.createOscillator(), a = c.createGain(); o.frequency.value = 5.5; a.gain.setValueAtTime(0, t + .25); a.gain.linearRampToValueAtTime(taxa * .012, t + .5); o.connect(a).connect(s.playbackRate); o.start(t); o.stop(t + d + .1); }
     const vol = v * (.92 + Math.random() * .16), solta = t + Math.max(.01, Math.min(fim, d - .08));
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.setValueAtTime(vol, solta); g.gain.setTargetAtTime(0, solta, tau);
     g.gain.setValueAtTime(vol * Math.exp(-(d - .02 - (solta - t)) / tau), t + d - .02); g.gain.linearRampToValueAtTime(0, t + d + .02);
@@ -73,9 +75,9 @@
   function compasso(c, saida, t, { id, dia, ordem = 0, calmo, n, bpm, ultimo }) {
     const m = ACERVO[id] ?? improviso(id, dia, ordem), b = 60 / (calmo ? bpm / 2 : bpm), sl = eco(c, saida);
     const quando = (tempo) => Math.max(t, t + tempo * b + (Math.random() - .5) * .012);
-    const bat = (tempo, peca, v, pan = 0) => tocarNota(c, saida, quando(tempo), 'd' + peca, { v, pan, molhado: peca === 38 ? sl : null });
+    const bat = (tempo, peca, v, pan = 0) => tocarNota(c, saida, quando(tempo), (v < .6 && MAPA['e' + peca] ? 'e' : 'd') + peca, { v: v < .6 && MAPA['e' + peca] ? v * 1.4 : v, pan, molhado: peca === 38 ? sl : null });
     const baixo = (tempo, nota, dur, v = .8) => { const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12); tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa }); };
-    const guitarra = (tempo, nota, dur, abafado) => { for (const lado of [-1, 1]) { const [nome, taxa] = afinar('g', [40, 43, 46, 49], nota); tocarNota(c, saida, quando(tempo) + (lado > 0 ? .009 : 0), nome, { v: abafado ? .5 : .36, dur: abafado ? Math.min(.2, dur * b) : dur * b, taxa: taxa * (1 + lado * .002), pan: lado * .6, corte: abafado ? 1400 : 0 }); } };
+    const guitarra = (tempo, nota, dur, abafado) => { for (const lado of [-1, 1]) { const [nome, taxa] = afinar(abafado ? 'm' : 'g', [40, 43, 46, 49], nota); tocarNota(c, saida, quando(tempo) + (lado > 0 ? .009 : 0), nome, { v: abafado ? .5 : .36, dur: abafado ? Math.min(.3, dur * b) : dur * b, taxa: taxa * (1 + lado * .003), pan: lado * .7 }); } };
     if (calmo) {
       const prog = m.calma ?? PROG, grau = prog[n % prog.length], raiz = m.tom + 12 + grau, terca = grau ? 4 : 3;
       [0, 7, 12, 12 + terca, 19, 12 + terca, 12, 7].forEach((x, i) => { const [nome, taxa] = afinar('c', [52, 57, 64, 69], raiz + x); tocarNota(c, saida, quando(i / 2), nome, { v: i ? .5 : .65, dur: 1.6 * b, taxa, pan: i % 2 ? .3 : -.3, molhado: sl }); });
@@ -102,7 +104,7 @@
       for (let i = 0; i < 8; i++) baixo(i / 2, raiz + (i === 3 || i === 7 ? 12 : 0), .45, i % 2 ? .65 : .8);
       for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
         const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + 24 + semi);
-        tocarNota(c, saida, quando(q), nome, { v: .34, dur: dur * b, taxa, pan: .15, molhado: sl });
+        tocarNota(c, saida, quando(q), nome, { v: .34, dur: dur * b, taxa, pan: .15, molhado: sl, vibrato: true });
       }
     }
     return 4 * b;
