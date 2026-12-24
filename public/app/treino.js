@@ -21,6 +21,7 @@ function textoLeve(s, q) {
 function play(ids, dt, curto) {
   treinando = true;
   pintar();
+  iniciarSeries();
   const E = evo(),
     D = id => {
       const q = doseDe(id, E, dt);
@@ -58,6 +59,7 @@ function play(ids, dt, curto) {
   let i = 0;
   const nx = () => {
       const f = steps[i];
+      anotarSerie(f);
       if (f.s) {
         feitos.add(f.id);
         feitas.add(f);
@@ -193,6 +195,7 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
+    painelSerie(s, q, $('nx').parentNode);
     $('quit').onclick = e =>
       feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
     $('nx').onclick = nx;

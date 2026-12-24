@@ -269,6 +269,11 @@ function finish(dt, k, m, ids, ritmo, curto) {
   if (window.Sono?.leve(docs, dt)) doc.leve = 1;
   if (ritmo) doc.ritmo = ritmo;
   if (curto) doc.curto = 1;
+  if (k == 'forca' && Object.keys(sessao.series).length) {
+    doc.series = sessao.series;
+    doc.rir = sessao.rir;
+    iniciarSeries();
+  }
   save('treino-' + dt, doc);
   som('fim');
   if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), 900);

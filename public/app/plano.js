@@ -82,7 +82,8 @@ const SEM = {
   desenvolvimento: ['perdigueiro', 'inseto'],
 };
 /* Dias seguidos de força: no 2º (e 4º) dia as pernas descansam e o foco vira tronco */
-const dePerna = id => /^(Pernas|Glúteos|Panturrilhas|Frente|Parte d[ea] [a-zçá ]*coxa)/.test(EX[id].m);
+const dePerna = id =>
+  /^(Pernas|Glúteos|Panturrilhas|Frente|Parte d[ea] [a-zçá ]*coxa)/.test(EX[id].m);
 function pernasDescansam(d) {
   const W = weekPlan();
   let dt = dateOf(d);
@@ -470,7 +471,8 @@ function remarcar(hoje, planoDe, feito) {
   };
 }
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false, agora } = {}) {
+function sugerirCarga(hist, alvo, opcoes = {}) {
+  const { dor = false, lento = false, segurar = false, agora } = opcoes;
   const h = [...hist].sort((a, b) => a.at - b.at),
     u = h.at(-1);
   if (!u) return null;
@@ -478,6 +480,8 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false,
     menos = Math.max(0.5, Math.min(meio(u.kg * 0.9), u.kg - 0.5)),
     leve = u.kg < 5,
     mais = leve ? u.kg + 0.5 : Math.max(u.kg + 0.5, meio(u.kg * 1.05)),
+    /* sobraram 3 ou mais repetições: uma vez no alvo basta, salvo para quem evolui devagar */
+    folga = !lento && u.rir >= 3,
     n = lento ? 2 : 1,
     cheias = h.slice(-(n + (leve ? 1 : 0))).filter(x => x.kg == u.kg && x.reps >= alvo).length;
   if (dor)
@@ -502,7 +506,15 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false,
         `Não suba agora: ${parado ? 'faz tempo' : 'o último treino foi difícil'}. ` +
         `Use ${String(u.kg).replace('.', ',')} kg ou menos.`,
     };
-  if (cheias >= n + (leve ? 1 : 0))
+  if (u.rir === 0 && u.reps >= alvo)
+    return {
+      kg: u.kg,
+      acao: 'manter',
+      txt:
+        `Você foi até o limite. Mantenha ${String(u.kg).replace('.', ',')} kg até ` +
+        `sobrar 1 ou 2 repetições.`,
+    };
+  if (cheias >= n + (leve ? 1 : 0) || (folga && cheias >= 1))
     return {
       kg: mais,
       acao: 'subir',
