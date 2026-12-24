@@ -6,20 +6,8 @@ rodar({
     const p = await abrir();
     const { acervo, ids } = await p.evaluate(() => ({
       acervo: Banda.ACERVO,
-      ids: [...document.scripts]
-        .map(s => s.textContent)
-        .join('')
-        .match(/^([a-z0-9]+):\{n:'/gm)
-        .map(x => x.split(':')[0]),
+      ids: Object.keys(EX),
     }));
-    // exercícios que estão chegando pelo branch claude/project-thread-o5j6o5
-    ids.push(
-      ...(
-        'agachaparede degrau agachaafastado pelvica coice flexajoelho extensaojoelho marchasentada bicicleta ' +
-        'flexaoinclinada supinochao mergulho rosca triceps elevacaofrontal superman remadaunilateral pullover ' +
-        'bomdia anjoparede pranchaalta escalador abdominal abdominalinverso'
-      ).split(' '),
-    );
     const num = (x, a, b) => typeof x === 'number' && x >= a && x <= b;
     const todas = Object.entries(acervo).flatMap(([id, l]) => l.map(m => [id, m]));
     const nomes = todas.map(([, m]) => m.nome);

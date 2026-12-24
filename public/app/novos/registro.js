@@ -46,10 +46,13 @@ function outras(id, usados) {
   const p = pf();
   if (!familia || p.pend) return [];
   const casa = onde() != 'academia';
+  const tem = casa ? p.eqcasa : p.eqacad;
+  /* em casa o peso pode ser improvisado; banco e bicicleta, não */
+  const falta = e => !(casa && e == 'halteres') && !tem.includes(e);
   const teto = L[p.nivel] + 2;
   return familia.filter(x => {
     if (x == id || usados.includes(x)) return false;
-    if (casa && INFO[x]?.eq.includes('bike')) return false;
+    if (!temEq(x, !casa) || INFO[x]?.eq.some(falta)) return false;
     return NV[x] <= teto && podeEx(x) && !doeu(x);
   });
 }

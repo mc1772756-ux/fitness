@@ -7,14 +7,20 @@ const { abrir, rodar } = require('./lib.cjs'),
   path = require('path');
 
 // ---------- Regras esperadas (oráculo) ----------
-const SRC = fs.readFileSync(path.join(__dirname, '../../public/index.html'), 'utf8');
 const NOME = {},
-  PESO = new Set();
-for (const m of SRC.matchAll(/^(\w+):\{n:'([^']+)',m:'[^\n]*$/gm)) {
-  NOME[m[1]] = m[2];
-  if (/,w:1,/.test(m[0])) PESO.add(m[1]);
+  PESO = new Set(),
+  ID_DO_NOME = {};
+// nomes e peso vêm do app aberto no navegador
+async function lerExercicios() {
+  const p = await abrir();
+  const lista = await p.evaluate(() => Object.entries(EX).map(([k, e]) => [k, e.n, !!e.w]));
+  await p.context().close();
+  for (const [id, nome, peso] of lista) {
+    NOME[id] = nome;
+    ID_DO_NOME[nome] = id;
+    if (peso) PESO.add(id);
+  }
 }
-const ID_DO_NOME = Object.fromEntries(Object.entries(NOME).map(([k, v]) => [v, k]));
 const EQA = [
   'halteres',
   'banco',
@@ -246,7 +252,7 @@ const marcados = p =>
       .map(i => i.value),
   }));
 
-rodar({
+const testes = {
   '01 matriz: toda combinação de aparelhos, limitações, níveis e gravidez/pressão alta respeita o oráculo e nunca fica vazia':
     async () => {
       const p = await abrir({ prof: {} });
@@ -616,4 +622,5 @@ rodar({
         await p.context().close();
       }
     },
-});
+};
+lerExercicios().then(() => rodar(testes));

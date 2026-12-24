@@ -68,11 +68,9 @@ function esconder() {
 
 rodar({
   'todo exercício tem gravação': async () => {
-    const h = fs.readFileSync(__dirname + '/../../public/index.html', 'utf8');
-    const tabela = h.slice(h.indexOf('const EX={'), h.indexOf('const NV='));
-    const ids = [...tabela.matchAll(/^ ?([a-z0-9_]+):\{n:'/gm)].map(m => m[1]);
     const p = await abrir({});
     try {
+      const ids = await p.evaluate(() => Object.keys(EX));
       A.ok(ids.length >= 24);
       const sem = await p.evaluate(ids => ids.filter(i => !Aviso.TRECHOS[i]), ids);
       A.deepEqual(sem, []);
