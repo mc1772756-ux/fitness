@@ -54,7 +54,8 @@ function renderTeste() {
     return;
   }
   const lista = testes();
-  const ultimo = lista.at(-1)?.date;
+  /* teste com dor não vale como marca, então não adia o próximo */
+  const ultimo = lista.filter(t => !t.dor).at(-1)?.date;
   const pode = !ultimo || ultimo == today() || today() >= somaD(ultimo, 28);
   const acao = pode
     ? '<button class="ghost" id="tsIr">Fazer o teste</button>'

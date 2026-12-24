@@ -437,7 +437,11 @@ const MK = {
       .filter(([, v]) => v.type == 'med')
       .sort((a, b) => b[1].at - a[1].at),
   mv = v => (v.b ? v.a + ' por ' + v.b : String(v.a).replace('.', ',')) + ' ' + MK[v.k][1],
-  br = d => d.split('-').reverse().slice(0, 2).join('/');
+  /* o ano só aparece quando não é o atual */
+  br = d => {
+    const [a, m, dia] = d.split('-');
+    return a == today().slice(0, 4) ? `${dia}/${m}` : `${dia}/${m}/${a}`;
+  };
 /* Pressão e glicemia só aparecem para quem o perfil indica ou já tem registro. */
 const PEDE_MEDIDA = {
   pa: { doe: ['has', 'cardio', 'renal', 'gest', 'dm1', 'dm2'], rem: ['antih', 'betab', 'diur'] },

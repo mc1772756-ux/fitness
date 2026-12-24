@@ -23,15 +23,17 @@
     for (let i = 0; i < 7; i++) {
       const data = new Date(today() + 'T12:00Z');
       data.setUTCDate(data.getUTCDate() + i);
-      const d = planOf(data.toISOString().slice(0, 10), semana);
-      if (d.k === 'forca') return { v: d.v, hoje: i === 0 };
+      const dt = data.toISOString().slice(0, 10),
+        d = planOf(dt, semana);
+      if (d.k === 'forca') return { v: d.v, dt, hoje: i === 0 };
     }
-    return { v: 'A', hoje: false };
+    return { v: 'A', dt: today(), hoje: false };
   }
 
   /* uma música por exercício, na ordem do treino, com aquecimento e alongamento */
   function doTreino() {
-    const ids = ['marcha', ...session(treino().v), 'alongar'];
+    const { v, dt } = treino();
+    const ids = ['marcha', ...session(v, dt), 'alongar'];
     const dia = today();
     return ids.flatMap(id => {
       const m = Banda.faixaDe(id, dia);

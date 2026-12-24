@@ -81,6 +81,10 @@ function play(ids, dt, curto) {
               ))
             : toast('Nenhuma série feita, então o treino não foi registrado.'));
     },
+    sair = () => {
+      iniciarSeries(); // o que foi abandonado não entra no "Já fiz"
+      close();
+    },
     close = () => {
       clearInterval(iv);
       parar();
@@ -197,8 +201,7 @@ function play(ids, dt, curto) {
     };
     setFig($('pf'), n.id);
     painelSerie(s, q, $('play').querySelector('.in > p.small'));
-    $('quit').onclick = e =>
-      feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
+    $('quit').onclick = e => (feitos.size ? confirmar(e.target, 'Sair sem salvar?', sair) : sair());
     $('nx').onclick = nx;
     $('nx').focus();
     if ($('bk'))

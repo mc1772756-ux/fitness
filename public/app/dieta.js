@@ -392,12 +392,12 @@ const semAcento = t =>
 /* palavra do campo "não como" -> ingredientes que ela tira do cardápio */
 const SIN = [
   [/^ovo/, 'ovo ovof'],
-  [/^(leite|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
+  [/^(leite|lacteo|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
   [/^queijo/, 'queijo mussarela ricota'],
   [/^(peixe|frutos do mar|pescado)/, 'peixe atum sardinha'],
   [/^carne( (vermelha|bovina|de boi))?$/, 'carne moida porco linguica'],
-  [/^(carne de )?(porco|suino)/, 'porco linguica'],
-  [/^(ave|galinha)( |$)/, 'frango'],
+  [/^(carne (de )?)?(porco|suin[oa])/, 'porco linguica'],
+  [/^(ave|galinha)( |$)/, 'frango coxa'],
   [/^(gluten|trigo)/, 'paof pao macarrao aveia'],
   [/^pao/, 'paof pao'],
   [/^massa/, 'macarrao'],

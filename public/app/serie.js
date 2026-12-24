@@ -44,7 +44,9 @@ function painelSerie(s, q, depoisDe) {
 /* Guarda o que está na tela quando a série é concluída */
 function anotarSerie(s) {
   if (!s.s) return;
-  sessao.series[s.id] = (sessao.series[s.id] || 0) + 1;
+  /* quem usa Voltar e conclui de novo não conta a mesma série duas vezes */
+  if (!s.feita) sessao.series[s.id] = (sessao.series[s.id] || 0) + 1;
+  s.feita = true;
   const marcado = document.querySelector('#serieBox input[name=rir]:checked');
   const rir = marcado ? +marcado.value : undefined;
   if (rir !== undefined) sessao.rir[s.id] = rir;
@@ -53,18 +55,20 @@ function anotarSerie(s) {
   const kg = +$('sKg').value.replace(',', '.');
   const reps = +$('sRp').value;
   if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) return;
-  gravarCarga(s.id, kg, reps, rir);
+  s.pos = gravarCarga(s.id, kg, reps, rir, s.pos);
 }
 /* Um registro por dia: fica a série mais pesada, com o esforço da última */
-function gravarCarga(id, kg, reps, rir) {
+function gravarCarga(id, kg, reps, rir, pos) {
   sessao.peso[id] = { kg, reps };
-  if (!ready()) return;
+  if (!ready()) return pos;
   const chave = 'carga-' + id + '-' + today();
   const hoje = docs[chave];
   const anterior = cargas(id)
     .filter(c => c.date != today())
     .at(-1);
-  const series = [...(hoje?.series || []), { kg, reps, ...(rir === undefined ? {} : { rir }) }];
+  const series = [...(hoje?.series || [])];
+  const i = Math.min(pos ?? series.length, series.length);
+  series[i] = { kg, reps, ...(rir === undefined ? {} : { rir }) };
   const topo = [...series].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
   const at = Date.now();
   if (anterior && kg > anterior.kg && !hoje) {
@@ -73,4 +77,5 @@ function gravarCarga(id, kg, reps, rir) {
   const doc = { type: 'carga', id, date: today(), at, kg: topo.kg, reps: topo.reps, series };
   if (rir !== undefined) doc.rir = rir;
   save(chave, doc);
+  return i;
 }
