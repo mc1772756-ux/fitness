@@ -4,7 +4,18 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const ler = f => readFileSync(new URL(`../public/app/${f}`, import.meta.url), 'utf8');
-const codigo = ['boneco/forma', 'boneco/musculos', 'boneco/roupa', 'boneco/cabeca', 'boneco/corpo', 'figuras', 'novos/registro', 'novos/pernas', 'novos/bracos', 'novos/tronco']
+const codigo = [
+  'boneco/forma',
+  'boneco/musculos',
+  'boneco/roupa',
+  'boneco/cabeca',
+  'boneco/corpo',
+  'figuras',
+  'novos/registro',
+  'novos/pernas',
+  'novos/bracos',
+  'novos/tronco',
+]
   .map(f => ler(`${f}.js`).split('/* girar: arrastar')[0])
   .join('\n');
 const { EX, INFO, FAMILIAS, draw } = new Function(
