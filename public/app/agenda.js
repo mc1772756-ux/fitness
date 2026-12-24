@@ -261,6 +261,9 @@ const mudaMes = n => {
 };
 $('mesA').onclick = () => mudaMes(-1);
 $('mesP').onclick = () => mudaMes(1);
+/* Mesma duração que a Agenda mostra para o dia (com sono ruim e ritmo medido) */
+const duracaoDo = (x, wd, d) =>
+  x.k == 'forca' ? mins(x.v, wd, d) : poupar(d) ? Math.max(10, x.min - 10) : x.min;
 /* Arquivo de calendário com o plano da semana, repetido toda semana */
 function calendario() {
   const p = pf(),
@@ -280,7 +283,7 @@ function calendario() {
       `UID:${wd}-${Date.now()}@passo-e-prato`,
       'DTSTAMP:' + ag,
       `DTSTART:${z(d)}T${p.hora.replace(':', '')}00`,
-      `DURATION:PT${x.k == 'forca' ? mins(x.v, wd) : x.min}M`,
+      `DURATION:PT${duracaoDo(x, wd, d)}M`,
       'RRULE:FREQ=WEEKLY;BYDAY=' + BY[wd],
       'SUMMARY:' + (x.k == 'forca' ? 'Treino de força' : 'Caminhada'),
       'BEGIN:VALARM',
