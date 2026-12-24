@@ -163,7 +163,7 @@ nav a{flex:none;padding-inline:24px}
 <div class="wrap"><section style="padding-top:28px"><h2>Plano de 12 semanas</h2><div id="plano"></div></section><div class="cols" style="padding-top:28px"><section><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="mesT"></h2><div class="step"><button id="mesA" aria-label="Mês anterior">‹</button><button id="mesP" aria-label="Próximo mês">›</button></div></div><div class="cal" id="cal"></div></section>
 <section><h2 id="diaT"></h2><ul class="dia" id="dia"></ul></section></div>
 <div class="cols" style="padding-block:34px"><section><h2>Últimas semanas</h2><div class="sem" id="sem"></div></section><section><h2>Sua evolução</h2><div id="evo"></div></section></div>
-<section id="icsS" style="padding-bottom:34px" hidden><h2>Lembretes no celular</h2><p style="margin:8px 0 14px">Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos antes. Se mudar os dias, apague os antigos e baixe de novo.</p><button class="ghost" id="ics">Adicionar ao calendário</button></section></div>
+<section id="icsS" style="padding-bottom:34px" hidden><h2>Lembretes no celular</h2><p style="margin:8px 0 14px">Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos antes. Se mudar os dias ou horários, apague os antigos e baixe de novo.</p><button class="ghost" id="ics">Adicionar ao calendário</button></section></div>
 </main>
 
 <main id="perfil" hidden><div class="wrap" style="max-width:720px;padding-block:28px 40px"><h1>Meu perfil</h1><p style="margin:10px 0 26px" id="perfSub">Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.</p><div class="note" id="inst" style="margin-bottom:24px" hidden></div><form id="f" novalidate></form>
@@ -178,6 +178,7 @@ nav a{flex:none;padding-inline:24px}
 <div id="instBar" role="region" aria-label="Instalar o app" hidden><p><b>Instale o app no celular</b><span id="ibMsg" hidden></span></p><div class="ib-b"><button id="ibGo" type="button">Instalar app</button><button id="ibNo" type="button">Agora não</button></div></div>
 <div id="toast" role="status" hidden></div>
 
+<script src="lembretes.js"></script>
 <script src="voz.js"></script>
 <script src="jogo.js"></script>
 <script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
@@ -767,8 +768,10 @@ const maisMin=(h,n)=>{const[a,b]=h.split(':').map(Number),t=(a*60+b+n+1440)%1440
 $('cal').onclick=e=>{const d=e.target.closest('[data-d]')?.dataset.d;if(d){dSel=d;renderAg()}};
 const mudaMes=n=>{const[a,m]=mes.split('-').map(Number);mes=iso(new Date(a,m-1+n,1)).slice(0,7);renderAg()};$('mesA').onclick=()=>mudaMes(-1);$('mesP').onclick=()=>mudaMes(1);
 /* Arquivo de calendário com o plano da semana, repetido toda semana */
-function calendario(){const p=pf(),W=weekPlan(),hj=today(),z=i=>i.replaceAll('-',''),BY=['SU','MO','TU','WE','TH','FR','SA'],ag=new Date().toISOString().replace(/[-:]|\.\d+/g,''),ev=[];for(let i=0;i<7;i++){const d=soma(hj,i),wd=D8(d).getDay(),x=W.o[wd];if(x.k=='descanso')continue;ev.push('BEGIN:VEVENT',`UID:${wd}-${Date.now()}@passo-e-prato`,'DTSTAMP:'+ag,`DTSTART:${z(d)}T${p.hora.replace(':','')}00`,`DURATION:PT${x.k=='forca'?mins(x.v,wd):x.min}M`,'RRULE:FREQ=WEEKLY;BYDAY='+BY[wd],'SUMMARY:'+(x.k=='forca'?'Treino de força':'Caminhada'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Hora de se preparar','TRIGGER:-PT15M','END:VALARM','END:VEVENT')}return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Passo e Prato//PT','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR',''].join('\r\n')}
-$('icsS').hidden=!!window.claude;$('ics').onclick=()=>{const u=URL.createObjectURL(new Blob([calendario()],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='treinos.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Abra o arquivo baixado para adicionar os treinos ao calendário.')};
+function calendario(){const p=pf(),W=weekPlan(),hj=today(),z=i=>i.replaceAll('-',''),BY=['SU','MO','TU','WE','TH','FR','SA'],ag=new Date().toISOString().replace(/[-:]|\.\d+/g,''),ev=[];for(let i=0;i<7;i++){const d=soma(hj,i),wd=D8(d).getDay(),x=W.o[wd];if(x.k=='descanso')continue;ev.push('BEGIN:VEVENT',`UID:${wd}-${Date.now()}@passo-e-prato`,'DTSTAMP:'+ag,`DTSTART:${z(d)}T${p.hora.replace(':','')}00`,`DURATION:PT${x.k=='forca'?mins(x.v,wd):x.min}M`,'RRULE:FREQ=WEEKLY;BYDAY='+BY[wd],'SUMMARY:'+(x.k=='forca'?'Treino de força':'Caminhada'),'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:Hora de se preparar','TRIGGER:-PT15M','END:VALARM','END:VEVENT')}
+if(window.Lembretes)ev.push(...Lembretes.eventos(p,z(hj),ag));
+return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Passo e Prato//PT','CALSCALE:GREGORIAN',...ev,'END:VCALENDAR',''].join('\r\n')}
+$('icsS').hidden=!!window.claude;$('ics').onclick=()=>{const u=URL.createObjectURL(new Blob([calendario()],{type:'text/calendar'})),a=document.createElement('a');a.href=u;a.download='treinos.ics';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000);toast('Abra o arquivo baixado para adicionar os lembretes ao calendário.')};
 (document.querySelector(`#cor [value=${corFixa}]`)||document.querySelector('#cor input')).checked=true;$('cor').onchange=e=>{corFixa=e.target.value;try{localStorage.setItem('passo-prato-cor',corFixa)}catch{}pintar()};$('somOn').checked=somLig;$('somOn').onchange=e=>{somLig=e.target.checked;try{localStorage.setItem('passo-prato-som',somLig?'1':'0')}catch{}if(somLig)som('marca')};$('modoJogoS').hidden=!window.Jogo;
 
 /* ---------- Navegação e início ---------- */
