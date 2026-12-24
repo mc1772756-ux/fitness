@@ -73,6 +73,10 @@
   }
   // Só o treino guiado abre a tela: quem marca "Já fiz" não é interrompido
   let guiado = false;
+  // saiu sem concluir: o próximo registro não é do treino guiado
+  $('dlg').addEventListener('close', () => {
+    if (!$('dlg').open) guiado = false;
+  });
   const tocarPlay = play,
     terminar = finish;
   play = function (...a) {

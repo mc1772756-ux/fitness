@@ -73,6 +73,25 @@ const casos = {
       await p.waitForTimeout(300);
       A.equal(await p.locator('#fim').count(), 0);
     }),
+  'sair no meio e marcar "Já fiz" não abre a tela de fim': () =>
+    com({}, async p => {
+      await p.click('#go');
+      await p.click('#quit');
+      await p.waitForTimeout(150);
+      await p.click('#mark');
+      await p.click('[data-fb="bom"]');
+      await p.waitForTimeout(300);
+      A.equal(await p.locator('#fim').count(), 0);
+    }),
+  'busca não oferece o que o modo simples esconde': () =>
+    com({ aba: 'perfil' }, async p => {
+      await p.check('#simplesOn');
+      await p.click('#lupa');
+      for (const q of ['playlists', 'compras', 'modo jogo', 'calendario']) {
+        await p.fill('#buscaQ', q);
+        A.equal(await p.locator('#buscaR li:has(small:text("Ir para"))').count(), 0, q);
+      }
+    }),
   'busca acha exercício, ignora acento e leva ao ajuste': () =>
     com({}, async p => {
       await p.click('#lupa');

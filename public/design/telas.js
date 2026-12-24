@@ -183,6 +183,9 @@
   });
   Design.aoPintar(montar);
   montar();
+  // O que está escondido agora (modo simples, sem fotos) não aparece na busca
+  Design.escondido = (el, aba) =>
+    (simples() && aba == 'agenda') || some(el.closest('[data-cartao]') || el);
   // Outras partes (a busca) abrem o cartão que contém um elemento
   Design.mostrar = el => {
     const dono = el.closest('[data-cartao]');

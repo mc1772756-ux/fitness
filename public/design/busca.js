@@ -48,7 +48,9 @@
     for (const [id, lista] of Object.entries(window.Banda?.ACERVO || {})) {
       for (const m of lista) l.push({ t: 'Música', n: m.nome, p: EX[id]?.n || id, frase: m.frase });
     }
-    for (const [n, p, aba, el] of AJUSTES) l.push({ t: 'Ir para', n, p, aba, el });
+    for (const [n, p, aba, el] of AJUSTES) {
+      if ($(el) && !Design.escondido?.($(el), aba)) l.push({ t: 'Ir para', n, p, aba, el });
+    }
     return l;
   }
   const botao = document.createElement('button');
