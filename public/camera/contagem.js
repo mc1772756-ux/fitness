@@ -55,7 +55,7 @@
     ], { joelhos: [60, 145], reto: 0, fora: 'Desça até dobrar os joelhos' }),
     flexao: flexao(100, { deitado: 'tornozelo' }),
     joelhos: flexao(100, { deitado: 'joelho' }),
-    parede: flexao(110),
+    parede: flexao(110, { inclinado: 8 }),
     flexaoinclinada: flexao(105, { inclinado: 20 }),
     supino: rep('cotovelo', 160, 95, 'Desça o peso um pouco mais', 'o quanto os braços descem'),
     supinochao: rep('cotovelo', 165, 105, 'Desça até os braços encostarem no chão',
@@ -78,7 +78,7 @@
           troncoMax(15, 'Não arqueie as costas'),
         ],
       }),
-    elevacaofrontal: rep('braco', 15, 80, 'Suba até a altura dos ombros',
+    elevacaofrontal: rep('braco', 15, 75, 'Suba até a altura dos ombros',
       'a altura dos braços, os cotovelos e o balanço', {
         avisos: [
           anguloMax('braco', 115, 'Pare na altura dos ombros'),
@@ -205,7 +205,7 @@
 
       const tronco = Math.hypot(c.ombro.x - c.quadril.x, c.ombro.y - c.quadril.y);
       const largura = Math.abs(lados[0].ombro.x - lados[1].ombro.x);
-      if (!R.frente && largura > tronco * 0.7) return nada('Fique de lado para a câmera');
+      if (!R.frente && largura > tronco * 0.55) return nada('Fique de lado para a câmera');
       const emPosicao = (!R.deitado || deitado(c.ombro, c[ponta]))
         && (!R.inclinado || inclinacao(c[ponta], c.ombro) >= R.inclinado);
       if (!emPosicao) {
