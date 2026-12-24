@@ -1,23 +1,13 @@
-name: ia-rodada2
+name: ia-treino
 on:
   push:
     branches: [claude/project-thread-m6c6d3]
-    paths: ['ia/teste_real.json']
+    paths: ['ia/treino2.py']
 permissions:
   contents: write
+  actions: read
 jobs:
-  fotos:
-    runs-on: ubuntu-latest
-    timeout-minutes: 180
-    steps:
-      - uses: actions/checkout@v4
-      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow transformers datasets huggingface_hub
-      - run: cd ia && python -m unittest teste_dados
-      - run: python -u ia/fontes.py
-      - uses: actions/upload-artifact@v4
-        with: {name: fotos2, path: /tmp/fotos2}
   treino:
-    needs: fotos
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -27,8 +17,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: fotos2, path: /tmp/fotos2}
+        with: {name: fotos2, path: /tmp/fotos2, run-id: 51517360646, github-token: '${{ github.token }}'}
       - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow onnx onnxruntime onnxconverter-common
+      - name: ensaio curto
+        run: python -u ia/treino2.py ${{ matrix.modelo }} 0.2 && rm -r /tmp/saida
       - run: python -u ia/treino2.py ${{ matrix.modelo }} 150
       - uses: actions/upload-artifact@v4
         if: always()
@@ -41,7 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {name: fotos2, path: /tmp/fotos2}
+        with: {name: fotos2, path: /tmp/fotos2, run-id: 51517360646, github-token: '${{ github.token }}'}
       - uses: actions/download-artifact@v4
         with: {pattern: 'modelo-*', path: /tmp/saidas}
       - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow transformers

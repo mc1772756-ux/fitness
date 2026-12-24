@@ -30,7 +30,7 @@ class Fotos(torch.utils.data.Dataset):
         return NORMA(im.resize((224, 224), Image.BILINEAR)), y
 
 def carregar(itens, treino=False, preto=False, **kw):
-    return torch.utils.data.DataLoader(Fotos(itens, treino, preto), batch_size=48, num_workers=4, **kw)
+    return torch.utils.data.DataLoader(Fotos(itens, treino, preto), batch_size=48, num_workers=4, multiprocessing_context='fork', **kw)
 
 @torch.no_grad()
 def avaliar(modelo, itens, preto=False):
