@@ -125,7 +125,10 @@
   };
   function frase(p) {
     if (p.tipo === 'descanso')
-      return `Descanse ${p.sec} segundos. A seguir: ${p.nome}${p.serie ? `, série ${p.serie} de ${p.series}` : ''}.`;
+      return (
+        `Descanse ${p.sec} segundos. A seguir: ${p.nome}` +
+        `${p.serie ? `, série ${p.serie} de ${p.series}` : ''}.`
+      );
     if (p.tipo === 'aquecer') return `Aqueça por ${tempo(p.sec)}. ${p.nome}.`;
     if (p.tipo === 'alongar') return `Último passo: ${p.nome}, por ${tempo(p.sec)}.`;
     const alvo = p.sec ? `${p.sec} segundos` : `${p.reps} repetições`;
@@ -186,7 +189,8 @@
       window.Treinador?.fechar();
       pausar();
       falar(
-        'Parei. Sente e descanse. Com dor no peito, falta de ar ou tontura que não passa, ligue 192.',
+        'Parei. Sente e descanse. Com dor no peito, falta de ar ou tontura ' +
+          'que não passa, ligue 192.',
       );
       return 'alerta';
     }
@@ -292,7 +296,8 @@
     q('vozDica').hidden = !(ligada && ouvir && Rec) && !aviso;
     q('vozDica').textContent =
       aviso ||
-      'Diga: pausar, continuar, próximo, voltar, repetir ou contar. O navegador pode enviar o áudio ao Google ou à Apple.';
+      'Diga: pausar, continuar, próximo, voltar, repetir ou contar. O ' +
+        'navegador pode enviar o áudio ao Google ou à Apple.';
   }
 
   async function acordada() {
@@ -320,7 +325,12 @@
     const b = document.createElement('div');
     b.id = 'vozBox';
     b.innerHTML =
-      '<div class="row"><button type="button" class="link" id="vozOn"></button><button type="button" class="link" id="vozMic"></button><button type="button" class="link" id="vozConta"></button><button type="button" class="link" id="vozRitmo"></button></div><p id="vozNum" role="status" style="font-weight:700;font-size:28px"></p><p class="small dim" id="vozDica"></p>';
+      '<div class="row"><button type="button" class="link" id="vozOn">' +
+      '</button><button type="button" class="link" id="vozMic"></button>' +
+      '<button type="button" class="link" id="vozConta"></button><button ' +
+      'type="button" class="link" id="vozRitmo"></button></div><p ' +
+      'id="vozNum" role="status" style="font-weight:700;font-size:28px">' +
+      '</p><p class="small dim" id="vozDica"></p>';
     caixa.append(b);
     b.querySelector('#vozOn').onclick = () => {
       ligada = !ligada;

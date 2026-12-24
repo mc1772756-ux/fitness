@@ -1,4 +1,5 @@
-/* Visual esportivo: letras altas e pesadas, um só bloco de cor. A cor (--field, --fon, --acL, --acD) muda com a hora; veja momento() e pintar(). */
+/* Visual esportivo: letras altas e pesadas, um só bloco de cor. A cor (--field, --fon, --acL,
+   --acD) muda com a hora; veja momento() e pintar(). */
 :root {
   color-scheme: light dark;
   --field: #ff4a1c;

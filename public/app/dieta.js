@@ -34,7 +34,9 @@ function goals() {
           ) / 5,
         ) * 5,
       water,
-      why: 'Com esses remédios juntos, combine as calorias com seu médico. Mantenha a proteína e não pule refeições.',
+      why:
+        'Com esses remédios juntos, combine as calorias com seu médico. ' +
+        'Mantenha a proteína e não pule refeições.',
     };
   if (p.meta == 'eu')
     return {
@@ -56,7 +58,8 @@ function goals() {
   if (p.care.noDef && f < 1) {
     f = 1;
     why =
-      'Meta de manutenção. Com insulina ou sulfonilureia, combine a redução de calorias com seu médico.';
+      'Meta de manutenção. Com insulina ou sulfonilureia, combine a ' +
+      'redução de calorias com seu médico.';
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
   const kcal =
@@ -92,7 +95,16 @@ function renderDiet() {
     L2 = (n, d) => `<a href="https://doi.org/${d}">${n}</a>`;
   $('nutSrc').hidden = !calc;
   $('nutSrc').innerHTML = calc
-    ? `São estimativas, não uma prescrição. Fontes: ${[G.kcal && L2('gasto de energia, Mifflin-St Jeor', '10.1093/ajcn/51.2.241'), L2('proteína e musculação', '10.1136/bjsports-2017-097608'), pf().care.m.glp1 && L2('semaglutida e similares', '10.1002/oby.24336')].filter(Boolean).join('; ')}.`
+    ? `São estimativas, não uma prescrição. Fontes: ` +
+      (`` +
+        [
+          G.kcal && L2('gasto de energia, Mifflin-St Jeor', '10.1093/ajcn/51.2.241'),
+          L2('proteína e musculação', '10.1136/bjsports-2017-097608'),
+          pf().care.m.glp1 && L2('semaglutida e similares', '10.1002/oby.24336'),
+        ]
+          .filter(Boolean)
+          .join('; ') +
+        `.`)
     : '';
   $('nut').innerHTML = [
     ['Calorias', 'kcal', 'kcal'],
@@ -100,17 +112,32 @@ function renderDiet() {
   ]
     .map(
       ([n, k, u]) =>
-        `<div><span>${n}<span style="margin:0"><b>${R(T[k])}</b>&nbsp;${G[k] ? 'de ' + R(G[k]) + ' ' : ''}${u}</span></span>${G[k] ? `<div class="bar"><i style="width:${clamp((T[k] / G[k]) * 100, 0, 100)}%"></i></div>` : ''}</div>`,
+        `<div><span>${n}<span style="margin:0"><b>${R(T[k])}</b>&nbsp;` +
+        `${G[k] ? 'de ' + R(G[k]) + ' ' : ''}${u}</span></span>` +
+        `${
+          G[k]
+            ? `<div class="bar"><i style="width:` +
+              `${clamp((T[k] / G[k]) * 100, 0, 100)}%"></i></div>`
+            : ''
+        }</div>`,
     )
     .join('');
   $('meals').innerHTML = ms.length
     ? ms
         .map(([id, m]) => {
           const s = sum(m.items);
-          return `<div class="item"><div><h3>${esc(m.name)}</h3><span class="dim">${esc(m.items.map(x => x.n).join(', '))}</span></div><div class="row" style="flex-wrap:nowrap;gap:8px">${hide ? '' : `<b>${R(s.kcal)} kcal</b>`}<button class="x" data-del="${esc(id)}" aria-label="Remover ${esc(m.name)}">×</button></div></div>`;
+          return (
+            `<div class="item"><div><h3>${esc(m.name)}</h3><span class="dim">` +
+            `${esc(m.items.map(x => x.n).join(', '))}</span></div><div ` +
+            `class="row" style="flex-wrap:nowrap;gap:8px">` +
+            `${hide ? '' : `<b>${R(s.kcal)} kcal</b>`}<button class="x" ` +
+            `data-del="${esc(id)}" aria-label="Remover ${esc(m.name)}">×</button>` +
+            `</div></div>`
+          );
         })
         .join('')
-    : '<p style="margin-top:10px">Nenhuma refeição registrada. Fotografe o próximo prato ou use uma sugestão do cardápio abaixo.</p>';
+    : '<p style="margin-top:10px">Nenhuma refeição registrada. Fotografe o ' +
+      'próximo prato ou use uma sugestão do cardápio abaixo.</p>';
   const n = docs['agua-' + d]?.n || 0,
     g = G.water || 0;
   $('waterTxt').textContent =
@@ -197,14 +224,24 @@ const FOOD = {
 };
 /* Custo aproximado da porção em reais e popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
 const CP = Object.fromEntries(
-  'arroz .3 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,macarrao .4 1,batata .9 1,doce .7 2,mandioca .7 1,cuscuz .4 1,tapioca .8 2,paof .9 1,pao 1.2 2,aveia .6 2,ovo 1 1,ovof 1.1 1,frango 3 1,carne 6 1,moida 3.8 1,porco 2.8 2,peixe 8 2,atum 4 2,sardinha 3 2,linguica 1.5 1,tofu 4 3,queijo 1.6 1,mussarela 1 1,leite 1.2 1,iogurte 3 2,whey 5 3,banana .6 1,maca 1.7 1,laranja 1 1,mamao 1.2 2,manga 1 2,morango 4 2,salada 1 1,tomate .8 1,cenoura .4 1,brocolis 1.5 2,couve .6 2,abobora .5 2,castanha 3 2,amendoim .8 2'
+  (
+    'arroz .3 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,' +
+    'macarrao .4 1,batata .9 1,doce .7 2,mandioca .7 1,cuscuz .4 1,' +
+    'tapioca .8 2,paof .9 1,pao 1.2 2,aveia .6 2,ovo 1 1,ovof 1.1 1,' +
+    'frango 3 1,carne 6 1,moida 3.8 1,porco 2.8 2,peixe 8 2,atum 4 2,' +
+    'sardinha 3 2,linguica 1.5 1,tofu 4 3,queijo 1.6 1,mussarela 1 1,' +
+    'leite 1.2 1,iogurte 3 2,whey 5 3,banana .6 1,maca 1.7 1,laranja 1 1,' +
+    'mamao 1.2 2,manga 1 2,morango 4 2,salada 1 1,tomate .8 1,cenoura .4 ' +
+    '1,brocolis 1.5 2,couve .6 2,abobora .5 2,castanha 3 2,amendoim .8 2'
+  )
     .split(',')
     .map(x => {
       const [k, c, n] = x.split(' ');
       return [k, [+c, +n]];
     }),
 );
-/* v vegetariano, e vegano, g sem glúten, l sem lactose, d melhor para diabetes, h melhor para pressão e colesterol, s leve para quem usa semaglutida */
+/* v vegetariano, e vegano, g sem glúten, l sem lactose, d melhor para diabetes, h melhor para
+   pressão e colesterol, s leve para quem usa semaglutida */
 const MENU = [
   [
     'Café da manhã',
@@ -444,7 +481,8 @@ const opts = (i, usados) => {
     k = day % top.length;
   return [...top.slice(k), ...top.slice(0, k), ...L0.slice(top.length)];
 };
-/* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível logo abaixo, para variar. */
+/* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível
+   logo abaixo, para variar. */
 function saudaveis(L) {
   const c = pf().care,
     tags = [c.dm && 'd', (c.d.has || c.d.dislip || c.d.cardio) && 'h', c.m.glp1 && 's'].filter(
@@ -457,7 +495,8 @@ function saudaveis(L) {
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
 window.RECEITAS?.juntar(FOOD, CP, MENU);
-/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados das opções de lanche. */
+/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados
+   das opções de lanche. */
 function planoDia(dia) {
   const p = pf(),
     G = goals(),
@@ -508,7 +547,8 @@ function renderMenu() {
   $('menuSub').textContent =
     'Porções médias para um adulto, com valores estimados.' +
     (window.REGIOES?.nomes[p.regiao]
-      ? ` Inclui pratos da região ${window.REGIOES.nomes[p.regiao]}; preços ajustados pela cesta básica do DIEESE (estimativa).`
+      ? ` Inclui pratos da região ${window.REGIOES.nomes[p.regiao]}; preços ` +
+        `ajustados pela cesta básica do DIEESE (estimativa).`
       : '') +
     (why.length ? ' Dá prioridade a opções melhores para ' + why.join(', ') + '.' : '') +
     (p.dieta.length || p.evitar || Object.keys(p.food).length
@@ -519,18 +559,37 @@ function renderMenu() {
     const [x, k, o] = pickOf(i);
     return `<article><h3>${n}</h3>${
       x
-        ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>${p.nums == 'nao' ? '' : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`}<span class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span></span>${
+        ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
+          `${
+            p.nums == 'nao'
+              ? ''
+              : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de ` +
+                `proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`
+          }<span ` +
+          `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
+          `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
+          `</span>${
             x[5]
               ? `<details class="small"><summary>Como fazer</summary><p>${Object.entries(x[5])
                   .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
                   .join(', ')}. ${x[6]}</p></details>`
               : ''
-          }<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>`
+          }<div ` +
+          `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
+          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
   }).join('');
   $('reforco').innerHTML = hoje.extras.length
-    ? `<h3>Reforço para chegar à meta</h3>${hoje.extras.map((e, n) => `<div class="item"><div><p>${e.x[0]}</p><span class="dim">${e.x[1]} kcal, ${e.x[2]} g de proteína</span></div><button class="ghost" data-extra="${n}">Comi isso</button></div>`).join('')}`
+    ? `<h3>Reforço para chegar à meta</h3>` +
+      `${hoje.extras
+        .map(
+          (e, n) =>
+            `<div class="item"><div><p>${e.x[0]}</p><span class="dim">${e.x[1]} kcal, ` +
+            `${e.x[2]} g de proteína</span></div><button class="ghost" ` +
+            `data-extra="${n}">Comi isso</button></div>`,
+        )
+        .join('')}`
     : '';
   renderSemana();
 }
@@ -543,7 +602,8 @@ const custoX = x =>
   (!x[5] && /2 ovos/.test(x[0]) ? 1.2 : 1);
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 const custo = o => custoX(o.x) * fatorRegiao();
-/* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde e varia os pratos. */
+/* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
+   e varia os pratos. */
 function semana() {
   const p = pf(),
     c = p.care,
@@ -665,18 +725,36 @@ function renderSemana() {
     (orc
       ? total <= orc
         ? ` Cabe no seu orçamento de R$ ${R(orc)}.`
-        : ` Passa do seu orçamento de R$ ${R(orc)}: foi o mais barato que consegui com as suas escolhas.`
+        : ` Passa do seu orçamento de R$ ${R(orc)}: foi o mais barato que ` +
+          `consegui com as suas escolhas.`
       : ' Defina um orçamento no Perfil, em Comida.');
   $('semDias').innerHTML = dias
     .map((d, n) => {
       const nome = n ? DN[(hj + n) % 7] : 'hoje';
-      return `<details data-d="${n}"${abertos.includes(String(n)) ? ' open' : ''}><summary><b>${nome[0].toUpperCase() + nome.slice(1)}</b></summary><ul>${d.map((o, i) => `<li><b>${MENU[i][0]}:</b> ${o ? esc(o.x[0]) : 'sem sugestão para suas restrições'}</li>`).join('')}${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}${planos[n].f > 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul></details>`;
+      return (
+        `<details data-d="${n}"${abertos.includes(String(n)) ? ' open' : ''}>` +
+        `<summary><b>${nome[0].toUpperCase() + nome.slice(1)}</b></summary>` +
+        `<ul>${d
+          .map(
+            (o, i) =>
+              `<li><b>` +
+              MENU[i][0] +
+              `:</b> ` +
+              (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
+              `</li>`,
+          )
+          .join('')}` +
+        `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
+        `${planos[n].f > 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
+        `</details>`
+      );
     })
     .join('');
   const L = compras(dias, planos);
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
-    'Quantidades e preços aproximados; variam por região e marca. Temperos e óleo não entram na conta.';
+    'Quantidades e preços aproximados; variam por região e marca. ' +
+    'Temperos e óleo não entram na conta.';
   listaAtual = 'Lista de compras (7 dias)\n' + L.map(([n, t]) => `- ${n}: ${t}`).join('\n');
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
@@ -724,23 +802,42 @@ function addMeal(name, items) {
 }
 {
   const lf = (x, y, r, c) =>
-      `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 -23C17 -15 17 12 0 23C-17 12 -17 -15 0 -23Z" fill="${c}"/><path transform="translate(${x} ${y}) rotate(${r})" d="M0 -16V20" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`,
+      `<path transform="translate(${x} ${y}) rotate(${r})" d="M0 -23C17 ` +
+      `-15 17 12 0 23C-17 12 -17 -15 0 -23Z" fill="${c}"/><path ` +
+      `transform="translate(${x} ${y}) rotate(${r})" d="M0 -16V20" ` +
+      `stroke="#fff" stroke-opacity=".45" stroke-width="2"/>`,
     tm = (x, y) =>
-      `<circle cx="${x}" cy="${y}" r="14" fill="#d9322b"/><circle cx="${x}" cy="${y}" r="10" fill="#f2695c"/><path d="M${x - 7} ${y}h14M${x} ${y - 7}v14" stroke="#d9322b" stroke-width="3"/>`;
+      `<circle cx="${x}" cy="${y}" r="14" fill="#d9322b"/><circle cx="${x}" cy="` +
+      `${y}" r="10" fill="#f2695c"/><path d="M${x - 7} ${y}h14M${x} ` +
+      `${y - 7}v14" stroke="#d9322b" stroke-width="3"/>`;
   let rice = '',
     bean = '';
   for (let i = 0; i < 46; i++) {
     const a = i * 2.4,
       r = Math.sqrt(i) * 4.9;
-    rice += `<ellipse cx="${(237 + r * Math.cos(a)).toFixed(1)}" cy="${(74 + r * Math.sin(a) * 0.85).toFixed(1)}" rx="5" ry="2.200" fill="${i % 3 ? '#fffdf4' : '#ece2c8'}" stroke="#d8caa4" stroke-width=".5" transform="rotate(${(i * 47) % 180} ${(237 + r * Math.cos(a)).toFixed(1)} ${(74 + r * Math.sin(a) * 0.85).toFixed(1)})"/>`;
+    rice +=
+      `<ellipse cx="${(237 + r * Math.cos(a)).toFixed(1)}" cy="` +
+      `${(74 + r * Math.sin(a) * 0.85).toFixed(1)}" rx="5" ry="2.200" ` +
+      `fill="${i % 3 ? '#fffdf4' : '#ece2c8'}" stroke="#d8caa4" ` +
+      `stroke-width=".5" transform="rotate(${(i * 47) % 180} ` +
+      `${(237 + r * Math.cos(a)).toFixed(1)} ` +
+      `${(74 + r * Math.sin(a) * 0.85).toFixed(1)})"/>`;
   }
   for (let i = 0; i < 15; i++) {
     const a = i * 2.4,
       r = Math.sqrt(i) * 5.6;
-    bean += `<ellipse cx="${(259 + r * Math.cos(a)).toFixed(1)}" cy="${(95 + r * Math.sin(a) * 0.7).toFixed(1)}" rx="5.500" ry="3.800" fill="${i % 2 ? '#6b2a1c' : '#84392a'}" transform="rotate(${(i * 61) % 180} ${(259 + r * Math.cos(a)).toFixed(1)} ${(95 + r * Math.sin(a) * 0.7).toFixed(1)})"/>`;
+    bean +=
+      `<ellipse cx="${(259 + r * Math.cos(a)).toFixed(1)}" cy="` +
+      `${(95 + r * Math.sin(a) * 0.7).toFixed(1)}" rx="5.500" ry="3.800" ` +
+      `fill="${i % 2 ? '#6b2a1c' : '#84392a'}" transform="rotate(` +
+      `${(i * 61) % 180} ${(259 + r * Math.cos(a)).toFixed(1)} ` +
+      `${(95 + r * Math.sin(a) * 0.7).toFixed(1)})"/>`;
   }
   $('plate').innerHTML =
-    `<circle cx="200" cy="115" r="108" fill="#fff"/><circle cx="200" cy="115" r="107" fill="none" stroke="#0d0f14" stroke-width="2"/><circle cx="200" cy="115" r="88" fill="none" stroke="#0d0f14" stroke-width="1.500"/><g stroke="#0d0f14" stroke-width="1.400">` +
+    `<circle cx="200" cy="115" r="108" fill="#fff"/><circle cx="200" ` +
+    `cy="115" r="107" fill="none" stroke="#0d0f14" stroke-width="2"/>` +
+    `<circle cx="200" cy="115" r="88" fill="none" stroke="#0d0f14" ` +
+    `stroke-width="1.500"/><g stroke="#0d0f14" stroke-width="1.400">` +
     lf(150, 72, -30, '#2f9e58') +
     lf(174, 62, 15, '#1f7a48') +
     lf(132, 105, -75, '#46b56c') +
@@ -758,11 +855,22 @@ function addMeal(name, items) {
     ]
       .map(
         ([x, y]) =>
-          `<circle cx="${x}" cy="${y}" r="8" fill="#ff8a1f"/><circle cx="${x}" cy="${y}" r="4" fill="#ffb066"/>`,
+          `<circle cx="${x}" cy="${y}" r="8" fill="#ff8a1f"/><circle cx="${x}" cy="` +
+          `${y}" r="4" fill="#ffb066"/>`,
       )
       .join('') +
     rice +
     bean +
-    `<path d="M212 140C222 124 252 124 268 134C284 144 278 172 258 180C238 188 212 184 208 168C205 157 206 150 212 140Z" fill="#fffdf6" stroke="#e5dcc6" stroke-width="2"/><circle cx="240" cy="154" r="15" fill="#ffb400"/><circle cx="235" cy="149" r="4" fill="#ffe08a" stroke="none"/></g>` +
-    `<g fill="currentColor" font-family="Archivo,sans-serif" font-weight="700" font-size="17"><text x="4" y="106">Metade</text><text x="4" y="125" font-size="14">verduras e</text><text x="4" y="141" font-size="14">legumes</text><text x="318" y="62">Um quarto</text><text x="318" y="80" font-size="14">arroz e feijão</text><text x="318" y="164">Um quarto</text><text x="318" y="182" font-size="14">proteína</text></g>`;
+    (`<path d="M212 140C222 124 252 124 268 134C284 144 278 172 258 ` +
+      `180C238 188 212 184 208 168C205 157 206 150 212 140Z" ` +
+      `fill="#fffdf6" stroke="#e5dcc6" stroke-width="2"/><circle cx="240" ` +
+      `cy="154" r="15" fill="#ffb400"/><circle cx="235" cy="149" r="4" ` +
+      `fill="#ffe08a" stroke="none"/></g>`) +
+    (`<g fill="currentColor" font-family="Archivo,sans-serif" ` +
+      `font-weight="700" font-size="17"><text x="4" y="106">Metade</text>` +
+      `<text x="4" y="125" font-size="14">verduras e</text><text x="4" ` +
+      `y="141" font-size="14">legumes</text><text x="318" y="62">Um ` +
+      `quarto</text><text x="318" y="80" font-size="14">arroz e ` +
+      `feijão</text><text x="318" y="164">Um quarto</text><text x="318" ` +
+      `y="182" font-size="14">proteína</text></g>`);
 }

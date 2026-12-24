@@ -1,5 +1,6 @@
 /* Banda do treino: rock instrumental tocado com gravações de instrumentos de verdade (banda.mp3): guitarra e
-   baixo elétricos do tonejs-instruments (CC BY 3.0) e a bateria acústica The Black Pearl, de Glen MacArthur (GPL). Ver tools/banda.py.
+   baixo elétricos do tonejs-instruments (CC BY 3.0) e a bateria acústica The Black Pearl, de Glen
+   MacArthur (GPL). Ver tools/banda.py.
    Cada exercício do dia tem sua música; o dia muda o tom, os riffs, a batida e o solo. Composições próprias.
    Um compasso de 4 tempos dura o mesmo que meia repetição da figura. */
 (() => {
@@ -196,7 +197,8 @@
     desvio = 0,
     pedido = null,
     sala = null;
-  /* Baixa e abre as amostras uma vez. Sem elas (arquivo aberto do disco, sem rede na 1ª vez), o app usa o som sintetizado */
+  /* Baixa e abre as amostras uma vez. Sem elas (arquivo aberto do disco, sem rede na 1ª vez), o app
+     usa o som sintetizado */
   function carregar(c) {
     return (pedido ??= fetch('banda.mp3')
       .then(r => {
@@ -290,7 +292,8 @@
     const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x));
     return [prefixo + b, 2 ** ((m - b) / 12)];
   }
-  /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso antes de voltar ao movimento */
+  /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso
+     antes de voltar ao movimento */
   function compasso(c, saida, t, opcoes) {
     const { id, dia, versao, ordem = 0, calmo, n, bpm, ultimo } = opcoes;
     /* camadas: 1 = baixo e bateria, 2 = com guitarra, 3 = com solo (banda completa) */

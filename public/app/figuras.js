@@ -688,7 +688,8 @@ function passada(k, i, t) {
   return o;
 }
 let corpo = 'f';
-/* ---------- Boneco 3D: as poses dão x e y; a largura do corpo dá z (z>0 é o lado de perto). Gira em torno do eixo vertical ---------- */
+/* ---------- Boneco 3D: as poses dão x e y; a largura do corpo dá z (z>0 é o lado de perto). Gira
+   em torno do eixo vertical ---------- */
 /* vistas do toque; deitado não se vê bem de frente */
 const GIRO = 30,
   VISTAS = [90, 180, 270],
@@ -837,7 +838,8 @@ function draw(id, time, giro = GIRO) {
       w = tela(b);
     por(
       r + 2,
-      `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(w[0])} ${f1(w[1])}" stroke="${K}" stroke-width="2.6"/>`,
+      `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(w[0])} ${f1(w[1])}" stroke="` +
+        `${K}" stroke-width="2.6"/>`,
     );
     for (const c of [a, b])
       por(
@@ -874,7 +876,8 @@ function draw(id, time, giro = GIRO) {
         v = tela(b);
       por(
         (u[2] + v[2]) / 2,
-        `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(v[0])} ${f1(v[1])}" stroke="${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,
+        `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(v[0])} ${f1(v[1])}" stroke="` +
+          `${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,
       );
     },
     par = (x1, y1, x2, y2, w, z = 13) => {
@@ -883,7 +886,8 @@ function draw(id, time, giro = GIRO) {
     placa = (pts, cor, d, op = 1) =>
       por(
         d ?? pts.reduce((s, q) => s + tela(q)[2], 0) / pts.length,
-        `<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`,
+        `<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" ` +
+          `stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`,
       ),
     banco = (x1, x2, y, z = 12) =>
       placa(

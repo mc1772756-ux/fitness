@@ -26,7 +26,8 @@
     `<div class="chips">${[...document.querySelectorAll(`#f input[name="${nome}"]`)]
       .map(
         i =>
-          `<label><input type="${tipo}" name="${nome}" value="${i.value}"><span>${i.nextElementSibling.textContent}</span></label>`,
+          `<label><input type="${tipo}" name="${nome}" value="${i.value}"><span>` +
+          `${i.nextElementSibling.textContent}</span></label>`,
       )
       .join('')}</div>`;
   const grupo = (titulo, html) => `<fieldset><legend>${titulo}</legend>${html}</fieldset>`;
@@ -37,13 +38,36 @@
     dlg = document.createElement('dialog');
     dlg.id = 'bv';
     dlg.setAttribute('aria-label', 'Boas-vindas');
-    dlg.innerHTML = `<form novalidate style="max-width:560px;margin:auto;padding:22px 18px 30px;display:grid;gap:18px">
-<p class="small dim" id="bvN"></p>
-<section data-p="0"><h2>Sobre você</h2>${grupo('Qual é seu objetivo?', opcoes('obj', 'radio'))}${grupo('Sexo (define as calorias e o boneco)', opcoes('sexo', 'radio'))}<div class="two">${numero('idade', 'Idade')}${numero('peso', 'Peso (kg)')}${numero('altura', 'Altura (cm)')}</div></section>
-<section data-p="1" hidden><h2>Seu treino</h2>${grupo('Quanto você se exercita hoje?', opcoes('nivel', 'radio'))}${grupo('Onde você treina?', opcoes('local', 'radio'))}</section>
-<section data-p="2" hidden><h2>Sua saúde</h2><p>Marque o que se aplica a você.</p>${grupo('Condições', opcoes('doe', 'checkbox'))}${grupo('Remédios', opcoes('rem', 'checkbox'))}${grupo('Dor ou limitação', opcoes('lim', 'checkbox'))}<div class="chips"><label><input type="checkbox" name="nada"><span>Nada disso se aplica a mim</span></label></div><div class="chips"><label><input type="checkbox" name="ok"><span>Concordo em guardar meus dados de saúde para adaptar o app. Posso apagar quando quiser.</span></label></div></section>
-<p class="tip" id="bvErro" role="alert" hidden></p>
-<div class="row"><button class="btn" id="bvOk">Continuar</button><button type="button" class="link" id="bvVolta">Voltar</button><button type="button" class="link" id="bvDepois">Responder depois</button></div></form>`;
+    dlg.innerHTML =
+      `<form novalidate style="max-width:560px;margin:auto;padding:22px ` +
+      `18px 30px;display:grid;gap:18px">
+<p class="small dim" id="bvN"></p>` +
+      `
+<section data-p="0"><h2>Sobre você</h2>` +
+      `${grupo('Qual é seu objetivo?', opcoes('obj', 'radio'))}` +
+      `${grupo('Sexo (define as calorias e o boneco)', opcoes('sexo', 'radio'))}<div ` +
+      `class="two">${numero('idade', 'Idade')}` +
+      `${numero('peso', 'Peso (kg)')}${numero('altura', 'Altura (cm)')}</div>` +
+      `</section>
+<section data-p="1" hidden><h2>Seu treino</h2>` +
+      `${grupo('Quanto você se exercita hoje?', opcoes('nivel', 'radio'))}` +
+      `${grupo('Onde você treina?', opcoes('local', 'radio'))}</section>` +
+      `
+<section data-p="2" hidden><h2>Sua saúde</h2><p>Marque o que se ` +
+      `aplica a você.</p>${grupo('Condições', opcoes('doe', 'checkbox'))}` +
+      `${grupo('Remédios', opcoes('rem', 'checkbox'))}` +
+      `${grupo('Dor ou limitação', opcoes('lim', 'checkbox'))}<div ` +
+      `class="chips"><label><input type="checkbox" name="nada"><span>Nada ` +
+      `disso se aplica a mim</span></label></div><div class="chips"><label>` +
+      `<input type="checkbox" name="ok"><span>Concordo em guardar meus ` +
+      `dados de saúde para adaptar o app. Posso apagar quando ` +
+      `quiser.</span></label></div></section>
+<p class="tip" id="bvErro" ` +
+      `role="alert" hidden></p>
+<div class="row"><button class="btn" ` +
+      `id="bvOk">Continuar</button><button type="button" class="link" ` +
+      `id="bvVolta">Voltar</button><button type="button" class="link" ` +
+      `id="bvDepois">Responder depois</button></div></form>`;
     document.body.append(dlg);
     const f = q('form');
     for (const [n, v] of [

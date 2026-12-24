@@ -35,7 +35,8 @@
         linha: (x1, y1, x2, y2, { fraca, tracejada } = {}) =>
           partes.push(
             `<line x1="${x1}" ` +
-              `y1="${y1}" x2="${x2}" y2="${y2}" stroke="${fraca ? 'var(--line)' : 'currentColor'}" ` +
+              (`y1="${y1}" x2="${x2}" y2="${y2}" stroke="` +
+                `${fraca ? 'var(--line)' : 'currentColor'}" `) +
               `stroke-width="${fraca ? 1 : 2}"${tracejada ? ' stroke-dasharray="5 4"' : ''}/>`,
           ),
         barra: (x, y, l, a) =>

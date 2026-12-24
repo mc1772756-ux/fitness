@@ -28,7 +28,10 @@
     opcoes
       .map(
         ([v, l]) =>
-          `<label><input type="radio" name="${nome}" value="${v}"${v == atual ? ' checked' : ''}><span>${cor && v ? `<i class="amostra" style="background:${v}"></i>` : ''}${l}</span></label>`,
+          `<label><input type="radio" name="${nome}" value="${v}"` +
+          `${v == atual ? ' checked' : ''}><span>` +
+          `${cor && v ? `<i class="amostra" style="background:${v}"></i>` : ''}` +
+          `${l}</span></label>`,
       )
       .join('') +
     '</div>';
@@ -55,8 +58,10 @@
   sec.id = 'aparenciaS';
   sec.innerHTML =
     `<h2>Tema</h2>${radios('tema', TEMAS, vale(TEMAS, Design.ler('tema', 'auto')))}` +
-    `<h2 style="margin-top:20px">Seu boneco</h2><p class="lab">Tom de pele</p>${radios('pele', PELES, Design.ler('pele'), true)}` +
-    `<p class="lab" style="margin-top:10px">Cor do cabelo</p>${radios('cabelo', CABELOS, Design.ler('cabelo'), true)}`;
+    (`<h2 style="margin-top:20px">Seu boneco</h2><p class="lab">Tom de ` +
+      `pele</p>${radios('pele', PELES, Design.ler('pele'), true)}`) +
+    (`<p class="lab" style="margin-top:10px">Cor do cabelo</p>` +
+      `${radios('cabelo', CABELOS, Design.ler('cabelo'), true)}`);
   $('cor').closest('section').before(sec);
   sec.addEventListener('change', e => {
     Design.gravar(e.target.name, e.target.value);

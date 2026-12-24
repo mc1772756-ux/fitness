@@ -146,7 +146,11 @@
             : 'Treine ou registre seu peso para começar sua linha.'
         }
       </p>
-      ${ev.length ? '<button type="button" class="btn" id="ltAbrir">Ver minha evolução</button>' : ''}`;
+      ${
+        ev.length
+          ? '<button type="button" class="btn" id="ltAbrir">Ver minha ' + 'evolução</button>'
+          : ''
+      }`;
     const b = $('ltAbrir');
     if (b)
       b.onclick = () => {

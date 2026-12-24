@@ -91,13 +91,32 @@
       return;
     }
     const g = calc(docs, hoje);
-    const html = `<h2>Sua jornada</h2>
-<p style="margin-top:6px"><b>Nível ${g.nivel} · ${g.nome}</b> <span class="dim">${g.xp} pontos</span></p>
-<progress max="${g.prox - g.base}" value="${g.xp - g.base}" aria-label="Progresso para o nível ${g.nivel + 1}" style="width:100%;height:14px;accent-color:var(--accent)"></progress>
-<p class="small dim">Faltam ${g.prox - g.xp} pontos para o nível ${g.nivel + 1}.</p>
-<h3 style="margin-top:14px">Missões da semana</h3>
-<ul style="list-style:none;padding:0">${g.missoes.map(m => `<li>${m.ok ? '✓' : '○'} ${m.t} <span class="dim">+${m.xp}</span><span hidden>${m.ok ? ' (feita)' : ''}</span></li>`).join('')}</ul>
-<p class="small dim" style="margin-top:10px">${g.cheia ? 'Semana completa. Descanse: treino a mais não rende pontos. ' : ''}Conta um treino por dia e até ${TETO} por semana. Descansar faz parte, e faltar não tira nada.</p>`;
+    const html =
+      `<h2>Sua jornada</h2>
+<p style="margin-top:6px"><b>Nível ${g.nivel} · ` +
+      `${g.nome}</b> <span class="dim">${g.xp} pontos</span></p>
+<progress ` +
+      `max="${g.prox - g.base}" value="${g.xp - g.base}" ` +
+      `aria-label="Progresso para o nível ${g.nivel + 1}" ` +
+      `style="width:100%;height:14px;accent-color:var(--accent)">` +
+      `</progress>
+<p class="small dim">Faltam ${g.prox - g.xp} pontos ` +
+      `para o nível ${g.nivel + 1}.</p>
+<h3 style="margin-top:14px">` +
+      `Missões da semana</h3>
+<ul style="list-style:none;padding:0">` +
+      `${g.missoes
+        .map(
+          m =>
+            `<li>${m.ok ? '✓' : '○'} ${m.t} <span class="dim">+${m.xp}</span>` +
+            `<span hidden>${m.ok ? ' (feita)' : ''}</span></li>`,
+        )
+        .join('')}</ul>` +
+      `
+<p class="small dim" style="margin-top:10px">` +
+      `${g.cheia ? 'Semana completa. Descanse: treino a mais não rende pontos. ' : ''}Conta ` +
+      `um treino por dia e até ${TETO} por semana. Descansar faz parte, e ` +
+      `faltar não tira nada.</p>`;
     if (html !== ultimo) caixa.innerHTML = ultimo = html;
     historia();
   }

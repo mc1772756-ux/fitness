@@ -55,14 +55,25 @@
     if (d) return d;
     const css = document.createElement('style');
     css.textContent =
-      '#treino-camera{width:100%;max-width:100%;height:100%;max-height:100%;margin:0;padding:0;border:0;background:#111;color:#fff}' +
-      '#treino-camera[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}#treino-camera header,#treino-camera footer{display:grid;gap:8px;padding:10px 16px}' +
-      '#treino-camera header{grid-template-columns:1fr auto;align-items:center}#treino-camera h2{margin:0;font-size:1.1rem}' +
-      '#treino-camera .vista{position:relative;min-height:0}#treino-camera video,#treino-camera canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}' +
-      '#treino-camera .espelho{transform:scaleX(-1)}#treino-camera .num{font-size:4rem;font-weight:800;line-height:1;text-align:center}' +
-      '#treino-camera .msg{min-height:2.6em;margin:0;text-align:center;font-size:1.25rem;font-weight:700;color:#ffd24a}' +
+      '#treino-camera{width:100%;max-width:100%;height:100%;' +
+      'max-height:100%;margin:0;padding:0;border:0;background:#111;' +
+      'color:#fff}' +
+      ('#treino-camera[open]{display:grid;grid-template-rows:auto minmax(0,' +
+        '1fr) auto;gap:10px}#treino-camera header,#treino-camera ' +
+        'footer{display:grid;gap:8px;padding:10px 16px}') +
+      ('#treino-camera header{grid-template-columns:1fr auto;' +
+        'align-items:center}#treino-camera h2{margin:0;font-size:1.1rem}') +
+      ('#treino-camera .vista{position:relative;min-height:0}#treino-camera ' +
+        'video,#treino-camera canvas{position:absolute;inset:0;width:100%;' +
+        'height:100%;object-fit:contain}') +
+      ('#treino-camera .espelho{transform:scaleX(-1)}#treino-camera ' +
+        '.num{font-size:4rem;font-weight:800;line-height:1;text-align:center}') +
+      ('#treino-camera .msg{min-height:2.6em;margin:0;text-align:center;' +
+        'font-size:1.25rem;font-weight:700;color:#ffd24a}') +
       '#treino-camera .bts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}' +
-      '#treino-camera button{font:inherit;min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff}' +
+      ('#treino-camera button{font:inherit;min-height:44px;padding:8px 16px;' +
+        'border-radius:999px;border:2px solid #fff;background:transparent;' +
+        'color:#fff}') +
       '#treino-camera button.p{background:#fff;color:#111;font-weight:700}';
     document.head.append(css);
     d = document.createElement('dialog');
@@ -72,8 +83,12 @@
       '<header><h2></h2><button type="button" data-a="sair">Sair</button></header>' +
       '<div class="vista"><video playsinline muted></video><canvas></canvas></div>' +
       '<footer><div class="num" role="status">0</div><p class="msg" aria-live="polite"></p>' +
-      '<div class="bts"><button type="button" data-a="virar">Virar câmera</button><button type="button" data-a="zerar">Zerar</button><button type="button" class="p" data-a="fim">Concluir</button></div>' +
-      '<small class="nota"></small><small>A imagem fica só no seu aparelho. A contagem é uma ajuda e pode errar. Pare se sentir dor.</small></footer>';
+      ('<div class="bts"><button type="button" data-a="virar">Virar ' +
+        'câmera</button><button type="button" data-a="zerar">Zerar</button>' +
+        '<button type="button" class="p" data-a="fim">Concluir</button></div>') +
+      ('<small class="nota"></small><small>A imagem fica só no seu ' +
+        'aparelho. A contagem é uma ajuda e pode errar. Pare se sentir ' +
+        'dor.</small></footer>');
     document.body.append(d);
     return d;
   }

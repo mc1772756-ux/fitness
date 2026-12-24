@@ -1,5 +1,6 @@
 /* Peito, costas, ombros e braços. Formato em musicas/FORMATO.md
-   Raiz (força A): parede, joelhos, flexao, supino, remada, remadabaixa. Contra a Maré (força B): puxada, desenvolvimento */
+   Raiz (força A): parede, joelhos, flexao, supino, remada, remadabaixa. Contra a Maré (força B):
+   puxada, desenvolvimento */
 
 // Raiz: começo simples e seguro
 Banda.cadastrar('parede', {

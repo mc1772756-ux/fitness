@@ -30,7 +30,12 @@ window.Repetir = {
     el.innerHTML = lista
       .map((m, i) => {
         const nomes = esc(m.items.map(x => x.n).join(', '));
-        return `<div class="item"><div><h3>${esc(m.name)}</h3><span class="dim">${nomes}${hide ? '' : `, ${R(sum(m.items).kcal)} kcal`}</span></div><button class="ghost" data-rep="${i}" aria-label="Repetir ${esc(m.name)}: ${nomes}">Repetir</button></div>`;
+        return (
+          `<div class="item"><div><h3>${esc(m.name)}</h3><span class="dim">` +
+          `${nomes}${hide ? '' : `, ${R(sum(m.items).kcal)} kcal`}</span></div>` +
+          `<button class="ghost" data-rep="${i}" aria-label="Repetir ` +
+          `${esc(m.name)}: ${nomes}">Repetir</button></div>`
+        );
       })
       .join('');
     el.onclick = e => {

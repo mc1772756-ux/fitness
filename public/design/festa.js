@@ -90,11 +90,15 @@
     const fitas = Array.from(
       { length: 36 },
       (_, i) =>
-        `<i style="left:${(i * 29) % 100}%;background:${['#fff', '#0d0f14', '#ffc21a', '#00bd96'][i % 4]};animation-delay:${(i % 9) / 10}s"></i>`,
+        `<i style="left:${(i * 29) % 100}%;background:` +
+        `${['#fff', '#0d0f14', '#ffc21a', '#00bd96'][i % 4]};animation-delay:` +
+        `${(i % 9) / 10}s"></i>`,
     ).join('');
     d.innerHTML =
       `<div class="fitas" aria-hidden="true">${fitas}</div><h2>${c[1]}</h2><p>${c[2]}</p>` +
-      '<div class="row"><button class="btn" id="festaEnviar">Enviar imagem aos amigos</button><button class="link" id="festaFechar">Fechar</button></div>';
+      ('<div class="row"><button class="btn" id="festaEnviar">Enviar imagem ' +
+        'aos amigos</button><button class="link" id="festaFechar">' +
+        'Fechar</button></div>');
     document.body.append(d);
     d.showModal();
     navigator.vibrate?.([80, 60, 160]);

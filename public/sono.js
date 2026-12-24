@@ -1,5 +1,6 @@
 // Aba Sono: uma pergunta por dia sobre a noite e orientações gerais, sem diagnóstico.
-// Os registros ficam em docs['sono-AAAA-MM-DD'] = { type:'sono', date, como:'bem'|'medio'|'mal', h?:horas, normal?:1, at },
+// Os registros ficam em docs['sono-AAAA-MM-DD'] = { type:'sono', date, como:'bem'|'medio'|'mal',
+// h?:horas, normal?:1, at },
 // junto com os outros dados do app (localStorage 'passo-prato-v1').
 (() => {
   const COMO = { bem: 'Bem', medio: 'Mais ou menos', mal: 'Mal' };
@@ -57,7 +58,8 @@
     `<div class="row" role="group" aria-label="Como você dormiu">${Object.entries(COMO)
       .map(
         ([k, l]) =>
-          `<button type="button" class="${r?.como === k ? 'btn' : 'ghost'}" data-como="${k}" aria-pressed="${r?.como === k}">${l}</button>`,
+          `<button type="button" class="${r?.como === k ? 'btn' : 'ghost'}" ` +
+          `data-como="${k}" aria-pressed="${r?.como === k}">${l}</button>`,
       )
       .join('')}</div>`;
 
@@ -65,8 +67,12 @@
     !ruim(r)
       ? ''
       : r.normal
-        ? '<p>Você pediu o treino normal. Se sentir tontura ou muito cansaço, pare.</p><button type="button" class="link" data-normal="0">Deixar o treino mais leve</button>'
-        : '<p><b>Hoje o treino está mais leve:</b> uma série a menos e caminhada mais curta.</p><button type="button" class="link" data-normal="1">Prefiro o treino normal</button>';
+        ? '<p>Você pediu o treino normal. Se sentir tontura ou muito cansaço, ' +
+          'pare.</p><button type="button" class="link" data-normal="0">Deixar ' +
+          'o treino mais leve</button>'
+        : '<p><b>Hoje o treino está mais leve:</b> uma série a menos e ' +
+          'caminhada mais curta.</p><button type="button" class="link" ' +
+          'data-normal="1">Prefiro o treino normal</button>';
 
   // Só troca o conteúdo quando muda, para não tirar o foco de quem está usando.
   function trocar(el, html) {
@@ -109,7 +115,9 @@
         card,
         card.hidden
           ? ''
-          : `<div class="note" style="margin-top:20px">${r?.como ? '' : '<h3>Como você dormiu?</h3>' + botoes(r)}${aviso(r)}</div>`,
+          : `<div class="note" style="margin-top:20px">` +
+              `${r?.como ? '' : '<h3>Como você dormiu?</h3>' + botoes(r)}` +
+              `${aviso(r)}</div>`,
       );
     }
     if (!aba) return;
@@ -117,14 +125,18 @@
     ligar(aba.querySelector('#snHoje'));
     trocar(
       aba.querySelector('#snHoje'),
-      `<h2>Como você dormiu?</h2><p class="dim" style="margin:6px 0 12px">Uma resposta por dia. Pode mudar quando quiser.</p>${botoes(r)}
-<label style="margin-top:14px;max-width:260px">Horas de sono (opcional)<select id="snH"><option value="">Não sei</option>${Object.entries(
-        HORAS,
-      )
-        .map(
-          ([v, l]) => `<option value="${v}"${String(r?.h) === v ? ' selected' : ''}>${l}</option>`,
-        )
-        .join('')}</select></label>
+      `<h2>Como você dormiu?</h2><p class="dim" style="margin:6px 0 12px">` +
+        `Uma resposta por dia. Pode mudar quando quiser.</p>${botoes(r)}
+<label ` +
+        `style="margin-top:14px;max-width:260px">Horas de sono ` +
+        `(opcional)<select id="snH"><option value="">Não sei</option>` +
+        `${Object.entries(HORAS)
+          .map(
+            ([v, l]) =>
+              `<option value="${v}"${String(r?.h) === v ? ' selected' : ''}>${l}</option>`,
+          )
+          .join('')}</select>` +
+        `</label>
 ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' : ''}`,
     );
     const h = aba.querySelector('#snH');
@@ -140,10 +152,20 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       aba.querySelector('#snSemana'),
       `<h2>Últimos 7 dias</h2>${
         semana.length
-          ? `${media ? `<p style="margin-top:6px">Média de ${media} horas nas noites anotadas.</p>` : ''}${semana
+          ? `${
+              media
+                ? `<p style="margin-top:6px">Média de ${media} horas nas noites ` + `anotadas.</p>`
+                : ''
+            }` +
+            `${semana
               .map(
                 x =>
-                  `<div class="item"><span>${curta(x.date)}</span><b>${COMO[x.como] ?? ''}${HORAS[x.h] ? (x.como ? ', ' : '') + HORAS[x.h].toLowerCase() + ' h' : ''}</b></div>`,
+                  `<div class="item"><span>${curta(x.date)}</span><b>` +
+                  (`` +
+                    (COMO[x.como] ?? '') +
+                    (HORAS[x.h] ? (x.como ? ', ' : '') + HORAS[x.h].toLowerCase() + ' h' : '') +
+                    `</b>`) +
+                  `</div>`,
               )
               .join('')}`
           : '<p class="dim" style="margin-top:6px">Nada anotado ainda.</p>'
@@ -155,10 +177,19 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     const acorda = hora(acordar || prof.hcafe, '07:00');
     trocar(
       aba.querySelector('#snHora'),
-      `<h2>Seu horário</h2><p style="margin:6px 0 12px">Para a sua idade, o indicado é dormir de ${min} a ${max} horas.</p>
-<label style="max-width:260px">Que horas você precisa acordar?<input type="time" id="snAc" value="${acorda}"></label>
-<p style="margin-top:12px"><b>Deite até ${hhmm(minutos(acorda) - min * 60 - 15)}.</b> A conta já deixa 15 minutos para pegar no sono.</p>
-<p style="margin-top:8px">Como você costuma dormir às ${hhmm(dorme)}, tome o último café até perto das ${hhmm(dorme - 528)}. Pré-treino com cafeína, só até perto das ${hhmm(dorme - 792)}.</p>`,
+      `<h2>Seu horário</h2><p style="margin:6px 0 12px">Para a sua idade, ` +
+        `o indicado é dormir de ${min} a ${max} horas.</p>
+<label ` +
+        `style="max-width:260px">Que horas você precisa acordar?<input ` +
+        `type="time" id="snAc" value="${acorda}"></label>
+<p ` +
+        `style="margin-top:12px"><b>Deite até ` +
+        `${hhmm(minutos(acorda) - min * 60 - 15)}.</b> A conta já deixa 15 ` +
+        `minutos para pegar no sono.</p>
+<p style="margin-top:8px">Como você ` +
+        `costuma dormir às ${hhmm(dorme)}, tome o último café até perto das ` +
+        `${hhmm(dorme - 528)}. Pré-treino com cafeína, só até perto das ` +
+        `${hhmm(dorme - 792)}.</p>`,
     );
     const ac = aba.querySelector('#snAc');
     ac.onchange = () => {
@@ -170,11 +201,37 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
   }
 
   function montar(aba) {
-    aba.innerHTML = `<div class="field"><div class="wrap"><h1>Sono</h1><p style="margin-top:12px;font-size:17px">Descansar também faz parte do treino.</p></div></div>
-<div class="wrap" style="max-width:720px;padding-bottom:30px"><section class="b" id="snHoje"></section><section class="b" id="snSemana"></section><section class="b" id="snHora"></section>
-<section class="b"><h2>Para dormir melhor</h2><ul style="margin-top:10px"><li>Acorde no mesmo horário todos os dias, inclusive no fim de semana.</li><li>Quarto escuro, silencioso e fresco.</li><li>Deixe o celular de lado perto da hora de dormir.</li><li>Evite refeição pesada e bebida alcoólica à noite.</li><li>Se não pegar no sono, levante, faça algo calmo com pouca luz e volte quando der sono.</li></ul></section>
-<section class="b"><div class="note"><h3>Procure um médico se</h3><ul><li>Você dorme mal 3 noites por semana ou mais, há 3 meses ou mais.</li><li>Ronca alto e alguém já notou pausas na sua respiração, ou você acorda engasgado.</li><li>Sente muito sono durante o dia, ou já cochilou dirigindo.</li></ul><p>Isso vale ainda mais para quem tem pressão alta, diabetes ou excesso de peso. Não tome remédio para dormir por conta própria. A insônia que dura meses tem tratamento, e só mudar hábitos costuma não bastar.</p></div></section>
-<section class="small dim"><p>Orientação geral, sem diagnóstico. Fontes:</p><ul>${FONTES.map(([n, d]) => `<li><a href="https://doi.org/${d}" target="_blank" rel="noopener">${n}</a></li>`).join('')}</ul></section></div>`;
+    aba.innerHTML =
+      `<div class="field"><div class="wrap"><h1>Sono</h1><p ` +
+      `style="margin-top:12px;font-size:17px">Descansar também faz parte ` +
+      `do treino.</p></div></div>
+<div class="wrap" style="max-width:720px;` +
+      `padding-bottom:30px"><section class="b" id="snHoje"></section>` +
+      `<section class="b" id="snSemana"></section><section class="b" ` +
+      `id="snHora"></section>
+<section class="b"><h2>Para dormir ` +
+      `melhor</h2><ul style="margin-top:10px"><li>Acorde no mesmo horário ` +
+      `todos os dias, inclusive no fim de semana.</li><li>Quarto escuro, ` +
+      `silencioso e fresco.</li><li>Deixe o celular de lado perto da hora ` +
+      `de dormir.</li><li>Evite refeição pesada e bebida alcoólica à ` +
+      `noite.</li><li>Se não pegar no sono, levante, faça algo calmo com ` +
+      `pouca luz e volte quando der sono.</li></ul></section>
+<section ` +
+      `class="b"><div class="note"><h3>Procure um médico se</h3><ul><li>` +
+      `Você dorme mal 3 noites por semana ou mais, há 3 meses ou mais.</li>` +
+      `<li>Ronca alto e alguém já notou pausas na sua respiração, ou você ` +
+      `acorda engasgado.</li><li>Sente muito sono durante o dia, ou já ` +
+      `cochilou dirigindo.</li></ul><p>Isso vale ainda mais para quem tem ` +
+      `pressão alta, diabetes ou excesso de peso. Não tome remédio para ` +
+      `dormir por conta própria. A insônia que dura meses tem tratamento, ` +
+      `e só mudar hábitos costuma não bastar.</p></div></section>
+<section ` +
+      `class="small dim"><p>Orientação geral, sem diagnóstico. Fontes:</p>` +
+      `<ul>${FONTES.map(
+        ([n, d]) =>
+          `<li><a href="https://doi.org/${d}" target="_blank" rel="noopener">` + `${n}</a></li>`,
+      ).join('')}</ul>` +
+      `</section></div>`;
   }
 
   globalThis.Sono = { pintar, leve, ruim };

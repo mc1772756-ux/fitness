@@ -1,5 +1,6 @@
 /* Abdômen, cardio e descanso. Formato em musicas/FORMATO.md
-   Exercícios deste arquivo: prancha, pranchaj, inseto, perdigueiro, caminhada, alongar, bomdia, pranchaalta, abdominal, abdominalinverso, marchasentada, bicicleta, escalador */
+   Exercícios deste arquivo: prancha, pranchaj, inseto, perdigueiro, caminhada, alongar, bomdia,
+   pranchaalta, abdominal, abdominalinverso, marchasentada, bicicleta, escalador */
 
 /* prancha: poucas notas longas sobre um pulso abafado, para sustentar sem pressa */
 Banda.cadastrar('prancha', {

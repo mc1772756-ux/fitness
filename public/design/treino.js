@@ -7,7 +7,8 @@
       'Ignição',
       '#ff6a00',
       '#0d0f14',
-      '<path d="M50 8c4 22 30 30 24 56a26 26 0 0 1-50 0c-2-12 6-18 10-24 2 8 6 10 8 10-4-14 0-30 8-42Z"/>',
+      '<path d="M50 8c4 22 30 30 24 56a26 26 0 0 1-50 0c-2-12 6-18 10-24 2 ' +
+        '8 6 10 8 10-4-14 0-30 8-42Z"/>',
     ],
     raiz: [
       'Raiz',
@@ -19,7 +20,9 @@
       'Contra a Maré',
       '#5b2bd1',
       '#ffffff',
-      '<path d="M6 34q11-16 22 0t22 0 22 0 22 0v14q-11 16-22 0t-22 0-22 0-22 0ZM6 64q11-16 22 0t22 0 22 0 22 0v14q-11 16-22 0t-22 0-22 0-22 0Z"/>',
+      '<path d="M6 34q11-16 22 0t22 0 22 0 22 0v14q-11 16-22 0t-22 0-22 ' +
+        '0-22 0ZM6 64q11-16 22 0t22 0 22 0 22 0v14q-11 16-22 0t-22 0-22 0-22 ' +
+        '0Z"/>',
     ],
     ultima: [
       'Última Série',
@@ -31,17 +34,21 @@
       'Fôlego',
       '#ffc21a',
       '#0d0f14',
-      '<path d="M8 36h52a14 14 0 1 0-14-14h-9a23 23 0 1 1 23 23H8ZM8 55h68a19 19 0 1 1-19 19h9a10 10 0 1 0 10-10H8Z"/>',
+      '<path d="M8 36h52a14 14 0 1 0-14-14h-9a23 23 0 1 1 23 23H8ZM8 ' +
+        '55h68a19 19 0 1 1-19 19h9a10 10 0 1 0 10-10H8Z"/>',
     ],
     calmaria: [
       'Calmaria',
       '#1c6fd6',
       '#ffffff',
-      '<path d="M50 14a36 36 0 1 1 0 72 36 36 0 0 1 0-72Zm0 10a26 26 0 1 0 0 52 26 26 0 0 0 0-52Zm0 14a12 12 0 1 1 0 24 12 12 0 0 1 0-24Z"/>',
+      '<path d="M50 14a36 36 0 1 1 0 72 36 36 0 0 1 0-72Zm0 10a26 26 0 1 0 ' +
+        '0 52 26 26 0 0 0 0-52Zm0 14a12 12 0 1 1 0 24 12 12 0 0 1 0-24Z"/>',
     ],
   };
   const capa = k =>
-    `<svg class="capa" viewBox="0 0 100 100" aria-hidden="true" style="background:${LISTAS[k][1]};fill:${LISTAS[k][2]}">${LISTAS[k][3]}</svg>`;
+    `<svg class="capa" viewBox="0 0 100 100" aria-hidden="true" ` +
+    `style="background:${LISTAS[k][1]};fill:${LISTAS[k][2]}">` +
+    `${LISTAS[k][3]}</svg>`;
   // As seis capas aparecem na seção de música
   const vitrine = document.createElement('ul');
   vitrine.className = 'capas';

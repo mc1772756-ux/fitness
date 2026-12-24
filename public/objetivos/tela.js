@@ -38,7 +38,8 @@
       p =>
         `<p style="margin-top:12px">` +
         botao('ver:' + p.id, p.nome) +
-        `<br><span class="dim small">${p.resumo}${d.planos[p.id] ? ' Já começado.' : ''}</span></p>`,
+        (`<br><span class="dim small">${p.resumo}` +
+          `${d.planos[p.id] ? ' Já começado.' : ''}</span></p>`),
     );
     return (
       `<h2>Planos para um objetivo</h2>` +

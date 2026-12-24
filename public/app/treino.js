@@ -113,7 +113,47 @@ function play(ids, dt, curto) {
       q = D(n.id),
       cam = !!(s.s && window.Treinador?.suporta(s.id));
     $('play').innerHTML =
-      `<div class="row" style="justify-content:space-between;flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:${(i / steps.length) * 100}%"></i></div><button class="link" id="quit">Sair</button></div><svg class="stage" data-live id="pf" role="img"></svg><div class="in"><h2>${s.rest ? 'Descanse' : e.n}</h2><p>${s.rest ? 'A seguir: ' + e.n + (n.s ? `, série ${n.s} de ${q.sets}` : '') : s.warm ? `Aqueça por ${s.sec / 60} minutos.` : s.cool ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de alongamento.` : `Série ${s.s} de ${q.sets}: ${s.sec ? s.sec + ' segundos' : q.reps + ' repetições'}${e.side ? ' de cada lado' : ''}`}</p>${s.sec ? '<div class="clock" id="clk" role="timer"></div>' : `<p class="small">${e.s[1]} ${e.s[2]}</p>`}<p class="small" id="faixa"></p><div class="row"><button class="btn" id="nx">${s.rest ? 'Pular descanso' : s.warm ? 'Já aqueci' : s.cool ? 'Concluir treino' : 'Concluí a série'}</button>${s.sec ? '<button class="ghost" id="ps">Pausar</button>' : ''}${cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : ''}${s.s ? '<button class="link" id="tr">Trocar ou pular</button>' : ''}${i ? '<button class="link" id="bk">Voltar</button>' : ''}<button class="link" id="rk" aria-pressed="${rockLig}">${rockLig ? 'Desligar música' : 'Ligar música'}</button></div></div>`;
+      `<div class="row" style="justify-content:space-between;` +
+      `flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:` +
+      `${(i / steps.length) * 100}%"></i></div><button class="link" ` +
+      `id="quit">Sair</button></div><svg class="stage" data-live id="pf" ` +
+      `role="img"></svg><div class="in"><h2>${s.rest ? 'Descanse' : e.n}</h2><p>` +
+      `${
+        s.rest
+          ? 'A seguir: ' + e.n + (n.s ? `, série ${n.s} de ${q.sets}` : '')
+          : s.warm
+            ? `Aqueça por ${s.sec / 60} minutos.`
+            : s.cool
+              ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de ` + `alongamento.`
+              : `Série ` +
+                s.s +
+                ` de ` +
+                q.sets +
+                `: ` +
+                (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
+                `${e.side ? ' de cada lado' : ''}`
+      }</p>` +
+      (`` +
+        (s.sec
+          ? '<div class="clock" id="clk" role="timer"></div>'
+          : `<p class="small">${e.s[1]} ${e.s[2]}</p>`) +
+        `<p `) +
+      `class="small" id="faixa"></p><div class="row"><button class="btn" ` +
+      (`id="nx">` +
+        (s.rest
+          ? 'Pular descanso'
+          : s.warm
+            ? 'Já aqueci'
+            : s.cool
+              ? 'Concluir treino'
+              : 'Concluí a série') +
+        `</button`) +
+      `>${s.sec ? '<button class="ghost" id="ps">Pausar</button>' : ''}` +
+      `${cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : ''}` +
+      `${s.s ? '<button class="link" id="tr">Trocar ou pular</button>' : ''}` +
+      `${i ? '<button class="link" id="bk">Voltar</button>' : ''}<button ` +
+      `class="link" id="rk" aria-pressed="${rockLig}">` +
+      `${rockLig ? 'Desligar música' : 'Ligar música'}</button></div></div>`;
     const [pl, ideia] = PLAYLISTS[s.warm ? 'ignicao' : s.cool ? 'calmaria' : playlistDe(dt, curto)],
       mu = window.Banda?.faixaDe(n.id, dt);
     $('faixa').innerHTML =
@@ -232,7 +272,17 @@ function play(ids, dt, curto) {
         .filter(([x]) => x && !(curto?.semPeso && comPeso(x)));
     outras(de, usados).forEach(x => op.push([x, 'Outra opção']));
     $('play').innerHTML =
-      `<div class="row" style="justify-content:flex-end"><button class="link" id="volta">Voltar ao treino</button></div><div class="in" style="align-content:center;justify-items:stretch"><h2>Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais fácil ou pule.</p>${op.map(([x, t]) => `<button class="ghost" data-x="${x}">${t}: ${EX[x].n}</button>`).join('')}<button class="btn" id="pula">Pular este exercício</button></div>`;
+      `<div class="row" style="justify-content:flex-end"><button ` +
+      `class="link" id="volta">Voltar ao treino</button></div><div ` +
+      `class="in" style="align-content:center;justify-items:stretch"><h2>` +
+      `Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais ` +
+      `fácil ou pule.</p>${op
+        .map(
+          ([x, t]) =>
+            `<button class="ghost" data-x="` + x + `">` + t + `: ` + EX[x].n + `</button>`,
+        )
+        .join('')}<button ` +
+      `class="btn" id="pula">Pular este exercício</button></div>`;
     $('volta').onclick = show;
     $('play')
       .querySelectorAll('[data-x]')

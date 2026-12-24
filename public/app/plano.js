@@ -240,7 +240,8 @@ const dose = () => {
     rest: h ? 90 : [60, 60, 75][l],
   };
 };
-/* @evolucao: função pura, testada em tests/. Lê os treinos registrados e devolve o degrau (0 a 4) de cada exercício */
+/* @evolucao: função pura, testada em tests/.
+   Lê os treinos registrados e devolve o degrau (0 a 4) de cada exercício */
 function evoluir(treinos, { lento = false, hoje, zera = {} }) {
   const R = {},
     n = d => Date.UTC(...d.split('-').map((x, i) => (i == 1 ? x - 1 : +x))) / 864e5,
@@ -438,7 +439,9 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
   return {
     kg: u.kg,
     acao: 'manter',
-    txt: `Mantenha ${String(u.kg).replace('.', ',')} kg até fazer ${alvo} repetições${n + (leve ? 1 : 0) > 1 ? ` em ${n + (leve ? 1 : 0)} treinos` : ''}.`,
+    txt:
+      `Mantenha ${String(u.kg).replace('.', ',')} kg até fazer ${alvo} ` +
+      `repetições${n + (leve ? 1 : 0) > 1 ? ` em ${n + (leve ? 1 : 0)} treinos` : ''}.`,
   };
 }
 /* Plano de 12 semanas: a semana só avança com pelo menos metade dos treinos; cansaço ou dor deixam a semana leve */
@@ -587,7 +590,8 @@ const dateOf = wd => {
 const IC = {
   forca: '<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',
   caminhada:
-    '<circle cx="13" cy="4" r="2"/><path d="M12 8.500l-1 6 3.500 3 .5 4M11 14.500l-3 7M12 9l-4 2.500-1 3M12.500 9.500l2 2.500 3 1"/>',
+    '<circle cx="13" cy="4" r="2"/><path d="M12 8.500l-1 6 3.500 3 .5 ' +
+    '4M11 14.500l-3 7M12 9l-4 2.500-1 3M12.500 9.500l2 2.500 3 1"/>',
   descanso: '<path d="M19 14.500A8 8 0 1 1 10 4.500a6.500 6.500 0 0 0 9 10z"/>',
   ok: '<path d="M5 5.500C9 9 15 15 19.500 19M18.500 4.500C14 9 9 14 5 19.500"/>',
 };

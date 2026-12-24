@@ -10,7 +10,8 @@
     return (
       `<circle cx="70" cy="70" r="${r}" class="trilho"/>` +
       (f
-        ? `<circle cx="70" cy="70" r="${r}" class="arco" stroke="${cor}" stroke-dasharray="${f * c} ${c}"/>`
+        ? `<circle cx="70" cy="70" r="${r}" class="arco" stroke="${cor}" ` +
+          `stroke-dasharray="${f * c} ${c}"/>`
         : '')
     );
   };
@@ -59,13 +60,15 @@
     ];
     const resumo = itens.map(i => `${i[1]}: ${i[2]}`).join('. ');
     caixa.innerHTML =
-      `<h2>Hoje</h2><div class="aneis-linha"><svg viewBox="0 0 140 140" role="img" aria-label="${resumo}">` +
+      `<h2>Hoje</h2><div class="aneis-linha"><svg viewBox="0 0 140 140" ` +
+      `role="img" aria-label="${resumo}">` +
       itens.map((i, n) => anel(60 - n * 17, i[3], i[4])).join('') +
       '</svg><ul>' +
       itens
         .map(
           i =>
-            `<li><a href="${i[0]}"><i style="background:${i[4]}"></i><span><b>${i[1]}</b>${i[2]}</span></a></li>`,
+            `<li><a href="${i[0]}"><i style="background:${i[4]}"></i><span><b>` +
+            `${i[1]}</b>${i[2]}</span></a></li>`,
         )
         .join('') +
       '</ul></div>';

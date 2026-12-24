@@ -1,6 +1,12 @@
 /* ---------- Perfil ---------- */
 const chips = (name, type, opts) =>
-    `<div class="chips">${opts.map(([v, t]) => `<label><input type="${type}" name="${name}" id="${name}-${v}" value="${v}"><span>${t}</span></label>`).join('')}</div>`,
+    `<div class="chips">${opts
+      .map(
+        ([v, t]) =>
+          `<label><input type="${type}" name="${name}" id="${name}-${v}" ` +
+          `value="${v}"><span>${t}</span></label>`,
+      )
+      .join('')}</div>`,
   fs = (l, h) => `<fieldset><legend>${l}</legend>${h}</fieldset>`;
 const sec = (t, h, o) =>
     `<details${o ? ' open' : ''}><summary>${t}</summary><div class="sec">${h}</div></details>`,
@@ -21,9 +27,15 @@ $('f').innerHTML =
         ['naosei', 'Não sei, sugira para mim'],
       ]),
     ) +
-      `<div class="two">${num('idade', 'Idade') + num('peso', 'Peso (kg)', 'decimal') + num('altura', 'Altura (cm)')}</div>` +
+      (`<div class="two">` +
+        (num('idade', 'Idade') +
+          num('peso', 'Peso (kg)', 'decimal') +
+          num('altura', 'Altura (cm)')) +
+        `</div>`) +
       num('cintura', 'Cintura (cm), se quiser', 'decimal') +
-      '<p class="note">Para medir: em pé, passe a fita na horizontal em volta da barriga, sem roupa, logo acima do osso do quadril. Anote ao soltar o ar normalmente, sem apertar a fita.</p>' +
+      ('<p class="note">Para medir: em pé, passe a fita na horizontal em ' +
+        'volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
+        'ao soltar o ar normalmente, sem apertar a fita.</p>') +
       num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
       fs(
         'Sexo (define as calorias e o boneco dos exercícios)',
@@ -69,8 +81,18 @@ $('f').innerHTML =
           ['ambos', 'Alterno os dois'],
         ]),
       ) +
-      `<div id="eqcBox">${fs('O que você tem em casa? Sem nada também dá.', chips('eqcasa', 'checkbox', EQCASA))}</div><div id="eqaBox">${fs('O que sua academia tem? Desmarque o que faltar.', chips('eqacad', 'checkbox', EQACAD))}</div>` +
-      `<div id="acBox" hidden>${fs('Quais dias são de academia?', chips('acad', 'checkbox', DIAS))}</div>` +
+      (`<div id="eqcBox">` +
+        fs('O que você tem em casa? Sem nada também dá.', chips('eqcasa', 'checkbox', EQCASA)) +
+        `</div>` +
+        (`<div id="eqaBox">` +
+          fs(
+            'O que sua academia tem? Desmarque o que faltar.',
+            chips('eqacad', 'checkbox', EQACAD),
+          ) +
+          `</div>`)) +
+      (`<div id="acBox" hidden>` +
+        fs('Quais dias são de academia?', chips('acad', 'checkbox', DIAS)) +
+        `</div>`) +
       fs('Dias para o treino de força (2 a 5)', chips('dias', 'checkbox', DIAS)) +
       `<label>Melhor horário<input type="time" id="hora" name="hora"></label>` +
       fs(
@@ -98,7 +120,8 @@ $('f').innerHTML =
   ) +
   sec(
     'Saúde e remédios',
-    `<p>Conte o que se aplica. O app adapta treino e alimentação, mas não diagnostica nem ajusta remédios.</p>` +
+    `<p>Conte o que se aplica. O app adapta treino e alimentação, mas ` +
+      `não diagnostica nem ajusta remédios.</p>` +
       fs(
         'Você tem alguma destas condições?',
         chips('doe', 'checkbox', [
@@ -199,16 +222,32 @@ $('f').innerHTML =
           ['eu', 'Eu defino'],
         ]),
       ) +
-      `<div class="two" id="mBox" hidden>${num('mkcal', 'Calorias por dia') + num('mprot', 'Proteína por dia (g)') + num('magua', 'Copos de água por dia')}</div>`,
+      (`<div class="two" id="mBox" hidden>` +
+        (`` +
+          (num('mkcal', 'Calorias por dia') +
+            num('mprot', 'Proteína por dia (g)') +
+            num('magua', 'Copos de água por dia')) +
+          `</div>`)),
   ) +
-  `<div class="chips" id="nadaBox" hidden><label><input type="checkbox" name="nada" id="nada-1" value="1"><span>Nada disso de saúde se aplica a mim</span></label></div><div id="okBox" style="margin-top:20px" hidden><label style="display:flex;gap:12px;align-items:flex-start;font-weight:500"><input type="checkbox" name="ok" id="ok-1" value="1" style="width:24px;height:24px;flex:none"><span id="okT"></span></label></div><p class="tip" id="fErr" role="alert" hidden></p><div class="row"><button class="btn" type="submit">Salvar meu plano</button></div>`;
+  (`<div class="chips" id="nadaBox" hidden><label><input ` +
+    `type="checkbox" name="nada" id="nada-1" value="1"><span>Nada disso ` +
+    `de saúde se aplica a mim</span></label></div><div id="okBox" ` +
+    `style="margin-top:20px" hidden><label style="display:flex;gap:12px;` +
+    `align-items:flex-start;font-weight:500"><input type="checkbox" ` +
+    `name="ok" id="ok-1" value="1" style="width:24px;height:24px;` +
+    `flex:none"><span id="okT"></span></label></div><p class="tip" ` +
+    `id="fErr" role="alert" hidden></p><div class="row"><button ` +
+    `class="btn" type="submit">Salvar meu plano</button></div>`);
 let fp = {};
 const drawFp = () => {
   $('fpref').innerHTML = Object.entries(FOOD)
     .filter(([k]) => !['azeite', 'whey', 'ovof', 'cerveja'].includes(k))
     .map(
       ([k, f]) =>
-        `<button type="button" class="fchip" data-k="${k}" data-v="${fp[k] || 0}" aria-label="${f[0]}: ${fp[k] > 0 ? 'gosto' : fp[k] < 0 ? 'não como' : 'sem preferência'}">${f[0]}</button>`,
+        `<button type="button" class="fchip" data-k="${k}" data-v="` +
+        `${fp[k] || 0}" aria-label="${f[0]}: ` +
+        `${fp[k] > 0 ? 'gosto' : fp[k] < 0 ? 'não como' : 'sem preferência'}">` +
+        `${f[0]}</button>`,
     )
     .join('');
 };
@@ -326,7 +365,8 @@ F.onsubmit = e => {
     const m = o.sexo == 'm' ? 1500 : 1200;
     if (!(+o.mkcal >= m && +o.mkcal <= 6000))
       return no(
-        `Use uma meta de calorias entre ${m} e 6000. Menos que ${m} só com acompanhamento profissional.`,
+        `Use uma meta de calorias entre ${m} e 6000. Menos que ${m} só com ` +
+          `acompanhamento profissional.`,
         'mkcal',
       );
     if (!(+o.mprot >= 20 && +o.mprot <= 350))
@@ -372,12 +412,15 @@ function renderMed() {
     .slice(0, 12)
     .map(
       ([id, v]) =>
-        `<div class="item"><div><b>${MK[v.k]?.[0]}</b> <span class="dim">${br(v.date)}</span><br>${esc(mv(v))}</div><button class="x" data-md="${esc(id)}" aria-label="Remover medida">×</button></div>`,
+        `<div class="item"><div><b>${MK[v.k]?.[0]}</b> <span class="dim">` +
+        `${br(v.date)}</span><br>${esc(mv(v))}</div><button class="x" ` +
+        `data-md="${esc(id)}" aria-label="Remover medida">×</button></div>`,
     )
     .join('');
   $('privT').textContent =
     status == 'local'
-      ? 'Tudo fica só neste aparelho, sem senha. Se limpar o navegador ou trocar de celular, os dados se perdem: salve um backup antes.'
+      ? 'Tudo fica só neste aparelho, sem senha. Se limpar o navegador ou ' +
+        'trocar de celular, os dados se perdem: salve um backup antes.'
       : 'Tudo fica na sua conta do Claude, em uma área que só você acessa.';
 }
 $('doaX').onclick = async () => {
@@ -423,9 +466,11 @@ $('mAdd').onclick = () => {
     k == 'pa' && (a >= 180 || b >= 120)
       ? judge(a, b, 0)
       : k == 'gli' && a < 70
-        ? 'Glicemia baixa. Tome 15 g de açúcar rápido e meça de novo em 15 minutos. Se não subir ou houver confusão, ligue 192.'
+        ? 'Glicemia baixa. Tome 15 g de açúcar rápido e meça de novo em 15 ' +
+          'minutos. Se não subir ou houver confusão, ligue 192.'
         : k == 'gli' && a > 270
-          ? 'Glicemia alta. Siga a orientação do seu médico. Com vômitos, sonolência ou falta de ar, procure atendimento agora.'
+          ? 'Glicemia alta. Siga a orientação do seu médico. Com vômitos, ' +
+            'sonolência ou falta de ar, procure atendimento agora.'
           : 'Medida registrada.';
 };
 $('mList').onclick = e => {
@@ -488,7 +533,8 @@ $('wipe').onclick = () => {
   if (doadas().length)
     undonate().then(renderMed, () =>
       toast(
-        'Seus dados foram apagados, mas não as fotos doadas. Confira a conexão e toque em Apagar minhas fotos doadas.',
+        'Seus dados foram apagados, mas não as fotos doadas. Confira a ' +
+          'conexão e toque em Apagar minhas fotos doadas.',
       ),
     );
   dirty = false;

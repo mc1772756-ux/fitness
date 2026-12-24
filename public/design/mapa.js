@@ -42,11 +42,15 @@
         .map(k => NOMES[k])
         .join(', ');
     const fig = (giro, rotulo) =>
-      `<figure><svg class="stage" viewBox="50 -10 100 162" aria-hidden="true">${corpoCom(letras, giro)}</svg><figcaption>${rotulo}</figcaption></figure>`;
+      `<figure><svg class="stage" viewBox="50 -10 100 162" ` +
+      `aria-hidden="true">${corpoCom(letras, giro)}</svg><figcaption>` +
+      `${rotulo}</figcaption></figure>`;
     const html =
-      `<h2>Mapa do corpo</h2><p class="dim">O que você treinou nesta semana aparece em vermelho.</p>` +
+      `<h2>Mapa do corpo</h2><p class="dim">O que você treinou nesta ` +
+      `semana aparece em vermelho.</p>` +
       `<div class="mapa-figs">${fig(90, 'Frente')}${fig(270, 'Costas')}</div>` +
-      `<p><b>Treinados:</b> ${lista(true) || 'nada ainda'}.</p><p><b>Faltam:</b> ${lista(false) || 'nenhum, semana completa'}.</p>`;
+      (`<p><b>Treinados:</b> ${lista(true) || 'nada ainda'}.</p><p><b>` +
+        `Faltam:</b> ${lista(false) || 'nenhum, semana completa'}.</p>`);
     if (caixa.dataset.sig != html) {
       caixa.dataset.sig = html;
       caixa.innerHTML = html;

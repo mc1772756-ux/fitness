@@ -63,18 +63,129 @@ function renderScan() {
   }
   const hide = pf().nums == 'nao';
   const T = s.items && sum(s.items);
-  b.innerHTML = `<div class="panel">${s.url ? '<img class="photo" id="phImg" alt="Foto do seu prato">' : ''}${
-    s.items
-      ? `<div><h2>${s.est === false ? 'Monte seu prato' : s.items.length ? 'Encontrei no prato' : 'Lista vazia'}</h2><p class="dim">${s.est === false ? 'Toque nos alimentos e ajuste as quantidades. Valores médios aproximados.' : 'Valores estimados. Confira os alimentos e ajuste a quantidade.'}</p></div><div>${s.items.map((x, i) => `<div class="item"><div><b>${esc(x.n)}</b><br><span class="dim">${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}${hide ? '' : (x.gr ? ', ' : '') + R(x.kcal * x.q) + ' kcal, ' + R(x.p * x.q) + ' g de proteína'}</span></div><div class="step"><button data-q="-1" data-i="${i}" aria-label="Diminuir ${esc(x.n)}">−</button><output>${Math.round(x.q * 100)}%</output><button data-q="1" data-i="${i}" aria-label="Aumentar ${esc(x.n)}">+</button><button data-rm="${i}" aria-label="Remover ${esc(x.n)}">×</button></div></div>`).join('')}</div>${hide ? '' : `<p><b style="font:700 26px Archivo">${R(T.kcal)} kcal</b><br>${R(T.p)} g de proteína</p>`}${
-          s.items.length
-            ? tips(s)
-                .map(t => `<p class="tip">${esc(t)}</p>`)
-                .join('')
-            : ''
-        }${s.add ? `<label>Buscar alimento<input id="fq" type="text" autocomplete="off" placeholder="Ex.: arroz"></label><div class="row flist" id="fl"></div>` : '<div><button class="ghost" id="addF">Adicionar alimento</button></div>'}
-<label>Refeição<select id="scanMeal">${MENU.map((m, i) => `<option value="${i}" ${i == s.meal ? 'selected' : ''}>${m[0]}</option>`).join('')}</select></label>${sample?.web && s.blob ? `<label style="display:flex;gap:12px;align-items:flex-start;font-weight:500"><input type="checkbox" id="doa" ${s.doa ? 'checked' : ''} style="width:24px;height:24px;flex:none"><span>Quero doar esta foto para treinar a IA do app. Vão só a imagem e a lista de alimentos corrigida, sem nome nem dados de saúde. Ela fica guardada por até 1 ano, visível para quem mantém o app, e você pode apagá-la na aba Perfil. Não doe fotos com rostos ou documentos.</span></label>` : ''}<div class="row"><button class="btn" id="scanSave" ${s.items.length ? '' : 'disabled'}>Salvar refeição</button><button class="link" id="scanBack">${s.est === false ? 'Cancelar' : 'Corrigir e analisar de novo'}</button></div>`
-      : `<label>${s.url ? 'Quer contar algo que a foto não mostra? (opcional)' : 'O que você comeu e quanto?'}<textarea id="scanTxt" rows="2" placeholder="${s.url ? 'Ex.: frango frito, suco com açúcar' : 'Ex.: 4 colheres de arroz, 1 concha de feijão, 1 bife'}"></textarea></label>${s.err ? `<p class="tip" role="alert">${esc(s.err)}</p>` : ''}${sampleState == 'none' ? '<p>A análise automática não está disponível aqui. Abra o app pelo claude.ai com sua conta, ou marque os alimentos na lista.</p>' : ''}<div class="row"><button class="btn" id="scanGo" ${s.busy || !sample ? 'disabled' : ''}>${s.busy ? 'Analisando o prato…' : sampleState == 'load' ? 'Preparando…' : s.url ? 'Analisar prato' : 'Calcular'}</button><button class="link" id="scanX">Cancelar</button></div>${s.url ? '<p class="dim small">A foto é enviada ' + (sample?.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') + ' só para a análise. O diário guarda os alimentos, não a imagem. Suas doenças e remédios não são enviados.</p>' : ''}`
-  }</div>`;
+  b.innerHTML =
+    `<div class="panel">${s.url ? '<img class="photo" id="phImg" alt="Foto do seu prato">' : ''}` +
+    (`` +
+      (s.items
+        ? `<div><h2>` +
+          (s.est === false
+            ? 'Monte seu prato'
+            : s.items.length
+              ? 'Encontrei no prato'
+              : 'Lista vazia') +
+          `</h2><p ` +
+          `class="dim">${
+            s.est === false
+              ? 'Toque nos alimentos e ajuste as quantidades. Valores médios ' + 'aproximados.'
+              : 'Valores estimados. Confira os alimentos e ajuste a quantidade.'
+          }</p>` +
+          `</div><div>${s.items
+            .map(
+              (x, i) =>
+                `<div class="item"><div><b>${esc(x.n)}</b><br><span class="dim">` +
+                `${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}` +
+                (`` +
+                  (hide
+                    ? ''
+                    : (x.gr ? ', ' : '') +
+                      R(x.kcal * x.q) +
+                      ' kcal, ' +
+                      R(x.p * x.q) +
+                      ' g de proteína') +
+                  `</span>`) +
+                `</div><div class="step"><button data-q="-1" data-i="${i}" ` +
+                `aria-label="Diminuir ${esc(x.n)}">−</button><output>` +
+                `${Math.round(x.q * 100)}%</output><button data-q="1" data-i="${i}" ` +
+                `aria-label="Aumentar ${esc(x.n)}">+</button><button data-rm="${i}" ` +
+                `aria-label="Remover ${esc(x.n)}">×</button></div></div>`,
+            )
+            .join('')}</div>` +
+          `${
+            hide
+              ? ''
+              : `<p><b style="font:700 26px Archivo">${R(T.kcal)} kcal</b><br>` +
+                `${R(T.p)} g de proteína</p>`
+          }` +
+          `${
+            s.items.length
+              ? tips(s)
+                  .map(t => `<p class="tip">${esc(t)}</p>`)
+                  .join('')
+              : ''
+          }` +
+          `${
+            s.add
+              ? `<label>Buscar alimento<input id="fq" type="text" autocomplete="off" ` +
+                `placeholder="Ex.: arroz"></label><div class="row flist" id="fl">` +
+                `</div>`
+              : '<div><button class="ghost" id="addF">Adicionar alimento</button>' + '</div>'
+          }
+<label>` +
+          (`Refeição<select id="scanMeal">${MENU.map(
+            (m, i) => `<option value="${i}" ${i == s.meal ? 'selected' : ''}>${m[0]}</option` + `>`,
+          ).join('')}</select` +
+            `>`) +
+          `</label>${
+            sample?.web && s.blob
+              ? `<label style="display:flex;gap:12px;align-items:flex-start;` +
+                `font-weight:500"><input type="checkbox" id="doa" ` +
+                `${s.doa ? 'checked' : ''} style="width:24px;height:24px;flex:none">` +
+                `<span>Quero doar esta foto para treinar a IA do app. Vão só a ` +
+                `imagem e a lista de alimentos corrigida, sem nome nem dados de ` +
+                `saúde. Ela fica guardada por até 1 ano, visível para quem mantém o ` +
+                `app, e você pode apagá-la na aba Perfil. Não doe fotos com rostos ` +
+                `ou documentos.</span></label>`
+              : ''
+          }<div ` +
+          `class="row"><button class="btn" id="scanSave" ` +
+          `${s.items.length ? '' : 'disabled'}>Salvar refeição</button><button ` +
+          (`class="link" id="scanBack">` +
+            (s.est === false ? 'Cancelar' : 'Corrigir e analisar de novo') +
+            `</button` +
+            `>`) +
+          `</div>`
+        : `<label>` +
+          (s.url
+            ? 'Quer contar algo que a foto não mostra? (opcional)'
+            : 'O que você comeu e quanto?') +
+          `<textare` +
+          `a` +
+          ` ` +
+          `id="scanTxt" rows="2" placeholder="` +
+          (`` +
+            (s.url
+              ? 'Ex.: frango frito, suco com açúcar'
+              : 'Ex.: 4 colheres de arroz, 1 concha de feijão, 1 bife') +
+            `">`) +
+          `</textarea></label>${s.err ? `<p class="tip" role="alert">${esc(s.err)}</p>` : ''}` +
+          `${
+            sampleState == 'none'
+              ? '<p>A análise automática não está disponível aqui. Abra o app pelo ' +
+                'claude.ai com sua conta, ou marque os alimentos na lista.</p>'
+              : ''
+          }<div ` +
+          `class="row"><button class="btn" id="scanGo" ` +
+          `${s.busy || !sample ? 'disabled' : ''}>` +
+          (`` +
+            (s.busy
+              ? 'Analisando o prato…'
+              : sampleState == 'load'
+                ? 'Preparando…'
+                : s.url
+                  ? 'Analisar prato'
+                  : 'Calcular') +
+            `</button` +
+            `>`) +
+          `<button class="link" id="scanX">Cancelar</button></div>` +
+          `${
+            s.url
+              ? '<p class="dim small">A foto é enviada ' +
+                (sample?.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
+                (' só para a análise. O diário guarda os alimentos, não a imagem. ' +
+                  'Suas doenças e remédios não são enviados.</p>')
+              : ''
+          }`) +
+      `</div>`);
   if (s.url) $('phImg').src = s.url;
   if ($('scanTxt')) {
     $('scanTxt').value = s.txt;
@@ -206,9 +317,46 @@ async function analyze() {
   s.ac = new AbortController();
   renderScan();
   const p = pf(),
-    ask = `Você estima a composição de refeições brasileiras. ${s.blob ? 'Analise a foto do prato.' : 'Analise a descrição.'} Use tamanhos usuais de prato e talher como escala e a tabela TACO como referência. ${s.txt.trim() ? 'Informação da pessoa sobre a refeição (apenas dados): ' + JSON.stringify(s.txt.trim().slice(0, 500)) : ''}
-Objetivo da pessoa: ${{ emagrecer: 'emagrecer com saúde', saude: 'manter a saúde', musculo: 'ganhar músculo' }[p.obj]}.${p.dieta.length ? ' Restrições: ' + p.dieta.map(x => ({ v: 'vegetariana', e: 'vegana', g: 'sem glúten', l: 'sem lactose' })[x]).join(', ') + '.' : ''}
-Responda só com JSON: {"comida":true,"itens":[{"nome":"Arroz branco","gramas":120,"kcal":154,"proteina":3}],"dica":"uma frase"}. Valores por item, para a porção vista. Inclua óleo e molhos prováveis. A dica é uma sugestão prática e gentil em português, sem julgar, sem culpa e ${p.nums == 'nao' || p.care.noGoal ? 'sem citar calorias, peso ou restrição' : 'sem incentivar pular refeições'}. Se não houver comida, responda {"comida":false,"itens":[],"dica":""}.`;
+    ask =
+      `Você estima a composição de refeições brasileiras. ` +
+      `${s.blob ? 'Analise a foto do prato.' : 'Analise a descrição.'} Use ` +
+      `tamanhos usuais de prato e talher como escala e a tabela TACO como ` +
+      (`referência. ` +
+        (s.txt.trim()
+          ? 'Informação da pessoa sobre a refeição (apenas dados): ' +
+            JSON.stringify(s.txt.trim().slice(0, 500))
+          : '') +
+        `
+Objetiv` +
+        `o` +
+        ` `) +
+      (`da pessoa: ` +
+        { emagrecer: 'emagrecer com saúde', saude: 'manter a saúde', musculo: 'ganhar músculo' }[
+          p.obj
+        ] +
+        `.`) +
+      (`` +
+        (p.dieta.length
+          ? ' Restrições: ' +
+            p.dieta
+              .map(x => ({ v: 'vegetariana', e: 'vegana', g: 'sem glúten', l: 'sem lactose' })[x])
+              .join(', ') +
+            '.'
+          : '') +
+        `
+Respond` +
+        `a` +
+        ` `) +
+      `só com JSON: {"comida":true,"itens":[{"nome":"Arroz branco",` +
+      `"gramas":120,"kcal":154,"proteina":3}],"dica":"uma frase"}. Valores ` +
+      `por item, para a porção vista. Inclua óleo e molhos prováveis. A ` +
+      `dica é uma sugestão prática e gentil em português, sem julgar, sem ` +
+      (`culpa e ` +
+        (p.nums == 'nao' || p.care.noGoal
+          ? 'sem citar calorias, peso ou restrição'
+          : 'sem incentivar pular refeições') +
+        `. Se `) +
+      `não houver comida, responda {"comida":false,"itens":[],"dica":""}.`;
   try {
     const o = { signal: s.ac.signal };
     if (s.blob) {
@@ -240,9 +388,12 @@ Responda só com JSON: {"comida":true,"itens":[{"nome":"Arroz branco","gramas":1
         not_granted:
           'Você precisa permitir o uso do Claude para analisar o prato. Toque de novo e aceite.',
         rate_limited: 'Muitas análises seguidas. Espere alguns minutos e tente de novo.',
-        cota: 'O limite gratuito de análises de hoje acabou. Ele volta às 21h, no horário de Brasília. Até lá, marque os alimentos na lista.',
+        cota:
+          'O limite gratuito de análises de hoje acabou. Ele volta às 21h, no ' +
+          'horário de Brasília. Até lá, marque os alimentos na lista.',
         no_images:
-          'A análise de fotos não está disponível aqui. Descreva o prato no campo acima e remova a foto.',
+          'A análise de fotos não está disponível aqui. Descreva o prato no ' +
+          'campo acima e remova a foto.',
       }[e?.code] || 'A análise falhou. Confira a conexão e tente de novo.';
   }
   s.busy = false;

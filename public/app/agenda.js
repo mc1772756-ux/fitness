@@ -41,7 +41,11 @@ function renderAg() {
   if (na(w)) sg++;
   while (na((w = soma(w, -7)))) sg++;
   $('agSub').textContent = tr.length
-    ? `${tr.length} ${tr.length == 1 ? 'sessão registrada' : 'sessões registradas'}. ${sg > 1 ? `Você treinou em ${sg} semanas seguidas.` : 'Continue marcando para montar seu histórico.'}`
+    ? `${tr.length} ${tr.length == 1 ? 'sessão registrada' : 'sessões registradas'}. ` +
+      (`` +
+        (sg > 1
+          ? `Você treinou em ${sg} semanas seguidas.`
+          : 'Continue marcando para montar seu histórico.'))
     : 'Seu plano já está no calendário. Cada sessão feita ganha um X.';
   const [a, m] = mes.split('-').map(Number),
     n = new Date(a, m, 0).getDate(),
@@ -56,7 +60,16 @@ function renderAg() {
         k = planOf(d, W).k,
         ok = docs['treino-' + d],
         ic = ok ? 'ok' : d < hj || k == 'descanso' ? '' : k;
-      return `<button data-d="${d}" class="${d < hj ? 'past' : ''} ${d == hj ? 'hj' : ''}" aria-pressed="${d == dSel}" aria-label="${i + 1} de ${NM[m - 1]}${d == hj ? ', hoje' : ''}: ${ok ? KN[ok.kind] + ' feita' : d < hj ? 'sem registro de treino' : KN[k]}">${i + 1}${ic ? `<svg class="${ok ? 'ok' : ''}" viewBox="0 0 24 24">${IC[ic]}</svg>` : ''}</button>`;
+      return (
+        `<button data-d="${d}" class="${d < hj ? 'past' : ''} ` +
+        `${d == hj ? 'hj' : ''}" aria-pressed="${d == dSel}" aria-label="` +
+        `${i + 1} de ${NM[m - 1]}${d == hj ? ', hoje' : ''}: ` +
+        `${ok ? KN[ok.kind] + ' feita' : d < hj ? 'sem registro de treino' : KN[k]}">` +
+        `${i + 1}${
+          ic ? `<svg class="` + (ok ? 'ok' : '') + `" viewBox="0 0 24 24">` + IC[ic] + `</svg>` : ''
+        }</button` +
+        `>`
+      );
     }).join('') +
     '<div class="off"></div>'.repeat((7 - ((ini + n) % 7)) % 7);
   if (foco) $('cal').querySelector(`[data-d="${foco}"]`)?.focus();
@@ -71,29 +84,38 @@ function renderAg() {
   if (ok)
     L.push([
       p.hora,
-      `<b>${KN[ok.kind] || 'Treino'}</b>${selo}<br>${ok.min} minutos${ok.fb ? ', ' + FBN[ok.fb] : ''}${
-        ok.kind == 'forca' && ok.ids
-          ? '<br><span class="dim">' +
-            ok.ids
-              .map(i => EX[i]?.n)
-              .filter(Boolean)
-              .join(', ') +
-            '</span>'
-          : ''
-      }`,
+      `<b>${KN[ok.kind] || 'Treino'}</b>${selo}<br>${ok.min} minutos` +
+        `${ok.fb ? ', ' + FBN[ok.fb] : ''}` +
+        `${
+          ok.kind == 'forca' && ok.ids
+            ? '<br><span class="dim">' +
+              ok.ids
+                .map(i => EX[i]?.n)
+                .filter(Boolean)
+                .join(', ') +
+              '</span>'
+            : ''
+        }`,
     ]);
   else if (dSel >= hj && pl.k != 'descanso') {
     if (p.care.hipo) L.push([maisMin(p.hora, -30), 'Medir a glicemia antes do treino']);
     L.push([
       p.hora,
-      `<b>${KN[pl.k]}</b><br>${pl.k == 'forca' ? `Cerca de ${mins(pl.v, wd, dSel)} minutos${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}` : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'}`,
+      `<b>${KN[pl.k]}</b><br>${
+        pl.k == 'forca'
+          ? `Cerca de ${mins(pl.v, wd, dSel)} minutos` +
+            `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}`
+          : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'
+      }`,
     ]);
   }
   for (const [, x] of ms) {
     const h = new Date(x.at);
     L.push([
       String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'),
-      `<b>${esc(x.name)}</b>${selo}<br><span class="dim">${esc(x.items.map(y => y.n).join(', '))}</span>${hide ? '' : `<br>${R(sum(x.items).kcal)} kcal`}`,
+      `<b>${esc(x.name)}</b>${selo}<br><span class="dim">` +
+        `${esc(x.items.map(y => y.n).join(', '))}</span>` +
+        `${hide ? '' : `<br>${R(sum(x.items).kcal)} kcal`}`,
     ]);
   }
   if (dSel >= hj) {
@@ -101,7 +123,11 @@ function renderAg() {
       if (h && !ms.some(([, x]) => x.name == MENU[i][0]))
         L.push([
           h,
-          `${MENU[i][0]}${dSel == hj && !p.care.d.renal && pickOf(i)[0] ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0][0] + '</span>' : ''}`,
+          `` +
+            MENU[i][0] +
+            (dSel == hj && !p.care.d.renal && pickOf(i)[0]
+              ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0][0] + '</span>'
+              : ''),
         ]);
     });
     if (p.hdorme) L.push([p.hdorme, 'Hora de dormir']);
@@ -125,7 +151,13 @@ function renderAg() {
     const x = soma(seg0(hj), -7 * i),
       f = na(x),
       t = Math.max(W.n, f);
-    return `<span>${i ? br(x) + ' a ' + br(soma(x, 6)) : 'Esta semana'}</span><span aria-hidden="true">${Array.from({ length: t }, (_, j) => `<i class="${j < f ? 'f' : ''}"></i>`).join('')}</span><b>${f} de ${W.n}</b>`;
+    return (
+      `<span>${i ? br(x) + ' a ' + br(soma(x, 6)) : 'Esta semana'}</span>` +
+      (`<span aria-hidden="true">` +
+        Array.from({ length: t }, (_, j) => `<i class="${j < f ? 'f' : ''}"></i>`).join('') +
+        `</span>`) +
+      `<b>${f} de ${W.n}</b>`
+    );
   }).join('');
   const b0 = dose(),
     ev = Object.entries(E).filter(([id]) => EX[id] && id != 'caminhada' && id != 'alongar'),
@@ -134,19 +166,25 @@ function renderAg() {
       .map(x => x[1]),
     li = ev.map(
       ([id, e]) =>
-        `<div class="item"><span>${EX[id].n}${e.dor ? '<br><span class="tip">Doeu na última vez</span>' : ''}</span><b>${dtx(id, b0)}${e.st ? ' → ' + dtx(id, doseDe(id, E)) : ''}</b></div>`,
+        `<div class="item"><span>${EX[id].n}` +
+        `${e.dor ? '<br><span class="tip">Doeu na última vez</span>' : ''}</span>` +
+        `<b>${dtx(id, b0)}${e.st ? ' → ' + dtx(id, doseDe(id, E)) : ''}</b>` +
+        `</div>`,
     );
   if (E.caminhada) li.push(`<div class="item"><span>Caminhada</span><b>${W.min} minutos</b></div>`);
   if (pe.length > 1) {
     const df = pe[0].a - pe[pe.length - 1].a;
     li.push(
-      `<div class="item"><span>Peso desde ${br(pe[pe.length - 1].date)}</span><b>${df > 0 ? '+' : df < 0 ? '−' : ''}${Math.abs(df).toFixed(1).replace('.', ',')} kg</b></div>`,
+      `<div class="item"><span>Peso desde ${br(pe[pe.length - 1].date)}</span>` +
+        `<b>${df > 0 ? '+' : df < 0 ? '−' : ''}` +
+        `${Math.abs(df).toFixed(1).replace('.', ',')} kg</b></div>`,
     );
   }
   renderPlano();
   $('evo').innerHTML =
     li.join('') ||
-    '<p style="margin-top:10px">Depois do primeiro treino, você verá aqui como cada exercício evolui.</p>';
+    '<p style="margin-top:10px">Depois do primeiro treino, você verá ' +
+      'aqui como cada exercício evolui.</p>';
 }
 function renderPlano() {
   const p = pf(),
@@ -154,12 +192,16 @@ function renderPlano() {
     b = $('plano');
   if (!x && p.pend) {
     b.innerHTML =
-      '<p style="margin:8px 0 14px">Responda as perguntas de saúde na aba Perfil para começar o plano de 12 semanas.</p>';
+      '<p style="margin:8px 0 14px">Responda as perguntas de saúde na aba ' +
+      'Perfil para começar o plano de 12 semanas.</p>';
     return;
   }
   if (!x) {
     b.innerHTML =
-      '<p style="margin:8px 0 14px">Três fases, com semanas de recuperação. Toda semana o app olha suas faltas, o cansaço e o peso e ajusta o treino.</p><button class="ghost" id="plOn">Começar plano de 12 semanas</button>';
+      '<p style="margin:8px 0 14px">Três fases, com semanas de ' +
+      'recuperação. Toda semana o app olha suas faltas, o cansaço e o peso ' +
+      'e ajusta o treino.</p><button class="ghost" id="plOn">Começar plano ' +
+      'de 12 semanas</button>';
     $('plOn').onclick = () => {
       if (ready() && !pf().pend) save('perfil', { ...(prof || {}), plano: { ini: today() } });
     };
@@ -170,7 +212,31 @@ function renderPlano() {
       .map(v => v[1]),
     dias = pe.length > 1 ? (pe[0].at - pe.at(-1).at) / 864e5 : 0,
     perda = dias >= 7 ? (pe.at(-1).a - pe[0].a) / pe.at(-1).a / (dias / 7) : 0;
-  b.innerHTML = `<p style="margin:8px 0"><b>${x.fim ? 'Plano concluído' : `Semana ${x.semana} de 12: ${x.fase}${x.leve ? ' (leve)' : ''}`}</b></p><div class="sem" style="display:block" aria-hidden="true">${Array.from({ length: 12 }, (_, j) => `<i class="${j < x.semana - (x.fim ? 0 : 1) ? 'f' : ''}"></i>`).join('')}</div><p style="margin-top:10px">${x.fim ? 'Parabéns. Você pode recomeçar um novo ciclo.' : x.motivo}</p><p class="small dim" style="margin-top:6px">Descanso: mantenha um dia livre por semana e durma de 7 a 9 horas.${perda > 0.01 ? ' Seu peso está caindo mais de 1% por semana: converse com seu médico ou nutricionista.' : ''}</p><div class="row" style="margin-top:12px">${x.fim ? '<button class="ghost" id="plOn">Recomeçar</button>' : ''}<button class="link" id="plOff">Encerrar plano</button></div>`;
+  b.innerHTML =
+    `<p style="margin:8px 0"><b>${
+      x.fim
+        ? 'Plano concluído'
+        : `Semana ` + x.semana + ` de 12: ` + x.fase + (x.leve ? ' (leve)' : '')
+    }</b></p>` +
+    `<div class="sem" style="display:block" aria-hidden="true">` +
+    `${Array.from(
+      { length: 12 },
+      (_, j) => `<i class="` + (j < x.semana - (x.fim ? 0 : 1) ? 'f' : '') + `"></i>`,
+    ).join('')}</div>` +
+    (`<p style="margin-top:10px">` +
+      (x.fim ? 'Parabéns. Você pode recomeçar um novo ciclo.' : x.motivo) +
+      `</p><p `) +
+    `class="small dim" style="margin-top:6px">Descanso: mantenha um dia ` +
+    `livre por semana e durma de 7 a 9 horas.` +
+    `${
+      perda > 0.01
+        ? ' Seu peso está caindo mais de 1% por semana: converse com seu ' +
+          'médico ou nutricionista.'
+        : ''
+    }</p>` +
+    `<div class="row" style="margin-top:12px">` +
+    `${x.fim ? '<button class="ghost" id="plOn">Recomeçar</button>' : ''}<button ` +
+    `class="link" id="plOff">Encerrar plano</button></div>`;
   $('plOn') &&
     ($('plOn').onclick = () =>
       ready() && save('perfil', { ...(prof || {}), plano: { ini: today() } }));

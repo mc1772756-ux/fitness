@@ -23,7 +23,8 @@ function install() {
   b.innerHTML =
     '<h3>Instale no celular</h3><p>' +
     (ios
-      ? 'No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início. Assim seus registros ficam guardados no iPhone.'
+      ? 'No Safari, toque em Compartilhar e depois em Adicionar à Tela de ' +
+        'Início. Assim seus registros ficam guardados no iPhone.'
       : ip
         ? 'O app abre em tela cheia, como os outros.'
         : 'No menu do Chrome, toque em Adicionar à tela inicial.') +

@@ -240,12 +240,15 @@
     const lidas = a ? a.c.cenas.slice(0, a.cenas) : cap.cenas;
     const cenas = lidas.map(x => `<p>${x}</p>`).join('');
     const desafio = a
-      ? `<p><b>Desafio:</b> ${a.meta} <span class="dim">(${a.tem} de ${a.alvo})</span></p>
-<p class="small dim">Para fechar o capítulo: ${CENAS} treinos (${a.cenas} de ${CENAS}) e o desafio.</p>`
+      ? `<p><b>Desafio:</b> ${a.meta} <span class="dim">(${a.tem} de ` +
+        `${a.alvo})</span></p>
+<p class="small dim">Para fechar o capítulo: ` +
+        `${CENAS} treinos (${a.cenas} de ${CENAS}) e o desafio.</p>`
       : `<p>${cap.fim}</p>`;
     const dor =
       lista.at(-1)?.fb === 'dor'
-        ? '<p class="tip">No último treino houve dor. Descansar também é avançar. Se continuar, procure um profissional.</p>'
+        ? '<p class="tip">No último treino houve dor. Descansar também é ' +
+          'avançar. Se continuar, procure um profissional.</p>'
         : '';
     const passado = h.feitos.length && a ? `<p class="dim">${h.feitos.at(-1).fim}</p>` : '';
     const html = `<h2>Campanha: rumo ao Mirante</h2>
@@ -254,8 +257,20 @@ ${passado}
 <div class="note" style="margin-top:8px"><h3>${cap.t}</h3>
 ${cenas || '<p>Marque um treino como feito para abrir a primeira cena.</p>'}
 ${desafio}${dor}</div>
-${window.Banda ? `<div class="row" style="margin-top:12px"><button type="button" class="ghost" id="trilha" aria-pressed="false">Ouvir a trilha</button><span class="dim small">${nome ? `"${nome}"` : 'Rock instrumental'}</span></div>` : ''}
-${antigos ? `<details style="margin-top:12px"><summary>Capítulos concluídos</summary><ol>${antigos}</ol></details>` : ''}`;
+${
+  window.Banda
+    ? `<div class="row" style="margin-top:12px"><button type="button" ` +
+      `class="ghost" id="trilha" aria-pressed="false">Ouvir a ` +
+      `trilha</button><span class="dim small">` +
+      `${nome ? `"${nome}"` : 'Rock instrumental'}</span></div>`
+    : ''
+}
+${
+  antigos
+    ? `<details style="margin-top:12px"><summary>Capítulos ` +
+      `concluídos</summary><ol>${antigos}</ol></details>`
+    : ''
+}`;
     if (html === ultimo) return;
     parar();
     caixa.innerHTML = ultimo = html;

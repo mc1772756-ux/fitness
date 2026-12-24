@@ -3,7 +3,20 @@ function cargaHTML(id, E) {
   const h = cargas(id),
     u = h.at(-1),
     g = sugerirCarga(h, doseDe(id, E).reps, { dor: !!E[id]?.dor, lento: lento(pf()) });
-  return `<div class="carga" style="display:grid;gap:8px"><b>Sua carga</b><div class="two"><label>Peso (kg)<input data-kg inputmode="decimal" autocomplete="off" value="${u ? virgula(u.kg) : ''}"></label><label>Repetições feitas<input data-rp inputmode="numeric" autocomplete="off"></label></div><div class="row"><button class="ghost" data-carga="${id}">Anotar carga</button></div><p class="small" role="status">${u ? `Última vez: ${virgula(u.kg)} kg × ${u.reps}. ${g.txt}` : 'Anote o peso e as repetições da última série.'}</p></div>`;
+  return (
+    `<div class="carga" style="display:grid;gap:8px"><b>Sua carga</b>` +
+    `<div class="two"><label>Peso (kg)<input data-kg inputmode="decimal" ` +
+    `autocomplete="off" value="${u ? virgula(u.kg) : ''}"></label><label>` +
+    `Repetições feitas<input data-rp inputmode="numeric" ` +
+    `autocomplete="off"></label></div><div class="row"><button ` +
+    `class="ghost" data-carga="${id}">Anotar carga</button></div><p ` +
+    `class="small" role="status">${
+      u
+        ? `Última vez: ` + virgula(u.kg) + ` kg × ` + u.reps + `. ` + g.txt
+        : 'Anote o peso e as repetições da última série.'
+    }</p>` +
+    `</div>`
+  );
 }
 function anotar(id, box) {
   if (!ready()) return;
@@ -24,13 +37,22 @@ function aviso(id, E, ids) {
   const e = E[id];
   if (!e || id == 'caminhada' || id == 'alongar') return '';
   if (e.dor)
-    return `<p class="tip">Você sentiu dor neste exercício na última vez. ${viz(id, -1, ids) ? 'Troque pela versão mais fácil abaixo ou pule hoje.' : 'Pule hoje.'} Se a dor continuar, procure um profissional.</p>`;
+    return (
+      `<p class="tip">Você sentiu dor neste exercício na última vez. ` +
+      (`` +
+        (viz(id, -1, ids) ? 'Troque pela versão mais fácil abaixo ou pule hoje.' : 'Pule hoje.') +
+        ` Se a `) +
+      `dor continuar, procure um profissional.</p>`
+    );
   if (e.st < 4) return '';
   const x = !lento(pf()) && viz(id, 1, ids);
   return x
-    ? `<p class="tip">Você está pronto para ${EX[x].n.toLowerCase()}. Use o botão de trocar abaixo.</p>`
+    ? `<p class="tip">Você está pronto para ${EX[x].n.toLowerCase()}. Use o ` +
+        `botão de trocar abaixo.</p>`
     : EX[id].w || EX[id].cable || EX[id].prop == 'press'
-      ? `<div><p class="tip">Hora de aumentar o peso, de 2% a 10%.</p><button class="ghost" data-peso="${id}">Aumentei o peso</button></div>`
+      ? `<div><p class="tip">Hora de aumentar o peso, de 2% a 10%.</p>` +
+        `<button class="ghost" data-peso="${id}">Aumentei o peso</button>` +
+        `</div>`
       : '';
 }
 $('exList').onclick = e => {
@@ -64,14 +86,46 @@ function careBox(id, list, c, title) {
   const b = $(id),
     S = list === c.T ? c.srcT : c.srcF;
   b.hidden = !list.length;
-  b.innerHTML = `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><p class="small dim">Não mude dose nem horário de remédio por causa do app. ${S.length ? 'Fontes: ' + S.map(k => `<a href="${SRC[k][1]}">${SRC[k][0]}</a>`).join('; ') + '.' : ''}</p>`;
+  b.innerHTML =
+    `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><p ` +
+    `class="small dim">Não mude dose nem horário de remédio por causa do ` +
+    (`app. ` +
+      (S.length
+        ? 'Fontes: ' + S.map(k => `<a href="${SRC[k][1]}">${SRC[k][0]}</a>`).join('; ') + '.'
+        : '') +
+      `</p>`);
 }
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
 function precheck(ids, dt, curto, depois) {
   const c = pf().care,
     bp = c.d.has || c.d.cardio;
   $('play').innerHTML =
-    `<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Sair</button></div><form class="in" id="pc" novalidate style="align-content:center;justify-items:stretch"><h2>Antes de começar</h2>${bp ? '<div class="two"><label>Pressão máxima<input id="pcS" inputmode="numeric" placeholder="Ex.: 130" autocomplete="off"></label><label>Pressão mínima<input id="pcD" inputmode="numeric" placeholder="Ex.: 80" autocomplete="off"></label></div>' : ''}${c.hipo ? '<label>Glicemia agora (mg/dL)<input id="pcG" inputmode="numeric" placeholder="Ex.: 120" autocomplete="off"></label>' : ''}<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="pcX" style="width:24px;height:24px;flex:none">Estou com dor no peito, tontura, vômitos ou mal-estar</label><p id="pcM" role="alert" style="font-weight:600"></p><div class="row"><button class="btn">Conferir e treinar</button>${bp && !c.hipo ? '<button type="button" class="link" id="pcN">Não medi hoje</button>' : ''}</div></form>`;
+    `<div class="row" style="justify-content:flex-end"><button ` +
+    `class="link" id="quit">Sair</button></div><form class="in" id="pc" ` +
+    `novalidate style="align-content:center;justify-items:stretch"><h2>` +
+    `Antes de começar</h2>${
+      bp
+        ? '<div class="two"><label>Pressão máxima<input id="pcS" ' +
+          'inputmode="numeric" placeholder="Ex.: 130" autocomplete="off">' +
+          '</label><label>Pressão mínima<input id="pcD" inputmode="numeric" ' +
+          'placeholder="Ex.: 80" autocomplete="off"></label></div>'
+        : ''
+    }` +
+    `${
+      c.hipo
+        ? '<label>Glicemia agora (mg/dL)<input id="pcG" inputmode="numeric" ' +
+          'placeholder="Ex.: 120" autocomplete="off"></label>'
+        : ''
+    }<label ` +
+    `style="display:flex;gap:12px;align-items:center"><input ` +
+    `type="checkbox" id="pcX" style="width:24px;height:24px;flex:none">` +
+    `Estou com dor no peito, tontura, vômitos ou mal-estar</label><p ` +
+    `id="pcM" role="alert" style="font-weight:600"></p><div class="row">` +
+    `<button class="btn">Conferir e treinar</button>` +
+    (`` +
+      (bp && !c.hipo ? '<button type="button" class="link" id="pcN">Não medi hoje</button>' : '') +
+      `</div>`) +
+    `</form>`;
   $('quit').onclick = () => $('dlg').close();
   const say = m => ($('pcM').textContent = m),
     run = () => {
@@ -81,7 +135,8 @@ function precheck(ids, dt, curto, depois) {
   const sick = () => {
     if ($('pcX').checked) {
       say(
-        'Não treine agora. Descanse e procure atendimento se não melhorar. Com dor no peito, ligue 192.',
+        'Não treine agora. Descanse e procure atendimento se não melhorar. ' +
+          'Com dor no peito, ligue 192.',
       );
       return true;
     }
@@ -108,7 +163,8 @@ function precheck(ids, dt, curto, depois) {
     if (bp && !S && !semP) {
       semP = true;
       return say(
-        'Faltam os dois valores da pressão. Meça se puder. Se não tiver aparelho, toque de novo para treinar sem medir.',
+        'Faltam os dois valores da pressão. Meça se puder. Se não tiver ' +
+          'aparelho, toque de novo para treinar sem medir.',
       );
     }
     const k = [S, D, G].join('/');
@@ -132,36 +188,60 @@ function aten(S, D, G) {
   if (S && (S < 90 || D < 60))
     return 'Pressão baixa. Com tontura, fraqueza ou desmaio, não treine e procure atendimento.';
   if (G > 250)
-    return 'Glicemia acima de 250. Verifique cetonas, se puder. Com cetonas moderadas ou altas, não treine.';
+    return (
+      'Glicemia acima de 250. Verifique cetonas, se puder. Com cetonas ' +
+      'moderadas ou altas, não treine.'
+    );
   if (G && G < 70)
     return (
       'Glicemia baixa (' +
       G +
-      ' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco, e meça de novo em 15 minutos. Se não subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a pessoa não conseguir engolir ou estiver desmaiada, não dê comida nem bebida e ligue 192.'
+      (' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco, e meça ' +
+        'de novo em 15 minutos. Se não subir, ou houver confusão, sonolência ' +
+        'ou desmaio, ligue 192. Se a pessoa não conseguir engolir ou estiver ' +
+        'desmaiada, não dê comida nem bebida e ligue 192.')
     );
   if (G && G < 100)
     return (
       'Glicemia em ' +
       G +
-      ' mg/dL, perto do limite. Coma um lanche pequeno, com 15 a 30 g de carboidrato, antes de começar.'
+      (' mg/dL, perto do limite. Coma um lanche pequeno, com 15 a 30 g de ' +
+        'carboidrato, antes de começar.')
     );
   return '';
 }
 function judge(S, D, G) {
   if (S >= 180 || D >= 120)
-    return 'Pressão muito alta. Descanse 5 minutos e meça de novo. Se continuar assim, procure atendimento hoje. Com dor no peito, falta de ar, fraqueza ou visão turva, ligue 192.';
+    return (
+      'Pressão muito alta. Descanse 5 minutos e meça de novo. Se continuar ' +
+      'assim, procure atendimento hoje. Com dor no peito, falta de ar, ' +
+      'fraqueza ou visão turva, ligue 192.'
+    );
   if (S > 160 || D > 105)
-    return 'Não treine com a pressão acima de 160 por 105. Descanse, meça de novo mais tarde e avise seu médico se repetir.';
+    return (
+      'Não treine com a pressão acima de 160 por 105. Descanse, meça de ' +
+      'novo mais tarde e avise seu médico se repetir.'
+    );
   if (G && G < 70)
     return (
       'Glicemia baixa (' +
       G +
-      ' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco ou uma colher de sopa de açúcar, e meça de novo em 15 minutos. Se não subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a pessoa não conseguir engolir ou estiver desmaiada, não dê comida nem bebida e ligue 192. Não treine agora.'
+      (' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco ou uma ' +
+        'colher de sopa de açúcar, e meça de novo em 15 minutos. Se não ' +
+        'subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a ' +
+        'pessoa não conseguir engolir ou estiver desmaiada, não dê comida ' +
+        'nem bebida e ligue 192. Não treine agora.')
     );
   if (G && G < 90)
-    return 'Glicemia baixa para treinar. Coma de 15 a 30 g de carboidrato, como uma fruta, e meça de novo antes de começar.';
+    return (
+      'Glicemia baixa para treinar. Coma de 15 a 30 g de carboidrato, como ' +
+      'uma fruta, e meça de novo antes de começar.'
+    );
   if (G > 270)
-    return 'Glicemia acima de 270. Não treine agora. Verifique cetonas, se puder, e siga a orientação do seu médico.';
+    return (
+      'Glicemia acima de 270. Não treine agora. Verifique cetonas, se ' +
+      'puder, e siga a orientação do seu médico.'
+    );
   return '';
 }
 const logMed = (k, a, b) => {
@@ -194,7 +274,15 @@ function pergunta(dt, doc) {
     ids = doc.ids,
     fecha = () => $('dlg').open && $('dlg').close();
   $('play').innerHTML =
-    `<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Pular</button></div><div class="in" style="align-content:center"><span class="selo" style="margin:0;font-size:30px">Feito</span><h1 style="margin-top:10px">Como foi?</h1><div class="fb"><button data-fb="facil"><b>Fácil</b>Eu faria mais</button><button data-fb="bom"><b>Na medida</b>Cansou, mas deu certo</button><button data-fb="dificil"><b>Difícil</b>Quase não terminei</button><button data-fb="dor"><b>Senti dor</b>Dor no corpo ou na articulação durante o movimento</button></div></div>`;
+    `<div class="row" style="justify-content:flex-end"><button ` +
+    `class="link" id="quit">Pular</button></div><div class="in" ` +
+    `style="align-content:center"><span class="selo" style="margin:0;` +
+    `font-size:30px">Feito</span><h1 style="margin-top:10px">Como ` +
+    `foi?</h1><div class="fb"><button data-fb="facil"><b>Fácil</b>Eu ` +
+    `faria mais</button><button data-fb="bom"><b>Na medida</b>Cansou, ` +
+    `mas deu certo</button><button data-fb="dificil"><b>Difícil</b>Quase ` +
+    `não terminei</button><button data-fb="dor"><b>Senti dor</b>Dor no ` +
+    `corpo ou na articulação durante o movimento</button></div></div>`;
   $('quit').onclick = fecha;
   $('play')
     .querySelectorAll('[data-fb]')
@@ -203,7 +291,13 @@ function pergunta(dt, doc) {
     );
   const onde1 = () => {
     $('play').querySelector('.in').innerHTML =
-      `<h2>Em qual exercício doeu?</h2><div class="chips" style="display:grid">${ids.map(id => `<label><input type="checkbox" value="${id}"><span>${EX[id].n}</span></label>`).join('')}</div><button class="btn" id="dorOk" disabled>Salvar</button>`;
+      `<h2>Em qual exercício doeu?</h2><div class="chips" ` +
+      `style="display:grid">${ids
+        .map(
+          id => `<label><input type="checkbox" value="${id}"><span>${EX[id].n}</span>` + `</label>`,
+        )
+        .join('')}</div>` +
+      `<button class="btn" id="dorOk" disabled>Salvar</button>`;
     $('play').querySelector('.chips').onchange = () => {
       $('dorOk').disabled = !$('play').querySelector('input:checked');
     };
@@ -222,7 +316,8 @@ function pergunta(dt, doc) {
         : up.length
           ? up[0] == 'caminhada'
             ? 'Sua caminhada vai ficar 5 minutos mais longa.'
-            : `Você evoluiu em ${up.length} ${up.length == 1 ? 'exercício' : 'exercícios'}. O próximo treino já vem ajustado.`
+            : `Você evoluiu em ${up.length} ${up.length == 1 ? 'exercício' : 'exercícios'}. O ` +
+              `próximo treino já vem ajustado.`
           : dn.length
             ? 'O próximo treino vem um pouco mais leve.'
             : 'Sessão registrada. Bom trabalho!',

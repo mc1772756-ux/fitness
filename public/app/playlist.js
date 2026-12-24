@@ -40,7 +40,9 @@ function renderMus(dt, tipo) {
     $('mus').innerHTML = Object.keys(MUS)
       .map(
         k =>
-          `<label><input type="checkbox" value="${k}"${gostos.includes(k) ? ' checked' : ''}><span>${MUSNOME[k][0].toUpperCase() + MUSNOME[k].slice(1)}</span></label>`,
+          `<label><input type="checkbox" value="${k}"` +
+          `${gostos.includes(k) ? ' checked' : ''}><span>` +
+          `${MUSNOME[k][0].toUpperCase() + MUSNOME[k].slice(1)}</span></label>`,
       )
       .join('');
 }
@@ -84,7 +86,15 @@ function renderEx() {
     : pre + { forca: 'força, treino ' + d.v, caminhada: 'caminhada', descanso: 'descanso' }[d.k];
   $('exSub').textContent =
     d.k == 'forca'
-      ? `Cerca de ${M} minutos às ${p.hora}, com ${ids.length} exercícios${p.lim.length ? ' escolhidos para poupar ' + p.lim.map(x => ({ joelho: 'os joelhos', coluna: 'a coluna', ombro: 'os ombros' })[x]).join(' e ') : ''}.`
+      ? `Cerca de ${M} minutos às ${p.hora}, com ${ids.length} exercícios` +
+        (`` +
+          (p.lim.length
+            ? ' escolhidos para poupar ' +
+              p.lim
+                .map(x => ({ joelho: 'os joelhos', coluna: 'a coluna', ombro: 'os ombros' })[x])
+                .join(' e ')
+            : '') +
+          `.`)
       : d.k == 'caminhada'
         ? `${M} minutos em ritmo firme, às ${p.hora} ou quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
@@ -93,7 +103,8 @@ function renderEx() {
       ? d.k == 'forca'
         ? (p.care.block
             ? ''
-            : '<button class="btn" id="go">Começar treino</button><button class="ghost" id="rapido">Treino de 15 min</button>' +
+            : '<button class="btn" id="go">Começar treino</button><button ' +
+              'class="ghost" id="rapido">Treino de 15 min</button>' +
               Viagem.botoes()) + '<button class="ghost" id="mark">Já fiz</button>'
         : '<button class="btn" id="mark">Registrar caminhada</button>'
       : done
@@ -106,7 +117,8 @@ function renderEx() {
     .forEach(x => (x.checked = x.value == onde()));
   $('blk').hidden = !p.care.block;
   $('blk').textContent = p.care.block
-    ? 'Pelo que você informou, peça a liberação do seu médico antes de começar a treinar. Depois, marque a liberação na aba Perfil.'
+    ? 'Pelo que você informou, peça a liberação do seu médico antes de ' +
+      'começar a treinar. Depois, marque a liberação na aba Perfil.'
     : '';
   /* Modo viagem / sem tempo (viagem.js): conta como o treino do dia */
   $('exBtns')
@@ -139,8 +151,12 @@ function renderEx() {
   if (!rb.hidden) {
     const nome = x => DN[new Date(x + 'T12:00Z').getUTCDay()];
     rb.innerHTML = rm.para
-      ? `<p>O treino ${rm.v} de ${nome(rm.de)} ficou para trás.</p><button class="ghost" id="rmOk">Remarcar para ${rm.para == today() ? 'hoje' : nome(rm.para)}</button>`
-      : `<p>O treino ${rm.v} de ${nome(rm.de)} ficou para trás. Não há dia livre sem juntar três treinos de força, então siga o plano sem acumular.</p>`;
+      ? `<p>O treino ${rm.v} de ${nome(rm.de)} ficou para trás.</p><button ` +
+        `class="ghost" id="rmOk">Remarcar para ` +
+        `${rm.para == today() ? 'hoje' : nome(rm.para)}</button>`
+      : `<p>O treino ${rm.v} de ${nome(rm.de)} ficou para trás. Não há dia ` +
+        `livre sem juntar três treinos de força, então siga o plano sem ` +
+        `acumular.</p>`;
     $('rmOk') &&
       ($('rmOk').onclick = () => {
         if (ready()) {
@@ -171,12 +187,19 @@ function renderEx() {
     .map(w => {
       const x = planOf(dateOf(w), W),
         ok = docs['treino-' + dateOf(w)];
-      return `<button data-wd="${w}" aria-pressed="${w == sel}" aria-label="${DN[w]}: ${{ forca: 'força', caminhada: 'caminhada', descanso: 'descanso' }[x.k]}${ok ? ', feito' : ''}"><span>${DS[w]}</span><svg class="${ok ? 'ok' : ''}" viewBox="0 0 24 24">${IC[ok ? 'ok' : x.k]}</svg></button>`;
+      return (
+        `<button data-wd="${w}" aria-pressed="${w == sel}" aria-label="` +
+        `${DN[w]}: ${{ forca: 'força', caminhada: 'caminhada', descanso: 'descanso' }[x.k]}` +
+        `${ok ? ', feito' : ''}"><span>${DS[w]}</span><svg class="` +
+        `${ok ? 'ok' : ''}" viewBox="0 0 24 24">${IC[ok ? 'ok' : x.k]}</svg>` +
+        `</button>`
+      );
     })
     .join('');
   if (f) $('week').querySelector(`[data-wd="${f}"]`)?.focus();
   $('weekSum').textContent =
-    `${[0, 1, 2, 3, 4, 5, 6].filter(w => docs['treino-' + dateOf(w)]).length} de ${W.n} sessões feitas${seguidas() > 1 ? ` · ${seguidas()} semanas seguidas` : ''}`;
+    `${[0, 1, 2, 3, 4, 5, 6].filter(w => docs['treino-' + dateOf(w)]).length} de ` +
+    `${W.n} sessões feitas${seguidas() > 1 ? ` · ${seguidas()} semanas seguidas` : ''}`;
   $('listTitle').textContent =
     d.k == 'forca'
       ? 'Exercícios do treino ' + d.v
@@ -205,21 +228,53 @@ function renderEx() {
     $('exList').innerHTML = ids
       .map((id, i) => {
         const e = EX[id];
-        return `<details class="ex" data-ex="${id}" ${ids.length == 1 ? 'open' : ''}><summary><svg class="mini" data-id="${id}"></svg><span><h3>${e.n}</h3>${d.k == 'forca' ? `<span class="nv" data-n="${NV[id]}">${NN[NV[id]]}</span>${E[id]?.st ? ' <span class="small">Evoluiu</span>' : ''}` : ''}</span><span class="dose">${d.k == 'forca' ? dtx(id, doseDe(id, E, dt)) + `<small>${e.side ? 'cada lado' : e.time ? 'segundos' : 'repetições'}</small>` : M + '<small>minutos</small>'}</span></summary><div class="how"><svg class="fig" data-live data-id="${id}" role="img"></svg><div style="display:grid;gap:12px;align-content:start">${aviso(id, E, ids)}<p class="dim">${e.m}. A cor na figura mostra onde trabalha. Arraste ou toque na figura para girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ${e.l}</p>${d.k == 'forca' && !p.care.block && window.Treinador?.suporta(id) ? `<div class="row"><button class="ghost" data-cam="${id}">Contar com a câmera</button></div>` : ''}${d.k == 'forca' && comPeso(id) ? cargaHTML(id, E) : ''}${
-          d.k == 'forca'
-            ? `<div class="row">${[
-                [-1, 'Trocar por mais fácil'],
-                [1, 'Trocar por mais difícil'],
-              ]
-                .map(([k, t]) => {
-                  const x = viz(id, k, ids);
-                  return x
-                    ? `<button class="ghost" data-de="${id}" data-para="${x}">${t}</button>`
-                    : '';
-                })
-                .join('')}</div>${variacoesHTML(id, ids)}`
-            : ''
-        }</div></div></details>`;
+        return (
+          `<details class="ex" data-ex="${id}" ${ids.length == 1 ? 'open' : ''}>` +
+          `<summary><svg class="mini" data-id="${id}"></svg><span><h3>${e.n}</h3>` +
+          `${
+            d.k == 'forca'
+              ? `<span class="nv" data-n="${NV[id]}">${NN[NV[id]]}</span>` +
+                `${E[id]?.st ? ' <span class="small">Evoluiu</span>' : ''}`
+              : ''
+          }</span>` +
+          `<span class="dose">${
+            d.k == 'forca'
+              ? dtx(id, doseDe(id, E, dt)) +
+                (`<small>` +
+                  (e.side ? 'cada lado' : e.time ? 'segundos' : 'repetições') +
+                  `</small>`)
+              : M + '<small>minutos</small>'
+          }</span>` +
+          `</summary><div class="how"><svg class="fig" data-live data-id="${id}" ` +
+          `role="img"></svg><div style="display:grid;gap:12px;` +
+          `align-content:start">${aviso(id, E, ids)}<p class="dim">${e.m}. A cor ` +
+          `na figura mostra onde trabalha. Arraste ou toque na figura para ` +
+          `girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b ` +
+          `class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ` +
+          `${e.l}</p>${
+            d.k == 'forca' && !p.care.block && window.Treinador?.suporta(id)
+              ? `<div class="row"><button class="ghost" data-cam="${id}">Contar com ` +
+                `a câmera</button></div>`
+              : ''
+          }` +
+          `${d.k == 'forca' && comPeso(id) ? cargaHTML(id, E) : ''}` +
+          `${
+            d.k == 'forca'
+              ? `<div class="row">${[
+                  [-1, 'Trocar por mais fácil'],
+                  [1, 'Trocar por mais difícil'],
+                ]
+                  .map(([k, t]) => {
+                    const x = viz(id, k, ids);
+                    return x
+                      ? `<button class="ghost" data-de="${id}" data-para="${x}">${t}</button>`
+                      : '';
+                  })
+                  .join('')}</div>${variacoesHTML(id, ids)}`
+              : ''
+          }</div>` +
+          `</div></details>`
+        );
       })
       .join('');
     abertos.forEach(x => {
@@ -248,19 +303,34 @@ function renderEx() {
     ['Força', `${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],
     [
       'Seu objetivo',
-      `${ON[p.obj][0].toUpperCase() + ON[p.obj].slice(1)}${p.sug ? (prof?.idade ? ', sugerido pelas suas respostas.' : '. Responda ao perfil para receber uma sugestão.') : '.'}`,
+      `${ON[p.obj][0].toUpperCase() + ON[p.obj].slice(1)}` +
+        (`` +
+          (p.sug
+            ? prof?.idade
+              ? ', sugerido pelas suas respostas.'
+              : '. Responda ao perfil para receber uma sugestão.'
+            : '.')),
     ],
     [
       'Caminhada',
       W.walk
-        ? `${W.walk} minutos por semana, em blocos de ${W.min}, ${eqW.includes('esteira') ? 'na rua ou na esteira' : 'na rua'}${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ${p.nivel == 'ini' ? 'É um começo: suba aos poucos até 150.' : 'A meta da OMS é de 150 a 300.'}`
+        ? `${W.walk} minutos por semana, em blocos de ${W.min}, ` +
+          `${eqW.includes('esteira') ? 'na rua ou na esteira' : 'na rua'}` +
+          `${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ` +
+          (`` +
+            (p.nivel == 'ini'
+              ? 'É um começo: suba aos poucos até 150.'
+              : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],
     ['Séries', `Começam em ${D.sets} por exercício, com ${D.rest} segundos de descanso.`],
     ['Carga certa', 'As duas últimas repetições devem ser difíceis, mas com boa técnica.'],
     [
       'Evolução',
-      `Depois de cada treino, diga como foi. Com ${lento(p) ? 4 : 2} treinos fáceis seguidos, o app aumenta as repetições, depois as séries. Se ficar difícil, doer ou você parar por 10 dias, ele diminui.`,
+      `Depois de cada treino, diga como foi. Com ${lento(p) ? 4 : 2} ` +
+        `treinos fáceis seguidos, o app aumenta as repetições, depois as ` +
+        `séries. Se ficar difícil, doer ou você parar por 10 dias, ele ` +
+        `diminui.`,
     ],
   ]
     .map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`)

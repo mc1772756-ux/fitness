@@ -1,5 +1,6 @@
 /* ---------- Rock instrumental do treino, gerado no aparelho (sem arquivo e sem direito autoral) ---------- */
-/* Cada exercício tem sua música (tom e riff). Um compasso dura o mesmo que metade da repetição da figura: desce em um, sobe no outro */
+/* Cada exercício tem sua música (tom e riff). Um compasso dura o mesmo que metade da repetição da
+   figura: desce em um, sobe no outro */
 const BPM = { marcha: 125, caminhada: 158, marchasentada: 100, bicicleta: 100, escalador: 120 };
 const bpmDe = id => BPM[id] || 160;
 /* Estilos inspirados na energia do rock clássico, com riffs próprios (nada copiado de música existente).

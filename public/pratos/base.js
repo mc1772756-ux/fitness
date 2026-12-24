@@ -21,7 +21,8 @@ window.Pratos = (() => {
     `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(a)}" ry="${n(b)}" fill="${cor}" ${extra}` +
     ` transform="rotate(${n(giro)} ${n(x)} ${n(y)})"/>`;
   const em = (x, y, conteudo, escala = 1, giro = 0) =>
-    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(giro)}) scale(${n(escala * 100) / 100})">` +
+    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(giro)}) scale(` +
+    `${n(escala * 100) / 100})">` +
     `${conteudo}</g>`;
 
   /* Posições espalhadas em espiral, para montes de grãos e pedaços. */

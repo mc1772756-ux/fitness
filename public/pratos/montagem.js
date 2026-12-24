@@ -6,10 +6,10 @@
   const FUNDOS = ['#ff4a1c', '#1557ff', '#00875a', '#ffb400', '#7b2ff7', '#e6195e'];
   /* Ordem no prato: primeiro a base, depois a proteína e por fim o resto. */
   const BASES = 'arroz integral macarrao cuscuz feijao preto fradinho lentilha grao'.split(' ');
-  const CARNES =
-    'frango coxa desfiado carne moida porco peixe atum sardinha linguica omelete pintado musculo'.split(
-      ' ',
-    );
+  const CARNES = (
+    'frango coxa desfiado carne moida porco peixe atum sardinha linguica ' +
+    'omelete pintado musculo'
+  ).split(' ');
 
   const semAcento = t =>
     t
