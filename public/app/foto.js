@@ -219,15 +219,13 @@ Responda só com JSON: {"comida":true,"itens":[{"nome":"Arroz branco","gramas":1
     const r = await sample.json(ask, o, s);
     if (scan !== s) return;
     const N = (v, m) => clamp(Number(v) || 0, 0, m),
-      it = (Array.isArray(r?.itens) ? r.itens : [])
-        .slice(0, 20)
-        .map(x => ({
-          n: String(x?.nome || 'Alimento').slice(0, 80),
-          gr: N(x?.gramas, 3000),
-          kcal: N(x?.kcal, 5000),
-          p: N(x?.proteina, 500),
-          q: 1,
-        }));
+      it = (Array.isArray(r?.itens) ? r.itens : []).slice(0, 20).map(x => ({
+        n: String(x?.nome || 'Alimento').slice(0, 80),
+        gr: N(x?.gramas, 3000),
+        kcal: N(x?.kcal, 5000),
+        p: N(x?.proteina, 500),
+        q: 1,
+      }));
     if (!r?.comida || !it.length)
       s.err = 'Não identifiquei comida. Tente uma foto de cima, com boa luz, ou descreva o prato.';
     else {
