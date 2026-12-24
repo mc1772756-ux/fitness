@@ -16,6 +16,8 @@
   const troncoMin = (lim, dica) => ({ tipo: 'troncoMin', lim, dica });
   const anguloMin = (med, lim, dica) => ({ tipo: 'min', med, lim, dica });
   const anguloMax = (med, lim, dica) => ({ tipo: 'max', med, lim, dica });
+  // Sentado: só vale inclinar para o lado contrário dos joelhos (para trás).
+  const troncoAtras = (lim, dica) => ({ tipo: 'troncoAtras', lim, dica });
   const coxa = (lim, dica) => ({ tipo: 'coxa', lim, dica });
   const linha = (lim) => ({ tipo: 'linha', lim });
 
@@ -33,13 +35,13 @@
   const puxa = (confere, avisos) =>
     rep('cotovelo', 160, 95, 'Puxe até o cotovelo passar do tronco', confere, { avisos });
   const sentado = puxa('o quanto você puxa e o balanço do tronco',
-    [troncoMax(35, 'Não jogue o tronco para trás')]);
+    [troncoAtras(35, 'Não jogue o tronco para trás')]);
   const ponte = rep('quadril', 130, 163, 'Suba mais o quadril', 'a altura do quadril');
   const dobradica = (joelho) => rep('quadril', 170, 115, 'Leve o quadril mais para trás',
     'o quanto o quadril vai para trás e os joelhos',
     { avisos: [anguloMin('joelho', joelho, 'Dobre menos os joelhos')] });
   const prancha = (extra) => tempo('o alinhamento do quadril', [linha(155)],
-    { deitado: 'tornozelo', reto: 155, ...extra });
+    { deitado: 'tornozelo', ...extra });
 
   const REGRAS = {
     agachamento: agacha(),
@@ -52,7 +54,7 @@
     agachaparede: tempo('a altura do agachamento e as costas retas', [
       troncoMax(20, 'Encoste as costas na parede'),
       anguloMin('joelho', 75, 'Suba um pouco'),
-    ], { joelhos: [60, 145], reto: 0, fora: 'Desça até dobrar os joelhos' }),
+    ], { joelhos: [60, 145], fora: 'Desça até dobrar os joelhos' }),
     flexao: flexao(100, { deitado: 'tornozelo' }),
     joelhos: flexao(100, { deitado: 'joelho' }),
     parede: flexao(110, { inclinado: 8 }),
@@ -145,6 +147,11 @@
       const i = inclinacao(c.quadril, c.ombro);
       return (a.tipo === 'troncoMax' ? i > a.lim : i < a.lim) ? a.dica : '';
     }
+    if (a.tipo === 'troncoAtras') {
+      if (!ve('ombro', 'quadril', 'joelho')) return '';
+      const atras = (c.ombro.x - c.quadril.x) * (c.joelho.x - c.quadril.x) < 0;
+      return atras && inclinacao(c.quadril, c.ombro) > a.lim ? a.dica : '';
+    }
     if (a.tipo === 'coxa') {
       return ve('quadril', 'joelho') && inclinacao(c.joelho, c.quadril) > a.lim ? a.dica : '';
     }
@@ -228,9 +235,10 @@
           const j = angulo(c.quadril, c.joelho, c.tornozelo);
           if (j > R.joelhos[1]) return nada(R.fora);
         }
-        const certo = R.avisos.every((a) => !conferir(a, c, ponta));
-        if (certo) seg += dt / 1000;
-        return { n, seg, ok: certo, aviso: avisar(), fim: false };
+        // O relógio só para junto com o aviso na tela, nunca sem explicação.
+        const dica = avisar();
+        if (!dica) seg += dt / 1000;
+        return { n, seg, ok: !dica, aviso: dica, fim: false };
       }
 
       const nomes = MEDIDAS[R.med];

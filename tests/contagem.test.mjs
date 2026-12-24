@@ -212,6 +212,8 @@ const dicaDe = (av) => av.dica ?? 'Suba o quadril';
 function casosDoAviso(av) {
   switch (av.tipo) {
     case 'troncoMax': return { ruim: { v: { tronco: av.lim + 15 } }, certo: { v: { tronco: av.lim - 15 } } };
+    // Negativo inclina para trás; o certo aqui é a mesma inclinação para a frente.
+    case 'troncoAtras': return { ruim: { v: { tronco: -(av.lim + 15) } }, certo: { v: { tronco: av.lim + 15 } } };
     case 'troncoMin': return { ruim: { v: { tronco: av.lim - 15 } }, certo: { v: { tronco: av.lim + 15 } } };
     case 'min': return { ruim: { ang: { [av.med]: av.lim - 15 } }, certo: { ang: { [av.med]: av.lim + 15 } } };
     case 'max': return { ruim: { ang: { [av.med]: av.lim + 15 } }, certo: { ang: { [av.med]: av.lim - 15 } } };
@@ -267,7 +269,8 @@ for (const id of repetidos) {
 for (const id of tempos.filter((x) => FAMILIA[x] === 'prancha')) {
   test(`${id}: segundos somam só quando alinhado`, () => {
     const s = sessao(id, (dq) => pose(id, {}, { dq })).rodar([...repetir(30, 0), ...repetir(20, 0.1), ...repetir(30, 0)]);
-    assert.ok(Math.abs(s.seg - 5.9) < 0.05, `seg = ${s.seg}`);
+    // O relógio só para quando o aviso aparece, depois de 500 ms fora da linha.
+    assert.ok(Math.abs(s.seg - 6.4) < 0.05, `seg = ${s.seg}`);
   });
 }
 
@@ -317,7 +320,8 @@ test('agachamento na parede: segundos somam na postura certa e não somam com o 
   const certo = sessao('agachaparede', () => pose('agachaparede', { joelho: 90 }, { tronco: 0 })).rodar(repetir(31, 0));
   assert.ok(Math.abs(certo.seg - 3) < 0.05, `seg = ${certo.seg}`);
   const torto = sessao('agachaparede', () => pose('agachaparede', { joelho: 90 }, { tronco: 40 })).rodar(repetir(31, 0));
-  assert.equal(torto.seg, 0);
+  // Só os primeiros 500 ms contam, até o aviso aparecer.
+  assert.ok(torto.seg <= 0.5, `seg = ${torto.seg}`);
 });
 
 test('visibilidade abaixo de 0,5 conta como invisível (agachamento)', () => {
