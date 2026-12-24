@@ -1104,8 +1104,3 @@ html[data-simples] .chips span {
   min-width: 44px;
   min-height: 44px;
 }
-
-/* em telas estreitas com letras grandes, as setas do mês descem em vez de sair da tela */
-div:has(> #mesT) {
-  flex-wrap: wrap;
-}
