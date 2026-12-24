@@ -7,7 +7,7 @@ const [id, saida, calmo] = args.filter((a) => !a.startsWith('--'));
 (async () => {
   const p = await abrir();
   const r = await p.evaluate(async ({ id, calmo, versao }) => {
-    const sr = 44100, bpm = id === 'marcha' ? 125 : id === 'caminhada' ? 158 : 160, barra = 240 / (calmo ? bpm / 2 : bpm), total = barra * (calmo ? 8 : 16) + 1;
+    const sr = 44100, bpm = ({ marcha: 125, caminhada: 158, marchasentada: 100, bicicleta: 100, escalador: 120 })[id] || 160, barra = 240 / (calmo ? bpm / 2 : bpm), total = barra * (calmo ? 8 : 16) + 1;
     const c = new OfflineAudioContext(2, sr * total | 0, sr); if (!await Banda.carregar(c)) throw 'sem banda.mp3';
     const cp = c.createDynamicsCompressor(), g = c.createGain(); g.gain.value = .9; g.connect(cp).connect(c.destination);
     for (let n = 0, t = 0; t < total - 1.01; n++) t += Banda.compasso(c, g, t, { id, versao, dia: '2026-12-23', calmo, n, bpm });
