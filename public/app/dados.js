@@ -3,7 +3,8 @@ const DEF = {
   cintura: '',
   magra: '',
   pendente: '',
-  sexo: 'f',
+  /* vazio até a pessoa informar: as contas usam o valor mais baixo, o feminino */
+  sexo: '',
   idade: '',
   peso: '',
   altura: '',
@@ -71,9 +72,12 @@ let prof = null,
   menuPick = [0, 0, 0, 0],
   dirty = false;
 const imc = p => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
+const doencas = p => (p.sexo == 'm' ? p.doe.filter(x => x != 'gest') : p.doe);
 const base = () => {
   const p = { ...DEF, ...(prof || {}) };
   if (p.saude == 'sim' && !p.doe.length) p.doe = ['outra'];
+  /* gravidez e amamentação não valem no perfil masculino; o dado salvo fica como estava */
+  p.doe = doencas(p);
   return p;
 };
 /* Sem as respostas de saúde (boas-vindas puladas ou perfil vazio), o app sugere só o mais leve */

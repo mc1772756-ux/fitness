@@ -465,8 +465,16 @@ const opts = (i, usados) => {
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -
           f.filter(
             k =>
-              !['arroz', 'integral', 'feijao', 'salada', 'tomate', 'cenoura'].includes(k) &&
-              ja.has(k.replace('ovof', 'ovo')),
+              ![
+                'arroz',
+                'integral',
+                'feijao',
+                'salada',
+                'tomate',
+                'cenoura',
+                'azeite',
+                'cebola',
+              ].includes(k) && ja.has(k.replace('ovof', 'ovo')),
           ).length *
             2 -
           (p.estilo == 'comum' ? 2 * (co - 1) : 0) -
@@ -501,27 +509,35 @@ function saudaveis(L) {
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
 window.RECEITAS?.juntar(FOOD, CP, MENU);
-/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados
-   das opções de lanche. */
+/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
+   das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
+   entram só lanches pequenos, para comer ao longo do dia. */
 function planoDia(dia) {
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] };
-  if (p.nums == 'nao' || !G.kcal || (p.care.m.glp1 && p.gi.length)) return o;
+  if (p.nums == 'nao' || !G.kcal) return o;
   const base = dia.reduce((s, x) => s + (x ? x.x[1] : 0), 0);
   if (!base) return o;
-  o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+  const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0);
-  if (protBase && G.p)
-    o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
+  if (!sintomas) {
+    o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+    if (protBase && G.p)
+      o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
+  }
   let k = base * o.f,
-    pr = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0) * o.f;
+    pr = protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
-  while (o.extras.length < 2 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
+  /* passado o teto de proteína, só entra lanche quase sem proteína, como fruta */
+  const cabe = x =>
+    !usados.has(x.x[0]) &&
+    k + x.x[1] <= G.kcal * 1.1 &&
+    (x.x[2] <= 5 || pr + x.x[2] <= G.p * teto()) &&
+    (!sintomas || x.x[1] <= 250);
+  while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
-      c = saudaveis(opts(2, dia)).filter(
-        x => !usados.has(x.x[0]) && k + x.x[1] <= G.kcal * 1.1 && pr + x.x[2] <= G.p * teto(),
-      );
+      c = saudaveis(opts(2, dia).filter(cabe));
     if (!c.length) break;
     const e = c.reduce((a, b) => ((falta ? b.x[2] - a.x[2] : b.x[1] - a.x[1]) > 0 ? b : a));
     usados.add(e.x[0]);
@@ -577,9 +593,10 @@ function renderMenu() {
           `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
           `</span>${
             x[5]
-              ? `<details class="small"><summary>Como fazer</summary><p>${Object.entries(x[5])
+              ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
+                `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries(x[5])
                   .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
-                  .join(', ')}. ${x[6]}</p></details>`
+                  .join(', ')}.</p><p class="texto-preparo">${x[6]}</p></details>`
               : ''
           }<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
@@ -761,7 +778,7 @@ function renderSemana() {
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
-    'Temperos e óleo não entram na conta.';
+    'Temperos como sal, alho e cheiro-verde não entram na conta.';
   listaAtual = 'Lista de compras (7 dias)\n' + L.map(([n, t]) => `- ${n}: ${t}`).join('\n');
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }

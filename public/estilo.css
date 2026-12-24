@@ -1071,7 +1071,7 @@ html[data-simples] .chips span {
   border-radius: 6px;
 }
 #porque h3 {
-  margin: 22px 0 6px;
+  display: inline;
 }
 #porque details {
   border-bottom: 1px solid var(--line);
@@ -1083,6 +1083,14 @@ html[data-simples] .chips span {
 }
 #porque p {
   margin-top: 8px;
+}
+/* a seção inteira vem fechada; o título é o botão que abre */
+#porque .tudo {
+  border: 0;
+  padding: 0;
+}
+#porque .tudo > summary h2 {
+  display: inline;
 }
 
 /* dedo: toda linha que abre e fecha tem pelo menos 44 px de altura */
@@ -1103,3 +1111,16 @@ html[data-simples] .chips span {
 #mesP {
   min-height: 44px;
 }
+
+/* tabela de alimentos */
+#tabelaBox:not([hidden]),
+#tabelaBox > div:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}
+
+/* Preparo ilustrado, um desenho por passo (pratos/passos.js). */
+.passos{padding:0 0 0 1.3em;margin:8px 0 0;gap:16px}
+.menu .passos svg{display:block;width:100%;max-width:260px;height:auto;border-radius:6px;margin-bottom:6px}
+.passos li{font-weight:600}

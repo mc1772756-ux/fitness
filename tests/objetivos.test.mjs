@@ -8,6 +8,7 @@ const R = globalThis.ObjRegras;
 const P = globalThis.ObjPlanos;
 const perfil = (x = {}, care = {}) => ({
   idade: '30',
+  sexo: 'f',
   lim: [],
   ...x,
   care: { block: false, d: {}, T: [], ...care },
@@ -30,6 +31,17 @@ test('há cinco planos, cada um com fontes https e sinais de alerta', () => {
       p.id,
     );
   }
+});
+
+test('pós-parto é recusado no perfil masculino', () => {
+  assert.ok(R.impede(R.achar('posparto'), perfil({ sexo: 'm' })));
+  assert.equal(R.impede(R.achar('posparto'), perfil({ sexo: 'f' })), '');
+});
+
+test('pós-parto é recusado sem sexo informado ou com perfil sem resposta', () => {
+  const p = R.achar('posparto');
+  assert.ok(R.impede(p, perfil({ sexo: '' })));
+  assert.ok(R.impede(p, perfil({ pend: true })));
 });
 
 test('5 km: 27 sessões com a duração total do NHS', () => {
