@@ -135,13 +135,7 @@ function qualidadeHTML() {
     `<p><b>${a.avisos.length ? 'Pode melhorar' : 'Treino equilibrado'}</b></p>` +
     (a.avisos.length ? `<ul>${a.avisos.map(x => `<li>${x}</li>`).join('')}</ul>` : '') +
     `<p class="small">Séries por semana: ${volume || 'nenhuma'}. Dia mais longo: cerca de ` +
-    `${a.tempo} minutos.</p><p class="small">Referências: ` +
-    fonte('https://www.who.int/publications/i/item/9789240015128', 'OMS 2020') +
-    ', ' +
-    fonte('https://doi.org/10.1007/s40279-016-0543-8', 'frequência semanal (2016)') +
-    ' e ' +
-    fonte('https://doi.org/10.1080/02640414.2016.1210197', 'volume semanal (2017)') +
-    '.</p>'
+    `${a.tempo} minutos.</p>`
   );
 }
 function desenharEditor() {

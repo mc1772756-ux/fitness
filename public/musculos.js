@@ -4,8 +4,6 @@
    com ajuste pelo IMC. Braço e coxa não têm corte confiável: só ficam anotados.
    Caminhada: ACSM, 2009, https://doi.org/10.1249/MSS.0b013e3181949333 */
 (() => {
-  const link = doi => `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">fonte</a>`;
-
   const LIMITES = {
     braco: ['Braço', 15, 70],
     coxa: ['Coxa', 30, 100],
@@ -40,17 +38,14 @@
     if (panturrilhaBaixa(p)) {
       partes.push(
         'Sua panturrilha ficou abaixo da referência para o seu corpo, então ela ganha ' +
-          `mais treino (${link('10.1093/ajcn/nqab029')}).` +
+          'mais treino.' +
           (+p.idade >= 60
             ? ' Depois dos 60, vale comentar com um médico: a fita não dá diagnóstico.'
             : ''),
       );
     }
     if (minutosExtra(p)) {
-      partes.push(
-        'Como seu objetivo é emagrecer, a meta de caminhada da semana é maior ' +
-          `(${link('10.1249/MSS.0b013e3181949333')}).`,
-      );
+      partes.push('Como seu objetivo é emagrecer, a meta de caminhada da semana é maior.');
     }
     return partes.join(' ');
   }

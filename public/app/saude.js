@@ -1,49 +1,4 @@
 /* ---------- Regras de saúde. Não ajustam remédio; só adaptam treino, metas e avisos ---------- */
-const SRC = {
-  dm: ['Diabetes: ADA, Standards of Care 2026', 'https://doi.org/10.2337/dc26-S005'],
-  ex: ['Exercício no diabetes: ADA, 2016', 'https://doi.org/10.2337/dc16-1728'],
-  dm1: [
-    'Glicemia no treino: consenso sobre diabetes tipo 1, 2017',
-    'https://doi.org/10.1016/S2213-8587(17)30014-1',
-  ],
-  glp: [
-    'Semaglutida e similares: consenso ACLM, ASN, OMA e TOS, 2025',
-    'https://doi.org/10.1002/oby.24336',
-  ],
-  has: [
-    'Pressão alta: Diretriz Brasileira de Hipertensão 2025',
-    'https://doi.org/10.36660/abc.20250624',
-  ],
-  forca: ['Musculação e coração: AHA, 2023', 'https://doi.org/10.1161/CIR.0000000000001189'],
-  dis: [
-    'Colesterol: Diretriz Brasileira de Dislipidemias 2025',
-    'https://doi.org/10.36660/abc.20250640',
-  ],
-  estat: [
-    'Dor muscular e estatina: consenso europeu, 2015',
-    'https://doi.org/10.1093/eurheartj/ehv043',
-  ],
-  sglt: [
-    'Cetoacidose e remédios SGLT2: consenso internacional, 2019',
-    'https://doi.org/10.2337/dc18-2316',
-  ],
-  sinais: [
-    'Sinais de alerta no exercício: ACSM, 2015',
-    'https://doi.org/10.1249/MSS.0000000000000664',
-  ],
-  jovem: [
-    'Musculação para jovens: consenso internacional, 2014',
-    'https://doi.org/10.1136/bjsports-2013-092952',
-  ],
-  oms: [
-    'Atividade física: diretrizes da OMS, 2020',
-    'https://doi.org/10.1136/bjsports-2020-102955',
-  ],
-  gest: [
-    'Exercício na gravidez: diretriz canadense, 2019',
-    'https://doi.org/10.1136/bjsports-2018-100056',
-  ],
-};
 function care(p) {
   const d = {},
     m = {};
