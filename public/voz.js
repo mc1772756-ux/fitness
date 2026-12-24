@@ -252,20 +252,21 @@
     };
     r.onerror = e => {
       if (
-        !['not-allowed', 'service-not-allowed', 'audio-capture', 'language-not-supported'].includes(
-          e.error,
-        )
+        ![
+          'not-allowed',
+          'service-not-allowed',
+          'audio-capture',
+          'language-not-supported',
+          'network',
+        ].includes(e.error)
       )
         return;
       ouvir = false;
       // Se já funcionou, a falha foi ao religar sozinho: mantém a escolha da pessoa.
       if (!jaOuviu) gravar('-mic', '0');
       desligarMic();
-      pintar(
-        jaOuviu
-          ? 'Os comandos pararam. Toque em Comandos de voz para voltar.'
-          : 'Não consegui usar o microfone. Os botões continuam funcionando.',
-      );
+      if (jaOuviu) pintar('Os comandos pararam. Toque em Comandos de voz para voltar.');
+      else Microfone.explicar(e.error, texto => pintar(texto));
     };
     r.onend = () => {
       if (rec !== r) return;

@@ -55,7 +55,31 @@ const VOZ_LIGADA = () => {
   localStorage.setItem('passo-prato-voz', '1');
   localStorage.setItem('passo-prato-voz-mic', '1');
 };
-const COM_MOCK = '(' + MOCK.toString() + ')();';
+// Permissão do microfone (permissions.query) e resposta do getUserMedia ('ok' ou o nome do erro).
+const PERM_FN = (estado, gum) => {
+  Object.defineProperty(navigator, 'permissions', {
+    value: { query: async () => ({ state: estado }) },
+    configurable: true,
+  });
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: async () => {
+        if (gum === 'ok') return { getTracks: () => [{ stop() {} }] };
+        throw Object.assign(new Error(gum), { name: gum });
+      },
+    },
+    configurable: true,
+  });
+};
+const PERM = (estado, gum) =>
+  '(' + PERM_FN.toString() + ')(' + JSON.stringify(estado) + ',' + JSON.stringify(gum) + ');';
+// User agent de outro app (WhatsApp, WebView do Android).
+const UA = ua =>
+  "Object.defineProperty(navigator,'userAgent',{get:()=>" +
+  JSON.stringify(ua) +
+  ",configurable:true});";
+const COM = gum => '(' + MOCK.toString() + ')();' + PERM('granted', gum);
+const COM_MOCK = COM('ok');
 const COM_VOZ = COM_MOCK + '(' + VOZ_LIGADA.toString() + ')();';
 
 // helpers
@@ -78,6 +102,22 @@ const ouve = (p, t) =>
     t,
   );
 const toque = p => p.click('#porVoz');
+// Espera o recado da caixa do microfone bater com o padrão (falha por timeout se não bater).
+const aviso = (p, re) =>
+  p.waitForFunction(
+    r => new RegExp(r).test(document.getElementById('comecarTxt')?.textContent ?? ''),
+    re.source,
+    { polling: 50 },
+  );
+const erro = (p, e) => p.evaluate(e => window.__recs.at(-1).onerror({ error: e }), e);
+// Microfone negado com o getUserMedia respondendo 'gum' (ok = funciona, senão nome do erro).
+const negado = (gum, re, claude = COM(gum)) =>
+  t(async p => {
+    await toque(p);
+    await erro(p, 'not-allowed');
+    await aviso(p, re);
+    A.equal(await microfones(p), 0);
+  }, claude);
 
 // t: abre a tela de exercício, roda o teste e confere erros JS
 const t =
@@ -153,12 +193,78 @@ rodar({
     A.equal(await txt(p, '#comecarTxt'), 'Não ouvi "começar". Microfone fechado.');
     A.equal(await dlgAberto(p), false);
   }),
-  'erro not-allowed mostra aviso e fecha o microfone': t(async p => {
+  'erro not-allowed mostra aviso e fecha o microfone': t(
+    async p => {
+      await toque(p);
+      await erro(p, 'not-allowed');
+      await aviso(p, /está bloqueado/);
+      A.equal(await microfones(p), 0);
+    },
+    COM('NotAllowedError'),
+  ),
+  'permissão em prompt dá 30 s para responder': t(
+    async p => {
+      await toque(p);
+      A.match(await txt(p, '#comecarTxt'), /\(30 s\)/);
+      await espera(p, 25000);
+      A.equal(await microfones(p), 1, 'fechou antes de 30 s');
+      await espera(p, 6000);
+      A.equal(await microfones(p), 0);
+      A.equal(await txt(p, '#comecarTxt'), 'Não ouvi "começar". Microfone fechado.');
+    },
+    COM('ok').replace(PERM('granted', 'ok'), PERM('prompt', 'ok')),
+  ),
+  'onaudiostart reinicia a contagem': t(async p => {
     await toque(p);
-    await p.evaluate(() => window.__recs.at(-1).onerror({ error: 'not-allowed' }));
-    A.match(await txt(p, '#comecarTxt'), /Não consegui usar o microfone/);
+    await espera(p, 6000);
+    await p.evaluate(() => window.__recs.at(-1).onaudiostart());
+    await espera(p, 7000);
+    A.equal(await microfones(p), 1, 'contagem não reiniciou');
+    await espera(p, 1500);
     A.equal(await microfones(p), 0);
   }),
+  'negado com getUserMedia NotAllowedError: bloqueado': negado(
+    'NotAllowedError',
+    /está bloqueado/,
+  ),
+  'negado com getUserMedia NotFoundError: sem microfone': negado(
+    'NotFoundError',
+    /Nenhum microfone foi encontrado/,
+  ),
+  'negado com getUserMedia NotReadableError: em uso': negado('NotReadableError', /está em uso/),
+  'negado com getUserMedia funcionando: recado do app Google': negado(
+    'ok',
+    /Apps > Google/,
+  ),
+  'service-not-allowed pede o Google nas permissões': t(async p => {
+    await toque(p);
+    await erro(p, 'service-not-allowed');
+    await aviso(p, /Apps > Google/);
+    A.equal(await microfones(p), 0);
+  }),
+  'network pede internet e fecha o microfone': t(async p => {
+    await toque(p);
+    await erro(p, 'network');
+    await aviso(p, /precisa de internet/);
+    A.equal(await microfones(p), 0);
+  }),
+  'WhatsApp não tem voz: pede o Chrome': t(
+    async p => {
+      await toque(p);
+      await erro(p, 'not-allowed');
+      await aviso(p, /não entende voz/);
+    },
+    COM_MOCK + UA('Mozilla/5.0 (Linux; Android 14) Mobile WhatsApp/2.24'),
+  ),
+  'WebView do Android (wv) não tem voz: pede o Chrome': t(
+    async p => {
+      await toque(p);
+      await erro(p, 'not-allowed');
+      await aviso(p, /não entende voz/);
+    },
+    COM_MOCK +
+      UA('Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36'),
+  ),
   'sem SpeechRecognition o botão não aparece e #go funciona': t(
     async p => {
       A.equal(await p.locator('#porVoz').count(), 0);
