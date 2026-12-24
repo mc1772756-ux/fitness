@@ -81,7 +81,7 @@ B3D.mov = (() => {
     const { e } = art;
     const pin = art.p.pin || e.pin;
     const bacia = c.inicio('pelvis');
-    const alto = NO_ALTO.includes(e.prop) || id == 'bicicleta' || id == 'degrau';
+    const alto = NO_ALTO.includes(e.prop) || id == 'bicicleta' || id == 'degrau' || e.alto;
     const junta = { f: 'foot_r', k: 'calf_r', sh: 'upperarm_r', h: 'thigh_r' }[pin[0]];
     const meta = (pin[1] - 100) * S;
     const atual = c.onde(junta);

@@ -137,7 +137,7 @@ novo(
   },
   {
     n: 'Abrir a perna em pé com apoio',
-    m: 'Lateral do quadril',
+    m: 'Glúteos, lateral do quadril',
     side: 1,
     pin: ['f', 100, 134],
     hand: [132, 72],
