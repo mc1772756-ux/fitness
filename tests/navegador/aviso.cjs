@@ -93,7 +93,14 @@ rodar({
   'pular o descanso corta a fala': t((p) => cortaCom(p, () => p.click('#nx'))),
   'pausar corta a fala': t((p) => cortaCom(p, () => p.click('#ps'))),
   'sair corta a fala': t((p) => cortaCom(p, () => p.click('#quit'))),
-  'esconder a tela corta a fala': t((p) => cortaCom(p, () => p.evaluate(esconder))),
+  // a música segue com a tela bloqueada, e o aviso segue junto
+  'esconder a tela não corta a fala': t(async (p) => {
+    await descanso(p);
+    await esperar(p, 1);
+    await p.evaluate(esconder);
+    await p.waitForTimeout(300);
+    A.equal((await falas(p)).length, 1);
+  }),
   'desligar: não fala e a escolha fica guardada': t(async (p) => {
     await p.click('#av');
     await descanso(p);
