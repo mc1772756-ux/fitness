@@ -389,7 +389,8 @@ F.onsubmit = e => {
   $('fErr').hidden = true;
   dirty = false;
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
-  o.pendente = prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
+  o.pendente =
+    prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
   save('perfil', o);
   fillF(o);
   location.hash = 'exercicio';

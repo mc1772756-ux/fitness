@@ -108,6 +108,7 @@ const FILES = [
   'app/rock.js',
   'app/musicas.js',
   'app/roteiros.js',
+  'app/gravadas.js',
   'app/treino.js',
   'app/dieta.js',
   'app/foto.js',
@@ -161,7 +162,8 @@ self.addEventListener('fetch', e => {
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (res.ok) {
+        // 206 é um pedaço do áudio: não dá para guardar
+        if (res.ok && res.status !== 206) {
           const copy = res.clone();
           e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
         }

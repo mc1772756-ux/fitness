@@ -69,8 +69,13 @@
       return;
     }
     const segundos = minutosDe(tipo) * 60;
-    const lista = doCardio(tipo, Math.ceil(segundos / POR_MUSICA));
-    Musicas.tocar(lista, 0, { passo: PASSOS[tipo], leve: true, segundos });
+    const daBanda = () => {
+      const lista = doCardio(tipo, Math.ceil(segundos / POR_MUSICA));
+      Musicas.tocar(lista, 0, { passo: PASSOS[tipo], leve: true, segundos });
+    };
+    /* faixas gravadas, quando existem; a banda fica de reserva */
+    if (window.Gravadas?.tem(tipo)) Gravadas.tocar(tipo, segundos, daBanda);
+    else daBanda();
   }
 
   function botao(tipo, rotulo) {

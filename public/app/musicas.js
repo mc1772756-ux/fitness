@@ -53,6 +53,7 @@
   }
 
   function parar() {
+    window.Gravadas?.parar();
     if (!atual) return;
     clearInterval(relogio);
     atual = null;
@@ -129,7 +130,7 @@
     encher();
   }
 
-  const tocando = () => atual && atual.lista[atual.i];
+  const tocando = () => window.Gravadas?.tocando() ?? (atual && atual.lista[atual.i]);
 
   function alternar(lista, inicio) {
     const f = tocando();
@@ -161,10 +162,10 @@
     const agora = document.getElementById('musAgora');
     agora.hidden = !f;
     if (f) {
-      const resta = atual.segundos && atual.fim - ac.currentTime;
+      const resta = atual ? atual.segundos && atual.fim - ac.currentTime : Gravadas.restante();
       const falta = resta > 0 ? `· faltam ${Math.ceil((resta - 1) / 60)} min ` : '';
       agora.replaceChildren(
-        `♪ Tocando: ${f.nome} (${EX[f.id]?.n ?? f.id}) ${falta}`,
+        `♪ Tocando: ${f.nome} ${f.id ? `(${EX[f.id]?.n ?? f.id}) ` : ''}${falta}`,
         botao('Parar', 'link', parar),
       );
     }
