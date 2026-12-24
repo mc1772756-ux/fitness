@@ -41,7 +41,7 @@ test('pós-parto e lesão exigem liberação e resposta sobre sintomas', () => {
 
 test('data do parto no futuro, vazia ou antiga demais é recusada', () => {
   const p = R.achar('posparto');
-  for (const parto of ['', '2027-01-01', '2020-01-01', 'abc']) {
+  for (const parto of ['', '2027-01-01', '2020-01-01', 'abc', '2026-12-20']) {
     assert.ok(R.iniciar(p, perfil(), { lib: 'on', antes: 'nao', parto }, hoje).erro, parto);
   }
 });
@@ -87,7 +87,8 @@ test('pós-parto não passa de fase antes das semanas', () => {
   assert.equal(a.indice, 5);
   assert.equal(a.trava, 3);
   assert.equal(R.registrar(p, e, 'ok', hoje).passo, 6);
-  assert.equal(R.atual(p, e, '2027-01-15').indice, 6);
+  assert.equal(R.atual(p, e, '2027-01-15').confirmar, true);
+  assert.equal(R.atual(p, { ...e, cicatrizado: true }, '2027-01-15').indice, 6);
 });
 
 test('lesão usa os exercícios do local escolhido', () => {
@@ -103,4 +104,10 @@ test('cronômetro acha o trecho certo', () => {
   assert.deepEqual(posicao(b, 60), { i: 1, resta: 90 });
   assert.equal(posicao(b, 150).i, 2);
   assert.equal(tempo(90), '1:30');
+});
+
+test('depois de um alerta, qualquer plano novo exige liberação', () => {
+  const c = R.achar('corrida');
+  assert.ok(R.iniciar(c, perfil(), {}, hoje, true).erro);
+  assert.ok(R.iniciar(c, perfil(), { lib: 'on' }, hoje, true).estado);
 });

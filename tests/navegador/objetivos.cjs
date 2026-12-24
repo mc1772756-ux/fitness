@@ -46,11 +46,12 @@ rodar({
     await comecar(p, 'Primeira barra');
     await p.click('#objS button:has-text("Começar sessão")');
     await p.click('#objS button:has-text("Parei por um sinal")');
-    assert.match(await p.textContent('#objS'), /Plano parado/);
-    await p.click('#objS button:has-text("Voltar ao plano")');
+    assert.match(await p.textContent('#objS'), /Planos parados/);
+    assert.equal(await p.locator('#objS button[data-a]').count(), 0);
+    await p.click('#objS button:has-text("Voltar aos planos")');
     assert.equal((await obj(p)).planos.barra.pausa, true);
     await p.check('#objS input[name=lib]');
-    await p.click('#objS button:has-text("Voltar ao plano")');
+    await p.click('#objS button:has-text("Voltar aos planos")');
     assert.equal((await obj(p)).planos.barra.pausa, false);
     semErros(p);
   },
@@ -90,6 +91,15 @@ rodar({
     await p.fill('#pcD', '80');
     await p.click('#pc button.btn');
     await p.click('#objS button:has-text("Terminei")');
+    semErros(p);
+  },
+  'pós-parto: fase 2 só depois de confirmar a cicatrização': async () => {
+    const docs = { objetivo: { type: 'objetivo', ativo: 'posparto',
+      planos: { posparto: { passo: 6, parto: '2026-11-01', ult: '2026-12-20', viu: '2026-12-23' } } } };
+    const p = await abrir({ docs, prof: { sexo: 'f' } });
+    assert.match(await p.textContent('#objS'), /Fase 1 de 4/);
+    await p.click('#objS button:has-text("Sim, cicatrizou")');
+    assert.match(await p.textContent('#objS'), /Fase 2 de 4/);
     semErros(p);
   },
   'perfil que pede médico não deixa começar': async () => {

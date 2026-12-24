@@ -6,11 +6,12 @@
   const caixa = () => document.getElementById('objS');
   const doc = () => ctx.docs.objetivo || { type: 'objetivo', ativo: null, planos: {} };
 
-  function gravar(ativo, id, estado) {
+  // mais: campos do objetivo todo, como o alerta que vale para qualquer plano.
+  function gravar(ativo, id, estado, mais) {
     if (!ctx.ready()) return false;
     const d = doc(), planos = { ...d.planos };
     if (id) planos[id] = estado;
-    ctx.save('objetivo', { ...d, ativo, planos });
+    ctx.save('objetivo', { ...d, ...mais, ativo, planos });
     return true;
   }
 
@@ -55,7 +56,7 @@
           + `<input type="radio" name="antes" value="${v}"><span>${t}</span></label>`).join('')
         + '</div>';
     }
-    if (R().precisaLiberar(p, ctx.p)) {
+    if (doc().alerta || R().precisaLiberar(p, ctx.p)) {
       campos += caixinha('lib', 'Um profissional de saúde me examinou e me liberou.');
     }
     return `${topo}<div class="note"><h3>Pare e procure ajuda se tiver</h3>${lista(p.sinais)}</div>`
@@ -79,6 +80,12 @@
       + `aria-label="Progresso no plano"></progress>${lista(s.itens)}`;
     if (a.trava) {
       h += `<p class="tip">A próxima fase abre em ${a.trava} semana(s). Repita esta.</p>`;
+    }
+    if (a.confirmar && !fazendo) {
+      h += '<div class="note"><p>Para a próxima fase: os pontos ou o corte cicatrizaram e o '
+        + 'sangramento não aumenta com exercício?</p>'
+        + `<div class="row">${botao('cicatriz', 'Sim, cicatrizou')}</div>`
+        + '<p class="small dim">Se ainda não, repita a sessão abaixo.</p></div>';
     }
     const cuidados = [...p.dicas, ...ctx.p.care.T];
     h += `<div class="note"><h3>Pare se tiver</h3>${lista(p.sinais)}`
@@ -104,16 +111,12 @@
       + botao('zerar', 'Recomeçar do zero', 'link') + '</div>';
     let meio;
     if (motivo) meio = `<p class="tip">${motivo}</p>`;
-    else if (e.pausa) {
-      meio = '<div class="note"><h3>Plano parado</h3><p>Você teve um sinal de alerta. Procure um '
-        + 'profissional. Se for dor no peito, falta de ar ou sangramento forte, ligue 192.</p></div>'
-        + '<form data-volta>' + caixinha('lib', 'Fui avaliado e liberado para voltar.')
-        + `<p role="alert" class="tip">${aviso}</p><button class="ghost">Voltar ao plano</button></form>`;
-    } else if (a.fim) {
+    else if (a.fim) {
       meio = '<p><b>Plano concluído. Parabéns!</b></p>';
     } else {
+      const pior = p.parto ? 'a dor, o inchaço ou o sangramento' : 'a dor ou o inchaço';
       meio = (p.piora && e.ult && e.ult < ctx.hoje && !fazendo && e.viu !== ctx.hoje
-        ? '<div class="note"><p>Desde a última sessão, a dor, o inchaço ou o sangramento '
+        ? `<div class="note"><p>Desde a última sessão, ${pior} `
           + `pioraram?</p><div class="row">${botao('piorou', 'Pioraram')}`
           + `${botao('igual', 'Não')}</div></div>`
         : sessao(p, e, a));
@@ -121,11 +124,20 @@
     return `<h2>${p.nome}</h2>${meio}${rodape}`;
   }
 
+  function parado() {
+    return '<h2>Planos parados</h2><div class="note"><p>Você teve um sinal de alerta. Procure um '
+      + 'profissional. Se for dor no peito, falta de ar ou sangramento forte, ligue 192.</p></div>'
+      + '<form data-volta>' + caixinha('lib', 'Fui avaliado e liberado para voltar.')
+      + `<p role="alert" class="tip">${aviso}</p>`
+      + '<button class="ghost">Voltar aos planos</button></form>';
+  }
+
   function desenhar() {
     const el = caixa();
     if (!el || !ctx) return;
     const d = doc(), p = R().achar(d.ativo);
-    const html = p && d.planos[p.id] ? ativo(p, d.planos[p.id])
+    const html = d.alerta ? parado()
+      : p && d.planos[p.id] ? ativo(p, d.planos[p.id])
       : escolhido ? formulario(R().achar(escolhido)) : menu();
     if (html === ultimo) return;
     el.innerHTML = ultimo = html;
@@ -144,9 +156,11 @@
   }
 
   function terminar(p, e, resultado) {
+    // Sem os dados carregados, mantém a pergunta na tela.
+    if (!ctx.ready()) return;
     const novo = R().registrar(p, e, resultado, ctx.hoje);
     limpar();
-    gravar(p.id, p.id, novo);
+    gravar(p.id, p.id, novo, resultado === 'alerta' ? { alerta: true } : {});
   }
 
   function clicar(ev) {
@@ -162,6 +176,8 @@
     } else if (a === 'fechar') {
       escolhido = null;
       limpar();
+    } else if (a === 'cicatriz') {
+      gravar(p.id, p.id, { ...e, cicatrizado: true });
     } else if (a === 'comecar') {
       const ir = () => { fazendo = 'sim'; desenhar(); };
       if (ctx.p.care.check) return ctx.antes(ir);
@@ -194,14 +210,21 @@
     ev.preventDefault();
     const f = ev.target, d = doc(), v = Object.fromEntries(new FormData(f));
     if (f.matches('[data-volta]')) {
-      const e = d.planos[d.ativo];
       aviso = v.lib ? '' : 'Marque a liberação para voltar.';
-      if (v.lib) gravar(d.ativo, d.ativo, R().retomar(e, true));
+      if (v.lib) {
+        const planos = Object.fromEntries(Object.entries(d.planos)
+          .map(([id, e]) => [id, e.pausa ? R().retomar(e, true) : e]));
+        if (ctx.ready()) ctx.save('objetivo', { ...d, alerta: false, planos });
+      }
     } else {
       const p = R().achar(escolhido);
-      const r = R().iniciar(p, ctx.p, v, ctx.hoje);
+      const r = R().iniciar(p, ctx.p, v, ctx.hoje, d.alerta);
       aviso = '';
-      if (r.estado && gravar(p.id, p.id, r.estado)) escolhido = null;
+      if (r.estado) {
+        // Sem os dados carregados, o formulário fica como está.
+        if (!gravar(p.id, p.id, r.estado)) return;
+        escolhido = null;
+      }
       // Mostra o erro sem apagar o que a pessoa já marcou.
       if (r.erro) {
         f.querySelector('[role=alert]').textContent = r.erro;

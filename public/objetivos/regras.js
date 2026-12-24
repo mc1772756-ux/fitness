@@ -28,11 +28,11 @@
     || (p.lim || []).some((x) => plano.cuidaCom.includes(x));
 
   // Confere o formulário de início. Devolve o estado novo ou a mensagem de erro.
-  function iniciar(plano, p, form, hoje) {
+  function iniciar(plano, p, form, hoje, alerta) {
     const erro = (m) => ({ erro: m });
     const motivo = impede(plano, p);
     if (motivo) return erro(motivo);
-    if (precisaLiberar(plano, p) && !form.lib) {
+    if ((alerta || precisaLiberar(plano, p)) && !form.lib) {
       return erro('Só dá para começar com a liberação de um profissional de saúde.');
     }
     if (plano.antes && form.antes !== 'nao') {
@@ -44,6 +44,7 @@
     if (plano.parto) {
       const s = semanasDoParto({ parto: form.parto }, hoje);
       if (s === null || s < 0 || s > 104) return erro('Informe a data do parto.');
+      if (s < 2) return erro('O plano começa 2 semanas depois do parto. Até lá, descanse.');
       e.parto = form.parto;
     }
     if (plano.regioes) {
@@ -53,18 +54,23 @@
     return { estado: e };
   }
 
-  // A sessão de hoje. trava = semanas que faltam esperar para a próxima fase.
+  // A sessão de hoje. trava = semanas que faltam para a próxima fase.
+  // confirmar = falta dizer que pontos e cortes cicatrizaram.
   function atual(plano, e, hoje) {
     const lista = sessoes(plano, e);
     if (e.passo >= lista.length) return { fim: true, total: lista.length };
-    let i = e.passo, trava = 0;
-    const s = semanasDoParto(e, hoje);
-    if (plano.parto && lista[i].semanas > s) {
-      trava = lista[i].semanas - s;
-      while (i > 0 && lista[i].semanas > s) i--;
+    let i = e.passo, trava = 0, confirmar = false;
+    if (plano.parto) {
+      const s = semanasDoParto(e, hoje);
+      const aberta = (x) => x.semanas <= s && (!x.semanas || e.cicatrizado);
+      if (!aberta(lista[i])) {
+        trava = Math.max(0, lista[i].semanas - s);
+        confirmar = !trava;
+        while (i > 0 && !aberta(lista[i])) i--;
+      }
     }
     const falta = e.ult ? Math.max(0, plano.folga - dias(e.ult, hoje)) : 0;
-    return { sessao: lista[i], indice: i, total: lista.length, trava, falta };
+    return { sessao: lista[i], indice: i, total: lista.length, trava, confirmar, falta };
   }
 
   // resultado: 'ok', 'dor' (acima de 3 de 10) ou 'alerta' (sinal de perigo).
@@ -74,8 +80,8 @@
     if (a.fim) return novo;
     if (resultado === 'alerta') return { ...novo, pausa: true };
     if (resultado === 'dor') return { ...novo, passo: Math.max(0, a.indice - 1) };
-    // Com a fase travada pelas semanas, repete sem pular adiante.
-    return { ...novo, passo: a.trava ? e.passo : e.passo + 1 };
+    // Com a próxima fase travada, repete sem pular adiante.
+    return { ...novo, passo: a.trava || a.confirmar ? e.passo : e.passo + 1 };
   }
 
   const voltar = (e, n = 1) => ({ ...e, passo: Math.max(0, e.passo - n) });

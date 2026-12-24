@@ -56,7 +56,7 @@
     dicas: [
       'Se uma semana foi difícil, repita antes de seguir.',
       'Use um tênis confortável e leve água nos dias quentes.',
-      '30 minutos dão perto de 5 km. Se der menos, siga correndo até chegar.',
+      'Em 30 minutos muita gente faz de 3 a 5 km. Para chegar aos 5 km, aumente aos poucos.',
     ],
     fontes: [['NHS: Couch to 5K',
       'https://www.nhs.uk/better-health/get-active/'

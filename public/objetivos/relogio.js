@@ -1,6 +1,6 @@
 // Cronômetro de intervalos: conta pelo relógio do aparelho e avisa a cada troca.
 (() => {
-  let t = null, som = null, trava = null;
+  let t = null, som = null, trava = null, vez = 0;
 
   const tempo = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
@@ -30,12 +30,19 @@
   }
 
   async function telaAcesa() {
-    try { trava = await navigator.wakeLock?.request('screen'); } catch {}
+    const minha = vez;
+    try {
+      const nova = await navigator.wakeLock?.request('screen');
+      // Se o cronômetro parou enquanto o pedido esperava, solta na hora.
+      if (minha !== vez) nova?.release().catch(() => {});
+      else trava = nova;
+    } catch {}
   }
 
   function parar() {
     clearInterval(t);
     t = null;
+    vez++;
     trava?.release().catch(() => {});
     trava = null;
   }

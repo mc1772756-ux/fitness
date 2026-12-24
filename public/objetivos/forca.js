@@ -47,8 +47,7 @@
       'Descanse 2 minutos entre as séries.',
       'Use só barra própria e bem presa. Nada de porta, móvel ou galho.',
       'Mude de fase quando der o máximo das repetições com boa forma. Senão, repita.',
-      'Não há estudo comparando caminhos para a primeira barra: este segue os '
-      + 'princípios gerais de progressão de força.',
+      'Não existe um caminho único comprovado. Este aumenta a dificuldade aos poucos.',
     ],
     fontes: [['ACSM: progressão no treino de força, 2009',
       'https://doi.org/10.1249/MSS.0b013e3181915670']],
