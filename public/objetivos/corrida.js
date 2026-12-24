@@ -1,4 +1,5 @@
-// Primeira corrida de 5 km. Intervalos do plano Couch to 5K do NHS (9 semanas).
+// Primeira corrida de 5 km em 12 semanas. Semanas 1 a 9: plano Couch to 5K do NHS.
+// Semanas 10 a 12: aumento leve, escolha do app, para chegar aos 5 km.
 (() => {
   const C = m => ['Corra', Math.round(m * 60)];
   const A = m => ['Caminhe', Math.round(m * 60)];
@@ -15,8 +16,9 @@
     if (n < 3) return maiuscula(frase(blocos));
     return `${n} vezes: ${par}. Depois ${frase(blocos.slice(n * 2))}.`;
   }
+  const fase = s => (s <= 4 ? 'alternar' : s <= 8 ? 'correr seguido' : 'chegar aos 5 km');
   const sessao = (semana, blocos) => ({
-    titulo: `Semana ${semana} de 9`,
+    titulo: `Semana ${semana} de 12: ${fase(semana)}`,
     blocos: treino(blocos),
     itens: [
       'Caminhe 5 minutos para aquecer.',
@@ -39,12 +41,30 @@
     ...tres(7, [C(25)]),
     ...tres(8, [C(28)]),
     ...tres(9, [C(30)]),
+    sessao(10, [C(30)]),
+    sessao(10, [C(30)]),
+    sessao(10, [C(32)]),
+    sessao(11, [C(33)]),
+    sessao(11, [C(33)]),
+    sessao(11, [C(35)]),
+    sessao(12, [C(35)]),
+    sessao(12, [C(25)]),
+    sessao(12, [C(40)]),
   ];
+  // Testes no fim de cada fase. Os índices são os das sessões das semanas 4, 8 e 12.
+  const km = { id: 'km', rotulo: 'Distância de hoje', un: 'km', min: 0.3, max: 20 };
+  const tempo = { id: 't5k', rotulo: 'Tempo para 5 km', un: 'min', min: 14, max: 90 };
+  const testar = (i, testes, dica) => {
+    sessoes[i] = { ...sessoes[i], testes, itens: [...sessoes[i].itens, dica] };
+  };
+  testar(11, [km], 'Teste da fase 1: anote a distância, se o celular ou relógio marcar.');
+  testar(23, [km], 'Teste da fase 2: anote a distância no mesmo percurso.');
+  testar(35, [tempo, km], 'Teste final: tente fazer 5 km e anote o tempo. Sem pressa.');
   (globalThis.ObjPlanos ??= []).push({
     id: 'corrida',
     impacto: true,
     nome: 'Primeira corrida de 5 km',
-    resumo: 'De caminhar até correr 30 minutos seguidos, 3 vezes por semana, em 9 semanas.',
+    resumo: 'De caminhar até correr 5 km, 3 vezes por semana, em 12 semanas e 3 fases.',
     folga: 2,
     idadeMin: 13,
     cuidaCom: ['joelho', 'coluna'],

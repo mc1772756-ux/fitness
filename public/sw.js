@@ -73,6 +73,7 @@ const FILES = [
   'objetivos/forca.js',
   'objetivos/posparto.js',
   'objetivos/lesao.js',
+  'objetivos/barriga.js',
   'objetivos/regras.js',
   'objetivos/relogio.js',
   'objetivos/tela.js',

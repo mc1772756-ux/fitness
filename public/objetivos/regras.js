@@ -28,17 +28,25 @@
     if (idade && idade < plano.idadeMin) {
       return `Este plano é para quem tem ${plano.idadeMin} anos ou mais.`;
     }
+    if (plano.perdaDePeso) {
+      if (p.pend || !idade) return 'Responda o Perfil antes de começar este programa.';
+      if (c.d.ta) return 'Com transtorno alimentar, este programa não é indicado.';
+      if (imc(p) && imc(p) < 18.5) {
+        return 'Seu peso está abaixo do recomendado. Este programa não é indicado.';
+      }
+    }
     return '';
   }
+
+  const imc = p => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
 
   /* Corrida e saltos: idade, peso ou doença pedem avaliação antes.
      ACSM, triagem antes do exercício, 2015 (doi 10.1249/MSS.0000000000000664);
      os cortes de 65 anos e IMC 35 são uma margem de cuidado do app. */
   function riscoImpacto(p) {
     const d = p.care?.d || {},
-      m = p.care?.m || {},
-      imc = +p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0;
-    return +p.idade >= 65 || imc >= 35 || !!(d.has || d.cardio || d.dm1 || d.dm2 || m.betab);
+      m = p.care?.m || {};
+    return +p.idade >= 65 || imc(p) >= 35 || !!(d.has || d.cardio || d.dm1 || d.dm2 || m.betab);
   }
 
   const precisaLiberar = (plano, p) =>
@@ -110,7 +118,25 @@
   const voltar = (e, n = 1) => ({ ...e, passo: Math.max(0, e.passo - n) });
   const retomar = (e, lib) => (lib ? { ...voltar(e, 3), pausa: false } : e);
 
+  // Guarda os testes preenchidos. Devolve o estado novo ou a mensagem de erro.
+  function anotar(e, sessao, valores, hoje) {
+    const novos = [];
+    for (const t of sessao.testes || []) {
+      const texto = String(valores[t.id] ?? '')
+        .trim()
+        .replace(',', '.');
+      if (!texto) continue;
+      const v = Number(texto);
+      if (!(v >= t.min && v <= t.max)) {
+        return { erro: `${t.rotulo}: use um número de ${t.min} a ${t.max}.` };
+      }
+      novos.push({ id: t.id, rotulo: t.rotulo, un: t.un, v, data: hoje });
+    }
+    return { estado: novos.length ? { ...e, testes: [...(e.testes || []), ...novos] } : e };
+  }
+
   globalThis.ObjRegras = {
+    anotar,
     achar,
     informouMulher,
     sessoes,

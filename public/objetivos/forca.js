@@ -2,16 +2,49 @@
 (() => {
   const repetir = (n, s) => Array.from({ length: n }, () => s);
   const fase = (n, titulo, itens) => repetir(n, { titulo, itens });
+
+  // Barra: 3 sessões por semana, 2 semanas por fase. A 6ª sessão de cada fase tem um teste.
+  const pendurar = { id: 'pendurado', rotulo: 'Maior tempo pendurado', un: 's', min: 1, max: 300 };
+  const alto = {
+    id: 'alto',
+    rotulo: 'Maior tempo com o queixo no alto',
+    un: 's',
+    min: 0,
+    max: 180,
+  };
+  const remada = {
+    id: 'remada',
+    rotulo: 'Remadas inclinadas seguidas',
+    un: 'reps',
+    min: 0,
+    max: 60,
+  };
+  const descida = { id: 'descida', rotulo: 'Descida mais lenta', un: 's', min: 0, max: 60 };
+  const barras = { id: 'barras', rotulo: 'Barras completas seguidas', un: 'reps', min: 0, max: 60 };
+  const comTeste = sessoes => {
+    const testes = [pendurar, pendurar, alto, remada, descida, barras];
+    return sessoes.map((s, i) => {
+      const semana = Math.floor(i / 3) + 1;
+      const nome = s.titulo.split(': ')[1];
+      const n = Math.floor(i / 6);
+      const novo = { ...s, titulo: `Semana ${semana} de 12: ${nome}` };
+      if (i % 6 !== 5) return novo;
+      const t = testes[n];
+      const aviso = `Teste da fase ${n + 1}: ${t.rotulo.toLowerCase()}. Pare antes de doer.`;
+      return { ...novo, testes: [t], itens: [...s.itens, aviso] };
+    });
+  };
   const planos = (globalThis.ObjPlanos ??= []);
 
   planos.push({
     id: 'barra',
     nome: 'Primeira barra fixa',
-    resumo: 'Puxar, pendurar e descer devagar até subir sozinho. 3 vezes por semana.',
+    resumo:
+      'Puxar, pendurar e descer até subir sozinho, 3 vezes por semana, em 12 semanas e 6 fases.',
     folga: 2,
     idadeMin: 13,
     cuidaCom: ['ombro', 'coluna'],
-    sessoes: [
+    sessoes: comTeste([
       ...fase(6, 'Fase 1 de 6: base', [
         'Remada com mochila (ou puxada na máquina): 3 séries de 8 a 12.',
         'Pendure-se na barra, com os pés perto do chão: 3 vezes de 10 a 20 segundos.',
@@ -41,7 +74,7 @@
         'Descida lenta: 3 séries de 3.',
         'Barra com um pé no banco: 2 séries de 5.',
       ]),
-    ],
+    ]),
     sinais: ['Dor no ombro, no cotovelo ou no punho acima de 3 numa escala de 0 a 10.'],
     dicas: [
       'Descanse 2 minutos entre as séries.',

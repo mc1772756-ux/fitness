@@ -96,8 +96,23 @@
     );
   }
 
-  function pergunta(p) {
+  const campo = t =>
+    `<label>${t.rotulo} (${t.un}), se quiser` +
+    `<input data-teste="${t.id}" inputmode="decimal" autocomplete="off"></label>`;
+
+  function historico(e) {
+    if (!e.testes?.length) return '';
+    const linhas = e.testes.map(t => {
+      const [a, m, d] = t.data.split('-');
+      return `${d}/${m}: ${t.rotulo}: <b>${String(t.v).replace('.', ',')} ${t.un}</b>`;
+    });
+    return `<details><summary>Seus testes</summary>${lista(linhas)}</details>`;
+  }
+
+  function pergunta(p, s) {
+    const testes = (s.testes || []).map(campo).join('');
     return (
+      (testes ? `<div data-testes>${testes}<p role="alert" class="tip"></p></div>` : '') +
       '<h3>Como foi?</h3><div class="row">' +
       botao('fim:ok', p.piora ? 'Bem, dor até 3' : 'Deu certo', 'btn') +
       botao('fim:dor', 'Dor acima de 3') +
@@ -127,7 +142,7 @@
       `<div class="note"><h3>Pare se tiver</h3>${lista(p.sinais)}` +
       '<p>Dor no peito, falta de ar ou desmaio: ligue 192.</p></div>' +
       `<details><summary>Cuidados e dicas</summary>${lista(cuidados)}${fontes(p)}</details>`;
-    if (fazendo === 'fim') return h + pergunta(p);
+    if (fazendo === 'fim') return h + pergunta(p, s);
     if (fazendo === 'sim') {
       return (
         h +
@@ -164,7 +179,7 @@
             `${botao('igual', 'Não')}</div></div>`
           : sessao(p, e, a);
     }
-    return dobra(p.nome, meio + rodape);
+    return dobra(p.nome, meio + historico(e) + rodape);
   }
 
   function parado() {
@@ -215,9 +230,25 @@
     ultimo = '';
   }
 
-  function terminar(p, e, resultado) {
+  // Junta os testes digitados ao estado. null = número inválido, mantém a tela.
+  function comTestes(p, e) {
+    const el = caixa().querySelector('[data-testes]');
+    if (!el) return e;
+    const valores = Object.fromEntries(
+      [...el.querySelectorAll('[data-teste]')].map(i => [i.dataset.teste, i.value]),
+    );
+    const s = R().atual(p, e, ctx.hoje).sessao;
+    const r = R().anotar(e, s, valores, ctx.hoje);
+    if (r.erro) el.querySelector('[role=alert]').textContent = r.erro;
+    return r.estado || null;
+  }
+
+  function terminar(p, antes, resultado) {
     // Sem os dados carregados, mantém a pergunta na tela.
     if (!ctx.ready()) return;
+    // Com alerta, o aviso de parar vem antes de qualquer número digitado.
+    const e = resultado === 'alerta' ? antes : comTestes(p, antes);
+    if (!e) return;
     const novo = R().registrar(p, e, resultado, ctx.hoje);
     limpar();
     gravar(p.id, p.id, novo, resultado === 'alerta' ? { alerta: true } : {});
