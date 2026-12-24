@@ -24,6 +24,11 @@ const FILES = [
   'design/aparencia.js',
   'design/abas.js',
   'design/abertura.js',
+  'app/boneco/forma.js',
+  'app/boneco/musculos.js',
+  'app/boneco/roupa.js',
+  'app/boneco/cabeca.js',
+  'app/boneco/corpo.js',
 ];
 
 self.addEventListener('install', e => {
