@@ -87,6 +87,7 @@ function renderDiet() {
     T = sum(ms.flatMap(m => m[1].items)),
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
+  window.Proteina?.render(G, T.p);
   const C = pf().care;
   careBox('careF', C.F, C, 'Cuidados na sua alimentação');
   $('nut').hidden = hide;
@@ -615,6 +616,7 @@ function renderMenu() {
         )
         .join('')}`
     : '';
+  window.Despensa?.render();
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
