@@ -63,6 +63,7 @@ function play(ids, dt, curto) {
       if (f.s) {
         feitos.add(f.id);
         feitas.add(f);
+        som('serie');
       }
       i++;
       i < steps.length
