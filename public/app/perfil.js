@@ -37,6 +37,11 @@ $('f').innerHTML =
         'volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
         'ao soltar o ar normalmente, sem apertar a fita.</p>') +
       num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
+      '<p class="note">Medidas dos músculos, se quiser (cm, no ponto mais grosso, sem apertar ' +
+      'a fita). Só a panturrilha muda o treino: braço e coxa não têm referência confiável.</p>' +
+      num('panturrilha', 'Panturrilha (cm)', 'decimal') +
+      num('braco', 'Braço (cm)', 'decimal') +
+      num('coxa', 'Coxa (cm)', 'decimal') +
       fs(
         'Sexo (define as calorias e o boneco dos exercícios)',
         chips('sexo', 'radio', [
@@ -275,7 +280,20 @@ function readF() {
   o.depois = base().depois;
   if (base().prioridade) o.prioridade = base().prioridade;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};
-  for (const k of ['idade', 'peso', 'altura', 'cintura', 'magra', 'orc', 'mkcal', 'mprot', 'magua'])
+  for (const k of [
+    'idade',
+    'peso',
+    'altura',
+    'cintura',
+    'magra',
+    'orc',
+    'mkcal',
+    'mprot',
+    'magua',
+    'braco',
+    'coxa',
+    'panturrilha',
+  ])
     o[k] = o[k].replace(',', '.');
   return o;
 }
@@ -369,6 +387,8 @@ F.onsubmit = e => {
       'Use a cintura em centímetros, de 40 a 200. Se não quiser, deixe em branco.',
       'cintura',
     );
+  const medida = window.Musculos?.erro(o);
+  if (medida) return no(...medida);
   if (o.magra && !(+o.magra >= 40 && +o.magra <= 97))
     return no('Use a massa magra em %, de 40 a 97. Se não souber, deixe em branco.', 'magra');
   if (o.sono && !(+o.sono.replace(',', '.') >= 0 && +o.sono.replace(',', '.') <= 24))
@@ -418,7 +438,30 @@ const MK = {
       .sort((a, b) => b[1].at - a[1].at),
   mv = v => (v.b ? v.a + ' por ' + v.b : String(v.a).replace('.', ',')) + ' ' + MK[v.k][1],
   br = d => d.split('-').reverse().slice(0, 2).join('/');
+/* Pressão e glicemia só aparecem para quem o perfil indica ou já tem registro. */
+const PEDE_MEDIDA = {
+  pa: { doe: ['has', 'cardio', 'renal', 'gest', 'dm1', 'dm2'], rem: ['antih', 'betab', 'diur'] },
+  gli: { doe: ['predm', 'dm1', 'dm2'], rem: ['insulina', 'sulf', 'metf', 'sglt2'] },
+};
+function pedeMedida(k) {
+  const r = PEDE_MEDIDA[k];
+  if (!r) return true;
+  const { d, m } = pf().care;
+  return r.doe.some(x => d[x]) || r.rem.some(x => m[x]) || meds().some(([, v]) => v.k == k);
+}
+/* Refaz a lista só quando muda (esconder <option> não funciona no iPhone). */
+function opcoesMedida() {
+  const chaves = Object.keys(MK).filter(pedeMedida),
+    atual = $('mk').value;
+  if ([...$('mk').options].map(o => o.value).join() == chaves.join()) return;
+  $('mk').innerHTML = chaves
+    .map(k => `<option value="${k}">${MK[k][0]} (${MK[k][1]})</option>`)
+    .join('');
+  $('mk').value = chaves.includes(atual) ? atual : 'peso';
+  $('mk').onchange?.();
+}
 function renderMed() {
+  opcoesMedida();
   const nd = doadas().length;
   $('doaBox').hidden = !nd;
   $('doaT').textContent = `Você doou ${nd} ${nd == 1 ? 'foto' : 'fotos'} para treinar a IA do app.`;

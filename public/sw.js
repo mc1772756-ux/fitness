@@ -50,6 +50,7 @@ const FILES = [
   'musicas/bracos.js',
   'musicas/core.js',
   'corpo.js',
+  'musculos.js',
   'porque.js',
   'historia.js',
   'objetivos/corrida.js',

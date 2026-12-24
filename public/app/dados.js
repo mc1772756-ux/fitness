@@ -2,6 +2,9 @@
 const DEF = {
   cintura: '',
   magra: '',
+  braco: '',
+  coxa: '',
+  panturrilha: '',
   pendente: '',
   /* vazio até a pessoa informar: as contas usam o valor mais baixo, o feminino */
   sexo: '',
@@ -89,6 +92,7 @@ const pend = p => !p.idade || !!p.pendente,
 const pf = () => {
   const p = base(),
     c = (p.care = care(p));
+  p.prioridade = window.Musculos?.prioridade(p) || [];
   if (c.d.ta || (+p.idade && +p.idade < 18)) p.nums = 'nao';
   if (c.d.ta || c.d.gest) p.obj = 'saude';
   if (['nunca', '6m'].includes(p.hist) || +p.idade >= 70 || imc(p) >= 40) p.nivel = 'ini';
