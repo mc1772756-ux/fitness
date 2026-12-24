@@ -77,8 +77,9 @@
       `<stop offset="1" stop-color="${l.ceu[1]}"/></linearGradient></defs>` +
       r(0, 0, 400, 260, 'url(#c)') +
       estrelas +
-      o(320, l.y, 26, l.astro) +
-      (noite ? o(309, l.y - 7, 23, l.ceu[0]) : '')
+      (noite
+        ? p(`M322 ${l.y - 26}a26 26 0 1 1-26 34 21 21 0 0 0 26-34Z`, l.astro)
+        : o(320, l.y, 26, l.astro))
     );
   }
   const DESENHO = {
@@ -207,7 +208,8 @@
       };
       $('play').querySelector('#quit')?.before(botao);
     }
-    botao.textContent = `Cenário: ${CURTO[escolha()]}`;
+    botao.innerHTML = `<span>Cenário: </span>${CURTO[escolha()]}`;
+    botao.setAttribute('aria-label', `Cenário: ${NOMES[escolha()]}. Toque para trocar.`);
   }
   function trocar(v) {
     Design.gravar('cenario', v);

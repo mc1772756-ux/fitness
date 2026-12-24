@@ -8,3 +8,8 @@
 #dlg #cen {
   white-space: nowrap;
 }
+@media (max-width: 359px) {
+  #dlg #cen span {
+    display: none;
+  }
+}
