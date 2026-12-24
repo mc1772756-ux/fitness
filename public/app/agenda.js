@@ -266,3 +266,51 @@ $('somOn').onchange = e => {
   if (somLig) som('marca');
 };
 $('modoJogoS').hidden = !window.Jogo;
+
+/* ---------- Restaurar backup: junta com o que já existe e desfaz se alguma tela quebrar ---------- */
+function importar(p, d) {
+  if (!ready()) return 'Seus dados ainda estão carregando. Tente em alguns segundos.';
+  const antes = [prof, docs];
+  const desfazer = () => {
+    [prof, docs] = antes;
+  };
+  prof = p || prof;
+  docs = { ...docs, ...d };
+  try {
+    fillF(base());
+    renderEx();
+    renderDiet();
+    renderAg();
+    renderMed();
+  } catch {
+    desfazer();
+    render();
+    return 'O arquivo tem dados que o app não entende. Nada foi alterado.';
+  }
+  if (col) {
+    if (p) {
+      queue.perfil = { val: prof };
+      flush('perfil');
+    }
+    for (const [id, v] of Object.entries(d)) {
+      queue[id] = { val: v };
+      flush(id);
+    }
+  } else if (!local()) {
+    desfazer();
+    render();
+    return 'Não há espaço neste navegador para os dados. Nada foi alterado.';
+  }
+  dirty = false;
+  render();
+  return '';
+}
+window.Fotos?.iniciar();
+window.Backup?.iniciar({
+  dados: () => ({ prof, docs }),
+  importar,
+  pronto: ready,
+  toast,
+  conta: () => !!col,
+  ctx: { def: DEF, ex: Object.keys(EX), mk: Object.keys(MK) },
+});

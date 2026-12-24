@@ -374,7 +374,7 @@ function renderMed() {
     .join('');
   $('privT').textContent =
     status == 'local'
-      ? 'Tudo fica só neste aparelho, sem senha. Se limpar o navegador ou trocar de celular, os dados se perdem.'
+      ? 'Tudo fica só neste aparelho, sem senha. Se limpar o navegador ou trocar de celular, os dados se perdem: salve um backup antes.'
       : 'Tudo fica na sua conta do Claude, em uma área que só você acessa.';
 }
 $('doaX').onclick = async () => {

@@ -8,6 +8,8 @@ const FILES = [
   'repetir.js',
   'receitas.js',
   'regioes.js',
+  'fotos.js',
+  'backup.js',
   'jogo.js',
   'boasvindas.js',
   'sono.js',
