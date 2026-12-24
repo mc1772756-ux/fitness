@@ -106,7 +106,12 @@ function renderEx() {
             : '<button class="btn" id="go">Começar treino</button><button ' +
               'class="ghost" id="rapido">Treino de 15 min</button>' +
               Viagem.botoes()) + '<button class="ghost" id="mark">Já fiz</button>'
-        : '<button class="btn" id="mark">Registrar caminhada</button>'
+        : '<button class="btn" id="mark">Registrar caminhada</button>' +
+          (d.k == 'caminhada'
+            ? '<button class="ghost" id="caminhar">' +
+              (window.Musicas?.textoCaminhar() ?? '') +
+              '</button>'
+            : '')
       : done
         ? '<button class="ghost" id="unmark">Desmarcar</button>'
         : '') +
@@ -185,6 +190,7 @@ function renderEx() {
     p.care,
     'Cuidados no seu treino',
   );
+  $('caminhar') && ($('caminhar').onclick = () => Musicas.caminhar());
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = e =>

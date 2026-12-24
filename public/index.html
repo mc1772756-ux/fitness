@@ -66,9 +66,23 @@
             <dl class="facts" id="facts"></dl>
           </aside>
         </div>
+        <section class="b" id="musAppS">
+          <h2>Músicas do app</h2>
+          <p style="margin: 6px 0 12px">
+            Rock instrumental do próprio app, para ouvir quando quiser.
+          </p>
+          <p id="musAgora" role="status" hidden></p>
+          <button type="button" class="ghost" id="musAbrir" aria-expanded="false">
+            Ver as músicas
+          </button>
+          <div id="musApp" hidden></div>
+        </section>
         <section class="b" id="porque" hidden></section>
         <section class="b" id="musS">
-          <h2>Música de hoje</h2>
+          <h2>Em outro app</h2>
+          <p class="dim small" style="margin-top: 6px">
+            Estes botões saem do Passo e Prato e abrem uma busca no Spotify ou no YouTube Music.
+          </p>
           <p id="musT" style="margin: 6px 0 12px"></p>
           <div class="row">
             <a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a
@@ -438,6 +452,7 @@
     <script src="app/playlist.js"></script>
     <script src="app/carga.js"></script>
     <script src="app/rock.js"></script>
+    <script src="app/musicas.js"></script>
     <script src="app/treino.js"></script>
     <script src="pratos/base.js"></script>
     <script src="pratos/graos.js"></script>
