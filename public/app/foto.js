@@ -181,7 +181,7 @@ function renderScan() {
             s.url
               ? '<p class="dim small">A foto é enviada ' +
                 (sample?.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
-                (' só para a análise. O diário guarda os alimentos, não a imagem. ' +
+                (' só para a análise, junto com seu objetivo e restrições alimentares. ' +
                   'Suas doenças e remédios não são enviados.</p>')
               : ''
           }`) +
@@ -301,7 +301,8 @@ function tips(s) {
   if (c.m.glp1 && /frit|pizza|hamb/.test(t))
     o.push('Fritura e gordura podem piorar o enjoo do seu remédio.');
   const any = pf().doe.length || pf().rem.length;
-  if (!any && s.dica) o.push(s.dica);
+  // Sem meta por motivo de saúde, a frase da IA fica de fora (a IA não sabe disso).
+  if (!any && !pf().care.noGoal && s.dica) o.push(s.dica);
   return o;
 }
 async function analyze() {
@@ -352,7 +353,7 @@ Respond` +
       `por item, para a porção vista. Inclua óleo e molhos prováveis. A ` +
       `dica é uma sugestão prática e gentil em português, sem julgar, sem ` +
       (`culpa e ` +
-        (p.nums == 'nao' || p.care.noGoal
+        (p.nums == 'nao'
           ? 'sem citar calorias, peso ou restrição'
           : 'sem incentivar pular refeições') +
         `. Se `) +
@@ -420,7 +421,7 @@ const webSample = {
           texto: s.txt.trim().slice(0, 500),
           objetivo: p.obj,
           dieta: p.dieta,
-          semNumeros: p.nums == 'nao' || !!p.care.noGoal,
+          semNumeros: p.nums == 'nao',
         }),
       });
     const j = await q.json().catch(() => ({}));
