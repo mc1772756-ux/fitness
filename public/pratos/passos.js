@@ -143,7 +143,8 @@
     /* na forma entra também o que já foi preparado antes */
     if (cena === 'monte' || (cena === 'forma' && antes)) return true;
     /* misturar, cobrir e regar não tiram da vasilha o que já estava */
-    if (antes && /^(misture|cubra|regue|recheie)\b/.test(t)) return true;
+    if (antes && /\b(misture|cubra|regue|recheie)\b|^passe\b/.test(t)) return true;
+    if (antes && /\bao (macarrão|cuscuz|creme|iogurte)\b/.test(t)) return true;
     if (!NO_FOGO.test(cena) || !NO_FOGO.test(antes || '')) return false;
     return /^(junte|finalize|cozinhe|tampe)/.test(t);
   };
@@ -174,7 +175,8 @@
   const cortes = (t, ing, noFogo) => {
     const mudou = {};
     const marcar = (lista, como) => lista.forEach(k => (mudou[k] = como));
-    if (/^(pique|corte|lave e (pique|corte))/.test(t)) marcar(citados(t, ing), 'p');
+    const picou = /^(pique|corte|rale|lave e (pique|corte))/.test(t) && !/ao meio/.test(t);
+    if (picou) marcar(citados(t, ing), 'p');
     if (/^amasse/.test(t)) {
       const moles = noFogo && /parte/.test(t) ? ing : citados(t, ing);
       marcar(
@@ -188,7 +190,7 @@
         'a',
       );
     for (const trecho of t.split(/,| e (?=o |a |os |as )/)) {
-      if (/picad|em cubos/.test(trecho)) marcar(citados(trecho, ing), 'p');
+      if (/picad|em cubos|ralad/.test(trecho)) marcar(citados(trecho, ing), 'p');
       if (/amassad/.test(trecho)) marcar(citados(trecho, ing), 'a');
     }
     return mudou;
@@ -199,6 +201,12 @@
       if (s.cru.has(k)) return P.estado(k, s.estado[k] === 'p' ? 'pcru' : 'cru');
       return s.estado[k] ? P.estado(k, s.estado[k]) : k;
     });
+
+  const semAcento = t =>
+    t
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
 
   const moldura = corpo =>
     '<svg class="passo" viewBox="-110 -100 220 200" aria-hidden="true" focusable="false">' +
@@ -229,6 +237,33 @@
     return P.svg(nome, lista.join(' ')).replace('</svg>', `${util.temperos(t, r)}</svg>`);
   };
 
+  /* passos em que o sanduíche ou a tapioca já aparecem montados */
+  const MONTA = /^(monte|recheie|abra|dobre|cubra|passe .*no pão)\b/;
+  const CORTADO = ['fatie', 'lave', 'grelhe', 'asse'];
+
+  /* a cena depende também de onde a comida estava no passo anterior */
+  const ajustarCena = (cena, t, antes, s) => {
+    const junta = /^(junte|misture)\b/.test(t);
+    if (junta && antes === 'liquidificador' && !/liquidificador/.test(t)) return 'finalize';
+    if (/^junte/.test(t) && CORTADO.includes(antes)) return s.panela ? 'cozinhe' : 'monte';
+    if (cena === 'monte' && /camadas/.test(t)) return 'finalize';
+    if (/^bata os? ovos? .*leite/.test(t)) return 'bata';
+    if (antes === 'forma' && cena === 'monte') return 'forma';
+    /* regar não muda a vasilha de lugar */
+    if (/^regue/.test(t) && cena === 'monte' && NO_FOGO.test(antes || '')) return antes;
+    /* quem entra numa panela tampada precisa aparecer: abre a panela */
+    if (cena === 'pressao' && !/pressão/.test(t)) return 'cozinhe';
+    return cena;
+  };
+
+  /* o sanduíche não leva o que só aparece na hora de servir ao lado */
+  const dentroDoPao = (frases, ing) => {
+    const lado = frases.filter(f => /\bsirva\b/i.test(f) && !MONTA.test(f.toLowerCase()));
+    const resto = frases.filter(f => !lado.includes(f));
+    const achou = (lista, k) => lista.some(f => citados(f.toLowerCase(), [k]).length);
+    return ing.filter(k => !achou(lado, k) || achou(resto, k));
+  };
+
   P.passos = (preparo, ingredientes, nome) => {
     const ing = ingredientes.split(' ').filter(k => k !== 'azeite' && peca[k]);
     const r = sorteio(nome);
@@ -242,15 +277,23 @@
       const noFogo = NO_FOGO.test(antes || '');
       Object.assign(s.estado, cortes(t, ing, noFogo));
       if (COZE.test(t)) for (const k of [...citados(t, ing), ...s.dentro]) s.cru.delete(k);
-      if (/^sirva|^coma/.test(t)) {
+      const montado = ['pao', 'dobrado'].includes(P.montar.formato(semAcento(nome)));
+      if (montado && (MONTA.test(t) || (s.montou && /^(tempere|toste)\b/.test(t)))) {
+        s.montou = true;
+        const lista = dentroDoPao(frases, ing);
+        return { texto, svg: servir(nome, lista.join(' '), t, s, r), mostra: lista };
+      }
+      if (/\bsirva\b|^coma/.test(t)) {
         s.cru.clear();
         return { texto, svg: servir(nome, ingredientes, t, s, r), mostra: ing };
       }
       let cena = escolher(t, antes);
-      if (antes === 'forma' && cena === 'monte') cena = 'forma';
-      /* quem entra numa panela tampada precisa aparecer: abre a panela */
-      if (cena === 'pressao' && !/pressão/.test(t)) cena = 'cozinhe';
+      cena = ajustarCena(cena, t, antes, s);
       if (/^amasse/.test(t) && noFogo) cena = 'finalize';
+      /* o que foi batido vai para a forma como creme */
+      if (cena === 'forma' && antes === 'liquidificador') {
+        for (const k of s.dentro) s.estado[k] = 'a';
+      }
       const novos = citados(t, ing);
       if (cena === 'aviso') {
         const alvo = novos.length ? novos : ing;
@@ -258,9 +301,12 @@
         return { texto, svg: moldura(cenas.aviso(visivel, r)), mostra: alvo };
       }
       if (continua(t, cena, antes)) s.dentro = [...new Set([...novos, ...s.dentro])];
-      else if (cena === 'pao') s.dentro = [...new Set([...novos, ...(s.bolo ? [s.bolo] : [])])];
+      else if (cena === 'pao') s.dentro = [...new Set([...novos, ...s.dentro])];
       else if (novos.length) s.dentro = novos;
       if (!s.dentro.length) s.dentro = ing;
+      /* só o alho na panela: os outros ingredientes ainda não entraram */
+      if (/^(refogue|doure) o alho/.test(t) && !novos.length) s.dentro = [];
+      s.panela ||= NO_FOGO.test(cena);
       if (MODELA.test(t)) modelar(s);
       s.cena = cena;
       s.desfiado ||= /desfi/.test(t) && !/^desfie/.test(t);

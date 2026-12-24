@@ -43,7 +43,17 @@
       return `${onde}="${tingir(CRUAS[k], 0.65 + l * 0.6)}"`;
     });
 
-  const corDe = (k, r) => peca[k](r).match(/fill="(#[0-9a-f]{3,6})"/i)?.[1] || '#d9a866';
+  /* cor da polpa quando difere da casca ou do desenho inteiro */
+  const POLPA = {
+    cebola: '#b8569e',
+    goiaba: '#ef7a85',
+    banana: '#ffe58a',
+    brocolis: '#3f9e3a',
+    abobrinha: '#b5d77c',
+    cenoura: '#f58a1f',
+  };
+  const corDe = (k, r) =>
+    POLPA[k] || peca[k](r).match(/fill="(#[0-9a-f]{3,6})"/i)?.[1] || '#d9a866';
 
   const picado = k => r => {
     const cor = corDe(k, r);

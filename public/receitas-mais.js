@@ -304,8 +304,8 @@
         'Misture o ovo e a aveia. Leve ao micro-ondas por 2 minutos.',
       'Ovo cozido e laranja|ovo:50 laranja:140|Cozinhe o ovo por 10 minutos. Descasque e ' +
         'sirva com a laranja.',
-      'Ovo cozido com tomate|ovo:100 tomate:80|Cozinhe os ovos por 10 minutos. Fatie com o ' +
-        'tomate. Tempere com orégano.',
+      'Ovo cozido com tomate|ovo:100 tomate:80|Cozinhe os ovos por 10 minutos. Fatie os ovos ' +
+        'com o tomate. Tempere com orégano.',
       'Salpicão leve de frango|frango:80 cenoura:50 maca:60 iogurte:50|Desfie o frango já ' +
         'cozido. Rale a cenoura e pique a maçã. Misture com o iogurte.',
       'Frango desfiado com tomate no pote|frango:80 tomate:100 azeite:4|Desfie o frango já ' +
