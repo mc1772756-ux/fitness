@@ -18,6 +18,8 @@ const FILES = [
   'comecar.js',
   'repetir.js',
   'receitas.js',
+  'receitas-mais.js',
+  'regioes-mais.js',
   'tabela/dados.js',
   'tabela/tela.js',
   'despensa.js',

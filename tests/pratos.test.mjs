@@ -33,6 +33,8 @@ for (const arq of [
 }
 rodar('regioes.js');
 rodar('receitas.js');
+rodar('receitas-mais.js');
+rodar('regioes-mais.js');
 
 // FOOD e CP são lidos de app/dieta.js, para que as chaves das receitas sejam conferidas
 // contra a tabela do app. juntar() monta as receitas a partir deles.
@@ -101,4 +103,58 @@ test('o preparo ilustrado tem um passo com desenho por frase', () => {
       assert.equal(erroSvg(p.svg), null, `${r[0]}, passo ${i + 1}: ${erroSvg(p.svg)}`);
     });
   }
+});
+
+/* como o preparo chama cada ingrediente */
+const CHAMADO = {
+  integral: /arroz integral|arroz/,
+  preto: /feijão/,
+  fradinho: /fradinho/,
+  grao: /grão/,
+  doce: /batata-doce/,
+  mandioca: /mandioca|macaxeira/,
+  cara: /cará/,
+  paof: /pão|sanduíche/,
+  pao: /pão|sanduíche/,
+  coxa: /frango|coxa|galinha/,
+  frango: /frango|galinha/,
+  carne: /carne|bife/,
+  moida: /carne/,
+  musculo: /carne|músculo/,
+  porco: /lombo|porco/,
+  peixe: /peixe/,
+  pintado: /pintado/,
+  mussarela: /mussarela|queijo/,
+  milho: /milho|pipoca/,
+  polenta: /polenta|fubá/,
+  macarrao: /macarrão|massa/,
+  salada: /salada/,
+  castanha: /castanha/,
+};
+const semAcento = t =>
+  t
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+
+test('nenhum prato tem nome repetido', () => {
+  const nomes = receitas.map(r => semAcento(r[0]));
+  assert.deepEqual(
+    nomes.filter((n, i) => nomes.indexOf(n) !== i),
+    [],
+  );
+});
+
+test('o preparo das receitas novas cita todos os ingredientes', () => {
+  const antes = win.RECEITAS.novas;
+  assert.ok(antes.length >= 235, `só ${antes.length} receitas novas`);
+  const faltam = [];
+  for (const nome of antes) {
+    const r = receitas.find(x => x[0] === nome);
+    for (const k of r[4].split(' ')) {
+      const re = CHAMADO[k] || new RegExp(FOOD[k][0].toLowerCase().split(/[ (]/)[0]);
+      if (k !== 'azeite' && !re.test(r[6].toLowerCase())) faltam.push(`${nome}: ${k}`);
+    }
+  }
+  assert.deepEqual(faltam, []);
 });
