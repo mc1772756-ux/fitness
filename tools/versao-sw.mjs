@@ -3,8 +3,9 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const pasta = resolve(process.argv[2] || new URL('../public', import.meta.url).pathname);
+const pasta = resolve(process.argv[2] || fileURLToPath(new URL('../public', import.meta.url)));
 const sw = readFileSync(`${pasta}/sw.js`, 'utf8');
 const bloco = sw.match(/const FILES = \[([\s\S]*?)\];/)[1];
 const arquivos = [...bloco.matchAll(/'([^']+)'/g)].map(m => m[1]);

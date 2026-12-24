@@ -1,6 +1,6 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-143d9033c2';
+const CACHE = 'passo-prato-57579e2af9';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -259,7 +259,11 @@ async function responder(e) {
   if (GUARDADOS.has(url.href) || url.href === INICIO) {
     const c = await caches.open(CACHE);
     const salvo = await c.match(url.href);
-    return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+    if (salvo) return pedaco(e.request, salvo);
+    // o aparelho apagou a cópia: baixa e guarda de novo
+    const res = await fetch(e.request);
+    if (res.ok && res.status !== 206) e.waitUntil(c.put(url.href, res.clone()));
+    return res;
   }
   // Malhas do boneco 3D: grandes, baixam só no primeiro uso
   if (ehDado(url.pathname)) {

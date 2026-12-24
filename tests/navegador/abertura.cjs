@@ -65,6 +65,16 @@ rodar({
     assert.deepEqual(pagina.erros, []);
     fora = false;
   },
+  'cópia apagada pelo aparelho é baixada e guardada de novo': async () => {
+    await pagina.evaluate(async () => {
+      for (const n of await caches.keys()) await (await caches.open(n)).delete('./app/base.js');
+    });
+    await pagina.reload();
+    fora = true;
+    await pagina.reload();
+    assert.ok(await pagina.evaluate(() => typeof render === 'function'));
+    fora = false;
+  },
   'boneco 3D já usado abre sem internet depois de atualizar': async () => {
     const malha = 'boneco3d/dados/m.json';
     // como a versão antiga guardava: no cache geral
