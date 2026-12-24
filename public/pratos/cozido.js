@@ -5,12 +5,12 @@
   const { comida } = P.mesa;
 
   /* Cada ingrediente tem um lugar fixo, na ordem em que entra na panela. */
-  const pedacos = (itens, r) =>
+  const pedacos = (itens, r, escala = 0.82) =>
     itens
       .map((k, i) => {
         const a = (i / Math.max(itens.length, 4)) * Math.PI * 2 - Math.PI / 2;
         const d = itens.length > 1 ? 30 : 0;
-        return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), 0.82);
+        return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), escala);
       })
       .join('');
 
