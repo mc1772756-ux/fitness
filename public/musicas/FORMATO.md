@@ -1,6 +1,6 @@
 # Como cadastrar a música de um exercício
 
-Cada exercício tem UMA música, original (não copie riffs nem melodias existentes), só rock instrumental.
+Cada exercício tem duas ou três músicas (chame `Banda.cadastrar` uma vez para cada, com nomes diferentes), originais (não copie riffs nem melodias existentes), só rock instrumental.
 Edite apenas o seu arquivo em `public/musicas/`. Ouça com `node tools/ouvir.cjs <id> saida.mp3 [calmo]`
 e valide com `node tests/navegador/acervo.cjs`.
 

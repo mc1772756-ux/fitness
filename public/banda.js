@@ -25,8 +25,18 @@
     return { tom: TONS[(n + ordem) % TONS.length], a, b: (a + 1 + h % (RIFFS.length - 1)) % RIFFS.length, batida: BATIDAS[(n + ordem) % BATIDAS.length], solo: h >>> 8 };
   }
   /* Acervo: uma música por exercício (public/musicas/*.js). Sem música cadastrada, a banda improvisa com musica() */
+  /* Cada exercício pode ter várias músicas. A do dia muda a cada treino:
+     com três músicas, segunda, quarta e sexta tocam uma diferente */
   const ACERVO = {};
-  function cadastrar(id, m) { ACERVO[id] = m; }
+  function cadastrar(id, m) {
+    (ACERVO[id] ??= []).push(m);
+  }
+  function faixaDe(id, dia, versao) {
+    const lista = ACERVO[id];
+    if (!lista) return null;
+    const n = Math.round(Date.parse(dia + 'T00:00Z') / 864e5) || 0;
+    return lista[(versao ?? n) % lista.length];
+  }
   function improviso(id, dia, ordem) {
     const m = musica(id, dia, ordem), solo = [];
     for (let k = 0; k < 4; k++) {
@@ -72,8 +82,8 @@
   /* nota MIDI -> amostra mais próxima e velocidade */
   function afinar(prefixo, bases, m) { const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x)); return [prefixo + b, 2 ** ((m - b) / 12)]; }
   /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso antes de voltar ao movimento */
-  function compasso(c, saida, t, { id, dia, ordem = 0, calmo, n, bpm, ultimo }) {
-    const m = ACERVO[id] ?? improviso(id, dia, ordem), b = 60 / (calmo ? bpm / 2 : bpm), sl = eco(c, saida);
+  function compasso(c, saida, t, { id, dia, versao, ordem = 0, calmo, n, bpm, ultimo }) {
+    const m = faixaDe(id, dia, versao) ?? improviso(id, dia, ordem), b = 60 / (calmo ? bpm / 2 : bpm), sl = eco(c, saida);
     const quando = (tempo) => Math.max(t, t + tempo * b + (Math.random() - .5) * .012);
     const bat = (tempo, peca, v, pan = 0) => tocarNota(c, saida, quando(tempo), (v < .6 && MAPA['e' + peca] ? 'e' : 'd') + peca, { v: v < .6 && MAPA['e' + peca] ? v * 1.4 : v, pan, molhado: peca === 38 ? sl : null });
     const baixo = (tempo, nota, dur, v = .8) => { const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12); tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa }); };
@@ -122,5 +132,5 @@
     }
     return 4 * b;
   }
-  window.Banda = { carregar, compasso, musica, cadastrar, ACERVO, MAPA, pronta: () => !!buf };
+  window.Banda = { carregar, compasso, musica, cadastrar, faixaDe, ACERVO, MAPA, pronta: () => !!buf };
 })();
