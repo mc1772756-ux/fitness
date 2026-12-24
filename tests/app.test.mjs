@@ -1,9 +1,9 @@
 // Testa as funções puras do index.html (entre @evolucao e @fim).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { codigoDoApp } from './fonte.mjs';
 
-const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8');
+const html = codigoDoApp();
 const codigo = [...html.matchAll(/\/\* @evolucao[\s\S]*?\/\* @fim \*\//g)]
   .map(m => m[0])
   .join('\n');

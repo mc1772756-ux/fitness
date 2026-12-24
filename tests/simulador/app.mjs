@@ -1,5 +1,5 @@
 // Carrega o código real do index.html em Node, com uma tela de mentira e um relógio que o simulador controla.
-import { readFileSync } from 'node:fs';
+import { codigoDoApp } from '../fonte.mjs';
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -65,9 +65,7 @@ export function carregar(caminho) {
     console,
     AbortController,
   });
-  const html = readFileSync(caminho, 'utf8');
-  const script = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n');
-  const fim = script.lastIndexOf('}');
+  const script = codigoDoApp(caminho);
   const ponte = `
   let __form; readF = () => __form;
   globalThis.__app = {
@@ -86,7 +84,7 @@ export function carregar(caminho) {
     evolucao: () => evo(),
     viz: (i, k, ids) => viz(i, k, ids),
   };`;
-  vm.runInContext(script.slice(0, fim) + ponte + script.slice(fim), ctx, { filename: 'index.js' });
+  vm.runInContext(script + ponte, ctx, { filename: 'index.js' });
   const app = ctx.__app;
   app.relogio = ms => {
     agora = ms;
