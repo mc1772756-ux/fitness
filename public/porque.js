@@ -120,26 +120,29 @@
     `<details><summary>${i.t}</summary><p>${i.x}</p>` +
     `<p class="dim small">Fonte: ${i.f.map(link).join('; ')}.</p></details>`;
 
+  // Parte que abre e fecha dentro da seção.
+  const grupo = (titulo, corpo) =>
+    `<details class="grupo"><summary><h3>${titulo}</h3></summary>${corpo}</details>`;
+
   // fontes: pares [nome, endereço] dos cuidados de saúde mostrados a esta pessoa.
   function montar(perfil, fontes) {
     const treino = perfil.care?.m?.betab ? [...TREINO, FALA] : TREINO;
-    const suas = fontes.length
-      ? '<h3>Cuidados da sua saúde</h3><ul>' +
-        fontes
-          .map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`)
-          .join('') +
-        '</ul>'
-      : '';
-    return (
-      '<h2>Por que esse treino?</h2>' +
-      treino.map(item).join('') +
-      '<h3>De onde vêm as metas de comida</h3>' +
-      DIETA.map(item).join('') +
-      suas +
-      '<h3>O que é escolha do app</h3><p class="small">Não achamos estudo que fixe estes ' +
-      'números. Ficamos do lado cauteloso:</p><ul class="small">' +
+    const links = fontes
+      .map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`)
+      .join('');
+    const suas = fontes.length ? grupo('Cuidados da sua saúde', `<ul>${links}</ul>`) : '';
+    const escolhas =
+      '<p class="small">Não achamos estudo que fixe estes números. Ficamos do lado ' +
+      'cauteloso:</p><ul class="small">' +
       LIMITES.map(x => `<li>${x}</li>`).join('') +
-      '</ul><p class="dim small">Isto não substitui médico, nutricionista ou professor.</p>'
+      '</ul>';
+    return (
+      '<details class="tudo"><summary><h2>Por que esse treino?</h2></summary>' +
+      treino.map(item).join('') +
+      grupo('De onde vêm as metas de comida', DIETA.map(item).join('')) +
+      suas +
+      grupo('O que é escolha do app', escolhas) +
+      '<p class="dim small">Isto não substitui médico, nutricionista ou professor.</p></details>'
     );
   }
 
@@ -149,7 +152,9 @@
     const html = montar(perfil, fontes);
     if (html === ultimo) return; // não fecha o que a pessoa abriu
     ultimo = html;
+    const aberta = caixa.querySelector?.('.tudo')?.open;
     caixa.innerHTML = html;
+    if (aberta) caixa.querySelector('.tudo').open = true;
     caixa.hidden = false;
   }
 
