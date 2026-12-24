@@ -89,4 +89,56 @@ rodar({
       A.match(erro, nome == 'orc' ? /orçamento/ : /sono/);
     }
   }),
+  'menor de 18 não vê calorias': t({ aba: 'dieta', prof: { idade: '15' } }, async p => {
+    const txt = await p.evaluate(() => document.querySelector('main:not([hidden])').innerText);
+    A.ok(!/\d\s*kcal/.test(txt), txt.match(/.{40}\d\s*kcal.{20}/)?.[0]);
+  }),
+  'gestante: sem queijo branco e ricota, e há opções': t(
+    { aba: 'dieta', prof: { sexo: 'f', doe: ['gest'], lib: 'sim', dieta: ['v'] } },
+    async p => {
+      const r = await p.evaluate(() => [0, 1, 2, 3].map(i => opts(i).map(o => o.f)));
+      A.ok(r.every(l => l.length));
+      A.ok(!r.flat(2).some(k => k == 'queijo' || k == 'ricota'));
+    },
+  ),
+  'semaglutida: meta própria respeita o piso de proteína': t(
+    { prof: { rem: ['glp1'], meta: 'eu', mkcal: '1800', mprot: '20' } },
+    async p => A.ok((await p.evaluate(() => goals().p)) >= 80),
+  ),
+  'carga não sobe após "Difícil" ou pausa longa': t({}, async p => {
+    const acoes = await p.evaluate(() => {
+      const d = 864e5,
+        h = [1, 2].map(i => ({ kg: 20, reps: 12, at: i }));
+      return [
+        sugerirCarga(h, 12, { agora: 2 + d }).acao,
+        sugerirCarga(h, 12, { agora: 2 + 30 * d }).acao,
+        sugerirCarga(h, 12, { segurar: true }).acao,
+      ];
+    });
+    A.deepEqual(acoes, ['subir', 'manter', 'manter']);
+  }),
+  'depois de dor não oferece versão mais difícil': t(
+    {
+      docs: {
+        'treino-2026-12-21': {
+          type: 'treino',
+          date: '2026-12-21',
+          at: 1,
+          ids: ['cadeira'],
+          fb: 'dor',
+          dor: ['cadeira'],
+        },
+      },
+    },
+    async p => A.equal(await p.evaluate(() => viz('cadeira', 1, [])), ''),
+  ),
+  'sair no meio pede segundo toque': t({}, async p => {
+    await p.evaluate(() => play(['cadeira'], '2026-12-23'));
+    await p.click('#nx');
+    await p.click('#nx');
+    await p.click('#quit');
+    A.ok(await p.evaluate(() => document.getElementById('dlg').open));
+    await p.click('#quit');
+    A.ok(!(await p.evaluate(() => document.getElementById('dlg').open)));
+  }),
 });

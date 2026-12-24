@@ -246,7 +246,7 @@ rodar({
       await espera(p, 500);
     }
     await p.evaluate(() => Voz.comando('pausar'));
-    await p.click('#quit');
+    await p.click('#quit').then(() => p.locator('#quit[data-confirma]').click({ timeout: 500 }).catch(() => {}));
     A.equal(await p.evaluate(() => document.getElementById('dlg').open), false);
   }, SEM_FALA),
 });

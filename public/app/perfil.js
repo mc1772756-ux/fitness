@@ -290,7 +290,7 @@ function fillF(p) {
 function vis(p) {
   const c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
-  $('mBox').hidden = p.meta != 'eu';
+  $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
   $('acBox').hidden = p.local != 'ambos';
   $('eqcBox').hidden = p.local == 'academia';
   $('eqaBox').hidden = p.local == 'casa';
