@@ -68,7 +68,8 @@ const tempo = p => ev(p, () => !!document.getElementById('ps'));
 const serie = async p => {
   await ev(p, () => play(['agachamento'], 'forca'));
   await espera(p, 100);
-  await p.click('#nx');
+  // aquecimento, série leve e descanso de 30 s, até a primeira série
+  for (let k = 0; k < 3; k++) await p.click('#nx');
   await espera(p, 100);
 };
 const camAberta = p => ev(p, () => !!document.getElementById('treino-camera')?.open);

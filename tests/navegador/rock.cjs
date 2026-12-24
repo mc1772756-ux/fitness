@@ -131,7 +131,9 @@ rodar({
     await abreTreino(p);
     // compassos do descanso duram 3 s e os do movimento 1,5 s: a janela é de 4 s em cada caso
     // a primeira série é só baixo e bateria: a guitarra entra na segunda
-    await p.click('#nx'); // aquecimento -> primeira série
+    await p.click('#nx'); // aquecimento -> série leve
+    await p.click('#nx'); // série leve -> descanso de 30 s
+    await p.click('#nx'); // descanso -> primeira série
     await p.click('#nx'); // série -> descanso
     const a0 = (await notas(p)).length;
     await p.click('#nx'); // descanso -> segunda série

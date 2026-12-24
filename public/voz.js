@@ -130,8 +130,8 @@
         `${p.serie ? `, série ${p.serie} de ${p.series}` : ''}.`
       );
     if (p.tipo === 'leve') {
-      const meta = p.sec ? tempo(p.sec) : `${Math.ceil(p.reps / 2)} repetições`;
-      return `${p.nome}. Série leve para preparar: ${meta}.`;
+      const meta = p.sec ? `${p.sec} segundos` : `${Math.ceil(p.reps / 2)} repetições`;
+      return `${p.nome}. Série leve para preparar: ${meta}${p.lado ? ' de cada lado' : ''}.`;
     }
     if (p.tipo === 'aquecer') return `Aqueça por ${tempo(p.sec)}. ${p.nome}.`;
     if (p.tipo === 'alongar') return `Último passo: ${p.nome}, por ${tempo(p.sec)}.`;

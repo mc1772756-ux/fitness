@@ -449,6 +449,9 @@ rodar({
     await com({ docs: F(serie('2026-12-12', 4), I) }, async p => {
       await p.click('#go');
       await p.click('#nx');
+      A.ok((await p.innerText('#play')).includes('Série leve para preparar: 8 repetições'));
+      await p.click('#nx');
+      await p.click('#nx');
       const t = await p.innerText('#play');
       A.ok(t.includes('Série 1 de 3: 16 repetições'), 'passo: ' + t.slice(0, 160));
     });

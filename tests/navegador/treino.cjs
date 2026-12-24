@@ -32,6 +32,23 @@ const t = (opts, fn) => async () => {
 };
 // Pessoa de referência: 2026-12-23 é quarta (dia B de força). Segunda (1) = treino A, terça (2) = caminhada, domingo (0) = descanso.
 
+// n semanas anteriores com treino (uma por semana, sem contar a atual)
+const semanas = n => {
+  const d = {};
+  for (let k = 1; k <= n; k++) {
+    const dia = new Date(Date.UTC(2026, 11, 21 - 7 * k)).toISOString().slice(0, 10);
+    d['treino-' + dia] = {
+      type: 'treino',
+      date: dia,
+      kind: 'forca',
+      min: 30,
+      ids: ['panturrilha'],
+      at: 1,
+      fb: 'bom',
+    };
+  }
+  return d;
+};
 rodar({
   '01 troca de dia: segunda força A, terça caminhada, domingo descanso': t({}, async p => {
     A.equal(await q(p, '#exTitle'), 'Hoje é dia de força, treino B');
@@ -198,7 +215,7 @@ rodar({
     await p.clock.fastForward(181000);
     await p.waitForTimeout(30);
     A.notEqual(await steps(p), 'Marcha no lugar', 'aquecimento não avançou sozinho');
-    A.match(await desc(p), /Série 1 de 3: 12 repetições/);
+    A.match(await desc(p), /Série leve para preparar: 6 repetições, devagar/);
   }),
   '14 pausar congela o cronômetro e continuar retoma': t({}, async p => {
     await p.click('#go');
@@ -217,7 +234,7 @@ rodar({
   '15 Voltar retorna ao passo anterior': t({}, async p => {
     await p.click('#go');
     await p.click('#nx');
-    A.match(await desc(p), /Série 1/);
+    A.match(await desc(p), /Série leve para preparar/);
     await p.click('#bk');
     A.equal(await steps(p), 'Marcha no lugar');
     A.equal(await desc(p), 'Aqueça por 3 minutos.');
@@ -225,6 +242,12 @@ rodar({
   '16 descanso tem contagem de 1 minuto e avança sozinho para a série 2': t({}, async p => {
     await p.click('#go');
     await p.click('#nx');
+    await p.click('#nx');
+    A.equal(await steps(p), 'Descanse', 'antes da série deveria haver descanso de 30 s');
+    A.equal(await relogio(p), '0:30');
+    await p.clock.fastForward(31000);
+    await p.waitForTimeout(30);
+    A.match(await desc(p), /Série 1 de 3: 12 repetições/);
     await p.click('#nx');
     A.equal(await steps(p), 'Descanse');
     A.equal(await relogio(p), '1:00');
@@ -305,6 +328,9 @@ rodar({
       A.ok(!(await nomes(p)).includes('Agachamento'));
       await p.click('#go');
       await p.click('#nx');
+      A.match(await desc(p), /Série leve para preparar: 5 repetições, devagar/);
+      await p.click('#nx');
+      await p.click('#nx');
       A.match(await desc(p), /Série 1 de 2: 10 repetições/);
       A.match(await q(p, '#facts'), /Começam em 2 por exercício/);
     },
@@ -315,6 +341,9 @@ rodar({
       await p.click('[data-wd="1"]');
       A.ok((await nomes(p)).includes('Agachamento com peso'), 'lista: ' + (await nomes(p)));
       await p.click('#go');
+      await p.click('#nx');
+      A.match(await desc(p), /Série leve para preparar: 6 repetições, com metade da carga/);
+      await p.click('#nx');
       await p.click('#nx');
       A.match(await desc(p), /Série 1 de 4: 12 repetições/);
     },
@@ -498,4 +527,33 @@ rodar({
       await p.context().close();
     }
   },
+  '37 série leve: botão próprio, sem câmera nem contagem e não entra no registro': t(
+    {},
+    async p => {
+      await p.click('#go');
+      await p.click('#nx');
+      A.equal(await q(p, '#nx'), 'Concluí a série leve');
+      A.equal(await p.locator('#cm').count(), 0, 'câmera na série leve');
+      A.equal(await p.locator('#tr').count(), 1, 'sem Trocar ou pular na série leve');
+      await p.click('#quit');
+      A.equal(
+        (await p.dados()).docs['treino-2026-12-23'],
+        undefined,
+        'série leve registrou treino',
+      );
+    },
+  ),
+  '38 iniciante: caminhada sobe 10 min por semana com treino, de 105 (sem histórico) até 150':
+    async () => {
+      for (const [n, esperado] of [
+        [0, '105'],
+        [3, '135'],
+        [8, '150'],
+      ]) {
+        await t({ prof: { nivel: 'ini' }, docs: semanas(n) }, async p => {
+          const f = await p.innerText('#facts');
+          A.equal(f.match(/(\d+) minutos por semana/)?.[1], esperado, n + ' semanas: ' + f);
+        })();
+      }
+    },
 });

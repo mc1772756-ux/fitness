@@ -14,8 +14,9 @@ let iv;
 /* Instrução da série leve: metade do esforço, para preparar o movimento */
 function textoLeve(s, q) {
   const quanto = s.sec ? `${s.sec} segundos` : `${Math.ceil(q.reps / 2)} repetições`;
+  const lado = EX[s.id].side ? ' de cada lado' : '';
   const como = comPeso(s.id) ? 'com metade da carga' : 'devagar';
-  return `Série leve para preparar: ${quanto}, ${como}.`;
+  return `Série leve para preparar: ${quanto}${lado}, ${como}.`;
 }
 function play(ids, dt, curto) {
   treinando = true;
@@ -134,17 +135,18 @@ function play(ids, dt, curto) {
           ? 'A seguir: ' + e.n + (n.s ? `, série ${n.s} de ${q.sets}` : '')
           : s.leve
             ? textoLeve(s, q)
-          : s.warm
-            ? `Aqueça por ${s.sec / 60} minutos.`
-            : s.cool
-              ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de ` + `alongamento.`
-              : `Série ` +
-                s.s +
-                ` de ` +
-                q.sets +
-                `: ` +
-                (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
-                `${e.side ? ' de cada lado' : ''}`
+            : s.warm
+              ? `Aqueça por ${s.sec / 60} minutos.`
+              : s.cool
+                ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de ` +
+                  `alongamento.`
+                : `Série ` +
+                  s.s +
+                  ` de ` +
+                  q.sets +
+                  `: ` +
+                  (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
+                  `${e.side ? ' de cada lado' : ''}`
       }</p>` +
       (`` +
         (s.sec
@@ -201,7 +203,15 @@ function play(ids, dt, curto) {
       };
     if ($('tr')) $('tr').onclick = escolher;
     window.Voz?.passo($('play'), {
-      tipo: s.rest ? 'descanso' : s.leve ? 'leve' : s.warm ? 'aquecer' : s.cool ? 'alongar' : 'serie',
+      tipo: s.rest
+        ? 'descanso'
+        : s.leve
+          ? 'leve'
+          : s.warm
+            ? 'aquecer'
+            : s.cool
+              ? 'alongar'
+              : 'serie',
       nome: e.n,
       serie: s.rest ? n.s : s.s,
       series: q.sets,
@@ -307,8 +317,7 @@ function play(ids, dt, curto) {
             const x = b.dataset.x,
               q = D(x);
             for (let j = i; j < steps.length; j++)
-              if (steps[j].id == de)
-                {
+              if (steps[j].id == de) {
                 const meia = steps[j].leve ? 2 : 1;
                 const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
                 steps[j] = { ...steps[j], id: x, sec, falta: 0 };
