@@ -73,7 +73,10 @@
     audio.pause();
     outro.pause();
     return () => {
-      if (atual === pausada) audio.play().catch(() => {});
+      if (atual !== pausada) return;
+      /* no iPhone, com a voz falando, quem religa é o fim da fala */
+      if (voz && !temVolume) pausadaPelaVoz = true;
+      else audio.play().catch(() => {});
     };
   }
 

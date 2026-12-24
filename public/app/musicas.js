@@ -78,9 +78,13 @@
     if (gravada) return gravada;
     if (!atual) return null;
     const { lista, i, n, passo, leve, segundos, fim } = atual;
-    const resta = segundos ? Math.max(1, fim - ac.currentTime) : segundos;
+    /* ainda carregando: não há fim marcado, vale a duração inteira */
+    const resta = fim ? Math.max(1, fim - ac.currentTime) : segundos;
     parar();
-    return () => tocar(lista, i, { n, passo, leve, segundos: resta });
+    return () => {
+      /* escolheram outra música na pausa: ela continua */
+      if (!tocando()) tocar(lista, i, { n, passo, leve, segundos: resta });
+    };
   }
 
   /* plano: {passo: bpm fixo, leve: bateria macia, segundos: duração total,

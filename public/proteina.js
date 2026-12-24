@@ -111,7 +111,8 @@ const Proteina = (() => {
       .filter(itens => itens.every(([k]) => pode(k)))
       .filter(itens => total(itens) >= falta * 0.9)
       .slice(0, 2);
-    if (!lanches.length) return temPrato ? inicio + 'Uma das refeições acima completa.</p>' : '';
+    if (!lanches.length)
+      return inicio + (temPrato ? 'Uma das refeições acima completa.</p>' : '</p>');
     return (
       inicio +
       'Um lanche completa:</p>' +

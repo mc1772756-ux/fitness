@@ -54,6 +54,11 @@ window.Boneco3D = (() => {
       }
       await visor.carregar(sexo);
       estado = 'pronto';
+      /* desligaram enquanto baixava: devolve a memória */
+      if (!ligado()) {
+        soltar();
+        estado = 'parado';
+      }
       repintar();
     } catch (erro) {
       console.warn('Boneco 3D indisponível:', erro.message);
