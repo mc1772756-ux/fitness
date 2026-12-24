@@ -1139,3 +1139,12 @@ html[data-simples] .chips span {
 #leVideo[hidden] {
   display: none;
 }
+#scan .gramas {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
+}
+#scan .gramas input {
+  width: 7em;
+  margin-left: 8px;
+}
