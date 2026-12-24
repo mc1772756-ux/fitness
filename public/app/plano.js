@@ -6,7 +6,7 @@ function weekPlan() {
     free = [1, 2, 3, 4, 5, 6, 0].filter(d => !st.includes(d)),
     rest = free.includes(0) ? 0 : free[free.length - 1],
     w = free.filter(d => d !== rest),
-    goal = [100, 150, 200][L[p.nivel]],
+    goal = [100, 150, 200][L[p.nivel]] + (window.Musculos?.minutosExtra(p) || 0),
     min = w.length
       ? p.pend
         ? 15

@@ -37,6 +37,11 @@ $('f').innerHTML =
         'volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
         'ao soltar o ar normalmente, sem apertar a fita.</p>') +
       num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
+      '<p class="note">Medidas dos músculos, se quiser (cm, no ponto mais grosso, sem apertar ' +
+      'a fita). Só a panturrilha muda o treino: braço e coxa não têm referência confiável.</p>' +
+      num('panturrilha', 'Panturrilha (cm)', 'decimal') +
+      num('braco', 'Braço (cm)', 'decimal') +
+      num('coxa', 'Coxa (cm)', 'decimal') +
       fs(
         'Sexo (define as calorias e o boneco dos exercícios)',
         chips('sexo', 'radio', [
@@ -271,7 +276,20 @@ function readF() {
   o.zera = { ...base().zera };
   o.plano = base().plano;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};
-  for (const k of ['idade', 'peso', 'altura', 'cintura', 'magra', 'orc', 'mkcal', 'mprot', 'magua'])
+  for (const k of [
+    'idade',
+    'peso',
+    'altura',
+    'cintura',
+    'magra',
+    'orc',
+    'mkcal',
+    'mprot',
+    'magua',
+    'braco',
+    'coxa',
+    'panturrilha',
+  ])
     o[k] = o[k].replace(',', '.');
   return o;
 }
@@ -365,6 +383,8 @@ F.onsubmit = e => {
       'Use a cintura em centímetros, de 40 a 200. Se não quiser, deixe em branco.',
       'cintura',
     );
+  const medida = window.Musculos?.erro(o);
+  if (medida) return no(...medida);
   if (o.magra && !(+o.magra >= 40 && +o.magra <= 97))
     return no('Use a massa magra em %, de 40 a 97. Se não souber, deixe em branco.', 'magra');
   if (o.sono && !(+o.sono.replace(',', '.') >= 0 && +o.sono.replace(',', '.') <= 24))
