@@ -212,12 +212,14 @@ function podeEx(id) {
 const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
   const p = pf();
-  if (!q || p.pend) return '';
+  /* "mais difícil" não vale para quem evolui devagar, nem passa do nível da pessoa */
+  if (!q || p.pend || (d > 0 && lento(p))) return '';
   /* com 70 anos ou mais, ou IMC 40 ou mais, não oferece nível difícil */
   const teto = +p.idade >= 70 || imc(p) >= 40 ? 2 : 3;
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
     if (
       PESO_NIVEL(q[i]) <= teto &&
+      (d < 0 || NV[q[i]] <= L[p.nivel] + 2) &&
       podeEx(q[i]) &&
       temEq(q[i], onde() == 'academia') &&
       !doeu(q[i]) &&

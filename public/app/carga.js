@@ -154,7 +154,7 @@ function precheck(ids, dt, curto, depois) {
     const S = +($('pcS')?.value || 0),
       D = +($('pcD')?.value || 0),
       G = +($('pcG')?.value || 0);
-    if (bp && (S || D || !c.hipo) && !(S >= 60 && S <= 280 && D >= 30 && D <= 180 && S > D))
+    if (bp && (S || D) && !(S >= 60 && S <= 280 && D >= 30 && D <= 180 && S > D))
       return say('Digite os dois valores da pressão, por exemplo 130 e 80.');
     if (c.hipo && !(G >= 20 && G <= 700))
       return say(

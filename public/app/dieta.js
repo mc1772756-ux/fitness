@@ -409,11 +409,17 @@ const SIN = [
 function vetados(termos) {
   const out = new Set();
   termos.forEach(t => {
-    const w = semAcento(t).replace(/s$/, '');
+    /* "carne de frango" é frango; "batata-doce" e "batata doce" são o mesmo */
+    const nome = x => semAcento(x).replace(/-/g, ' ');
+    const w = nome(t)
+      .replace(/^carne de (?=frango|peixe)/, '')
+      .replace(/s$/, '');
     SIN.forEach(([re, ks]) => re.test(w) && ks.split(' ').forEach(k => out.add(k)));
     Object.entries(FOOD).forEach(
       ([k, f]) =>
-        semAcento(f[0]).split(/[ -]/)[0] == w.split(' ')[0] && !/ de porco/.test(w) && out.add(k),
+        (nome(f[0]).split(' ')[0] == w.split(' ')[0] || nome(f[0]) == w) &&
+        !/ de porco/.test(w) &&
+        out.add(k),
     );
   });
   return out;
@@ -428,7 +434,7 @@ const opts = (i, usados) => {
     c = p.care,
     bad = p.evitar
       .toLowerCase()
-      .split(/[,;\n]+/)
+      .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
       .map(s => s.trim())
       .filter(s => s.length > 2),
     day = new Date().getDate(),

@@ -74,11 +74,14 @@
     sessoes: sessoes('joelho'),
     antes:
       'Algum destes agora: não consegue apoiar o peso, parte deformada, dormência, ' +
-      'pele fria ou arroxeada, febre, ou inchaço e dor que só aumentam?',
+      'pele fria ou arroxeada, febre, inchaço e dor que só aumentam, fraqueza nas pernas, ' +
+      'dormência na virilha, ou perda do controle da urina ou das fezes?',
     sinais: [
       'Estalo, deformação, dormência ou pele fria ou arroxeada.',
       'Não conseguir apoiar o peso ou dar mais que alguns passos.',
       'Inchaço ou dor que aumentam, ou febre.',
+      'Na coluna: fraqueza nas pernas, dormência na virilha ou perda do controle da urina ou ' +
+        'das fezes. Procure atendimento no mesmo dia.',
     ],
     dicas: [
       'Se o profissional passou outros exercícios, siga os dele.',
