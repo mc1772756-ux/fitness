@@ -74,7 +74,7 @@ function play(ids, dt, curto) {
                 Math.max(1, Math.round((Date.now() - t0) / 60000)),
                 [...feitos],
                 ritmo(),
-                curto?.semPeso,
+                !!curto,
               ))
             : toast('Nenhuma série feita, então o treino não foi registrado.'));
     },
@@ -193,7 +193,8 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
-    $('quit').onclick = close;
+    $('quit').onclick = e =>
+      feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
     $('nx').onclick = nx;
     $('nx').focus();
     if ($('bk'))
@@ -322,6 +323,9 @@ function play(ids, dt, curto) {
                 const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
                 steps[j] = { ...steps[j], id: x, sec, falta: 0 };
               }
+            /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
+            for (let j = steps.length - 1; j > i; j--)
+              if (steps[j].id == x && steps[j].s > q.sets) steps.splice(j - 1, 2);
             show();
           }),
       );

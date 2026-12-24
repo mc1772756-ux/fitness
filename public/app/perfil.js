@@ -290,7 +290,7 @@ function fillF(p) {
 function vis(p) {
   const c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
-  $('mBox').hidden = p.meta != 'eu';
+  $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
   $('acBox').hidden = p.local != 'ambos';
   $('eqcBox').hidden = p.local == 'academia';
   $('eqaBox').hidden = p.local == 'casa';
@@ -310,7 +310,11 @@ F.oninput = () => {
   vis(readF());
 };
 F.onchange = e => {
-  if (e.target.name != 'sexo') return;
+  /* a liberação médica antiga não vale para uma condição nova */
+  const t = e.target;
+  if (t.name == 'doe' && t.checked && ['cardio', 'dm1', 'renal', 'gest'].includes(t.value))
+    for (const r of F.querySelectorAll('[name="lib"]')) r.checked = false;
+  if (t.name != 'sexo') return;
   if (prof && loaded) {
     const np = { ...prof, sexo: e.target.value },
       m = np.sexo == 'm' ? 1500 : 1200;
@@ -361,6 +365,9 @@ F.onsubmit = e => {
     );
   if (o.magra && !(+o.magra >= 40 && +o.magra <= 97))
     return no('Use a massa magra em %, de 40 a 97. Se não souber, deixe em branco.', 'magra');
+  if (o.sono && !(+o.sono.replace(',', '.') >= 0 && +o.sono.replace(',', '.') <= 24))
+    return no('Use as horas de sono, de 0 a 24, ou deixe em branco.', 'sono');
+  if (o.orc && !(+o.orc >= 0)) return no('Use um orçamento em reais, sem sinal de menos.', 'orc');
   if (o.meta == 'eu') {
     const m = o.sexo == 'm' ? 1500 : 1200;
     if (!(+o.mkcal >= m && +o.mkcal <= 6000))

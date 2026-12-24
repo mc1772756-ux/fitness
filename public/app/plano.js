@@ -1,13 +1,20 @@
 /* ---------- Plano ---------- */
 const L = { ini: 0, int: 1, adv: 2 };
-/* Iniciante: começa em 100 min de caminhada e soma 10 por semana com treino, até 150 */
+/* Iniciante: começa em 100 min de caminhada e soma 10 por semana com treino, até 150.
+   Quem fica 21 dias parado volta ao começo, como na força */
 function metaIniciante() {
+  const datas = Object.values(docs)
+    .filter(v => v.type == 'treino')
+    .map(v => v.date)
+    .sort();
   const atual = segD(today());
-  const semanas = new Set(
-    Object.values(docs)
-      .filter(v => v.type == 'treino' && v.date < atual)
-      .map(v => segD(v.date)),
-  );
+  const semanas = new Set();
+  let depois = today();
+  for (const data of datas.reverse()) {
+    if (Date.parse(depois) - Date.parse(data) >= 21 * 864e5) break;
+    if (data < atual) semanas.add(segD(data));
+    depois = data;
+  }
   return Math.min(150, 100 + 10 * semanas.size);
 }
 function weekPlan() {
@@ -219,9 +226,17 @@ function podeEx(id) {
 }
 const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
-  if (!q || pf().pend) return '';
+  const p = pf();
+  /* "mais difícil" não vale para quem evolui devagar, nem passa do nível da pessoa */
+  if (!q || p.pend || (d > 0 && (lento(p) || evo()[id]?.dor || cansou(id)))) return '';
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
-    if (podeEx(q[i]) && temEq(q[i], onde() == 'academia') && !doeu(q[i]) && !ids.includes(q[i]))
+    if (
+      (d < 0 || NV[q[i]] <= L[p.nivel] + 2) &&
+      podeEx(q[i]) &&
+      temEq(q[i], onde() == 'academia') &&
+      !doeu(q[i]) &&
+      !ids.includes(q[i])
+    )
       return q[i];
   return '';
 };
@@ -418,7 +433,7 @@ function remarcar(hoje, planoDe, feito) {
   };
 }
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
+function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false, agora } = {}) {
   const h = [...hist].sort((a, b) => a.at - b.at),
     u = h.at(-1);
   if (!u) return null;
@@ -439,6 +454,16 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
       kg: menos,
       acao: 'baixar',
       txt: `Pesado demais. Tente ${String(menos).replace('.', ',')} kg.`,
+    };
+  /* mais de 21 dias parado ou último treino "Difícil": repete a carga */
+  const parado = !!agora && agora - u.at > 21 * 864e5;
+  if (parado || segurar)
+    return {
+      kg: u.kg,
+      acao: 'manter',
+      txt:
+        `Não suba agora: ${parado ? 'faz tempo' : 'o último treino foi difícil'}. ` +
+        `Use ${String(u.kg).replace('.', ',')} kg ou menos.`,
     };
   if (cheias >= n + (leve ? 1 : 0))
     return {

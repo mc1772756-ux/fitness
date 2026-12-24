@@ -23,16 +23,12 @@ function goals() {
     f = 1.1;
     why = 'Peso abaixo do recomendado: vale conversar com um nutricionista.';
   }
+  const ref = Math.min(w, 25 * (h / 100) ** 2),
+    /* com semaglutida ou similar, piso de proteína para poupar músculo */
+    piso = Math.round(clamp(ref * 1.4, Math.min(80, ref * 1.6), 120) / 5) * 5;
   if (p.meta != 'eu' && glp && p.care.noDef)
     return {
-      p:
-        Math.round(
-          clamp(
-            Math.min(w, 25 * (h / 100) ** 2) * 1.4,
-            Math.min(80, Math.min(w, 25 * (h / 100) ** 2) * 1.6),
-            120,
-          ) / 5,
-        ) * 5,
+      p: piso,
       water,
       why:
         'Com esses remédios juntos, combine as calorias com seu médico. ' +
@@ -41,7 +37,7 @@ function goals() {
   if (p.meta == 'eu')
     return {
       kcal: +p.mkcal,
-      p: +p.mprot,
+      p: glp ? Math.max(+p.mprot, piso) : +p.mprot,
       water: p.care.noWater ? 0 : +p.magua || water,
       why:
         'Metas definidas por você' +
@@ -50,6 +46,7 @@ function goals() {
             ? 'Com insulina ou sulfonilureia, combine qualquer redução de calorias com seu médico.'
             : '',
           glp ? 'Com esse remédio, não pule refeições e mantenha a proteína.' : '',
+          glp && +p.mprot < piso ? `Subimos a proteína para o mínimo de ${piso} g.` : '',
         ]
           .filter(Boolean)
           .map(x => '. ' + x.replace(/\.$/, ''))
@@ -66,10 +63,7 @@ function goals() {
       Math.round(
         Math.max(tdee * f, glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200) / 50,
       ) * 50,
-    ref = Math.min(w, 25 * (h / 100) ** 2),
-    pr = glp
-      ? Math.round(clamp(ref * 1.4, Math.min(80, ref * 1.6), 120) / 5) * 5
-      : Math.round((ref * (p.obj == 'saude' ? 1.2 : 1.6)) / 5) * 5;
+    pr = glp ? piso : Math.round((ref * (p.obj == 'saude' ? 1.2 : 1.6)) / 5) * 5;
   return { kcal, p: pr, water, why };
 }
 const sum = it =>
@@ -409,11 +403,17 @@ const SIN = [
 function vetados(termos) {
   const out = new Set();
   termos.forEach(t => {
-    const w = semAcento(t).replace(/s$/, '');
+    /* "carne de frango" é frango; "batata-doce" e "batata doce" são o mesmo */
+    const nome = x => semAcento(x).replace(/-/g, ' ');
+    const w = nome(t)
+      .replace(/^carne de (?=frango|peixe)/, '')
+      .replace(/s$/, '');
     SIN.forEach(([re, ks]) => re.test(w) && ks.split(' ').forEach(k => out.add(k)));
     Object.entries(FOOD).forEach(
       ([k, f]) =>
-        semAcento(f[0]).split(/[ -]/)[0] == w.split(' ')[0] && !/ de porco/.test(w) && out.add(k),
+        (nome(f[0]).split(' ')[0] == w.split(' ')[0] || nome(f[0]) == w) &&
+        !/ de porco/.test(w) &&
+        out.add(k),
     );
   });
   return out;
@@ -428,12 +428,13 @@ const opts = (i, usados) => {
     c = p.care,
     bad = p.evitar
       .toLowerCase()
-      .split(/[,;\n]+/)
+      .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
       .map(s => s.trim())
       .filter(s => s.length > 2),
     day = new Date().getDate(),
     veto = vetados(bad);
-  if (c.d.gest) veto.add('atum');
+  /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
+  if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   const ja = new Set();
   for (let j = 0; j < i; j++)
     (usados ? usados[j] : pickOf(j)[2])?.f?.forEach(k =>
@@ -553,6 +554,9 @@ function renderMenu() {
     (why.length ? ' Dá prioridade a opções melhores para ' + why.join(', ') + '.' : '') +
     (p.dieta.length || p.evitar || Object.keys(p.food).length
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
+      : '') +
+    (c.d.gest
+      ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.'
       : '');
   const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
   $('menu').innerHTML = MENU.map(([n], i) => {

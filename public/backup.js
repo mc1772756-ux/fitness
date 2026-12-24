@@ -100,6 +100,14 @@
       }
       o[k] = v;
     }
+    /* as mesmas faixas do formulário: fora delas, o valor não entra */
+    const FAIXA = { idade: [12, 110], peso: [25, 350], altura: [100, 230] };
+    for (const [k, [a, b]] of Object.entries(FAIXA))
+      if (o[k] && !(+o[k] >= a && +o[k] <= b)) delete o[k];
+    if (o.orc && !(+o.orc >= 0)) delete o.orc;
+    if (o.meta == 'eu' && !(+o.mkcal >= (o.sexo == 'm' ? 1500 : 1200) && +o.mkcal <= 6000))
+      delete o.meta;
+    if (o.meta == 'eu' && !(+o.mprot >= 20 && +o.mprot <= 350)) delete o.meta;
     if (o.troca && ex.length)
       o.troca = Object.fromEntries(
         Object.entries(o.troca).filter(([a, b]) => ex.includes(a) && ex.includes(b)),

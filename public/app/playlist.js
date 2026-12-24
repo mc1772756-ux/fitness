@@ -129,7 +129,7 @@ function renderEx() {
           const t = Viagem.montar(+b.dataset.viagem, {
             nivel: L[p.nivel],
             cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70),
-            pode: x => podeEx(x) && !doeu(x),
+            pode: x => podeEx(x) && !doeu(x) && (!p.pend || LEVE.includes(x)),
             dose: x => doseDe(x),
             EX,
           });
@@ -180,7 +180,9 @@ function renderEx() {
     'Cuidados no seu treino',
   );
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
-  $('unmark') && ($('unmark').onclick = () => ready() && save('treino-' + dt, null));
+  $('unmark') &&
+    ($('unmark').onclick = e =>
+      confirmar(e.target, 'Toque de novo para apagar', () => ready() && save('treino-' + dt, null)));
   renderMus(dt, d.k);
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]
