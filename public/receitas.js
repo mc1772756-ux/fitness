@@ -384,3 +384,41 @@ window.RECEITAS.juntar = function (FOOD, CP, MENU) {
     blocos.forEach((bloco, i) => MENU[i][1].push(...ler(bloco).map(x => [...x, r])));
   }
 };
+
+/* Mais proteína e energia para quem não come nada de origem animal (e sem glúten).
+   Um grupo por refeição: café da manhã, almoço, lanche e jantar. */
+const VEGETAIS = [
+  [
+    'Tofu mexido com cuscuz|tofu:150 cuscuz:120 tomate:60|Esfarele o tofu, doure e sirva sobre o cuscuz.',
+    'Cuscuz com feijão fradinho e amendoim|cuscuz:120 fradinho:100 amendoim:20|Misture o ' +
+    'fradinho e a pasta ao cuscuz.',
+    'Mandioca com grão-de-bico e tomate|mandioca:120 grao:100 tomate:60|Refogue o grão ' +
+    'com tomate e sirva com a mandioca.',
+    'Batata-doce com tofu|doce:150 tofu:150|Cozinhe a batata-doce e doure o tofu em fatias.',
+  ],
+  [
+    'Arroz, feijão, tofu e couve|arroz:100 feijao:120 tofu:150 couve:45|Doure o tofu com ' +
+    'alho e refogue a couve.',
+    'Arroz integral, lentilha e tofu|integral:100 lentilha:150 tofu:120 ' +
+    'cenoura:60|Cozinhe a lentilha e junte o tofu dourado.',
+    'Arroz, feijão preto e grão-de-bico|arroz:100 preto:120 grao:100 salada:60 ' +
+    'azeite:8|Sirva o grão temperado sobre a salada.',
+  ],
+  [
+    'Grão-de-bico assado com castanha|grao:100 castanha:15|Asse o grão até ficar crocante ' +
+    'e misture a castanha.',
+    'Tofu grelhado com tomate|tofu:200 tomate:100 azeite:4|Grelhe o tofu em fatias e tempere.',
+    'Banana com amendoim e castanha|banana:70 amendoim:20 castanha:15|Fatie a banana e cubra.',
+  ],
+  [
+    'Sopa de lentilha com tofu|lentilha:150 tofu:120 cenoura:60 abobora:100|Cozinhe a ' +
+    'lentilha com os legumes e junte o tofu.',
+    'Feijão fradinho com tofu e arroz|fradinho:130 tofu:120 arroz:80 tomate:80|Refogue o ' +
+    'tofu e misture ao fradinho.',
+    'Grão-de-bico com mandioca e couve|grao:130 mandioca:100 couve:45 azeite:8|Refogue o ' +
+    'grão e a couve e sirva com a mandioca.',
+  ],
+];
+window.RECEITAS.menu = window.RECEITAS.menu.map((bloco, i) =>
+  [bloco, ...VEGETAIS[i]].join('\n'),
+);

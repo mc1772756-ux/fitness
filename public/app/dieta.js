@@ -501,27 +501,35 @@ function saudaveis(L) {
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
 window.RECEITAS?.juntar(FOOD, CP, MENU);
-/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados
-   das opções de lanche. */
+/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
+   das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
+   entram só lanches pequenos, para comer ao longo do dia. */
 function planoDia(dia) {
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] };
-  if (p.nums == 'nao' || !G.kcal || (p.care.m.glp1 && p.gi.length)) return o;
+  if (p.nums == 'nao' || !G.kcal) return o;
   const base = dia.reduce((s, x) => s + (x ? x.x[1] : 0), 0);
   if (!base) return o;
-  o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+  const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0);
-  if (protBase && G.p)
-    o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
+  if (!sintomas) {
+    o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+    if (protBase && G.p)
+      o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
+  }
   let k = base * o.f,
-    pr = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0) * o.f;
+    pr = protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
-  while (o.extras.length < 2 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
+  /* passado o teto de proteína, só entra lanche quase sem proteína, como fruta */
+  const cabe = x =>
+    !usados.has(x.x[0]) &&
+    k + x.x[1] <= G.kcal * 1.1 &&
+    (x.x[2] <= 5 || pr + x.x[2] <= G.p * teto()) &&
+    (!sintomas || x.x[1] <= 250);
+  while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
-      c = saudaveis(opts(2, dia)).filter(
-        x => !usados.has(x.x[0]) && k + x.x[1] <= G.kcal * 1.1 && pr + x.x[2] <= G.p * teto(),
-      );
+      c = saudaveis(opts(2, dia).filter(cabe));
     if (!c.length) break;
     const e = c.reduce((a, b) => ((falta ? b.x[2] - a.x[2] : b.x[1] - a.x[1]) > 0 ? b : a));
     usados.add(e.x[0]);
