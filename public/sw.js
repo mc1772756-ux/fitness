@@ -15,6 +15,7 @@ const FILES = [
   'tabela/dados.js',
   'tabela/tela.js',
   'despensa.js',
+  'proteina.js',
   'codigo/leitor.js',
   'regioes.js',
   'fotos.js',
