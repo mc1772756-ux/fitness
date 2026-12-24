@@ -191,7 +191,7 @@ const T={
   const r=await pagina(p,()=>[...document.querySelectorAll('nav a')].map(a=>({t:a.textContent,sw:a.scrollWidth,cw:a.clientWidth})));
   for(const a of r)A.ok(a.sw<=a.cw+1,'texto "'+a.t+'" estoura: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
 
-'o service worker usa o cache passo-prato-v6':async()=>{const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');A.match(sw,/const CACHE = 'passo-prato-v6';/)},
+'o service worker usa o cache passo-prato-v7':async()=>{const sw=fs.readFileSync(path.join(PUB,'sw.js'),'utf8');A.match(sw,/const CACHE = 'passo-prato-v7';/)},
 };
 
 (async()=>{try{await rodar(T)}finally{await browser?.close()}})();
