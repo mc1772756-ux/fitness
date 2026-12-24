@@ -1,8 +1,12 @@
-// Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v10';
+// O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
+// muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
+const CACHE = 'passo-prato-189befedc5';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
+// Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
+const DADOS = 'passo-prato-3d-ae416decae';
+const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',
   'estilo.css',
@@ -10,8 +14,15 @@ const FILES = [
   'fontes/archivo-latin-ext.woff2',
   'lembretes.js',
   'voz.js',
+  'microfone.js',
+  'comecar.js',
   'repetir.js',
   'receitas.js',
+  'tabela/dados.js',
+  'tabela/tela.js',
+  'despensa.js',
+  'proteina.js',
+  'codigo/leitor.js',
   'regioes.js',
   'fotos.js',
   'backup.js',
@@ -19,27 +30,43 @@ const FILES = [
   'aviso.js',
   'avisos.mp3',
   'jogo.js',
+  'guarda-roupa.js',
   'boasvindas.js',
   'tutorial.js',
+  'ajuda.js',
   'sono.js',
   'pratos/base.js',
   'pratos/graos.js',
   'pratos/proteinas.js',
   'pratos/vegetais.js',
   'pratos/outros.js',
+  'pratos/mesa.js',
+  'pratos/cozido.js',
   'pratos/montagem.js',
+  'pratos/abrir.js',
+  'pratos/utensilios.js',
+  'pratos/cenas.js',
+  'pratos/passos.js',
   'pratos/regionais.js',
   'duracao.js',
   'evolucao/dados.js',
   'evolucao/linha.js',
   'evolucao/linha.css',
+  'faixas/lista.js',
+  'faixas.js',
   'banda.js',
+  'generos.js',
   'musica-extra.js',
   'banda.mp3',
   'musicas/pernas.js',
   'musicas/bracos.js',
   'musicas/core.js',
+  'musicas/eletronica.js',
+  'musicas/pop.js',
+  'banda-eletronica.mp3',
+  'banda-pop.mp3',
   'corpo.js',
+  'musculos.js',
   'porque.js',
   'historia.js',
   'objetivos/corrida.js',
@@ -58,6 +85,14 @@ const FILES = [
   'design/design.css',
   'design/acesso.css',
   'design/acesso.js',
+  'design/cenario.css',
+  'design/cenario.js',
+  'design/telas.css',
+  'design/telas.js',
+  'design/fim.js',
+  'design/perfil-vazio.js',
+  'design/busca.css',
+  'design/busca.js',
   'design/comum.js',
   'design/aneis.js',
   'design/treino.js',
@@ -71,13 +106,20 @@ const FILES = [
   'app/boneco/roupa.js',
   'app/boneco/cabeca.js',
   'app/boneco/corpo.js',
+  'boneco3d/app.js',
+  'boneco3d/base.js',
+  'boneco3d/movimento.js',
+  'boneco3d/cenario.js',
+  'boneco3d/contato.js',
+  'boneco3d/enfeites.js',
+  'boneco3d/sombras.js',
+  'boneco3d/visor.js',
   'relatorio/dados.js',
   'relatorio/graficos.js',
   'relatorio/pdf.js',
   'relatorio/blocos.js',
   'relatorio/relatorio.js',
   'relatorio/app.js',
-  'estilo.css',
   'app/aparencia.js',
   'app/base.js',
   'app/figuras.js',
@@ -91,21 +133,70 @@ const FILES = [
   'app/plano.js',
   'app/playlist.js',
   'app/carga.js',
+  'app/serie.js',
+  'app/volume.js',
   'app/rock.js',
+  'app/musicas.js',
+  'app/roteiros.js',
+  'app/gravadas.js',
+  'app/baixar.js',
+  'passos/lista.json',
   'app/treino.js',
+  'app/caminhada.js',
+  'app/resumo.js',
+  'app/editar.js',
+  'app/motivo.js',
   'app/dieta.js',
   'app/foto.js',
   'app/instalar.js',
   'app/perfil.js',
   'app/agenda.js',
+  'app/diario.js',
+  'app/teste.js',
   'app/inicio.js',
+  'versao.js',
 ];
+
+// Faixas gravadas, baixadas aos poucos por app/baixar.js
+const AUDIO = 'passo-prato-audio';
+
+// O iPhone pede o áudio em pedaços: do que está guardado, devolve só o pedaço pedido
+async function pedaco(pedido, salvo) {
+  const faixa = /bytes=(\d+)-(\d*)/.exec(pedido.headers.get('range') || '');
+  if (!faixa) return salvo;
+  const tudo = await salvo.blob();
+  const ini = Number(faixa[1]);
+  const fim = faixa[2] ? Math.min(Number(faixa[2]), tudo.size - 1) : tudo.size - 1;
+  return new Response(tudo.slice(ini, fim + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Content-Range': `bytes ${ini}-${fim}/${tudo.size}`,
+      'Content-Length': String(fim - ini + 1),
+    },
+  });
+}
+
+// Quem já usou o 3D continua com ele sem internet depois de atualizar
+async function guardarDados() {
+  const novo = await caches.open(DADOS);
+  for (const nome of await caches.keys()) {
+    const antigo = await caches.open(nome);
+    for (const pedido of await antigo.keys()) {
+      if (!ehDado(pedido.url) || (await novo.match(pedido))) continue;
+      // falhou? baixa de novo quando o 3D for aberto
+      await novo.add(new Request(pedido.url, { cache: 'reload' })).catch(() => {});
+    }
+  }
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then(c => c.addAll(FILES))
+      // 'reload' pula o cache do navegador: a cópia nova vem toda da mesma publicação
+      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
+      .then(guardarDados)
       .then(() => self.skipWaiting()),
   );
 });
@@ -115,7 +206,9 @@ self.addEventListener('activate', e => {
     caches
       .keys()
       .then(keys =>
-        Promise.all(keys.filter(k => k !== CACHE && k !== CAMERA).map(k => caches.delete(k))),
+        Promise.all(
+          keys.filter(k => ![CACHE, CAMERA, AUDIO, DADOS].includes(k)).map(k => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -142,17 +235,57 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        if (res.ok) {
-          const copy = res.clone();
-          e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
-        }
-        return res;
-      })
-      .catch(
-        async () => (await caches.match(e.request, { ignoreSearch: true })) || caches.match('./'),
-      ),
-  );
+  // Faixa gravada: a do aparelho primeiro; quem guarda é o app/baixar.js
+  if (/\/(passos|faixas)\/.*\.mp3$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(AUDIO).then(async c => {
+        const salvo = await c.match(e.request.url);
+        return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+      }),
+    );
+    return;
+  }
+  e.respondWith(responder(e));
 });
+
+// Endereços da lista acima, como o navegador os pede
+const GUARDADOS = new Set(FILES.map(f => new URL(f, self.location.href).href));
+const INICIO = new URL('./', self.location.href).href;
+
+async function responder(e) {
+  const url = new URL(e.request.url);
+  url.hash = url.search = '';
+  if (url.href.endsWith('/index.html')) url.pathname = url.pathname.slice(0, -10);
+  // Arquivo do app: sai do aparelho na hora. Só a versão nova do sw.js o troca.
+  if (GUARDADOS.has(url.href) || url.href === INICIO) {
+    const c = await caches.open(CACHE);
+    const salvo = await c.match(url.href);
+    if (salvo) return pedaco(e.request, salvo);
+    // o aparelho apagou a cópia: baixa e guarda de novo
+    const res = await fetch(e.request);
+    if (res.ok && res.status !== 206) e.waitUntil(c.put(url.href, res.clone()));
+    return res;
+  }
+  // Malhas do boneco 3D: grandes, baixam só no primeiro uso
+  if (ehDado(url.pathname)) {
+    const c = await caches.open(DADOS);
+    const salvo = await c.match(e.request);
+    if (salvo) return salvo;
+    const res = await fetch(e.request, { cache: 'reload' });
+    if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
+    return res;
+  }
+  // O resto: rede primeiro, cópia guardada se falhar
+  try {
+    const res = await fetch(e.request);
+    // 206 é um pedaço do áudio: não dá para guardar
+    if (res.ok && res.status !== 206) {
+      const copia = res.clone();
+      e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copia)));
+    }
+    return res;
+  } catch {
+    const salvo = await caches.match(e.request, { ignoreSearch: true });
+    return salvo || (await caches.match(INICIO));
+  }
+}

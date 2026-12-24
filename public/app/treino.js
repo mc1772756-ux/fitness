@@ -11,9 +11,17 @@ const treinar = (id, meta, aoConcluir, aoFechar) =>
     aoFechar,
   });
 let iv;
+/* Instrução da série leve: metade do esforço, para preparar o movimento */
+function textoLeve(s, q) {
+  const quanto = s.sec ? `${s.sec} segundos` : `${Math.ceil(q.reps / 2)} repetições`;
+  const lado = EX[s.id].side ? ' de cada lado' : '';
+  const como = comPeso(s.id) ? 'com metade da carga' : 'devagar';
+  return `Série leve para preparar: ${quanto}${lado}, ${como}.`;
+}
 function play(ids, dt, curto) {
   treinando = true;
   pintar();
+  iniciarSeries();
   const E = evo(),
     D = id => {
       const q = doseDe(id, E, dt);
@@ -23,8 +31,13 @@ function play(ids, dt, curto) {
     t0 = Date.now(),
     steps = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }],
     feitos = new Set();
-  ids.forEach(id => {
+  ids.forEach((id, n) => {
     const q = D(id);
+    /* série leve antes do primeiro exercício: não conta como série feita */
+    if (!n) {
+      steps.push({ id, leve: 1, sec: EX[id].time ? Math.round(q.sec / 2) : 0 });
+      steps.push({ rest: 1, sec: 30 });
+    }
     for (let s = 1; s <= q.sets; s++) {
       steps.push({ id, s, sec: EX[id].time ? q.sec : 0 });
       steps.push({ rest: 1, sec: q.rest });
@@ -46,9 +59,11 @@ function play(ids, dt, curto) {
   let i = 0;
   const nx = () => {
       const f = steps[i];
+      anotarSerie(f);
       if (f.s) {
         feitos.add(f.id);
         feitas.add(f);
+        som('serie');
       }
       i++;
       i < steps.length
@@ -74,7 +89,7 @@ function play(ids, dt, curto) {
     };
   let inicioSerie = 0;
   /* a primeira série começa só com baixo e bateria; a última tem a banda completa */
-  const camadasDe = (s, n) => (!s.s ? 3 : s.s == n ? 3 : s.s == 1 ? 1 : 2);
+  const camadasDe = (s, n) => (s.leve ? 1 : !s.s ? 3 : s.s == n ? 3 : s.s == 1 ? 1 : 2);
   /* últimos 6 segundos da série: virada e solo. Em repetições, 3 s cada uma */
   const finalDe = (s, reps) => () => {
     if (!s.s) return false;
@@ -121,17 +136,20 @@ function play(ids, dt, curto) {
       `${
         s.rest
           ? 'A seguir: ' + e.n + (n.s ? `, série ${n.s} de ${q.sets}` : '')
-          : s.warm
-            ? `Aqueça por ${s.sec / 60} minutos.`
-            : s.cool
-              ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de ` + `alongamento.`
-              : `Série ` +
-                s.s +
-                ` de ` +
-                q.sets +
-                `: ` +
-                (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
-                `${e.side ? ' de cada lado' : ''}`
+          : s.leve
+            ? textoLeve(s, q)
+            : s.warm
+              ? `Aqueça por ${s.sec / 60} minutos.`
+              : s.cool
+                ? `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de ` +
+                  `alongamento.`
+                : `Série ` +
+                  s.s +
+                  ` de ` +
+                  q.sets +
+                  `: ` +
+                  (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
+                  `${e.side ? ' de cada lado' : ''}`
       }</p>` +
       (`` +
         (s.sec
@@ -146,11 +164,13 @@ function play(ids, dt, curto) {
             ? 'Já aqueci'
             : s.cool
               ? 'Concluir treino'
-              : 'Concluí a série') +
+              : s.leve
+                ? 'Concluí a série leve'
+                : 'Concluí a série') +
         `</button`) +
       `>${s.sec ? '<button class="ghost" id="ps">Pausar</button>' : ''}` +
       `${cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : ''}` +
-      `${s.s ? '<button class="link" id="tr">Trocar ou pular</button>' : ''}` +
+      `${s.s || s.leve ? '<button class="link" id="tr">Trocar ou pular</button>' : ''}` +
       `${i ? '<button class="link" id="bk">Voltar</button>' : ''}<button ` +
       `class="link" id="rk" aria-pressed="${rockLig}">` +
       `${rockLig ? 'Desligar música' : 'Ligar música'}</button></div></div>`;
@@ -176,6 +196,7 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
+    painelSerie(s, q, $('play').querySelector('.in > p.small'));
     $('quit').onclick = e =>
       feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
     $('nx').onclick = nx;
@@ -187,7 +208,15 @@ function play(ids, dt, curto) {
       };
     if ($('tr')) $('tr').onclick = escolher;
     window.Voz?.passo($('play'), {
-      tipo: s.rest ? 'descanso' : s.warm ? 'aquecer' : s.cool ? 'alongar' : 'serie',
+      tipo: s.rest
+        ? 'descanso'
+        : s.leve
+          ? 'leve'
+          : s.warm
+            ? 'aquecer'
+            : s.cool
+              ? 'alongar'
+              : 'serie',
       nome: e.n,
       serie: s.rest ? n.s : s.s,
       series: q.sets,
@@ -284,6 +313,7 @@ function play(ids, dt, curto) {
         )
         .join('')}<button ` +
       `class="btn" id="pula">Pular este exercício</button></div>`;
+    painelMotivo(de);
     $('volta').onclick = show;
     $('play')
       .querySelectorAll('[data-x]')
@@ -293,8 +323,11 @@ function play(ids, dt, curto) {
             const x = b.dataset.x,
               q = D(x);
             for (let j = i; j < steps.length; j++)
-              if (steps[j].id == de)
-                steps[j] = { ...steps[j], id: x, sec: EX[x].time ? q.sec : 0, falta: 0 };
+              if (steps[j].id == de) {
+                const meia = steps[j].leve ? 2 : 1;
+                const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
+                steps[j] = { ...steps[j], id: x, sec, falta: 0 };
+              }
             /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
             for (let j = steps.length - 1; j > i; j--)
               if (steps[j].id == x && steps[j].s > q.sets) steps.splice(j - 1, 2);

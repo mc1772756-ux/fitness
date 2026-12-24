@@ -45,6 +45,24 @@ const MOCK = () => {
     };
   };
 };
+// Microfone com permissão 'granted' e getUserMedia respondendo 'gum' (ok ou nome do erro).
+const PERM_FN = gum => {
+  Object.defineProperty(navigator, 'permissions', {
+    value: { query: async () => ({ state: 'granted' }) },
+    configurable: true,
+  });
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: async () => {
+        if (gum === 'ok') return { getTracks: () => [{ stop() {} }] };
+        throw Object.assign(new Error(gum), { name: gum });
+      },
+    },
+    configurable: true,
+  });
+};
+const COM_PERM = gum =>
+  '(' + MOCK.toString() + ')();(' + PERM_FN.toString() + ')(' + JSON.stringify(gum) + ');';
 const SEM_FALA = () => {
   Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });
 };
@@ -61,7 +79,8 @@ const reps = p =>
 const iniciar = async (p, ids = ['perdigueiro'], aquecer = false) => {
   await p.evaluate(ids => play(ids, 'forca'), ids);
   if (!aquecer) {
-    await p.click('#nx');
+    // pula o aquecimento, a série leve e o descanso de 30 s, para cair na primeira série
+    for (let k = 0; k < 3; k++) await p.click('#nx');
     await espera(p, 300);
   }
 };
@@ -234,9 +253,16 @@ rodar({
     await ligar(p);
     await p.click('#vozMic');
     await p.evaluate(() => window.__recs.at(-1).onerror({ error: 'not-allowed' }));
-    A.match(await txt(p, '#vozDica'), /Não consegui usar o microfone/);
+    A.match(await txt(p, '#vozDica'), /O microfone está bloqueado/);
     A.equal(await txt(p, '#vozMic'), 'Comandos de voz');
     A.equal(await p.evaluate(() => localStorage.getItem('passo-prato-voz-mic')), '0');
+  }, COM_PERM('NotAllowedError')),
+  '11b rede fora do ar pede internet': t(async p => {
+    await iniciar(p);
+    await ligar(p);
+    await p.click('#vozMic');
+    await p.evaluate(() => window.__recs.at(-1).onerror({ error: 'network' }));
+    A.match(await txt(p, '#vozDica'), /precisa de internet/);
   }),
   '12 sem speechSynthesis o treino funciona sem erros': t(async p => {
     await iniciar(p);
@@ -254,4 +280,25 @@ rodar({
     );
     A.equal(await p.evaluate(() => document.getElementById('dlg').open), false);
   }, SEM_FALA),
+  '13 série leve é anunciada, sem contar, e em segundos quando for por tempo': t(async p => {
+    await iniciar(p, ['perdigueiro'], true);
+    await ligar(p);
+    await p.click('#nx');
+    await espera(p, 300);
+    A.match((await fala(p)).at(-1), /Série leve para preparar: 6 repetições/);
+    A.deepEqual(await digitos(p), [], 'a série leve contou repetições');
+    await p.click('#nx');
+    await p.click('#nx');
+    await espera(p, 300);
+    A.match(await passoTxt(p), /Série 1 de 3: 12 repetições/);
+  }),
+  '14 série leve por tempo anuncia segundos, não 0 minutos': t(async p => {
+    await p.evaluate(() => play(['prancha'], 'forca'));
+    await ligar(p);
+    await p.click('#nx');
+    await espera(p, 300);
+    const f = (await fala(p)).at(-1);
+    A.match(f, /Série leve para preparar: \d+ segundos\./, f);
+    A.doesNotMatch(f, /minuto/, f);
+  }),
 });

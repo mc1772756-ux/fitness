@@ -70,3 +70,10 @@ test('o resto vai para os arquivos do site', async () => {
     'site',
   );
 });
+
+test('a versão publicada é informada sem guardar em cache', async () => {
+  const env = ambiente({ VERSAO: { id: 'abc' } });
+  const res = await worker.fetch(new Request('http://app.test/api/versao'), env);
+  assert.deepEqual(await res.json(), { v: 'abc' });
+  assert.equal(res.headers.get('cache-control'), 'no-store');
+});

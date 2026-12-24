@@ -79,6 +79,12 @@ function renderScan() {
               ? 'Toque nos alimentos e ajuste as quantidades. Valores médios ' + 'aproximados.'
               : 'Valores estimados. Confira os alimentos e ajuste a quantidade.'
           }</p>` +
+          `${
+            s.blob && s.est !== false
+              ? '<p class="tip">É uma estimativa pela foto e pode errar, principalmente ' +
+                'no tamanho das porções. Corrija os gramas antes de salvar.</p>'
+              : ''
+          }` +
           `</div><div>${s.items
             .map(
               (x, i) =>
@@ -93,6 +99,11 @@ function renderScan() {
                       R(x.p * x.q) +
                       ' g de proteína') +
                   `</span>`) +
+                (x.gr
+                  ? `<label class="gramas">Gramas<input type="number" inputmode="numeric" ` +
+                    `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
+                    `aria-label="Gramas de ${esc(x.n)}"></label>`
+                  : '') +
                 `</div><div class="step"><button data-q="-1" data-i="${i}" ` +
                 `aria-label="Diminuir ${esc(x.n)}">−</button><output>` +
                 `${Math.round(x.q * 100)}%</output><button data-q="1" data-i="${i}" ` +
@@ -132,8 +143,9 @@ function renderScan() {
                 `${s.doa ? 'checked' : ''} style="width:24px;height:24px;flex:none">` +
                 `<span>Quero doar esta foto para treinar a IA do app. Vão só a ` +
                 `imagem e a lista de alimentos corrigida, sem nome nem dados de ` +
-                `saúde. Ela fica guardada por até 1 ano, visível para quem mantém o ` +
-                `app, e você pode apagá-la na aba Perfil. Não doe fotos com rostos ` +
+                `saúde. Ela fica guardada na Cloudflare, o serviço que hospeda o app, ` +
+                `por até 1 ano, visível só para quem mantém o app, e você pode apagá-la na aba ` +
+                `Perfil. Não doe fotos com rostos ` +
                 `ou documentos.</span></label>`
               : ''
           }<div ` +
@@ -270,13 +282,23 @@ $('scan').onclick = e => {
   } else if (b.dataset.q) {
     const i = +b.dataset.i,
       x = scan.items[i];
-    x.q = clamp(x.q + 0.25 * b.dataset.q, 0.25, 4);
+    /* os limites acompanham o que foi digitado em gramas */
+    x.q = clamp(x.q + 0.25 * b.dataset.q, Math.min(0.25, x.q), Math.max(4, x.q));
     renderScan();
     $('scan').querySelector(`[data-i="${i}"][data-q="${b.dataset.q}"]`)?.focus();
   } else if (b.dataset.rm) {
     scan.items.splice(+b.dataset.rm, 1);
     renderScan();
   }
+};
+$('scan').onchange = e => {
+  const i = e.target.dataset.g;
+  if (i === undefined || !scan?.items) return;
+  const x = scan.items[+i];
+  const g = clamp(Number(e.target.value) || 0, 1, 3000);
+  x.q = g / x.gr;
+  /* espera o toque em andamento (por exemplo em Salvar) antes de redesenhar */
+  setTimeout(renderScan, 150);
 };
 /* Avisos calculados no aparelho: doenças e remédios não vão para a IA */
 function tips(s) {

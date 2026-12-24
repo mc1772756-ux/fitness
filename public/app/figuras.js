@@ -763,143 +763,9 @@ const RODA = Array.from({ length: 14 }, (_, i) => [
   Math.cos((i * Math.PI) / 7),
   Math.sin((i * Math.PI) / 7),
 ]);
-function draw(id, time, giro = GIRO) {
-  const mas = corpo == 'm',
-    K = 'var(--k)',
-    G = 'var(--longe)',
-    V = 'var(--musc)',
-    B = 'var(--pele)',
-    hl = HL[id] || '';
-  const e = EX[id],
-    n = e.k.length,
-    x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
-    i = Math.floor(x);
-  let t = x - i;
-  t = id == 'caminhada' || e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
-  t = t * t * (3 - 2 * t);
-  const p = mix(e.k[i], e.k[(i + 1) % n], t),
-    pin = p.pin || e.pin,
-    L = 28,
-    T = 40;
-  let H = [0, 0];
-  if (id == 'caminhada' || id == 'marcha') Object.assign(p, passada(e.k, i, t));
-  const ft = p.foot || e.foot,
-    off = {
-      h: [0, 0],
-      k: P(H, p.h || 0, L),
-      f: P(P(H, p.h || 0, L), p.s || 0, L),
-      sh: P(H, p.t, T),
-    }[pin[0]];
-  H = [pin[1] - off[0], pin[2] - off[1]];
-  const S = P(H, p.t, T),
-    hd = P(S, p.hd ?? p.t, 17);
-  const leg = (h, s, f) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
-    arm = (a, b, h) => (h ? ik(S, h, 20, -1) : [P(S, a, 20), P(P(S, a, 20), b, 20)]);
-  const l1 = leg(p.h, p.s, ft),
-    l2 = leg(p.h2, p.s2, p.foot2 || e.foot2),
-    a1 = arm(p.a, p.b, e.hand),
-    a2 = arm(p.a2, p.b2, e.hand2);
-  const ab = ABRE[id],
-    A = [0, 1, 2, 3].map(j =>
-      ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
-    );
-  const QU = mas ? 5.6 : 6.4;
-  /* câmera: levemente de cima, para o chão ter profundidade */
-  const g = (giro * Math.PI) / 180,
-    co = Math.cos(g),
-    se = Math.sin(g),
-    CX = 100,
-    CHAO = 141.5,
-    tela = q => {
-      const x = q[0] - CX,
-        z = q[2] || 0,
-        d = x * se + z * co;
-      return [CX + x * co - z * se, q[1] + d * 0.16 * (q[3] ?? 1), d];
-    };
-  const pecas = [],
-    f1 = v => v.toFixed(1),
-    caminho = pts => 'M' + pts.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'Z';
-  const contorno = (bolas, enc = 1, dx = 0, dy = 0) => {
-    const pts = [];
-    for (const [c, r] of bolas) {
-      const q = tela(c);
-      for (const [a, b] of RODA) pts.push([q[0] + a * r * enc + dx, q[1] + b * r * enc + dy]);
-    }
-    return caminho(casco(pts));
-  };
-  const prof = bolas => bolas.reduce((s, [c]) => s + tela(c)[2], 0) / bolas.length;
-  const por = (d, svg) => pecas.push([d, svg]);
-  /* corpo: músculos e roupa ficam em app/boneco/ */
-  const peso = (q, z) => {
-    const a = [q[0], q[1], z - 5.5],
-      b = [q[0], q[1], z + 5.5],
-      r = prof([[a], [b]]),
-      u = tela(a),
-      w = tela(b);
-    por(
-      r + 2,
-      `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(w[0])} ${f1(w[1])}" stroke="` +
-        `${K}" stroke-width="2.6"/>`,
-    );
-    for (const c of [a, b])
-      por(
-        tela(c)[2] + 2.1,
-        `<path d="${contorno([[c, 4.6]])}" fill="${K}" stroke="${B}" stroke-width=".8"/>`,
-      );
-  };
-  const maos = Corpo.montar({
-    por,
-    tela,
-    co,
-    se,
-    mas,
-    hl,
-    H,
-    S,
-    hd,
-    T,
-    ang: ((p.hd ?? p.t) * Math.PI) / 180,
-    pernas: [
-      { l: l1, z: QU, pe: p.fa, abreJ: A[2], abreP: A[3] },
-      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2], abreP: -A[3] },
-    ],
-    bracos: [
-      { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },
-      { a: a2, s: -1, abreC: A[0], abreM: A[1], peso: e.w && peso },
-    ],
-  });
-  /* aparelhos */
-  const m3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2] || 0, b[2] || 0, u)];
-  const PR = '#8791a0',
-    barra = (a, b, w = 5, cor = PR) => {
-      const u = tela(a),
-        v = tela(b);
-      por(
-        (u[2] + v[2]) / 2,
-        `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(v[0])} ${f1(v[1])}" stroke="` +
-          `${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,
-      );
-    },
-    par = (x1, y1, x2, y2, w, z = 13) => {
-      for (const s of [z, -z]) barra([x1, y1, s], [x2, y2, s], w);
-    },
-    placa = (pts, cor, d, op = 1) =>
-      por(
-        d ?? pts.reduce((s, q) => s + tela(q)[2], 0) / pts.length,
-        `<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" ` +
-          `stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`,
-      ),
-    banco = (x1, x2, y, z = 12) =>
-      placa(
-        [
-          [x1, y, z],
-          [x2, y, z],
-          [x2, y, -z],
-          [x1, y, -z],
-        ],
-        PR,
-        tela([(x1 + x2) / 2, y, 0])[2] - 12,
-      );
+/* aparelhos de cada exercício: quem chama diz como desenhar barra, placa e banco */
+function aparelhos(e, f) {
+  const { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR } = f;
   const pr = e.prop;
   if (pr == 'chair') {
     par(50, 60, 50, 140, 5);
@@ -956,11 +822,161 @@ function draw(id, time, giro = GIRO) {
       m = m3(maos[0], maos[1], 0.5);
     barra(maos[0], maos[1], 3, K);
     barra(m, c, 1.6, K);
-    por(tela(c)[2], `<circle cx="${f1(tela(c)[0])}" cy="${f1(tela(c)[1])}" r="4" fill="${K}"/>`);
+    por(
+      tela(c)[2],
+      `<circle cx="${tela(c)[0].toFixed(1)}" cy="${tela(c)[1].toFixed(1)}" r="4" fill="${K}"/>`,
+    );
   }
   /* aparelho próprio do exercício */
   e.apar?.({ barra, par, placa, banco, G, K });
+}
+/* onde fica cada articulação no instante `time`; o desenho e o 3D usam a mesma conta */
+function articular(id, time) {
+  const e = EX[id],
+    n = e.k.length,
+    x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
+    i = Math.floor(x);
+  let t = x - i;
+  t = id == 'caminhada' || e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
+  t = t * t * (3 - 2 * t);
+  const p = mix(e.k[i], e.k[(i + 1) % n], t),
+    pin = p.pin || e.pin,
+    L = 28,
+    T = 40;
+  let H = [0, 0];
+  if (id == 'caminhada' || id == 'marcha') Object.assign(p, passada(e.k, i, t));
+  const ft = p.foot || e.foot,
+    off = {
+      h: [0, 0],
+      k: P(H, p.h || 0, L),
+      f: P(P(H, p.h || 0, L), p.s || 0, L),
+      sh: P(H, p.t, T),
+    }[pin[0]];
+  H = [pin[1] - off[0], pin[2] - off[1]];
+  const S = P(H, p.t, T),
+    hd = P(S, p.hd ?? p.t, 17);
+  const leg = (h, s, f) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
+    arm = (a, b, h) => (h ? ik(S, h, 20, -1) : [P(S, a, 20), P(P(S, a, 20), b, 20)]);
+  const l1 = leg(p.h, p.s, ft),
+    l2 = leg(p.h2, p.s2, p.foot2 || e.foot2),
+    a1 = arm(p.a, p.b, e.hand),
+    a2 = arm(p.a2, p.b2, e.hand2);
+  const ab = ABRE[id],
+    A = [0, 1, 2, 3].map(j =>
+      ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
+    );
+  return { e, p, H, S, hd, l1, l2, a1, a2, A };
+}
+function draw(id, time, giro = GIRO) {
+  const mas = corpo == 'm',
+    K = 'var(--k)',
+    G = 'var(--longe)',
+    V = 'var(--musc)',
+    B = 'var(--pele)',
+    hl = HL[id] || '';
+  const { e, p, H, S, hd, l1, l2, a1, a2, A } = articular(id, time),
+    T = 40;
+  const QU = mas ? 5.6 : 6.4;
+  /* câmera: levemente de cima, para o chão ter profundidade */
+  const g = (giro * Math.PI) / 180,
+    co = Math.cos(g),
+    se = Math.sin(g),
+    CX = 100,
+    CHAO = 141.5,
+    tela = q => {
+      const x = q[0] - CX,
+        z = q[2] || 0,
+        d = x * se + z * co;
+      return [CX + x * co - z * se, q[1] + d * 0.16 * (q[3] ?? 1), d];
+    };
+  const pecas = [],
+    f1 = v => v.toFixed(1),
+    caminho = pts => 'M' + pts.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'Z';
+  const contorno = (bolas, enc = 1, dx = 0, dy = 0) => {
+    const pts = [];
+    for (const [c, r] of bolas) {
+      const q = tela(c);
+      for (const [a, b] of RODA) pts.push([q[0] + a * r * enc + dx, q[1] + b * r * enc + dy]);
+    }
+    return caminho(casco(pts));
+  };
+  const prof = bolas => bolas.reduce((s, [c]) => s + tela(c)[2], 0) / bolas.length;
+  const por = (d, svg) => pecas.push([d, svg]);
+  /* corpo: músculos e roupa ficam em app/boneco/ */
+  const peso = (q, z) => {
+    const a = [q[0], q[1], z - 5.5],
+      b = [q[0], q[1], z + 5.5],
+      r = prof([[a], [b]]),
+      u = tela(a),
+      w = tela(b);
+    por(
+      r + 2,
+      `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(w[0])} ${f1(w[1])}" stroke="` +
+        `${K}" stroke-width="2.6"/>`,
+    );
+    for (const c of [a, b])
+      por(
+        tela(c)[2] + 2.1,
+        `<path d="${contorno([[c, 4.6]])}" fill="${K}" stroke="${B}" stroke-width=".8"/>`,
+      );
+  };
+  const maos = Corpo.montar({
+    limpo: id == '_mapa',
+    por,
+    tela,
+    co,
+    se,
+    mas,
+    hl,
+    H,
+    S,
+    hd,
+    T,
+    ang: ((p.hd ?? p.t) * Math.PI) / 180,
+    pernas: [
+      { l: l1, z: QU, pe: p.fa, abreJ: A[2], abreP: A[3] },
+      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2], abreP: -A[3] },
+    ],
+    bracos: [
+      { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },
+      { a: a2, s: -1, abreC: A[0], abreM: A[1], peso: e.w && peso },
+    ],
+  });
+  /* aparelhos */
+  const m3 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u), lerp(a[2] || 0, b[2] || 0, u)];
+  const PR = '#8791a0',
+    barra = (a, b, w = 5, cor = PR) => {
+      const u = tela(a),
+        v = tela(b);
+      por(
+        (u[2] + v[2]) / 2,
+        `<path d="M${f1(u[0])} ${f1(u[1])}L${f1(v[0])} ${f1(v[1])}" stroke="` +
+          `${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,
+      );
+    },
+    par = (x1, y1, x2, y2, w, z = 13) => {
+      for (const s of [z, -z]) barra([x1, y1, s], [x2, y2, s], w);
+    },
+    placa = (pts, cor, d, op = 1) =>
+      por(
+        d ?? pts.reduce((s, q) => s + tela(q)[2], 0) / pts.length,
+        `<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" ` +
+          `stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`,
+      ),
+    banco = (x1, x2, y, z = 12) =>
+      placa(
+        [
+          [x1, y, z],
+          [x2, y, z],
+          [x2, y, -z],
+          [x1, y, -z],
+        ],
+        PR,
+        tela([(x1 + x2) / 2, y, 0])[2] - 12,
+      );
+  aparelhos(e, { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR });
   /* chão: sempre por baixo de tudo */
+  const pr = e.prop;
   const y = pr == 'mat' ? 143 : CHAO,
     chao = [
       [8, y, 30, 0.9],
@@ -981,7 +997,7 @@ const setFig = (el, id) => {
   el.setAttribute('aria-label', 'Figura demonstrando: ' + EX[id].n);
   delete el.dataset.giro;
   el.dataset.t = mid(id);
-  el.innerHTML = draw(id, mid(id));
+  pintaFig(el);
   if (el.hasAttribute('data-live')) {
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-description', 'Arraste, toque ou use as setas para girar.');
@@ -1010,9 +1026,13 @@ function tick(t) {
   }
 }
 const giroDe = el => +(el.dataset.giro ?? GIRO),
-  pintaFig = el => (el.innerHTML = draw(el.dataset.fig, +el.dataset.t || 0, giroDe(el))),
+  pintaFig = el => {
+    const t = +el.dataset.t || 0;
+    if (window.Boneco3D?.pintar(el, el.dataset.fig, t, giroDe(el))) return;
+    el.innerHTML = draw(el.dataset.fig, t, giroDe(el));
+  },
   girar = (el, g) => {
-    el.dataset.giro = ((g % 360) + 360) % 360;
+    el.dataset.giro = ((Math.round(g) % 360) + 360) % 360;
     pintaFig(el);
   };
 const proxima = (el, g) => {

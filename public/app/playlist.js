@@ -53,6 +53,24 @@ $('mus').onchange = () => {
   } catch {}
   renderEx();
 };
+/* Botões do dia: um principal; os treinos curtos ficam atrás de "Tenho pouco tempo" */
+function botoesDoDia(p, d, { done, fut, isT }) {
+  if (done) return '<button class="ghost" id="unmark">Desmarcar</button>';
+  if (fut || d.k == 'descanso') return '';
+  if (d.k == 'forca') {
+    const treinar =
+      '<button class="btn" id="go">Começar treino</button>' +
+      '<button class="ghost" id="pouco" aria-expanded="false">Tenho pouco tempo</button>' +
+      '<div class="row" id="poucoOp" hidden><button class="ghost" id="rapido">Treino de ' +
+      `15 min</button>${Viagem.botoes()}</div>`;
+    return (p.care.block ? '' : treinar) + '<button class="ghost" id="mark">Já fiz</button>';
+  }
+  const guiada = d.k == 'caminhada' && isT && !p.care.block;
+  return (
+    (guiada ? '<button class="btn" id="caminhar">Começar caminhada</button>' : '') +
+    `<button class="${guiada ? 'ghost' : 'btn'}" id="mark">Registrar caminhada</button>`
+  );
+}
 function renderEx() {
   const p = pf(),
     W = weekPlan(),
@@ -99,18 +117,15 @@ function renderEx() {
         ? `${M} minutos em ritmo firme, às ${p.hora} ou quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
   $('exBtns').innerHTML =
-    (!done && !fut && d.k != 'descanso'
-      ? d.k == 'forca'
-        ? (p.care.block
-            ? ''
-            : '<button class="btn" id="go">Começar treino</button><button ' +
-              'class="ghost" id="rapido">Treino de 15 min</button>' +
-              Viagem.botoes()) + '<button class="ghost" id="mark">Já fiz</button>'
-        : '<button class="btn" id="mark">Registrar caminhada</button>'
-      : done
-        ? '<button class="ghost" id="unmark">Desmarcar</button>'
-        : '') +
+    botoesDoDia(p, d, { done, fut, isT }) +
     (prof?.idade || !loaded ? '' : '<a class="link" href="#perfil">Ajustar para mim</a>');
+  $('pouco') &&
+    ($('pouco').onclick = () => {
+      const op = $('poucoOp');
+      op.hidden = !op.hidden;
+      $('pouco').setAttribute('aria-expanded', !op.hidden);
+    });
+  window.Comecar?.botao($('exBtns'));
   $('lug').hidden = p.local != 'ambos' || d.k != 'forca';
   $('lug')
     .querySelectorAll('input')
@@ -185,6 +200,7 @@ function renderEx() {
     p.care,
     'Cuidados no seu treino',
   );
+  $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = e =>
@@ -194,6 +210,7 @@ function renderEx() {
         () => ready() && save('treino-' + dt, null),
       ));
   renderMus(dt, d.k);
+  renderResumo();
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]
     .map(w => {
@@ -222,6 +239,7 @@ function renderEx() {
   $('listSub').textContent =
     d.k == 'forca'
       ? (pl && !pl.fim ? `Semana ${pl.semana} de 12${pl.leve ? ', leve' : ''}. ` : '') +
+        (pernasDescansam(sel) ? 'Dia seguido: as pernas descansam. ' : '') +
         'Toque em um exercício para ver como fazer ou trocar a dificuldade.'
       : '';
   const sig =
@@ -331,7 +349,7 @@ function renderEx() {
           `${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ` +
           (`` +
             (p.nivel == 'ini'
-              ? 'É um começo: suba aos poucos até 150.'
+              ? 'É um começo: o app sobe aos poucos até 150, a cada semana com treino.'
               : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],

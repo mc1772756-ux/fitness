@@ -52,7 +52,12 @@ const setLS = async (p, v) => {
   await reabrir(p);
 };
 const perfil = (prof = {}, extra = {}) => abrir({ http: true, aba: 'perfil', ...extra, prof });
-const saude = (doe, extra = {}) => ({ doe, ok: ['1'], ...extra });
+const saude = (doe, extra = {}) => ({
+  doe,
+  ok: ['1'],
+  ...(doe.includes('gest') ? { sexo: 'f' } : {}),
+  ...extra,
+});
 
 const T = {
   'trocar o sexo para Masculino com meta própria de 1300 kcal salva 1500 e avisa': async () => {
@@ -437,7 +442,7 @@ const T = {
   },
 
   'pressão 130/80 é registrada como "130 por 80 mmHg"': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       A.equal(await visivel(p, 'mbL'), true);
@@ -452,7 +457,7 @@ const T = {
   },
 
   'pressão com mínima não menor que a máxima é recusada': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       await p.fill('#ma', '120');
@@ -467,7 +472,7 @@ const T = {
   },
 
   'glicemia 15 é recusada e 65 mostra alerta de hipoglicemia': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'gli');
       await p.fill('#ma', '15');
@@ -484,7 +489,7 @@ const T = {
   },
 
   'pressão 185/125 mostra alerta de pressão muito alta': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       await p.fill('#ma', '185');
@@ -973,7 +978,7 @@ const T = {
       await abrirTudo(p);
       A.equal(await ev(p, () => document.getElementById('idade').value), '50');
       A.equal(await ev(p, () => document.getElementById('hcafe').value), '07:00');
-      A.equal(await ev(p, () => document.getElementById('sexo-f').checked), true);
+      A.equal(await ev(p, () => document.getElementById('sexo-f').checked), false);
       A.equal(await visivel(p, 'okBox'), false);
       sem(p);
     } finally {

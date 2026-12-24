@@ -2,8 +2,12 @@
 const DEF = {
   cintura: '',
   magra: '',
+  braco: '',
+  coxa: '',
+  panturrilha: '',
   pendente: '',
-  sexo: 'f',
+  /* vazio até a pessoa informar: as contas usam o valor mais baixo, o feminino */
+  sexo: '',
   idade: '',
   peso: '',
   altura: '',
@@ -43,6 +47,9 @@ const DEF = {
   troca: {},
   zera: {},
   plano: null,
+  manual: null,
+  fora: [],
+  depois: [],
   hcafe: '07:00',
   halm: '12:30',
   hlan: '16:00',
@@ -71,9 +78,12 @@ let prof = null,
   menuPick = [0, 0, 0, 0],
   dirty = false;
 const imc = p => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
+const doencas = p => (p.sexo == 'm' ? p.doe.filter(x => x != 'gest') : p.doe);
 const base = () => {
   const p = { ...DEF, ...(prof || {}) };
   if (p.saude == 'sim' && !p.doe.length) p.doe = ['outra'];
+  /* gravidez e amamentação não valem no perfil masculino; o dado salvo fica como estava */
+  p.doe = doencas(p);
   return p;
 };
 /* Sem as respostas de saúde (boas-vindas puladas ou perfil vazio), o app sugere só o mais leve */
@@ -82,6 +92,7 @@ const pend = p => !p.idade || !!p.pendente,
 const pf = () => {
   const p = base(),
     c = (p.care = care(p));
+  p.prioridade = window.Musculos?.prioridade(p) || [];
   if (c.d.ta || (+p.idade && +p.idade < 18)) p.nums = 'nao';
   if (c.d.ta || c.d.gest) p.obj = 'saude';
   if (['nunca', '6m'].includes(p.hist) || +p.idade >= 70 || imc(p) >= 40) p.nivel = 'ini';

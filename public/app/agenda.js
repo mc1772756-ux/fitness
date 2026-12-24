@@ -46,7 +46,7 @@ function renderAg() {
         (sg > 1
           ? `Você treinou em ${sg} semanas seguidas.`
           : 'Continue marcando para montar seu histórico.'))
-    : 'Seu plano já está no calendário. Cada sessão feita ganha um X.';
+    : 'Seu plano já está no calendário. Cada sessão feita ganha um ✓.';
   const [a, m] = mes.split('-').map(Number),
     n = new Date(a, m, 0).getDate(),
     ini = (new Date(a, m - 1, 1).getDay() + 6) % 7;
@@ -181,6 +181,9 @@ function renderAg() {
     );
   }
   renderPlano();
+  renderCargas();
+  renderVolume();
+  renderTeste();
   $('evo').innerHTML =
     li.join('') ||
     '<p style="margin-top:10px">Depois do primeiro treino, você verá ' +
@@ -280,7 +283,9 @@ function calendario() {
     if (x.k == 'descanso') continue;
     ev.push(
       'BEGIN:VEVENT',
-      `UID:${wd}-${Date.now()}@passo-e-prato`,
+      /* UID fixo por dia da semana: baixar de novo atualiza em vez de duplicar */
+      `UID:treino-${wd}@passo-e-prato`,
+      `SEQUENCE:${Math.floor(Date.now() / 60000)}`,
       'DTSTAMP:' + ag,
       `DTSTART:${z(d)}T${p.hora.replace(':', '')}00`,
       `DURATION:PT${duracaoDo(x, wd, d)}M`,

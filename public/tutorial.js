@@ -3,11 +3,15 @@
 (() => {
   const CHAVE = 'passo-prato-tutorial';
   const TEXTOS = {
-    exercicio: 'O treino do dia. Toque em começar, siga os passos e no fim diga como foi.',
+    exercicio:
+      'O treino ou a caminhada do dia. Toque em começar, ou em “Tenho pouco tempo”. ' +
+      'A música também fica aqui.',
     dieta: 'Fotografe o prato para ver calorias e proteínas. Aqui ficam também água e cardápio.',
     agenda: 'Seu plano de 12 semanas, sua evolução e os lembretes.',
     dormir: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
-    perfil: 'Seus dados, saúde, cores e letras grandes. Aqui dá para rever este tutorial.',
+    perfil:
+      'Seus dados, saúde e aparência. O botão “Como usar o app” explica o resto, ' +
+      'e este tutorial também pode ser revisto aqui.',
   };
   const ESTILO = `
 #tut{width:min(92vw,420px);height:fit-content;min-height:0;

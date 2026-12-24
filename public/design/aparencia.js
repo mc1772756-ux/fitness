@@ -62,10 +62,22 @@
       `pele</p>${radios('pele', PELES, Design.ler('pele'), true)}`) +
     (`<p class="lab" style="margin-top:10px">Cor do cabelo</p>` +
       `${radios('cabelo', CABELOS, Design.ler('cabelo'), true)}`);
+  if (window.Boneco3D) {
+    sec.insertAdjacentHTML(
+      'beforeend',
+      '<div class="chips" style="margin-top:10px"><label><input type="checkbox" id="boneco3dOn">' +
+        '<span>Boneco em 3D</span></label></div>',
+    );
+    const chave = sec.querySelector('#boneco3dOn');
+    chave.checked = Boneco3D.ligado();
+    chave.addEventListener('change', () => Boneco3D.usar(chave.checked));
+  }
   $('cor').closest('section').before(sec);
   sec.addEventListener('change', e => {
+    if (e.target.id == 'boneco3dOn') return;
     Design.gravar(e.target.name, e.target.value);
     aplicar();
+    if (window.Boneco3D) Boneco3D.repintar();
   });
   aplicar();
 

@@ -16,6 +16,9 @@
     <link rel="stylesheet" href="estilo.css" />
     <link rel="stylesheet" href="design/design.css" />
     <link rel="stylesheet" href="design/acesso.css" />
+    <link rel="stylesheet" href="design/cenario.css" />
+    <link rel="stylesheet" href="design/telas.css" />
+    <link rel="stylesheet" href="design/busca.css" />
     <link rel="stylesheet" href="evolucao/linha.css" />
   </head>
   <body>
@@ -44,7 +47,9 @@
         </div>
       </div>
       <div class="wrap">
+        <div class="note" id="resumo" style="margin-top: 20px" hidden></div>
         <div class="note" id="remarca" style="margin-top: 20px" hidden></div>
+        <div class="note" id="bkLembra" style="margin-top: 20px" hidden></div>
         <section class="b">
           <div class="row" style="justify-content: space-between">
             <h2>Sua semana</h2>
@@ -60,15 +65,34 @@
             <h2 id="listTitle"></h2>
             <p class="dim" id="listSub" style="margin-top: 6px"></p>
             <div id="exList" style="margin-top: 8px"></div>
+            <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
           </section>
           <aside>
-            <h2>Quanto e quando</h2>
-            <dl class="facts" id="facts"></dl>
+            <details class="quanto">
+              <summary><h2>Quanto e quando</h2></summary>
+              <dl class="facts" id="facts"></dl>
+            </details>
           </aside>
         </div>
+        <section class="b" id="musAppS">
+          <h2>Músicas do app</h2>
+          <p style="margin: 6px 0 12px">
+            Música instrumental do próprio app, para ouvir quando quiser.
+          </p>
+          <div id="musGenero" style="max-width: 360px; margin-bottom: 12px"></div>
+          <p id="musAgora" role="status" hidden></p>
+          <div id="musRot"></div>
+          <button type="button" class="ghost" id="musAbrir" aria-expanded="false">
+            Ver as músicas
+          </button>
+          <div id="musApp" hidden></div>
+        </section>
         <section class="b" id="porque" hidden></section>
         <section class="b" id="musS">
-          <h2>Música de hoje</h2>
+          <h2>Em outro app</h2>
+          <p class="dim small" style="margin-top: 6px">
+            Estes botões saem do Passo e Prato e abrem uma busca no Spotify ou no YouTube Music.
+          </p>
           <p id="musT" style="margin: 6px 0 12px"></p>
           <div class="row">
             <a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a
@@ -123,6 +147,8 @@
               <div class="row">
                 <button class="link" id="pick">Marcar alimentos na lista</button
                 ><button class="link" id="noPhoto">Descrever em texto</button>
+                <button class="link" id="abreTabela">Buscar na tabela de alimentos</button>
+                <button class="link" id="abreLeitor">Ler código de barras</button>
               </div>
             </div>
           </div>
@@ -130,6 +156,8 @@
         </div>
       </div>
       <div class="wrap">
+        <section class="b" id="tabelaBox" hidden></section>
+        <section class="b" id="leitorBox" hidden></section>
         <section class="b">
           <div class="row" style="justify-content: space-between">
             <h2>Hoje até agora</h2>
@@ -162,6 +190,14 @@
           <p class="dim" id="menuSub" style="margin-top: 6px"></p>
           <div class="menu" id="menu"></div>
           <div id="reforco" style="margin-top: 14px"></div>
+          <details id="despensa" style="margin-top: 18px">
+            <summary><b>O que tenho em casa</b></summary>
+            <p class="dim small">
+              Marque os ingredientes. Sal, temperos e óleo não precisa marcar.
+            </p>
+            <div class="row flist" id="despensaItens"></div>
+            <div id="despensaReceitas"></div>
+          </details>
         </section>
         <section class="b" id="semSec">
           <h2>Semana e lista de compras</h2>
@@ -195,6 +231,7 @@
               </li>
             </ul>
           </div>
+          <div class="note" id="protPrato" style="margin-top: 16px" hidden></div>
         </section>
       </div>
     </main>
@@ -238,11 +275,24 @@
             <div id="evo"></div>
           </section>
         </div>
+        <section style="padding-bottom: 34px">
+          <h2>Diário de cargas</h2>
+          <div id="diario"></div>
+        </section>
+        <section style="padding-bottom: 34px">
+          <h2>Séries da semana por músculo</h2>
+          <div id="volume"></div>
+        </section>
+        <section style="padding-bottom: 34px">
+          <h2>Teste do mês</h2>
+          <div id="teste"></div>
+        </section>
         <section id="icsS" style="padding-bottom: 34px" hidden>
           <h2>Lembretes no celular</h2>
           <p style="margin: 8px 0 14px">
             Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos
-            antes. Se mudar os dias ou horários, apague os antigos e baixe de novo.
+            antes. Se mudar horários, baixe de novo: muitos calendários atualizam os mesmos eventos.
+            Se tirar um dia, ou se aparecer repetido, apague o evento antigo no calendário.
           </p>
           <button class="ghost" id="ics">Adicionar ao calendário</button>
         </section>
@@ -279,8 +329,6 @@
             <label
               >O que mediu<select id="mk">
                 <option value="peso">Peso (kg)</option>
-                <option value="pa">Pressão (mmHg)</option>
-                <option value="gli">Glicemia (mg/dL)</option>
                 <option value="cintura">Cintura (cm)</option>
               </select></label
             ><label id="maL"
@@ -363,7 +411,10 @@
       <footer class="small dim">
         <p>
           Este app traz orientação geral e não substitui médico, nutricionista ou profissional de
-          educação física. Referência de atividade:
+          educação física.
+        </p>
+        <p id="fontes">
+          Referência de atividade:
           <a
             href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario"
             >OMS/OPAS, 150 a 300 minutos por semana para adultos</a
@@ -393,24 +444,34 @@
     <script src="fotos.js"></script>
     <script src="backup.js"></script>
     <script src="lembretes.js"></script>
+    <script src="microfone.js"></script>
     <script src="voz.js"></script>
+    <script src="comecar.js"></script>
     <script src="repetir.js"></script>
     <script src="regioes.js"></script>
     <script src="receitas.js"></script>
     <script src="historia.js"></script>
     <script src="viagem.js"></script>
     <script src="aviso.js"></script>
+    <script src="guarda-roupa.js"></script>
     <script src="jogo.js"></script>
     <script src="boasvindas.js"></script>
     <script src="tutorial.js"></script>
     <script src="sono.js"></script>
+    <script src="ajuda.js"></script>
     <script src="duracao.js"></script>
+    <script src="faixas/lista.js"></script>
+    <script src="faixas.js"></script>
     <script src="banda.js"></script>
+    <script src="generos.js"></script>
     <script src="musica-extra.js"></script>
     <script src="musicas/pernas.js"></script>
     <script src="musicas/bracos.js"></script>
     <script src="musicas/core.js"></script>
+    <script src="musicas/eletronica.js"></script>
+    <script src="musicas/pop.js"></script>
     <script src="corpo.js"></script>
+    <script src="musculos.js"></script>
     <script src="porque.js"></script>
     <script src="objetivos/corrida.js"></script>
     <script src="objetivos/forca.js"></script>
@@ -428,6 +489,7 @@
     <script src="app/boneco/cabeca.js"></script>
     <script src="app/boneco/corpo.js"></script>
     <script src="app/figuras.js"></script>
+    <script src="boneco3d/app.js"></script>
     <script src="app/novos/registro.js"></script>
     <script src="app/novos/pernas.js"></script>
     <script src="app/novos/bracos.js"></script>
@@ -438,20 +500,40 @@
     <script src="app/plano.js"></script>
     <script src="app/playlist.js"></script>
     <script src="app/carga.js"></script>
+    <script src="app/serie.js"></script>
+    <script src="app/volume.js"></script>
     <script src="app/rock.js"></script>
+    <script src="app/editar.js"></script>
+    <script src="app/motivo.js"></script>
+    <script src="app/musicas.js"></script>
+    <script src="app/roteiros.js"></script>
+    <script src="app/gravadas.js"></script>
+    <script src="app/baixar.js"></script>
     <script src="app/treino.js"></script>
+    <script src="app/caminhada.js"></script>
+    <script src="app/resumo.js"></script>
     <script src="pratos/base.js"></script>
     <script src="pratos/graos.js"></script>
     <script src="pratos/proteinas.js"></script>
     <script src="pratos/vegetais.js"></script>
     <script src="pratos/outros.js"></script>
     <script src="pratos/regionais.js"></script>
+    <script src="pratos/mesa.js"></script>
+    <script src="pratos/cozido.js"></script>
     <script src="pratos/montagem.js"></script>
+    <script src="pratos/abrir.js"></script>
     <script src="app/dieta.js"></script>
     <script src="app/foto.js"></script>
+    <script src="tabela/dados.js"></script>
+    <script src="tabela/tela.js"></script>
+    <script src="despensa.js"></script>
+    <script src="proteina.js"></script>
+    <script src="codigo/leitor.js"></script>
     <script src="app/instalar.js"></script>
     <script src="app/perfil.js"></script>
     <script src="app/agenda.js"></script>
+    <script src="app/diario.js"></script>
+    <script src="app/teste.js"></script>
     <script src="relatorio/dados.js"></script>
     <script src="relatorio/graficos.js"></script>
     <script src="relatorio/pdf.js"></script>
@@ -461,6 +543,7 @@
     <script src="evolucao/dados.js"></script>
     <script src="evolucao/linha.js"></script>
     <script src="app/inicio.js"></script>
+    <script src="versao.js"></script>
     <script src="design/comum.js"></script>
     <script src="design/aneis.js"></script>
     <script src="design/treino.js"></script>
@@ -470,5 +553,10 @@
     <script src="design/abas.js"></script>
     <script src="design/abertura.js"></script>
     <script src="design/acesso.js"></script>
+    <script src="design/cenario.js"></script>
+    <script src="design/telas.js"></script>
+    <script src="design/fim.js"></script>
+    <script src="design/perfil-vazio.js"></script>
+    <script src="design/busca.js"></script>
   </body>
 </html>

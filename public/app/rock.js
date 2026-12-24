@@ -188,6 +188,7 @@ function tocar(id, o) {
   /* com a tela apagada a música segue de um trecho para o outro, mas não começa do zero */
   const emCurso = !!rk;
   parar();
+  window.Musicas?.parar();
   figT0 = performance.now();
   figPausa = null;
   if (!rockLig || (document.hidden && !emCurso)) return;

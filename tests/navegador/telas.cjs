@@ -1,0 +1,214 @@
+// Barra com ícones, cartões, um botão principal, tela de fim de treino e busca.
+const { abrir, rodar } = require('./lib.cjs');
+const A = require('assert');
+const com = async (opts, fn) => {
+  const p = await abrir({ novasTelas: true, ...opts });
+  try {
+    await fn(p);
+    A.deepEqual(p.erros, []);
+  } finally {
+    await p.context().close();
+  }
+};
+const ver = (p, s) => p.locator(s).first().isVisible();
+const guiado = async p => {
+  await p.evaluate(() => (window.poucoOp.hidden = false));
+  await p.click('#rapido');
+  for (let i = 0; i < 40 && (await p.locator('#dlg[open] #nx').count()); i++) {
+    await p.click('#nx');
+    await p.waitForTimeout(40);
+  }
+  await p.click('[data-fb="bom"]');
+  await p.waitForTimeout(300);
+};
+const casos = {
+  'sem Perfil preenchido, Exercício avisa e leva à configuração': () =>
+    com({ prof: { idade: '' } }, async p => {
+      A.equal(await ver(p, '#semPerfil'), true);
+      await p.click('#irPerfil');
+      await p.waitForSelector('#f', { state: 'visible' });
+      A.equal(await p.evaluate(() => location.hash), '#perfil');
+    }),
+  'com o Perfil preenchido o aviso não aparece': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#semPerfil'), false);
+    }),
+  'planos por objetivo vêm recolhidos e abrem com um toque': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#objS button[data-a^="ver:"]'), false);
+      await p.click('#objS summary');
+      A.equal(await ver(p, '#objS button[data-a^="ver:"]'), true);
+    }),
+  'com plano ativo, o nome aparece com a seção fechada': () =>
+    com(
+      {
+        docs: {
+          objetivo: { type: 'objetivo', ativo: 'corrida', planos: { corrida: { passo: 0 } } },
+        },
+      },
+      async p => {
+        A.match(await p.textContent('#objS summary'), /5 km|corrida/i);
+        A.equal(await ver(p, '#objS button[data-a=comecar]'), false);
+      },
+    ),
+  'a lupa não cobre o título de nenhuma aba': async () => {
+    for (const largura of [320, 390])
+      await com({ aba: 'agenda', largura }, async p => {
+        for (const aba of ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil']) {
+          await p.ir(aba);
+          const cobre = await p.evaluate(a => {
+            const l = document.querySelector('#lupa').getBoundingClientRect();
+            const h = document.querySelector(`#${a} h1`);
+            if (!h) return false;
+            const faixa = document.createRange();
+            faixa.selectNodeContents(h);
+            return [...faixa.getClientRects()].some(
+              r => r.right > l.left && r.left < l.right && r.top < l.bottom && r.bottom > l.top,
+            );
+          }, aba);
+          A.equal(cobre, false, `${aba} em ${largura}`);
+        }
+      });
+  },
+  '"Quanto e quando" vem recolhido': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#facts'), false);
+      await p.click('#exercicio .quanto summary');
+      A.equal(await ver(p, '#facts'), true);
+    }),
+  'um cartão de música junta o app e os outros apps': () =>
+    com({}, async p => {
+      await p.click('[data-abre=musica]');
+      A.equal(await ver(p, '#musAppS'), true);
+      A.equal(await ver(p, '#musSp'), true);
+    }),
+  'Agenda mostra os dois grupos': () =>
+    com({ aba: 'agenda' }, async p => {
+      A.deepEqual(await p.locator('#agenda .cartoes h2').allTextContents(), [
+        'Meu plano',
+        'Minha evolução',
+      ]);
+    }),
+  'fontes só no Perfil; o aviso sobre médico em todas as abas': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#fontes'), false);
+      A.equal(await ver(p, 'footer'), true);
+      A.match(await p.innerText('footer'), /não substitui médico/);
+      await p.ir('perfil');
+      A.equal(await ver(p, '#fontes'), true);
+    }),
+  'as cinco abas têm ícone e nome': () =>
+    com({}, async p => {
+      A.equal(await p.locator('nav a svg').count(), 5);
+      A.equal((await p.textContent('nav a[href="#dieta"]')).trim(), 'Dieta');
+    }),
+  'cartão abre em tela própria e volta pelo botão e pelo celular': () =>
+    com({ aba: 'agenda' }, async p => {
+      A.equal(await ver(p, '#cal'), false);
+      await p.click('[data-abre=calendario]');
+      A.equal(await ver(p, '#cal'), true);
+      A.equal(await ver(p, '#diario'), false);
+      await p.click('#voltarCartao');
+      await p.waitForTimeout(150);
+      A.equal(await ver(p, '#cal'), false);
+      await p.click('[data-abre=cargas]');
+      await p.goBack();
+      await p.waitForTimeout(150);
+      A.equal(await ver(p, '#agenda .cartoes'), true);
+    }),
+  'trocar de aba fecha o cartão': () =>
+    com({ aba: 'agenda' }, async p => {
+      await p.click('[data-abre=calendario]');
+      await p.ir('exercicio');
+      A.equal(await ver(p, '#exList'), true);
+      A.equal(await p.locator('#voltarCartao').count(), 0);
+    }),
+  'avisos de saúde ficam fora dos cartões': () =>
+    com({ prof: { doe: ['has'], ok: ['dados'], lib: 'sim' } }, async p => {
+      A.equal(await ver(p, '#careT'), true);
+    }),
+  'modo simples esconde os cartões de extras': () =>
+    com({ aba: 'perfil' }, async p => {
+      await p.check('#simplesOn');
+      await p.ir('exercicio');
+      // as músicas do app continuam; os botões para outros apps somem
+      await p.click('[data-abre=musica]');
+      A.equal(await ver(p, '#musAppS'), true);
+      A.equal(await ver(p, '#musS'), false);
+      await p.click('#voltarCartao');
+      await p.waitForTimeout(150);
+      A.equal(await ver(p, '[data-abre=mapa]'), true);
+    }),
+  'treino guiado termina na tela de fim': () =>
+    com({}, async p => {
+      await guiado(p);
+      A.equal(await ver(p, '#fim'), true);
+      A.match(await p.textContent('#fim'), /Músculos trabalhados/);
+      await p.click('#fimOk');
+      await p.waitForSelector('#fim', { state: 'detached' });
+      A.equal(await p.locator('#fim').count(), 0);
+    }),
+  '"Já fiz" não abre a tela de fim': () =>
+    com({}, async p => {
+      await p.click('#mark');
+      await p.click('[data-fb="bom"]');
+      await p.waitForTimeout(300);
+      A.equal(await p.locator('#fim').count(), 0);
+    }),
+  'sair no meio e marcar "Já fiz" não abre a tela de fim': () =>
+    com({}, async p => {
+      await p.click('#go');
+      await p.click('#quit');
+      await p.waitForTimeout(150);
+      await p.click('#mark');
+      await p.click('[data-fb="bom"]');
+      await p.waitForTimeout(300);
+      A.equal(await p.locator('#fim').count(), 0);
+    }),
+  'busca não oferece o que o modo simples esconde': () =>
+    com({ aba: 'perfil' }, async p => {
+      await p.check('#simplesOn');
+      await p.click('#lupa');
+      for (const q of ['playlists', 'compras', 'modo jogo', 'calendario']) {
+        await p.fill('#buscaQ', q);
+        A.equal(await p.locator('#buscaR li:has(small:text("Ir para"))').count(), 0, q);
+      }
+    }),
+  'busca acha exercício, ignora acento e leva ao ajuste': () =>
+    com({}, async p => {
+      await p.click('#lupa');
+      await p.fill('#buscaQ', 'gluteos');
+      A.ok((await p.locator('#buscaR li').count()) > 0);
+      await p.fill('#buscaQ', 'agachamento');
+      await p.click('#buscaR button >> nth=0');
+      A.equal(await ver(p, '#buscaR .det svg'), true);
+      await p.fill('#buscaQ', 'backup');
+      await p.click('#buscaR button >> nth=0');
+      await p.waitForTimeout(300);
+      A.equal(await ver(p, '#bkS'), true);
+      await p.click('#lupa');
+      await p.fill('#buscaQ', 'zzzz');
+      A.match(await p.textContent('#buscaN'), /Nada/);
+    }),
+};
+for (const largura of [320, 390]) {
+  casos[`letras grandes cabem em ${largura}px`] = () =>
+    com({ largura }, async p => {
+      await p.evaluate(() => document.documentElement.toggleAttribute('data-grande', true));
+      const cabe = await p.$$eval('nav a', l => l.every(a => a.scrollWidth <= a.clientWidth + 1));
+      A.ok(cabe, 'barra estoura');
+      for (const aba of ['exercicio', 'dieta', 'agenda', 'perfil']) {
+        await p.ir(aba);
+        const fora = await p.$$eval(
+          'main:not([hidden]) .cartoes button, #exBtns > *',
+          l =>
+            l.filter(
+              e =>
+                e.getBoundingClientRect().width && e.getBoundingClientRect().right > innerWidth + 1,
+            ).length,
+        );
+        A.equal(fora, 0, aba);
+      }
+    });
+}
+rodar(casos);
