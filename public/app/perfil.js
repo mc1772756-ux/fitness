@@ -389,7 +389,8 @@ F.onsubmit = e => {
   $('fErr').hidden = true;
   dirty = false;
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
-  o.pendente = prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
+  o.pendente =
+    prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
   save('perfil', o);
   fillF(o);
   location.hash = 'exercicio';
@@ -413,7 +414,30 @@ const MK = {
       .sort((a, b) => b[1].at - a[1].at),
   mv = v => (v.b ? v.a + ' por ' + v.b : String(v.a).replace('.', ',')) + ' ' + MK[v.k][1],
   br = d => d.split('-').reverse().slice(0, 2).join('/');
+/* Pressão e glicemia só aparecem para quem o perfil indica ou já tem registro. */
+const PEDE_MEDIDA = {
+  pa: { doe: ['has', 'cardio', 'renal', 'gest', 'dm1', 'dm2'], rem: ['antih', 'betab', 'diur'] },
+  gli: { doe: ['predm', 'dm1', 'dm2'], rem: ['insulina', 'sulf', 'metf', 'sglt2'] },
+};
+function pedeMedida(k) {
+  const r = PEDE_MEDIDA[k];
+  if (!r) return true;
+  const { d, m } = pf().care;
+  return r.doe.some(x => d[x]) || r.rem.some(x => m[x]) || meds().some(([, v]) => v.k == k);
+}
+/* Refaz a lista só quando muda (esconder <option> não funciona no iPhone). */
+function opcoesMedida() {
+  const chaves = Object.keys(MK).filter(pedeMedida),
+    atual = $('mk').value;
+  if ([...$('mk').options].map(o => o.value).join() == chaves.join()) return;
+  $('mk').innerHTML = chaves
+    .map(k => `<option value="${k}">${MK[k][0]} (${MK[k][1]})</option>`)
+    .join('');
+  $('mk').value = chaves.includes(atual) ? atual : 'peso';
+  $('mk').onchange?.();
+}
 function renderMed() {
+  opcoesMedida();
   const nd = doadas().length;
   $('doaBox').hidden = !nd;
   $('doaT').textContent = `Você doou ${nd} ${nd == 1 ? 'foto' : 'fotos'} para treinar a IA do app.`;
