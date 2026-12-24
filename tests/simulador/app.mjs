@@ -102,7 +102,8 @@ export function carregar(caminho) {
     planos: () => ObjPlanos,
     regras: () => ObjRegras,
     cardapio: (i) => opts(i),
-    porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)).f : 1),
+    // porção ajustada e reforços de lanche que o app soma ao dia
+    porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)) : { f: 1, extras: [] }),
     checagem: (s, d, g) => judge(s, d, g) || (typeof aten == 'function' ? aten(s, d, g) : ''), // aviso que pede um segundo toque também conta
     evolucao: () => evo(),
     viz: (i, k, ids) => viz(i, k, ids),

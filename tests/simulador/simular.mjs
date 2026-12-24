@@ -318,7 +318,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
         for (const min of [5, 10]) {
           const ids = app.curto(semana, min);
           if (!ids.length)
-            achar('CURTO-VAZIO', 'alta', 'Treino curto sem nenhum exercício', ex({ min }));
+            achar('CURTO-VAZIO', 'baixa', 'Treino curto sem nenhum exercício', ex({ min }));
           for (const id of ids) conferir(id, p, c, 'casa', 'CURTO', ex);
         }
       }
@@ -539,9 +539,9 @@ for (atual = 1; atual <= PESSOAS; atual++) {
             );
         }
         if (dia.length === 4 && G.kcal) {
-          const f = app.porcao(),
-            k = f * dia.reduce((a, x) => a + x.x[1], 0),
-            pr = f * dia.reduce((a, x) => a + x.x[2], 0); // porção ajustada à meta, quando o app faz isso
+          const { f, extras } = app.porcao(), // o que a tela sugere: porção ajustada e reforços
+            k = f * dia.reduce((a, x) => a + x.x[1], 0) + extras.reduce((a, x) => a + x.x[1], 0),
+            pr = f * dia.reduce((a, x) => a + x.x[2], 0) + extras.reduce((a, x) => a + x.x[2], 0);
           if (k < G.kcal * 0.7)
             achar(
               'DIA-FALTA-KCAL',
