@@ -32,6 +32,8 @@ const FILES = [
   'evolucao/dados.js',
   'evolucao/linha.js',
   'evolucao/linha.css',
+  'faixas/lista.js',
+  'faixas.js',
   'banda.js',
   'musica-extra.js',
   'banda.mp3',

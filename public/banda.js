@@ -298,23 +298,32 @@
     const { id, dia, versao, ordem = 0, calmo, n, bpm, ultimo } = opcoes;
     /* camadas: 1 = baixo e bateria, 2 = com guitarra, 3 = com solo (banda completa) */
     const { camadas = 3, final = false, semBateria = false } = opcoes;
+    /* parte: na gravação, separa 'base' (bateria e baixo), 'guitarra' e 'solo' */
+    const { parte: so } = opcoes;
+    const toca = qual => !so || so === qual;
     const m = faixaDe(id, dia, versao) ?? improviso(id, dia, ordem),
-      b = 60 / (calmo ? bpm / 2 : bpm),
-      sl = eco(c, saida);
+      b = 60 / (calmo ? bpm / 2 : bpm);
+    /* música com faixa gravada: usa a gravação quando ela já chegou */
+    const pedido = { n, bpm, camadas, calmo, final, semBateria };
+    const gravado = so ? null : window.Faixas?.compasso(c, saida, t, m.nome, pedido);
+    if (gravado) return gravado;
+    const sl = eco(c, saida);
     const quando = tempo => Math.max(t, t + tempo * b + (Math.random() - 0.5) * 0.012);
     const bat = (tempo, peca, v, pan = 0) =>
       semBateria ||
+      !toca('base') ||
       tocarNota(c, saida, quando(tempo), (v < 0.6 && MAPA['e' + peca] ? 'e' : 'd') + peca, {
         v: v < 0.6 && MAPA['e' + peca] ? v * 1.4 : v,
         pan,
         molhado: peca === 38 ? sl : null,
       });
     const baixo = (tempo, nota, dur, v = 0.8) => {
+      if (!toca('base')) return;
       const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12);
       tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa });
     };
     const guitarra = (tempo, nota, dur, abafado) => {
-      if (camadas < 2) return;
+      if (camadas < 2 || !toca('guitarra')) return;
       /* surf e baladas pedem guitarra limpa (timbre: 'limpa' na música) */
       if (m.timbre === 'limpa') {
         const [nome, taxa] = afinar('c', [52, 57, 64, 69], nota + 12);
@@ -370,7 +379,7 @@
     const oitava = volta === 2 ? 12 : 24;
     const kit = refrao || comSolo ? m.bateria.refrao : m.bateria.a;
     const tocarSolo = () => {
-      if (camadas < 3) return;
+      if (camadas < 3 || !toca('solo')) return;
       for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
         const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + oitava + semi);
         tocarNota(c, saida, quando(q), nome, {
