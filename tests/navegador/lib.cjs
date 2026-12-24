@@ -101,10 +101,12 @@ async function abrir({
         headers: CABECALHOS,
       });
     });
+  // abrir passa de 4 s quando vários testes rodam juntos na mesma máquina
   await p.goto(
     http
       ? 'http://localhost:8199/#' + aba
       : require('url').pathToFileURL(__dirname + '/../../public/index.html') + '#' + aba,
+    { timeout: 30000 },
   );
   await p.waitForTimeout(250);
   p.ir = async a => {
