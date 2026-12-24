@@ -150,7 +150,8 @@ main.em-cartao [data-cartao] {
   }
 }
 #semPerfil {
-  margin-top: 20px;
+  margin-block: 12px;
+  text-align: left;
 }
 #semPerfil[hidden] {
   display: none;

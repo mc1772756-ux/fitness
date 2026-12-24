@@ -5,11 +5,11 @@
   aviso.className = 'note';
   aviso.hidden = true;
   aviso.innerHTML =
-    '<h2>Falta configurar seu treino</h2>' +
-    '<p>Sem os seus dados, o app mostra só exercícios leves. ' +
-    'Responda no Perfil: idade, peso, objetivo e onde você treina.</p>' +
-    '<button type="button" class="btn" id="irPerfil">Configurar meu treino</button>';
-  document.querySelector('#exercicio > .wrap').prepend(aviso);
+    '<h3>Falta configurar seu treino</h3>' +
+    '<p>Por enquanto, só exercícios leves.</p>' +
+    '<button type="button" class="ghost" id="irPerfil">Configurar meu treino</button>';
+  // junto do botão de começar, para aparecer já na primeira tela
+  $('exBtns').before(aviso);
   aviso.querySelector('button').onclick = () => {
     location.hash = '#perfil';
     scrollTo(0, 0);
