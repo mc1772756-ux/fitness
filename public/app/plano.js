@@ -68,6 +68,10 @@ const lento=p=>!!(p.doe.length||p.rem.length||p.lim.length||p.lesao||+p.idade>=6
 const evo=()=>{const p=pf();return evoluir(Object.values(docs).filter(v=>v.type=='treino'&&v.ids),{lento:lento(p),hoje:today(),zera:p.zera})};
 const poupar=dt=>!!dt&&(docs['treino-'+dt]?!!docs['treino-'+dt].leve:!!window.Sono?.leve(docs,dt)),doseDe=(id,E=evo(),dt)=>{const d=dose(),st=pf().pend?0:E[id]?.st||0,c=pf().care,max=c.d.has||c.d.cardio?3:5,pl=plano(),teto=!pl||pl.fim?9:pl.leve?Math.max(1,d.sets-1):pl.semana<=4?2:9,up=st>=3&&d.sets<Math.min(max,teto),k=st>=3?(up?st-3:2):st;return{...d,sets:Math.max(1,Math.min(teto,d.sets+(up?1:0))-(poupar(dt)?1:0)),reps:d.reps+2*k,sec:d.sec+5*k,st}};
 const dtx=(id,d)=>`${d.sets} × ${EX[id].time?d.sec+' s':d.reps}`;
-const mins=(v,d=sel,dt)=>{const E=evo();return Math.round((360+session(v,d).reduce((s,id)=>{const d=doseDe(id,E,dt);return s+d.sets*((EX[id].side?65:42)+d.rest)},0))/300)*5};
+const mins=(v,d=sel,dt)=>{
+const E=evo(),series=session(v,d).flatMap(id=>{
+const q=doseDe(id,E,dt);
+return Array(q.sets).fill({lado:!!EX[id].side,descanso:q.rest})});
+return Math.round(Duracao.previsto(series)*Duracao.fator(docs)/300)*5};
 const dateOf=wd=>{const n=new Date(),d=new Date(n.getFullYear(),n.getMonth(),n.getDate());d.setDate(d.getDate()+((wd||7)-(n.getDay()||7)));return iso(d)};
 const IC={forca:'<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',caminhada:'<circle cx="13" cy="4" r="2"/><path d="M12 8.500l-1 6 3.500 3 .5 4M11 14.500l-3 7M12 9l-4 2.500-1 3M12.500 9.500l2 2.500 3 1"/>',descanso:'<path d="M19 14.500A8 8 0 1 1 10 4.500a6.500 6.500 0 0 0 9 10z"/>',ok:'<path d="M5 5.500C9 9 15 15 19.500 19M18.500 4.500C14 9 9 14 5 19.500"/>'};
