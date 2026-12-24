@@ -31,6 +31,8 @@ function roteiroCaminhada(min) {
   ];
 }
 let andando = null;
+/* Avisa a música para baixar enquanto a voz fala (mesmo evento do treino por voz) */
+const avisarVoz = on => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
 function dizer(texto) {
   const tela = $('camFala');
   if (tela) tela.textContent = texto;
@@ -40,6 +42,8 @@ function dizer(texto) {
   const u = new SpeechSynthesisUtterance(texto);
   u.lang = 'pt-BR';
   u.volume = window.Extra?.vol('voz') ?? 1;
+  u.onstart = () => avisarVoz(true);
+  u.onend = u.onerror = () => avisarVoz(false);
   synth.speak(u);
 }
 function pararCaminhada() {
@@ -47,6 +51,7 @@ function pararCaminhada() {
   clearInterval(andando.relogio);
   andando = null;
   window.speechSynthesis?.cancel();
+  avisarVoz(false);
   window.Extra?.acordar(false);
   if (window.Musicas?.tocando()?.chave == 'caminhada') Musicas.parar();
 }
