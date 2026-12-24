@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Passo e Prato"><meta name="theme-color" content="#ff4a1c">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&display=swap">
-<link rel="stylesheet" href="estilo.css"></head><body>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="evolucao/linha.css"></head><body>
 <nav aria-label="Seções"><span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#dormir">Sono</a><a href="#perfil">Perfil</a></nav>
 
 <main id="exercicio">
@@ -34,7 +35,8 @@
 
 <main id="agenda" hidden>
 <div class="field"><div class="wrap"><h1>Agenda e histórico</h1><p id="agSub" style="margin-top:12px;font-size:17px"></p></div></div>
-<div class="wrap"><section style="padding-top:28px"><h2>Plano de 12 semanas</h2><div id="plano"></div></section><div class="cols" style="padding-top:28px"><section><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="mesT"></h2><div class="step"><button id="mesA" aria-label="Mês anterior">‹</button><button id="mesP" aria-label="Próximo mês">›</button></div></div><div class="cal" id="cal"></div></section>
+<div class="wrap"><section id="linhaS" style="padding-top:28px"></section>
+<section style="padding-top:28px"><h2>Plano de 12 semanas</h2><div id="plano"></div></section><div class="cols" style="padding-top:28px"><section><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="mesT"></h2><div class="step"><button id="mesA" aria-label="Mês anterior">‹</button><button id="mesP" aria-label="Próximo mês">›</button></div></div><div class="cal" id="cal"></div></section>
 <section><h2 id="diaT"></h2><ul class="dia" id="dia"></ul></section></div>
 <div class="cols" style="padding-block:34px"><section><h2>Últimas semanas</h2><div class="sem" id="sem"></div></section><section><h2>Sua evolução</h2><div id="evo"></div></section></div>
 <section id="icsS" style="padding-bottom:34px" hidden><h2>Lembretes no celular</h2><p style="margin:8px 0 14px">Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos antes. Se mudar os dias, apague os antigos e baixe de novo.</p><button class="ghost" id="ics">Adicionar ao calendário</button></section></div>
@@ -76,4 +78,6 @@
 <script src="app/instalar.js"></script>
 <script src="app/perfil.js"></script>
 <script src="app/agenda.js"></script>
+<script src="evolucao/dados.js"></script>
+<script src="evolucao/linha.js"></script>
 <script src="app/inicio.js"></script></body></html>
