@@ -1,0 +1,18 @@
+name: ia-candidatos
+on:
+  push:
+    branches: [claude/project-thread-m6c6d3]
+    paths: ['ia/candidatos.py']
+permissions:
+  contents: write
+jobs:
+  candidatos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q numpy pillow
+      - run: python -u ia/candidatos.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ia/candidatos && git commit -m "ia: candidatas ao teste" && git pull --rebase && git push
