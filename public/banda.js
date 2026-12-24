@@ -54,16 +54,18 @@
   }
   function tocarNota(c, saida, t, nome, { v = 1, dur, taxa = 1, pan = 0, corte, molhado } = {}) {
     const [ini, len] = MAPA[nome], s = c.createBufferSource(), g = c.createGain();
-    const d = Math.min(dur ?? len, len / taxa - .02);
+    /* A nota morre aos poucos, como num instrumento: corte seco soa como estalo */
+    const max = len / taxa - .02, fim = Math.min(dur ?? max, max), tau = corte ? .09 : .16, d = Math.min(fim + tau * 4, max);
     s.buffer = buf; s.playbackRate.value = taxa;
-    const vol = v * (.92 + Math.random() * .16);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.setValueAtTime(vol, t + Math.max(.01, d - .04)); g.gain.linearRampToValueAtTime(0, t + d + .02);
+    const vol = v * (.92 + Math.random() * .16), solta = t + Math.max(.01, Math.min(fim, d - .08));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .004); g.gain.setValueAtTime(vol, solta); g.gain.setTargetAtTime(0, solta, tau);
+    g.gain.setValueAtTime(vol * Math.exp(-(d - .02 - (solta - t)) / tau), t + d - .02); g.gain.linearRampToValueAtTime(0, t + d + .02);
     let no = s;
     if (corte) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = corte; no = no.connect(f); }
     no = no.connect(g);
     if (pan) { const p = c.createStereoPanner(); p.pan.value = pan; no = no.connect(p); }
     no.connect(saida); if (molhado) no.connect(molhado);
-    s.start(t, Math.max(0, ini + desvio), (d + .03) * taxa);
+    s.start(t, Math.max(0, ini + desvio), (d + .025) * taxa);
   }
   /* nota MIDI -> amostra mais próxima e velocidade */
   function afinar(prefixo, bases, m) { const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x)); return [prefixo + b, 2 ** ((m - b) / 12)]; }
@@ -73,7 +75,7 @@
     const quando = (tempo) => Math.max(t, t + tempo * b + (Math.random() - .5) * .012);
     const bat = (tempo, peca, v, pan = 0) => tocarNota(c, saida, quando(tempo), 'd' + peca, { v, pan, molhado: peca === 38 ? sl : null });
     const baixo = (tempo, nota, dur, v = .8) => { const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12); tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa }); };
-    const guitarra = (tempo, nota, dur, abafado) => { for (const lado of [-1, 1]) { const [nome, taxa] = afinar('g', [40, 43, 46, 49], nota); tocarNota(c, saida, quando(tempo) + (lado > 0 ? .009 : 0), nome, { v: abafado ? .5 : .36, dur: abafado ? Math.min(.11, dur * b) : dur * b, taxa: taxa * (1 + lado * .002), pan: lado * .6, corte: abafado ? 1400 : 0 }); } };
+    const guitarra = (tempo, nota, dur, abafado) => { for (const lado of [-1, 1]) { const [nome, taxa] = afinar('g', [40, 43, 46, 49], nota); tocarNota(c, saida, quando(tempo) + (lado > 0 ? .009 : 0), nome, { v: abafado ? .5 : .36, dur: abafado ? Math.min(.2, dur * b) : dur * b, taxa: taxa * (1 + lado * .002), pan: lado * .6, corte: abafado ? 1400 : 0 }); } };
     if (calmo) {
       const prog = m.calma ?? PROG, grau = prog[n % prog.length], raiz = m.tom + 12 + grau, terca = grau ? 4 : 3;
       [0, 7, 12, 12 + terca, 19, 12 + terca, 12, 7].forEach((x, i) => { const [nome, taxa] = afinar('c', [52, 57, 64, 69], raiz + x); tocarNota(c, saida, quando(i / 2), nome, { v: i ? .5 : .65, dur: 1.6 * b, taxa, pan: i % 2 ? .3 : -.3, molhado: sl }); });

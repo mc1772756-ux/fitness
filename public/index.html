@@ -549,7 +549,7 @@ addEventListener('passo:voz',e=>{voz=!!e.detail;if(rk)rk.g.gain.setTargetAtTime(
 function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
 /* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
-function tocar(id,o){const{calmo,ordem=0,dia=today(),resta=0,voltas={}}=o;parar();figT0=performance.now();figPausa=null;if(!rockLig||document.hidden)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=volRock();g.connect(cp).connect(AC.destination);
+function tocar(id,o){const{calmo,ordem=0,dia=today(),resta=0,voltas={}}=o;parar();figT0=performance.now();figPausa=null;if(!rockLig||document.hidden)return;try{AC??=new(window.AudioContext||webkitAudioContext);if(AC.state!='running')AC.resume();const g=AC.createGain(),cp=AC.createDynamicsCompressor();g.gain.value=volRock();cp.threshold.value=-10;cp.knee.value=12;cp.ratio.value=3;cp.attack.value=.004;cp.release.value=.3;g.connect(cp).connect(AC.destination);
 const chave=(calmo?'d':'m')+ordem,bpm=bpmDe(id),fim=resta?AC.currentTime+resta:0;
 /* A segunda série continua a música de onde a primeira parou */
 let t=0,n=voltas[chave]||0;const enche=()=>{if(t<AC.currentTime)t=AC.currentTime+.05;while(t<AC.currentTime+1.2){const durC=240/(calmo?bpm/2:bpm);

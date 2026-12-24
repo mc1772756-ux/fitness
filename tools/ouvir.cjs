@@ -13,6 +13,6 @@ const [id, saida, calmo] = process.argv.slice(2);
     let bin = ''; const u = new Uint8Array(pcm.buffer); for (let i = 0; i < u.length; i += 32768) bin += String.fromCharCode(...u.subarray(i, i + 32768));
     return { b: btoa(bin), pico, cadastrada: !!Banda.ACERVO[id] };
   }, { id, calmo: !!calmo });
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', '-', '-af', 'volume=5dB,alimiter=limit=0.9:level=false', '-b:a', '160k', saida], { input: Buffer.from(r.b, 'base64') });
+  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 's16le', '-ar', '44100', '-ac', '2', '-i', '-', '-af', `volume=${(.75 / r.pico).toFixed(3)}`, '-b:a', '160k', saida], { input: Buffer.from(r.b, 'base64') });
   console.log({ pico: r.pico.toFixed(2), cadastrada: r.cadastrada, erros: p.erros }); process.exit();
 })();
