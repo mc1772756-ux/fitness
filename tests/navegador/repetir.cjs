@@ -10,5 +10,6 @@ rodar({
 'um toque grava a refeição de hoje com as mesmas porções':()=>com({docs:{d:meal(4,'Pão',2)}},async p=>{await p.click('[data-rep="0"]');
 const novo=Object.values((await p.dados()).docs).filter(v=>v.date=='2026-12-23');A.equal(novo.length,1);A.deepEqual(novo[0].items,docs.d.items);A.equal(await p.locator('#meals h3').count(),1);A.ok((await nomes(p))[0].includes('200 kcal'))}),
 'nome com HTML aparece como texto':()=>com({docs:{g:docs.g}},async p=>A.equal(await p.locator('#repLista img').count(),0)),
+'toque duplo grava uma vez só':()=>com({docs:{d:meal(4,'Pão',2)}},async p=>{await p.click('[data-rep="0"]');await p.click('[data-rep="0"]');A.equal(await p.locator('#meals h3').count(),1)}),
 'nums:nao não mostra kcal':()=>com({docs,prof:{nums:'nao'}},async p=>A.ok(!(await nomes(p)).join().includes('kcal'))),
 });
