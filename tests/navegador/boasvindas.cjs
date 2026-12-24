@@ -15,6 +15,12 @@ const bv=(extra={})=>abrir({boasVindas:true,prof:null,...extra});
 const LEVES=['marcha','cadeira','parede','panturrilha','alongar'];
 
 const T={
+'salvar o Perfil sem responder a saúde continua leve; "nada disso" libera':async()=>{const p=await abrir({prof:{pendente:'1'},aba:'perfil'});try{
+  const salvar=async()=>{await p.click('#f button[type=submit]');await p.waitForTimeout(200)};
+  await salvar();A.equal((await p.dados()).prof.pendente,'1');
+  await p.click('nav a[href="#perfil"]');await p.evaluate(()=>document.querySelectorAll('#f details').forEach(d=>d.open=true));
+  await p.check('#nada-1');await salvar();A.equal((await p.dados()).prof.pendente,'');
+}finally{await p.context().close()}},
 'primeira visita abre a boas-vindas no passo 1 de 3':async()=>{const p=await bv();try{
   await p.waitForFunction(()=>!!document.getElementById('bv')?.open);
   A.equal(await aberta(p),true);A.match(await txt(p,'bvN'),/Passo 1 de 3/);A.equal(await passo(p),0);sem(p)}finally{await p.context().close()}},
