@@ -116,6 +116,7 @@ function renderEx() {
         ? '<button class="ghost" id="unmark">Desmarcar</button>'
         : '') +
     (prof?.idade || !loaded ? '' : '<a class="link" href="#perfil">Ajustar para mim</a>');
+  window.Comecar?.botao($('exBtns'));
   $('lug').hidden = p.local != 'ambos' || d.k != 'forca';
   $('lug')
     .querySelectorAll('input')

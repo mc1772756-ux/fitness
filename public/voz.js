@@ -424,7 +424,21 @@
     }
   });
 
+  /* Depois de começar por voz, o microfone fica fechado neste treino. */
+  function semMic() {
+    ouvir = false;
+    desligarMic();
+    const dlg = document.getElementById('dlg');
+    const voltar = () => {
+      if (dlg.open) return;
+      ouvir = ler('-mic') === '1';
+      dlg.removeEventListener('close', voltar);
+    };
+    dlg.addEventListener('close', voltar);
+  }
+
   window.Voz = {
+    semMic,
     passo: novoPasso,
     parar,
     fim,

@@ -10,6 +10,7 @@ const FILES = [
   'fontes/archivo-latin-ext.woff2',
   'lembretes.js',
   'voz.js',
+  'comecar.js',
   'repetir.js',
   'receitas.js',
   'tabela/dados.js',
