@@ -64,6 +64,7 @@ const casos = {
       A.equal(await ver(p, '#fim'), true);
       A.match(await p.textContent('#fim'), /Músculos trabalhados/);
       await p.click('#fimOk');
+      await p.waitForSelector('#fim', { state: 'detached' });
       A.equal(await p.locator('#fim').count(), 0);
     }),
   '"Já fiz" não abre a tela de fim': () =>
