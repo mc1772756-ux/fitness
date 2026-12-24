@@ -124,6 +124,7 @@
                 <button class="link" id="pick">Marcar alimentos na lista</button
                 ><button class="link" id="noPhoto">Descrever em texto</button>
                 <button class="link" id="abreTabela">Buscar na tabela de alimentos</button>
+                <button class="link" id="abreLeitor">Ler código de barras</button>
               </div>
             </div>
           </div>
@@ -132,6 +133,7 @@
       </div>
       <div class="wrap">
         <section class="b" id="tabelaBox" hidden></section>
+        <section class="b" id="leitorBox" hidden></section>
         <section class="b">
           <div class="row" style="justify-content: space-between">
             <h2>Hoje até agora</h2>
@@ -164,6 +166,12 @@
           <p class="dim" id="menuSub" style="margin-top: 6px"></p>
           <div class="menu" id="menu"></div>
           <div id="reforco" style="margin-top: 14px"></div>
+          <details id="despensa" style="margin-top: 18px">
+            <summary><b>O que tenho em casa</b></summary>
+            <p class="dim small">Marque os ingredientes. Sal, temperos e óleo não precisa marcar.</p>
+            <div class="row flist" id="despensaItens"></div>
+            <div id="despensaReceitas"></div>
+          </details>
         </section>
         <section class="b" id="semSec">
           <h2>Semana e lista de compras</h2>
@@ -455,6 +463,8 @@
     <script src="app/foto.js"></script>
     <script src="tabela/dados.js"></script>
     <script src="tabela/tela.js"></script>
+    <script src="despensa.js"></script>
+    <script src="codigo/leitor.js"></script>
     <script src="app/instalar.js"></script>
     <script src="app/perfil.js"></script>
     <script src="app/agenda.js"></script>

@@ -1124,3 +1124,18 @@ html[data-simples] .chips span {
 .passos{padding:0 0 0 1.3em;margin:8px 0 0;gap:16px}
 .menu .passos svg{display:block;width:100%;max-width:260px;height:auto;border-radius:6px;margin-bottom:6px}
 .passos li{font-weight:600}
+
+/* código de barras */
+#leitorBox:not([hidden]),
+#leProduto:not(:empty) {
+  display: grid;
+  gap: 12px;
+}
+#leVideo {
+  width: 100%;
+  max-height: 60vh;
+  background: #000;
+}
+#leVideo[hidden] {
+  display: none;
+}

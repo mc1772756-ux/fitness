@@ -615,6 +615,7 @@ function renderMenu() {
         )
         .join('')}`
     : '';
+  window.Despensa?.render();
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
