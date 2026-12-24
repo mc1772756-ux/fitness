@@ -33,7 +33,7 @@
   $('waterTxt').setAttribute('aria-live', 'polite');
 
   // Treino guiado: diz o passo quando muda e avisa nos 10 segundos finais
-  let passo = '';
+  let passo = '', avisou = false;
   new MutationObserver(() => {
     const play = $('play'), barra = play.querySelector('.bar');
     if (barra && !barra.hasAttribute('role')) {
@@ -56,8 +56,12 @@
     const texto = play.querySelector('.in p')?.textContent || '';
     if (titulo && titulo + texto != passo) {
       passo = titulo + texto;
+      avisou = false;
       noTreino(`${titulo}. ${texto}`);
-    } else if (play.querySelector('#clk')?.textContent == '0:10') noTreino('Faltam 10 segundos');
+    } else if (!avisou && play.querySelector('#clk')?.textContent == '0:10') {
+      avisou = true; // o relógio é reescrito várias vezes, mesmo parado
+      noTreino('Faltam 10 segundos');
+    }
   }).observe($('play'), { childList: true, subtree: true, characterData: true });
   $('dlg').addEventListener('close', () => { if (!$('dlg').open) passo = ''; });
 
