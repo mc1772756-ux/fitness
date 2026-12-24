@@ -65,8 +65,8 @@
   if (window.Boneco3D) {
     sec.insertAdjacentHTML(
       'beforeend',
-      '<label class="chips" style="margin-top:10px"><input type="checkbox" id="boneco3dOn">' +
-        '<span>Boneco em 3D</span></label>',
+      '<div class="chips" style="margin-top:10px"><label><input type="checkbox" id="boneco3dOn">' +
+        '<span>Boneco em 3D</span></label></div>',
     );
     const chave = sec.querySelector('#boneco3dOn');
     chave.checked = Boneco3D.ligado();

@@ -217,7 +217,10 @@ window.Boneco3D = (() => {
   /* liga ou desliga pela tela */
   function usar(sim) {
     gravar(CHAVE, sim ? 'sim' : 'nao');
-    if (estado == 'falhou') estado = 'parado';
+    if (estado == 'falhou') {
+      estado = 'parado';
+      visor = null; // o contexto WebGL perdido não volta: monta de novo
+    }
     if (!sim) document.querySelectorAll('canvas.boneco3d').forEach(c => c.remove());
     repintar();
   }

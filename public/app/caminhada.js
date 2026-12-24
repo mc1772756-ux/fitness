@@ -46,12 +46,15 @@ function dizer(texto) {
   u.onend = u.onerror = () => avisarVoz(false);
   synth.speak(u);
 }
-function pararCaminhada() {
+/* Ao completar, a última fala termina em vez de ser cortada */
+function pararCaminhada(completa) {
   if (!andando) return;
   clearInterval(andando.relogio);
   andando = null;
-  window.speechSynthesis?.cancel();
-  avisarVoz(false);
+  if (!completa) {
+    window.speechSynthesis?.cancel();
+    avisarVoz(false);
+  }
   window.Extra?.acordar(false);
   if (window.Musicas?.tocando()?.chave == 'caminhada') Musicas.parar();
 }
@@ -74,7 +77,10 @@ function telaCaminhada(dt, min) {
   if (!$('dlg').open) $('dlg').showModal();
   andando = { dt, min, feito: 0, desde: Date.now(), passo: 0, roteiro: roteiroCaminhada(min) };
   andando.relogio = setInterval(marcar, 500);
-  $('quit').onclick = () => $('dlg').close();
+  $('quit').onclick = () => {
+    pararCaminhada();
+    $('dlg').close();
+  };
   $('camPausa').onclick = pausarCaminhada;
   $('camFim').onclick = () => encerrar(false);
   if (window.Musicas && Musicas.tocando()?.chave != 'caminhada') Musicas.caminhar();
@@ -110,7 +116,7 @@ function pausarCaminhada() {
 function encerrar(completa) {
   const { dt, min } = andando;
   const feitos = completa ? min : Math.round(decorrido() / 60);
-  pararCaminhada();
+  pararCaminhada(completa);
   $('dlg').close();
   if (feitos < 5) {
     toast('Foram menos de 5 minutos, então não registrei.');
@@ -119,5 +125,8 @@ function encerrar(completa) {
   finish(dt, 'caminhada', feitos, ['caminhada']);
 }
 $('dlg').addEventListener('close', () => {
-  if (!$('dlg').open) pararCaminhada();
+  if ($('dlg').open || !andando) return;
+  // Esc ou o "voltar" do Android: com 5 minutos ou mais, guarda o que foi feito
+  if (decorrido() >= 300) encerrar(false);
+  else pararCaminhada();
 });

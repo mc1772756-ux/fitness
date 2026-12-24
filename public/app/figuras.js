@@ -1032,7 +1032,7 @@ const giroDe = el => +(el.dataset.giro ?? GIRO),
     el.innerHTML = draw(el.dataset.fig, t, giroDe(el));
   },
   girar = (el, g) => {
-    el.dataset.giro = ((g % 360) + 360) % 360;
+    el.dataset.giro = ((Math.round(g) % 360) + 360) % 360;
     pintaFig(el);
   };
 const proxima = (el, g) => {
