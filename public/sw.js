@@ -72,6 +72,7 @@ const FILES = [
   'design/telas.css',
   'design/telas.js',
   'design/fim.js',
+  'design/perfil-vazio.js',
   'design/busca.css',
   'design/busca.js',
   'design/comum.js',

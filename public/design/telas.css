@@ -149,3 +149,9 @@ main.em-cartao [data-cartao] {
     top: 58px;
   }
 }
+#semPerfil {
+  margin-top: 20px;
+}
+#semPerfil[hidden] {
+  display: none;
+}

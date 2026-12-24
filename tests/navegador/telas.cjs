@@ -21,6 +21,17 @@ const guiado = async p => {
   await p.waitForTimeout(300);
 };
 const casos = {
+  'sem Perfil preenchido, Exercício avisa e leva à configuração': () =>
+    com({ prof: { idade: '' } }, async p => {
+      A.equal(await ver(p, '#semPerfil'), true);
+      await p.click('#irPerfil');
+      await p.waitForSelector('#f', { state: 'visible' });
+      A.equal(await p.evaluate(() => location.hash), '#perfil');
+    }),
+  'com o Perfil preenchido o aviso não aparece': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#semPerfil'), false);
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);
