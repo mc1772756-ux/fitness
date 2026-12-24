@@ -15,9 +15,11 @@
   };
   const ESTILO = `
 #tut{width:min(92vw,420px);height:fit-content;min-height:0;
+  max-height:calc(100dvh - 100px);overflow:auto;
   margin:auto auto calc(84px + env(safe-area-inset-bottom));
   padding:20px;border:2px solid var(--act);border-radius:12px;
   background:var(--pbg);color:var(--pink)}
+html[data-grande] #tut{zoom:1.2;max-height:calc((100dvh - 110px) / 1.2)}
 #tut::backdrop{background:rgb(0 0 0 / .45)}
 #tut h2{margin:4px 0 8px}
 #tut p{margin:0 0 14px}
@@ -74,6 +76,13 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
       location.hash = antes;
     });
   }
+
+  // Se a aba mudar por fora (botão voltar), o cartão acompanha.
+  addEventListener('hashchange', () => {
+    if (!dlg?.open || location.hash === passos[n].link.hash) return;
+    const i = passos.findIndex(p => p.link.hash === location.hash);
+    ir(i < 0 ? n : i);
+  });
 
   function ir(i) {
     n = i;

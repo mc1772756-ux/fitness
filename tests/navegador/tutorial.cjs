@@ -36,6 +36,27 @@ rodar({
     const visiveis = await p.locator('nav a:visible').count();
     assert.equal(await p.textContent('#tutN'), `1 de ${visiveis}`);
   },
+  'voltar do navegador leva o cartão junto': async () => {
+    const p = await novo();
+    await p.click('#tutOk');
+    await p.click('#tutOk');
+    await p.goBack();
+    await p.waitForTimeout(200);
+    assert.equal((await p.textContent('#tutT')).trim(), 'Dieta');
+  },
+  'cabe deitado e com letras grandes': async () => {
+    const p = await novo();
+    for (const [width, height, grande] of [
+      [568, 320, false],
+      [320, 568, true],
+      [568, 320, true],
+    ]) {
+      await p.setViewportSize({ width, height });
+      await p.evaluate(g => document.documentElement.toggleAttribute('data-grande', g), grande);
+      const r = await p.locator('#tut').boundingBox();
+      assert.ok(r.y >= 0 && r.y + r.height <= height, `${width}x${height}: ${JSON.stringify(r)}`);
+    }
+  },
   'dá para rever pelo Perfil': async () => {
     const p = await abrir({ aba: 'perfil' });
     await p.click('#tutRever');
