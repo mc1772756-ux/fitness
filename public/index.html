@@ -614,12 +614,7 @@ const L0=MENU[i][1].map(x=>{const f=x[4].split(' '),cu=custoX(x),pr=cu<=(i%2?6:3
 if(!L0.length)return L0;const top=L0.filter(o=>o.sc>=L0[0].sc-1),k=day%top.length;return[...top.slice(k),...top.slice(0,k),...L0.slice(top.length)]};
 /* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível logo abaixo, para variar. */
 function saudaveis(L){const c=pf().care,tags=[c.dm&&'d',(c.d.has||c.d.dislip||c.d.cardio)&&'h',c.m.glp1&&'s'].filter(Boolean),n=o=>tags.filter(t=>o.x[3].includes(t)).length,max=Math.max(0,...L.map(n));if(!max)return L;const b=L.filter(o=>n(o)==max);return b.length>1?b:L.filter(o=>n(o)>=Math.max(1,max-1))}
-/* Receitas de receitas.js: kcal, proteína e etiquetas saem dos ingredientes. Se o arquivo faltar, fica o cardápio básico. */
-{const R2=window.RECEITAS;for(const[k,[n,kc,pr,por,g,c,pop]]of Object.entries(R2?.food||{})){FOOD[k]=[n,kc,pr,por,g];CP[k]=[c,pop]}CP.azeite??=[.3,1];
-const CARNE='frango coxa carne moida porco linguica peixe atum sardinha'.split(' '),LACTE='queijo mussarela ricota leite iogurte whey'.split(' ');
-(R2?.menu||[]).forEach((bloco,i)=>bloco.split('\n').forEach(linha=>{const[nome,ing,preparo]=linha.split('|'),q=ing.split(' ').map(x=>{const[k,g]=x.split(':');return[k,+g]}),f=q.map(x=>x[0]),tem=l=>f.some(k=>l.includes(k)),soma=j=>q.reduce((s,[k,g])=>s+FOOD[k][j]*g/100,0),kcal=Math.round(soma(1)/10)*10,prot=Math.round(soma(2)),amido=q.reduce((s,[k,g])=>s+(['arroz','integral','macarrao','batata','mandioca','cuscuz','doce'].includes(k)?g:0),0);
-const t=(tem(CARNE)?'':'v')+(tem(CARNE)||tem(LACTE)||f.includes('ovo')?'':'e')+(tem(['paof','pao','macarrao','aveia'])?'':'g')+(tem(LACTE)?'':'l')+(!tem(['paof','tapioca'])&&amido<=150?'d':'')+(!tem(['linguica','sardinha','atum','mussarela','milho','ervilha'])?'h':'')+(kcal<=450&&prot>=10?'s':'');
-MENU[i][1].push([nome,kcal,prot,t,f.join(' '),Object.fromEntries(q),preparo])}))}
+window.RECEITAS?.juntar(FOOD,CP,MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados das opções de lanche. */
 function planoDia(dia){const p=pf(),G=goals(),o={f:1,extras:[]};if(p.nums=='nao'||!G.kcal||(p.care.m.glp1&&p.gi.length))return o;const base=dia.reduce((s,x)=>s+(x?x.x[1]:0),0);if(!base)return o;
 o.f=clamp(Math.round(G.kcal*.9/base*4)/4,1,p.care.m.glp1?1.25:1.5);let k=base*o.f,pr=dia.reduce((s,x)=>s+(x?x.x[2]:0),0)*o.f;const usados=new Set(dia.map(x=>x?.x[0]));

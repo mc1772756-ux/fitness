@@ -122,3 +122,45 @@ Lentilha refogada com ovo|lentilha:180 ovo:100 tomate:80 cebola:30|Refogue a len
 Tofu mexido com legumes|tofu:200 tomate:80 cenoura:60 doce:100 azeite:4|Esfarele o tofu e refogue com açafrão e legumes.
 Grão-de-bico com tomate e arroz|grao:120 tomate:120 cebola:40 arroz:80|Refogue o tomate e cozinhe o grão no molho.
 Macarrão ao alho com frango e abobrinha|macarrao:120 frango:100 abobrinha:120 azeite:4|Doure o alho, junte frango e abobrinha em tiras e a massa.`]};
+
+/* Junta as receitas ao cardápio: kcal, proteína e etiquetas saem dos ingredientes. */
+window.RECEITAS.juntar=function(FOOD,CP,MENU){
+  const CARNE='frango coxa carne moida porco linguica peixe atum sardinha'.split(' ');
+  const LACTE='queijo mussarela ricota leite iogurte whey'.split(' ');
+  const GLUTEN=['paof','pao','macarrao','aveia'];
+  const AMIDO=['arroz','integral','macarrao','batata','mandioca','cuscuz','doce'];
+  const SALGADO=['linguica','sardinha','atum','mussarela','milho','ervilha'];
+  for(const[k,v]of Object.entries(this.food)){
+    const[nome,kcal,prot,porcao,gramas,custo,pop]=v;
+    FOOD[k]=[nome,kcal,prot,porcao,gramas];
+    CP[k]=[custo,pop];
+  }
+  CP.azeite??=[.3,1];
+  const receita=linha=>{
+    const[nome,ing,preparo]=linha.split('|');
+    const q=ing.split(' ').map(x=>{
+      const[k,g]=x.split(':');
+      return[k,+g];
+    });
+    const f=q.map(x=>x[0]);
+    const tem=lista=>f.some(k=>lista.includes(k));
+    const soma=j=>q.reduce((s,[k,g])=>s+FOOD[k][j]*g/100,0);
+    const kcal=Math.round(soma(1)/10)*10;
+    const prot=Math.round(soma(2));
+    const amido=q.reduce((s,[k,g])=>s+(AMIDO.includes(k)?g:0),0);
+    const animal=tem(CARNE)||tem(LACTE)||f.includes('ovo');
+    const etiquetas=[
+      tem(CARNE)?'':'v',
+      animal?'':'e',
+      tem(GLUTEN)?'':'g',
+      tem(LACTE)?'':'l',
+      !tem(['paof','tapioca'])&&amido<=150?'d':'',
+      tem(SALGADO)?'':'h',
+      kcal<=450&&prot>=10?'s':''
+    ].join('');
+    return[nome,kcal,prot,etiquetas,f.join(' '),Object.fromEntries(q),preparo];
+  };
+  this.menu.forEach((bloco,i)=>{
+    MENU[i][1].push(...bloco.split('\n').map(receita));
+  });
+};
