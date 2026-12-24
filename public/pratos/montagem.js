@@ -106,7 +106,7 @@
   };
 
   /* Arroz de um lado e o ensopado, já misturado ao molho, do outro. */
-  const SECOS = ['arroz', 'integral', 'cuscuz', 'macarrao'];
+  const SECOS = 'arroz integral cuscuz macarrao feijao preto'.split(' ');
   /* Montinho solto, sem contorno liso, para o arroz não parecer uma tigela. */
   const montinho = (k, r) => {
     if (k !== 'arroz' && k !== 'integral') return peca[k](r);

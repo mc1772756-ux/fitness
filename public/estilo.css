@@ -1113,6 +1113,6 @@ html[data-simples] .chips span {
 }
 
 /* Preparo ilustrado, um desenho por passo (pratos/passos.js). */
-.passos{list-style-position:inside;padding:0;margin:8px 0 0;gap:16px}
-.passos svg{display:block;width:100%;max-width:260px;height:auto;border-radius:6px;margin-bottom:6px}
+.passos{padding:0 0 0 1.3em;margin:8px 0 0;gap:16px}
+.menu .passos svg{display:block;width:100%;max-width:260px;height:auto;border-radius:6px;margin-bottom:6px}
 .passos li{font-weight:600}
