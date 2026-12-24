@@ -72,7 +72,6 @@
     const f = q('form');
     for (const [n, v] of [
       ['obj', 'naosei'],
-      ['sexo', 'f'],
       ['nivel', 'ini'],
       ['local', 'ambos'],
     ]) {

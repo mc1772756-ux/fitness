@@ -267,6 +267,7 @@ function readF() {
     o = {};
   for (const k in DEF) o[k] = MULTI.includes(k) ? d.getAll(k) : (d.get(k) ?? '').trim();
   o.dias = o.dias.map(Number);
+  if (o.sexo == 'm') o.doe = o.doe.filter(x => x != 'gest');
   o.food = { ...fp };
   o.zera = { ...base().zera };
   o.plano = base().plano;
@@ -290,6 +291,7 @@ function fillF(p) {
 function vis(p) {
   const c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
+  $('doe-gest').closest('label').hidden = p.sexo == 'm';
   $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
   $('acBox').hidden = p.local != 'ambos';
   $('eqcBox').hidden = p.local == 'academia';
