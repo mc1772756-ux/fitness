@@ -1,5 +1,6 @@
-// Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v14';
+// O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
+// muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
+const CACHE = 'passo-prato-3e71621b65';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -164,7 +165,8 @@ self.addEventListener('install', e => {
   e.waitUntil(
     caches
       .open(CACHE)
-      .then(c => c.addAll(FILES))
+      // 'reload' pula o cache do navegador: a cópia nova vem toda da mesma publicação
+      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });
@@ -213,18 +215,34 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
-  e.respondWith(
-    fetch(e.request)
-      .then(res => {
-        // 206 é um pedaço do áudio: não dá para guardar
-        if (res.ok && res.status !== 206) {
-          const copy = res.clone();
-          e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
-        }
-        return res;
-      })
-      .catch(
-        async () => (await caches.match(e.request, { ignoreSearch: true })) || caches.match('./'),
-      ),
-  );
+  e.respondWith(responder(e));
 });
+
+// Endereços da lista acima, como o navegador os pede
+const GUARDADOS = new Set(FILES.map(f => new URL(f, self.location.href).href));
+const INICIO = new URL('./', self.location.href).href;
+
+async function responder(e) {
+  const url = new URL(e.request.url);
+  url.hash = url.search = '';
+  if (url.href.endsWith('/index.html')) url.pathname = url.pathname.slice(0, -10);
+  // Arquivo do app: sai do aparelho na hora. Só a versão nova do sw.js o troca.
+  if (GUARDADOS.has(url.href) || url.href === INICIO) {
+    const c = await caches.open(CACHE);
+    const salvo = await c.match(url.href);
+    return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+  }
+  // O resto: rede primeiro, cópia guardada se falhar
+  try {
+    const res = await fetch(e.request);
+    // 206 é um pedaço do áudio: não dá para guardar
+    if (res.ok && res.status !== 206) {
+      const copia = res.clone();
+      e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copia)));
+    }
+    return res;
+  } catch {
+    const salvo = await caches.match(e.request, { ignoreSearch: true });
+    return salvo || (await caches.match(INICIO));
+  }
+}
