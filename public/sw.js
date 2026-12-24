@@ -140,6 +140,7 @@ const FILES = [
   'app/diario.js',
   'app/teste.js',
   'app/inicio.js',
+  'versao.js',
 ];
 
 // Faixas gravadas, baixadas aos poucos por app/baixar.js
