@@ -57,6 +57,8 @@ const FILES = [
   'design/design.css',
   'design/acesso.css',
   'design/acesso.js',
+  'design/cenario.css',
+  'design/cenario.js',
   'design/comum.js',
   'design/aneis.js',
   'design/treino.js',
