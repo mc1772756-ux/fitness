@@ -59,6 +59,8 @@ function care(p) {
       F.push(x);
       k && sF.add(k);
     };
+  const corpoTxt = window.Corpo?.texto(p);
+  if (corpoTxt) t(corpoTxt);
   if (pend(p))
     t(
       'Ainda não sabemos da sua saúde, então sugerimos só o mais leve. Se você tem alguma doença, toma remédio ou está grávida, fale com um médico antes. <a href="#perfil">Responder agora</a>',
@@ -193,7 +195,7 @@ function care(p) {
     srcT: [...sT],
     srcF: [...sF],
     noGoal,
-    noWater: d.cardio || d.outra || !!p.pendente,
+    noWater: d.cardio || d.renal || d.outra || !!p.pendente,
     noDef: hipo,
     block: (d.cardio || d.dm1 || d.renal || d.gest || d.outra) && p.lib != 'sim',
     check: d.has || d.cardio || hipo || d.outra,

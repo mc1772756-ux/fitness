@@ -1049,3 +1049,17 @@ html[data-simples] .chips span {
   height: auto;
   border-radius: 6px;
 }
+#porque h3 {
+  margin: 22px 0 6px;
+}
+#porque details {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+#porque summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#porque p {
+  margin-top: 8px;
+}

@@ -22,6 +22,9 @@ $('f').innerHTML =
       ]),
     ) +
       `<div class="two">${num('idade', 'Idade') + num('peso', 'Peso (kg)', 'decimal') + num('altura', 'Altura (cm)')}</div>` +
+      num('cintura', 'Cintura (cm), se quiser', 'decimal') +
+      '<p class="note">Para medir: em pé, passe a fita na horizontal em volta da barriga, sem roupa, logo acima do osso do quadril. Anote ao soltar o ar normalmente, sem apertar a fita.</p>' +
+      num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
       fs(
         'Sexo (define as calorias e o boneco dos exercícios)',
         chips('sexo', 'radio', [
@@ -221,7 +224,7 @@ function readF() {
   o.zera = { ...base().zera };
   o.plano = base().plano;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};
-  for (const k of ['idade', 'peso', 'altura', 'orc', 'mkcal', 'mprot', 'magua'])
+  for (const k of ['idade', 'peso', 'altura', 'cintura', 'magra', 'orc', 'mkcal', 'mprot', 'magua'])
     o[k] = o[k].replace(',', '.');
   return o;
 }
@@ -302,6 +305,13 @@ F.onsubmit = e => {
         `Confira sua ${n}: use um valor entre ${a} e ${b}.`.replace('sua peso', 'seu peso'),
         k,
       );
+  if (o.cintura && !(+o.cintura >= 40 && +o.cintura <= 200))
+    return no(
+      'Use a cintura em centímetros, de 40 a 200. Se não quiser, deixe em branco.',
+      'cintura',
+    );
+  if (o.magra && !(+o.magra >= 40 && +o.magra <= 97))
+    return no('Use a massa magra em %, de 40 a 97. Se não souber, deixe em branco.', 'magra');
   if (o.meta == 'eu') {
     const m = o.sexo == 'm' ? 1500 : 1200;
     if (!(+o.mkcal >= m && +o.mkcal <= 6000))

@@ -672,9 +672,9 @@ const T = {
     }
   },
 
-  'o service worker usa o cache passo-prato-v6': async () => {
+  'o service worker usa o cache passo-prato-v8': async () => {
     const sw = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8');
-    A.match(sw, /const CACHE = 'passo-prato-v6';/);
+    A.match(sw, /const CACHE = 'passo-prato-v8';/);
   },
 };
 

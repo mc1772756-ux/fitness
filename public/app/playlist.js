@@ -221,6 +221,11 @@ function renderEx() {
     .map(Number)
     .sort((a, b) => (a || 7) - (b || 7))
     .map(x => DN[x]);
+  window.Porque?.mostrar(
+    $('porque'),
+    p,
+    [...new Set([...p.care.srcT, ...p.care.srcF])].map(k => SRC[k]),
+  );
   $('facts').innerHTML = [
     ['Força', `${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],
     [

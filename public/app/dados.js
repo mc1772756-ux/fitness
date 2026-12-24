@@ -1,5 +1,7 @@
 /* ---------- Dados ---------- */
 const DEF = {
+  cintura: '',
+  magra: '',
   pendente: '',
   sexo: 'f',
   idade: '',
