@@ -1,0 +1,151 @@
+/* Barra de baixo com ícones */
+nav a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 8px 0 6px;
+  font-size: 14px;
+  line-height: 18px;
+}
+nav a svg {
+  width: 24px;
+  height: 24px;
+}
+html[data-grande] nav a {
+  font-size: min(16px, 4vw);
+  padding-inline: 0;
+}
+@media (max-width: 359px) {
+  nav a {
+    font-size: 13px;
+  }
+}
+@media (min-width: 820px) {
+  nav a,
+  html[data-grande] nav a {
+    flex-direction: row;
+    gap: 8px;
+    font-size: 19px;
+    padding: 17px 20px 15px;
+  }
+}
+/* Opções marcadas: botão preenchido com a cor da aba, sem X */
+.chips {
+  gap: 8px;
+}
+.chips label > span {
+  min-height: 44px;
+  padding: 6px 14px;
+  border: 2px solid var(--dim);
+  border-radius: 22px;
+}
+.chips label > span::before {
+  display: none;
+}
+.chips input:checked + span {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on);
+}
+.chips input:checked + span::after {
+  content: '✓';
+  font-weight: 900;
+}
+.chips label > span {
+  gap: 7px;
+}
+/* Um botão principal por tela */
+#exBtns:has(> :is(#go, #mark.btn)) > :is(#go, #mark.btn) {
+  flex: 1 1 100%;
+  min-height: 66px;
+  font-size: 23px;
+  font-weight: 900;
+}
+#exBtns:has(> #go) > .ghost {
+  flex: 1 1 40%;
+  justify-content: center;
+  min-height: 44px;
+  padding: 7px 10px;
+  font-size: 14px;
+}
+#dieta .hero .txt > .row {
+  justify-self: stretch;
+}
+#dieta .hero .row > label.btn {
+  flex: 1 1 100%;
+  justify-content: center;
+  min-height: 64px;
+  font-size: 22px;
+}
+#dieta .hero .row > label.ghost {
+  min-height: 44px;
+  font-size: 14px;
+}
+/* Cartões */
+.cartoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 10px;
+  padding-block: 24px;
+}
+.cartoes button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 16px;
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-left: 10px solid var(--field);
+  border-radius: 4px;
+}
+.cartoes span {
+  display: grid;
+}
+.cartoes b {
+  font-size: 22px;
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 1.1;
+}
+.cartoes small {
+  font-size: 14px;
+  color: var(--dim);
+}
+.cartoes i {
+  font-style: normal;
+  font-size: 30px;
+}
+html:not([data-telas-off]) main:not(.em-cartao) [data-cartao] {
+  display: none !important;
+}
+main.em-cartao .fora {
+  display: none !important;
+}
+main.em-cartao .cols {
+  grid-template-columns: minmax(0, 1fr);
+}
+main.em-cartao [data-cartao] {
+  padding-top: 18px;
+}
+#voltarCartao {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  width: 100%;
+  min-height: 52px;
+  padding-inline: 18px;
+  text-align: left;
+  font-weight: 800;
+  font-size: 19px;
+  background: #0d0f14;
+  color: #fff;
+}
+@media (min-width: 820px) {
+  #voltarCartao {
+    top: 58px;
+  }
+}

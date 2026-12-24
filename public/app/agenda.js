@@ -46,7 +46,7 @@ function renderAg() {
         (sg > 1
           ? `Você treinou em ${sg} semanas seguidas.`
           : 'Continue marcando para montar seu histórico.'))
-    : 'Seu plano já está no calendário. Cada sessão feita ganha um X.';
+    : 'Seu plano já está no calendário. Cada sessão feita ganha um ✓.';
   const [a, m] = mes.split('-').map(Number),
     n = new Date(a, m, 0).getDate(),
     ini = (new Date(a, m - 1, 1).getDay() + 6) % 7;
