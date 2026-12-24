@@ -7,7 +7,9 @@
   /* Ordem no prato: primeiro a base, depois a proteína e por fim o resto. */
   const BASES = 'arroz integral macarrao cuscuz feijao preto fradinho lentilha grao'.split(' ');
   const CARNES =
-    'frango coxa desfiado carne moida porco peixe atum sardinha linguica omelete'.split(' ');
+    'frango coxa desfiado carne moida porco peixe atum sardinha linguica omelete pintado musculo'.split(
+      ' ',
+    );
 
   const semAcento = (t) =>
     t
@@ -42,7 +44,7 @@
   const formato = (nome) => {
     if (/vitamina/.test(nome)) return 'copo';
     if (/sopa|caldo/.test(nome)) return 'sopa';
-    if (/mingau|^iogurte|cuscuz com leite|banana amassada/.test(nome)) return 'tigela';
+    if (/mingau|^acai|^iogurte|cuscuz com leite|banana amassada/.test(nome)) return 'tigela';
     if (/^(pao|misto|sanduiche)|pao frances com/.test(nome)) return 'pao';
     if (/tapioca|crepioca|panqueca/.test(nome)) return 'dobrado';
     if (/escondidinho/.test(nome)) return 'forno';

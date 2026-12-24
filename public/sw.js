@@ -4,7 +4,8 @@ const CACHE = 'passo-prato-v7';
 const CAMERA = 'passo-prato-camera-0.10.21';
 const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'boasvindas.js', 'sono.js',
   'pratos/base.js', 'pratos/graos.js', 'pratos/proteinas.js', 'pratos/vegetais.js',
-  'pratos/outros.js', 'pratos/montagem.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+  'pratos/outros.js', 'pratos/montagem.js', 'pratos/regionais.js',
+  'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
