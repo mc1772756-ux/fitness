@@ -134,3 +134,6 @@ html[data-grande] nav a{font-size:min(22px,5.4vw);padding-inline:0}
 html[data-simples] :is(nav a[href="#agenda"],#musS,#jogo,#modoJogoS,#semSec){display:none!important}
 html[data-simples] :is(.btn,.ghost){min-height:62px;font-size:19px}
 html[data-simples] .chips span{min-height:54px}
+
+/* Desenho de cada refeição do cardápio (pratos/montagem.js). */
+.menu .prato{display:block;width:100%;max-width:190px;height:auto;border-radius:6px}
