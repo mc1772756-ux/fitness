@@ -1040,3 +1040,12 @@ html[data-simples] :is(.btn, .ghost) {
 html[data-simples] .chips span {
   min-height: 54px;
 }
+
+/* Desenho de cada refeição do cardápio (pratos/montagem.js). */
+.menu .prato {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  border-radius: 6px;
+}

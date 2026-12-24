@@ -490,7 +490,7 @@ function renderMenu() {
   const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
   $('menu').innerHTML = MENU.map(([n], i) => {
     const [x, k, o] = pickOf(i);
-    return `<article><h3>${n}</h3>${x ? `<p>${x[0]}</p>${p.nums == 'nao' ? '' : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`}<span class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span></span><div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>` : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'}</article>`;
+    return `<article><h3>${n}</h3>${x ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>${p.nums == 'nao' ? '' : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`}<span class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span></span><div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>` : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'}</article>`;
   }).join('');
   $('reforco').innerHTML = hoje.extras.length
     ? `<h3>Reforço para chegar à meta</h3>${hoje.extras.map((e, n) => `<div class="item"><div><p>${e.x[0]}</p><span class="dim">${e.x[1]} kcal, ${e.x[2]} g de proteína</span></div><button class="ghost" data-extra="${n}">Comi isso</button></div>`).join('')}`
