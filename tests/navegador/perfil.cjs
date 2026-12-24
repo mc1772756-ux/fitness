@@ -442,7 +442,7 @@ const T = {
   },
 
   'pressão 130/80 é registrada como "130 por 80 mmHg"': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       A.equal(await visivel(p, 'mbL'), true);
@@ -457,7 +457,7 @@ const T = {
   },
 
   'pressão com mínima não menor que a máxima é recusada': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       await p.fill('#ma', '120');
@@ -472,7 +472,7 @@ const T = {
   },
 
   'glicemia 15 é recusada e 65 mostra alerta de hipoglicemia': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'gli');
       await p.fill('#ma', '15');
@@ -489,7 +489,7 @@ const T = {
   },
 
   'pressão 185/125 mostra alerta de pressão muito alta': async () => {
-    const p = await perfil();
+    const p = await perfil({ doe: ['dm2'] });
     try {
       await p.selectOption('#mk', 'pa');
       await p.fill('#ma', '185');

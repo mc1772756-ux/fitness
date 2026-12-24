@@ -1,0 +1,15 @@
+/* Cenário atrás da figura do treino. Os textos ficam fora dele, sobre a cor da playlist. */
+#dlg .play > #pf.cenario {
+  background-size: cover;
+  background-position: center bottom;
+  border-radius: 12px;
+  border: 2px solid var(--fon);
+}
+#dlg #cen {
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  #dlg #cen span {
+    display: none;
+  }
+}

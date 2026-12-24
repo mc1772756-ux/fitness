@@ -68,7 +68,8 @@ const tempo = p => ev(p, () => !!document.getElementById('ps'));
 const serie = async p => {
   await ev(p, () => play(['agachamento'], 'forca'));
   await espera(p, 100);
-  await p.click('#nx');
+  // aquecimento, série leve e descanso de 30 s, até a primeira série
+  for (let k = 0; k < 3; k++) await p.click('#nx');
   await espera(p, 100);
 };
 const camAberta = p => ev(p, () => !!document.getElementById('treino-camera')?.open);
@@ -637,7 +638,7 @@ const T = {
 
   '(s) service worker: cache da câmera à parte, mantido na troca de versão': async () => {
     const sw = require('fs').readFileSync(__dirname + '/../../public/sw.js', 'utf8');
-    A.match(sw, /const CACHE = 'passo-prato-v11';/);
+    A.match(sw, /const CACHE = 'passo-prato-v14';/);
     A.match(sw, /const CAMERA = 'passo-prato-camera-0\.10\.21';/);
     A.match(sw, /caches\.open\(CAMERA\)/);
     A.match(sw, /k !== CACHE && k !== CAMERA/);

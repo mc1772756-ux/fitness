@@ -1,0 +1,3 @@
+# O guia agora fica dentro do app. Quem tiver o link antigo vai para o Perfil.
+/guia /#perfil 302
+/guia.html /#perfil 302

@@ -47,6 +47,8 @@ const Corpo = (() => {
   function montar(o) {
     const { por, tela, co, se, mas, hl, H, S, hd } = o;
     const cam = { tela, co, se };
+    /* enfeites do modo jogo (guarda-roupa.js); o mapa do corpo fica sem eles */
+    const E = o.limpo ? null : globalThis.Enfeites;
     const M = mas ? Medidas.m : Medidas.f;
     const v3 = (q, z) => [q[0], q[1], z];
     const longe = z => z * co < -3.5;
@@ -85,6 +87,7 @@ const Corpo = (() => {
           ),
       );
       por(canela.prof, volume(canela, B, atras) + musculos(canela, Musculos.canela, hl));
+      E?.perna({ por, cam, joelho: j, tornozelo: c, d: canela.prof, mas });
       Cabeca.tenis({
         por,
         tela,
@@ -117,6 +120,7 @@ const Corpo = (() => {
     });
     svg += musculos(tronco, porCima, hl, true);
     por(d, svg);
+    E?.peito({ por, t: tronco, d });
 
     /* pescoço e cabeça */
     const meio = [0, 1].map(i => lerp(S[i], hd[i], 0.75));
@@ -151,6 +155,15 @@ const Corpo = (() => {
       d: Math.max(tela(v3(hd, 0))[2], d) + 0.6,
     });
 
+    E?.cabeca({
+      por,
+      tela,
+      cab,
+      olha: -su * se,
+      co,
+      d: Math.max(tela(v3(hd, 0))[2], d) + 0.6,
+    });
+
     /* braços */
     const maos = [];
     for (const { a, s, abreC, abreM, peso } of o.bracos) {
@@ -163,6 +176,7 @@ const Corpo = (() => {
       const ante = Forma.tubo(cam, c, m, M.antebraco);
       por(cima.prof, volume(cima, B, atras) + musculos(cima, Musculos.braco, hl));
       por(ante.prof, volume(ante, B, atras) + musculos(ante, Musculos.antebraco, hl));
+      E?.braco({ por, cam, cotovelo: c, mao: m, d: ante.prof, mas });
       Cabeca.mao({ por, tela, m, c, mas, d: tela(m)[2] + 1.9 });
       if (peso) peso(m, m[2]);
     }

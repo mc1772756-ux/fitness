@@ -1,0 +1,122 @@
+#lupa {
+  position: fixed;
+  z-index: 6;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0d0f14;
+  border: 2px solid #fff;
+  color: #fff;
+}
+#lupa svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+main > .field:first-child {
+  padding-top: 40px;
+}
+#perfil > .wrap h1 {
+  padding-right: 52px;
+}
+main.em-cartao ~ #lupa,
+body:has(main.em-cartao) #lupa {
+  top: calc(3px + env(safe-area-inset-top));
+}
+@media (min-width: 820px) {
+  #lupa,
+  body:has(main.em-cartao) #lupa {
+    top: 6px;
+  }
+}
+dialog#busca {
+  background: var(--pbg);
+  color: var(--pink);
+}
+.busca-caixa {
+  max-width: 620px;
+  margin: auto;
+  padding: 14px 18px 40px;
+}
+#buscaQ {
+  flex: 1;
+}
+#buscaR {
+  list-style: none;
+  padding: 0;
+  gap: 0;
+}
+#buscaR li {
+  border-bottom: 1px solid var(--line);
+}
+#buscaR button {
+  display: grid;
+  width: 100%;
+  text-align: left;
+  padding: 10px 0;
+}
+#buscaR .det {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 14px;
+}
+/* Fim do treino */
+dialog#fim {
+  background: var(--field);
+  color: var(--fon);
+}
+.fim-caixa {
+  max-width: 520px;
+  min-height: 100%;
+  margin: auto;
+  padding: 24px 18px;
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  text-align: center;
+}
+.fim-caixa h2 {
+  font-size: clamp(48px, 15vw, 80px);
+}
+.fim-caixa .stage {
+  height: 34vh;
+  --k: #0d0f14;
+  --pele: var(--tom, #fff);
+  --longe: color-mix(in srgb, var(--pele), var(--k) 26%);
+}
+.fim-caixa dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  border-block: 2px solid var(--fon);
+}
+.fim-caixa dl div {
+  padding: 10px 0;
+}
+.fim-caixa dt {
+  font-weight: 700;
+  font-size: 14px;
+}
+.fim-caixa dd {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 1.1;
+}
+.fim-caixa p {
+  margin-inline: auto;
+}
+.fim-caixa .btn {
+  background: var(--fon);
+  border-color: var(--fon);
+  color: var(--field);
+  min-height: 60px;
+}

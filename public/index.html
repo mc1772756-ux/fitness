@@ -16,6 +16,9 @@
     <link rel="stylesheet" href="estilo.css" />
     <link rel="stylesheet" href="design/design.css" />
     <link rel="stylesheet" href="design/acesso.css" />
+    <link rel="stylesheet" href="design/cenario.css" />
+    <link rel="stylesheet" href="design/telas.css" />
+    <link rel="stylesheet" href="design/busca.css" />
     <link rel="stylesheet" href="evolucao/linha.css" />
   </head>
   <body>
@@ -60,15 +63,32 @@
             <h2 id="listTitle"></h2>
             <p class="dim" id="listSub" style="margin-top: 6px"></p>
             <div id="exList" style="margin-top: 8px"></div>
+          <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
           </section>
           <aside>
             <h2>Quanto e quando</h2>
             <dl class="facts" id="facts"></dl>
           </aside>
         </div>
+        <section class="b" id="musAppS">
+          <h2>Músicas do app</h2>
+          <p style="margin: 6px 0 12px">
+            Música instrumental do próprio app, para ouvir quando quiser.
+          </p>
+          <div id="musGenero" style="max-width: 360px; margin-bottom: 12px"></div>
+          <p id="musAgora" role="status" hidden></p>
+          <div id="musRot"></div>
+          <button type="button" class="ghost" id="musAbrir" aria-expanded="false">
+            Ver as músicas
+          </button>
+          <div id="musApp" hidden></div>
+        </section>
         <section class="b" id="porque" hidden></section>
         <section class="b" id="musS">
-          <h2>Música de hoje</h2>
+          <h2>Em outro app</h2>
+          <p class="dim small" style="margin-top: 6px">
+            Estes botões saem do Passo e Prato e abrem uma busca no Spotify ou no YouTube Music.
+          </p>
           <p id="musT" style="margin: 6px 0 12px"></p>
           <div class="row">
             <a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a
@@ -256,6 +276,10 @@
           <div id="diario"></div>
         </section>
         <section style="padding-bottom: 34px">
+          <h2>Séries da semana por músculo</h2>
+          <div id="volume"></div>
+        </section>
+        <section style="padding-bottom: 34px">
           <h2>Teste do mês</h2>
           <div id="teste"></div>
         </section>
@@ -263,7 +287,8 @@
           <h2>Lembretes no celular</h2>
           <p style="margin: 8px 0 14px">
             Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos
-            antes. Se mudar os dias ou horários, apague os antigos e baixe de novo.
+            antes. Se mudar horários, baixe de novo: muitos calendários atualizam os mesmos eventos.
+            Se tirar um dia, ou se aparecer repetido, apague o evento antigo no calendário.
           </p>
           <button class="ghost" id="ics">Adicionar ao calendário</button>
         </section>
@@ -300,8 +325,6 @@
             <label
               >O que mediu<select id="mk">
                 <option value="peso">Peso (kg)</option>
-                <option value="pa">Pressão (mmHg)</option>
-                <option value="gli">Glicemia (mg/dL)</option>
                 <option value="cintura">Cintura (cm)</option>
               </select></label
             ><label id="maL"
@@ -415,22 +438,31 @@
     <script src="backup.js"></script>
     <script src="lembretes.js"></script>
     <script src="voz.js"></script>
+    <script src="comecar.js"></script>
     <script src="repetir.js"></script>
     <script src="regioes.js"></script>
     <script src="receitas.js"></script>
     <script src="historia.js"></script>
     <script src="viagem.js"></script>
     <script src="aviso.js"></script>
+    <script src="guarda-roupa.js"></script>
     <script src="jogo.js"></script>
     <script src="boasvindas.js"></script>
     <script src="sono.js"></script>
+    <script src="ajuda.js"></script>
     <script src="duracao.js"></script>
+    <script src="faixas/lista.js"></script>
+    <script src="faixas.js"></script>
     <script src="banda.js"></script>
+    <script src="generos.js"></script>
     <script src="musica-extra.js"></script>
     <script src="musicas/pernas.js"></script>
     <script src="musicas/bracos.js"></script>
     <script src="musicas/core.js"></script>
+    <script src="musicas/eletronica.js"></script>
+    <script src="musicas/pop.js"></script>
     <script src="corpo.js"></script>
+    <script src="musculos.js"></script>
     <script src="porque.js"></script>
     <script src="objetivos/corrida.js"></script>
     <script src="objetivos/forca.js"></script>
@@ -459,7 +491,15 @@
     <script src="app/plano.js"></script>
     <script src="app/playlist.js"></script>
     <script src="app/carga.js"></script>
+    <script src="app/serie.js"></script>
+    <script src="app/volume.js"></script>
     <script src="app/rock.js"></script>
+    <script src="app/editar.js"></script>
+    <script src="app/motivo.js"></script>
+    <script src="app/musicas.js"></script>
+    <script src="app/roteiros.js"></script>
+    <script src="app/gravadas.js"></script>
+    <script src="app/baixar.js"></script>
     <script src="app/treino.js"></script>
     <script src="pratos/base.js"></script>
     <script src="pratos/graos.js"></script>
@@ -501,5 +541,10 @@
     <script src="design/abas.js"></script>
     <script src="design/abertura.js"></script>
     <script src="design/acesso.js"></script>
+    <script src="design/cenario.js"></script>
+    <script src="design/telas.js"></script>
+    <script src="design/fim.js"></script>
+    <script src="design/perfil-vazio.js"></script>
+    <script src="design/busca.js"></script>
   </body>
 </html>

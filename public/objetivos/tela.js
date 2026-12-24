@@ -35,6 +35,10 @@
   // Pós-parto só aparece para quem informou que é mulher. O progresso fica guardado.
   const serve = p => !p.parto || R().informouMulher(ctx.p);
 
+  // Seção recolhida, como "Por que esse treino?": o título fica sempre à vista.
+  const dobra = (titulo, corpo) =>
+    `<details class="tudo"><summary><h2>${titulo}</h2></summary>${corpo}</details>`;
+
   function menu() {
     const d = doc();
     const itens = globalThis.ObjPlanos.filter(serve).map(
@@ -44,10 +48,10 @@
         (`<br><span class="dim small">${p.resumo}` +
           `${d.planos[p.id] ? ' Já começado.' : ''}</span></p>`),
     );
-    return (
-      `<h2>Planos para um objetivo</h2>` +
+    return dobra(
+      'Planos para um objetivo',
       `<p class="dim">Opcional, um de cada vez. No mesmo dia, faça ele ou o treino normal.</p>` +
-      itens.join('')
+        itens.join(''),
     );
   }
 
@@ -160,7 +164,7 @@
             `${botao('igual', 'Não')}</div></div>`
           : sessao(p, e, a);
     }
-    return `<h2>${p.nome}</h2>${meio}${rodape}`;
+    return dobra(p.nome, meio + rodape);
   }
 
   function parado() {
@@ -189,7 +193,11 @@
           ? formulario(R().achar(escolhido))
           : menu();
     if (html === ultimo) return;
+    // Aberta continua aberta; quem vem do formulário também vê o plano aberto.
+    const antes = el.querySelector('.tudo');
+    const aberta = antes ? antes.open : !!el.firstElementChild;
     el.innerHTML = ultimo = html;
+    if (aberta) el.querySelector('.tudo')?.setAttribute('open', '');
     const r = el.querySelector('[data-relogio]');
     if (r) {
       const s = R().atual(p, d.planos[p.id], ctx.hoje).sessao;

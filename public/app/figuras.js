@@ -921,6 +921,7 @@ function draw(id, time, giro = GIRO) {
       );
   };
   const maos = Corpo.montar({
+    limpo: id == '_mapa',
     por,
     tela,
     co,

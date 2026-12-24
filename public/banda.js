@@ -145,12 +145,20 @@
   function cadastrar(id, m) {
     (ACERVO[id] ??= []).push(m);
   }
+  /* Gênero escolhido pela pessoa; sem música dele para o exercício, toca o rock */
+  const generoEscolhido = () => window.Extra?.genero?.() ?? 'rock';
+  function lista(id) {
+    const todas = ACERVO[id] ?? [];
+    const de = g => todas.filter(m => (m.genero ?? 'rock') === g);
+    const escolhidas = de(generoEscolhido());
+    return escolhidas.length ? escolhidas : de('rock');
+  }
   function faixaDe(id, dia, versao) {
-    const lista = ACERVO[id];
-    if (!lista) return null;
+    const opcoes = lista(id);
+    if (!opcoes.length) return null;
     const n = Math.round(Date.parse(dia + 'T00:00Z') / 864e5) || 0;
-    if (versao == null && window.Extra) return Extra.escolher(lista, n);
-    return lista[(versao ?? n) % lista.length];
+    if (versao == null && window.Extra) return Extra.escolher(opcoes, n);
+    return opcoes[(versao ?? n) % opcoes.length];
   }
   function improviso(id, dia, ordem) {
     const m = musica(id, dia, ordem),
@@ -193,14 +201,14 @@
       },
     };
   }
-  let buf = null,
-    desvio = 0,
+  const bancos = {};
+  let rock = null,
     pedido = null,
     sala = null;
   /* Baixa e abre as amostras uma vez. Sem elas (arquivo aberto do disco, sem rede na 1ª vez), o app
      usa o som sintetizado */
-  function carregar(c) {
-    return (pedido ??= fetch('banda.mp3')
+  function baixar(c, arquivo) {
+    return fetch(arquivo)
       .then(r => {
         if (!r.ok) throw 0;
         return r.arrayBuffer();
@@ -210,14 +218,38 @@
         const d = b.getChannelData(0);
         let i = 0;
         while (i < d.length && Math.abs(d[i]) < 0.02) i++;
-        desvio = i < b.sampleRate ? i / b.sampleRate - MAPA.d36[0] : 0; // o mp3 começa com um pequeno atraso
-        buf = b;
+        // o mp3 começa com um pequeno atraso
+        const atraso = i < b.sampleRate ? i / b.sampleRate - MAPA.d36[0] : 0;
+        return { buf: b, desvio: atraso };
+      });
+  }
+  function carregarGenero(c, genero) {
+    if (genero === 'rock') return Promise.resolve(true);
+    bancos[genero] ??= { som: null };
+    const banco = bancos[genero];
+    banco.pedido ??= baixar(c, `banda-${genero}.mp3`)
+      .then(som => {
+        banco.som = som;
+        return true;
+      })
+      .catch(() => {
+        banco.pedido = null;
+        return false;
+      });
+    return banco.pedido;
+  }
+  function carregar(c) {
+    pedido ??= baixar(c, 'banda.mp3')
+      .then(som => {
+        rock = som;
         return true;
       })
       .catch(() => {
         pedido = null;
         return false;
-      }));
+      });
+    const genero = generoEscolhido();
+    return Promise.all([pedido, carregarGenero(c, genero)]).then(r => r[0]);
   }
   /* Uma sala pequena, para os instrumentos soarem juntos */
   function eco(c, saida) {
@@ -240,7 +272,7 @@
     saida,
     t,
     nome,
-    { v = 1, dur, taxa = 1, pan = 0, corte, molhado, vibrato } = {},
+    { v = 1, dur, taxa = 1, pan = 0, corte, molhado, vibrato, som = rock } = {},
   ) {
     const [ini, len] = MAPA[nome],
       s = c.createBufferSource(),
@@ -250,7 +282,7 @@
       fim = Math.min(dur ?? max, max),
       tau = corte ? 0.09 : 0.16,
       d = Math.min(fim + tau * 4, max);
-    s.buffer = buf;
+    s.buffer = som.buf;
     s.playbackRate.value = taxa;
     if (vibrato && (dur ?? 0) > 0.5) {
       const o = c.createOscillator(),
@@ -285,45 +317,64 @@
     }
     no.connect(saida);
     if (molhado) no.connect(molhado);
-    s.start(t, Math.max(0, ini + desvio), (d + 0.025) * taxa);
+    s.start(t, Math.max(0, ini + som.desvio), (d + 0.025) * taxa);
   }
   /* nota MIDI -> amostra mais próxima e velocidade */
   function afinar(prefixo, bases, m) {
     const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x));
     return [prefixo + b, 2 ** ((m - b) / 12)];
   }
+  /* Caminhada e cardio duram muito mais que uma série: bateria macia e sem viradas */
+  const LEVES = new Set(['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador']);
   /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso
      antes de voltar ao movimento */
   function compasso(c, saida, t, opcoes) {
     const { id, dia, versao, ordem = 0, calmo, n, bpm, ultimo } = opcoes;
     /* camadas: 1 = baixo e bateria, 2 = com guitarra, 3 = com solo (banda completa) */
     const { camadas = 3, final = false, semBateria = false } = opcoes;
+    /* parte: na gravação, separa 'base' (bateria e baixo), 'guitarra' e 'solo' */
+    const { parte: so } = opcoes;
+    const leve = opcoes.leve ?? LEVES.has(id);
+    const forcaBateria = leve ? 0.6 : 1;
+    const toca = qual => !so || so === qual;
     const m = faixaDe(id, dia, versao) ?? improviso(id, dia, ordem),
-      b = 60 / (calmo ? bpm / 2 : bpm),
-      sl = eco(c, saida);
+      b = 60 / (calmo ? bpm / 2 : bpm);
+    /* música com faixa gravada: usa a gravação quando ela já chegou */
+    const pedido = { n, bpm, camadas, calmo, final, semBateria };
+    const gravado = so ? null : window.Faixas?.compasso(c, saida, t, m.nome, pedido);
+    if (gravado) return gravado;
+    const sl = eco(c, saida);
+    /* sons do gênero da música; enquanto não chegam, os do rock */
+    const genero = m.genero ?? 'rock';
+    if (genero !== 'rock') carregarGenero(c, genero);
+    const som = bancos[genero]?.som ?? rock;
+    const soar = (quandoTocar, nome, opcoesNota) =>
+      tocarNota(c, saida, quandoTocar, nome, { ...opcoesNota, som });
     const quando = tempo => Math.max(t, t + tempo * b + (Math.random() - 0.5) * 0.012);
     const bat = (tempo, peca, v, pan = 0) =>
       semBateria ||
-      tocarNota(c, saida, quando(tempo), (v < 0.6 && MAPA['e' + peca] ? 'e' : 'd') + peca, {
-        v: v < 0.6 && MAPA['e' + peca] ? v * 1.4 : v,
+      !toca('base') ||
+      soar(quando(tempo), (v < 0.6 && MAPA['e' + peca] ? 'e' : 'd') + peca, {
+        v: (v < 0.6 && MAPA['e' + peca] ? v * 1.4 : v) * forcaBateria,
         pan,
         molhado: peca === 38 ? sl : null,
       });
     const baixo = (tempo, nota, dur, v = 0.8) => {
+      if (!toca('base')) return;
       const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12);
-      tocarNota(c, saida, quando(tempo), nome, { v, dur: dur * b, taxa });
+      soar(quando(tempo), nome, { v, dur: dur * b, taxa });
     };
     const guitarra = (tempo, nota, dur, abafado) => {
-      if (camadas < 2) return;
+      if (camadas < 2 || !toca('guitarra')) return;
       /* surf e baladas pedem guitarra limpa (timbre: 'limpa' na música) */
       if (m.timbre === 'limpa') {
         const [nome, taxa] = afinar('c', [52, 57, 64, 69], nota + 12);
-        tocarNota(c, saida, quando(tempo), nome, { v: 0.5, dur: dur * b, taxa, molhado: sl });
+        soar(quando(tempo), nome, { v: 0.5, dur: dur * b, taxa, molhado: sl });
         return;
       }
       for (const lado of [-1, 1]) {
         const [nome, taxa] = afinar(abafado ? 'm' : 'g', [40, 43, 46, 49], nota);
-        tocarNota(c, saida, quando(tempo) + (lado > 0 ? 0.009 : 0), nome, {
+        soar(quando(tempo) + (lado > 0 ? 0.009 : 0), nome, {
           v: abafado ? 0.5 : 0.36,
           dur: abafado ? Math.min(0.3, dur * b) : dur * b,
           taxa: taxa * (1 + lado * 0.003),
@@ -331,6 +382,11 @@
         });
       }
     };
+    if (genero !== 'rock' && !calmo && window.Generos) {
+      const partes = { m, n, b, leve, camadas, final, sala: sl, bat, baixo, soar, afinar, quando };
+      window.Generos.compasso(genero, partes);
+      return 4 * b;
+    }
     if (calmo) {
       const prog = m.calma ?? PROG,
         grau = prog[n % prog.length],
@@ -338,7 +394,7 @@
         terca = grau ? 4 : 3;
       [0, 7, 12, 12 + terca, 19, 12 + terca, 12, 7].forEach((x, i) => {
         const [nome, taxa] = afinar('c', [52, 57, 64, 69], raiz + x);
-        tocarNota(c, saida, quando(i / 2), nome, {
+        soar(quando(i / 2), nome, {
           v: i ? 0.5 : 0.65,
           dur: 1.6 * b,
           taxa,
@@ -360,7 +416,7 @@
     const parte = (n >> 2) % 4,
       fase = n % 4,
       refrao = parte % 2 === 1,
-      virada = fase === 3 || final,
+      virada = !leve && (fase === 3 || final),
       tom = m.tom;
     /* A cada volta de 16 compassos a música muda um pouco, para não repetir igual:
        0 = como foi escrita; 1 = solo também sobre o riff B; 2 = começa só com bateria e baixo, solo mais grave */
@@ -370,10 +426,10 @@
     const oitava = volta === 2 ? 12 : 24;
     const kit = refrao || comSolo ? m.bateria.refrao : m.bateria.a;
     const tocarSolo = () => {
-      if (camadas < 3) return;
+      if (camadas < 3 || !toca('solo')) return;
       for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
         const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + oitava + semi);
-        tocarNota(c, saida, quando(q), nome, {
+        soar(quando(q), nome, {
           v: 0.34,
           dur: dur * b,
           taxa,
@@ -419,8 +475,10 @@
     musica,
     cadastrar,
     faixaDe,
+    lista,
+    carregarGenero,
     ACERVO,
     MAPA,
-    pronta: () => !!buf,
+    pronta: () => !!rock,
   };
 })();

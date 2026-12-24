@@ -65,6 +65,8 @@ function care(p) {
     };
   const corpoTxt = window.Corpo?.texto(p);
   if (corpoTxt) t(corpoTxt);
+  const musculoTxt = window.Musculos?.texto(p);
+  if (musculoTxt) t(musculoTxt);
   if (pend(p))
     t(
       'Ainda não sabemos da sua saúde, então sugerimos só o mais leve. Se ' +

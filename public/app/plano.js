@@ -1,12 +1,31 @@
 /* ---------- Plano ---------- */
 const L = { ini: 0, int: 1, adv: 2 };
+/* Iniciante: começa em 100 min de caminhada e soma 10 por semana com treino, até 150.
+   Quem fica 21 dias parado volta ao começo, como na força */
+function metaIniciante() {
+  const datas = Object.values(docs)
+    .filter(v => v.type == 'treino')
+    .map(v => v.date)
+    .sort();
+  const atual = segD(today());
+  const semanas = new Set();
+  let depois = today();
+  for (const data of datas.reverse()) {
+    if (Date.parse(depois) - Date.parse(data) >= 21 * 864e5) break;
+    if (data < atual) semanas.add(segD(data));
+    depois = data;
+  }
+  return Math.min(150, 100 + 10 * semanas.size);
+}
 function weekPlan() {
   const p = pf(),
     st = [...p.dias].map(Number).sort((a, b) => (a || 7) - (b || 7)),
     free = [1, 2, 3, 4, 5, 6, 0].filter(d => !st.includes(d)),
     rest = free.includes(0) ? 0 : free[free.length - 1],
     w = free.filter(d => d !== rest),
-    goal = [100, 150, 200][L[p.nivel]],
+    goal =
+      (p.nivel == 'ini' ? metaIniciante() : [100, 150, 200][L[p.nivel]]) +
+      (window.Musculos?.minutosExtra(p) || 0),
     min = w.length
       ? p.pend
         ? 15
@@ -64,6 +83,39 @@ const SEM = {
   remada: ['remadabaixa', 'puxada', 'perdigueiro'],
   desenvolvimento: ['perdigueiro', 'inseto'],
 };
+/* Dias seguidos de força: no 2º (e 4º) dia as pernas descansam e o foco vira tronco */
+const dePerna = id =>
+  /^(Pernas|Glúteos|Panturrilhas|Frente|Parte d[ea] [a-zçá ]*coxa)/.test(EX[id].m);
+function pernasDescansam(d) {
+  const W = weekPlan();
+  let dt = dateOf(d);
+  let antes = 0;
+  while (antes < 6) {
+    dt = somaD(dt, -1);
+    if (!docs['treino-' + dt]?.ids?.some(dePerna) && planOf(dt, W).k != 'forca') break;
+    antes++;
+  }
+  return antes % 2 == 1;
+}
+/* Troca os exercícios de pernas por tronco e abdômen que a pessoa consegue fazer */
+function pouparPernas(lista, cs, l) {
+  const r = lista.filter(x => !dePerna(x));
+  const tronco = [
+    ['parede', 'joelhos', 'flexao'][l],
+    cs ? 'remadabaixa' : 'remada',
+    'desenvolvimento',
+    'perdigueiro',
+    l ? 'inseto' : 'pranchaj',
+    l ? 'prancha' : 'inseto',
+    'puxada',
+    'parede',
+  ];
+  for (const x of tronco) {
+    const serve = podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 2;
+    if (r.length < 5 && serve && !r.includes(x)) r.push(x);
+  }
+  return r.length >= 3 ? r : lista;
+}
 function session(v, d = sel) {
   const p = pf(),
     l = L[p.nivel],
@@ -99,6 +151,8 @@ function session(v, d = sel) {
           l ? 'inseto' : 'panturrilha',
         ];
   if (!cs && l == 2 && v == 'B' && !C && !J) a.splice(2, 0, 'terra');
+  /* B também empurra: peito e costas duas vezes mesmo com 2 dias de força */
+  if (v == 'B' && !O) a[a.length - 1] = peito;
   if (p.care.d.gest) {
     const g = onde(d) == 'academia';
     a =
@@ -118,8 +172,10 @@ function session(v, d = sel) {
             'marcha',
           ];
   }
+  const meu = manualDe(v, p);
+  if (meu) a = meu.map(x => x.id).filter(x => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
-  if (cs && !p.care.d.gest && v == 'B') {
+  if (cs && !p.care.d.gest && v == 'B' && !meu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
@@ -130,7 +186,7 @@ function session(v, d = sel) {
   for (const x of p.care.d.gest
     ? ['perdigueiro', 'remada']
     : ['ponte', 'marcha', 'inseto', 'cadeira'])
-    if (a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
+    if (!meu && a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
   const r = [
       ...new Set(
         a.map(x => {
@@ -160,17 +216,30 @@ function session(v, d = sel) {
           NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
-  return out;
+  const meus = !meu && pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
+  return ajustarRotina(meus, p, cs);
+}
+/* Tira o que a pessoa não quer e inclui o que ficou para este treino */
+function ajustarRotina(lista, p, cs) {
+  const r = lista.filter(x => !p.fora.includes(x));
+  for (const x of p.depois) {
+    if (EX[x] && !r.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x)) r.push(x);
+  }
+  return r.length ? r : ['alongar'];
 }
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados = [];
 const doeu = id => {
   const de = Date.parse(today()) - 60 * 864e5;
-  return (
-    Object.values(docs).filter(
-      v => v.type == 'treino' && v.fb == 'dor' && v.dor?.includes(id) && Date.parse(v.date) >= de,
-    ).length >= 2
-  );
+  const dias = Object.values(docs)
+    .filter(
+      v =>
+        Date.parse(v.date) >= de &&
+        ((v.type == 'treino' && v.fb == 'dor' && v.dor?.includes(id)) ||
+          (v.type == 'dor' && v.id == id)),
+    )
+    .map(v => v.date);
+  return new Set(dias).size >= 2;
 };
 /* Exercícios que não combinam com a limitação informada */
 function podeEx(id) {
@@ -421,7 +490,8 @@ function remarcar(hoje, planoDe, feito) {
   };
 }
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false, agora } = {}) {
+function sugerirCarga(hist, alvo, opcoes = {}) {
+  const { dor = false, lento = false, segurar = false, agora } = opcoes;
   const h = [...hist].sort((a, b) => a.at - b.at),
     u = h.at(-1);
   if (!u) return null;
@@ -429,6 +499,8 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false,
     menos = Math.max(0.5, Math.min(meio(u.kg * 0.9), u.kg - 0.5)),
     leve = u.kg < 5,
     mais = leve ? u.kg + 0.5 : Math.max(u.kg + 0.5, meio(u.kg * 1.05)),
+    /* sobraram 3 ou mais repetições: uma vez no alvo basta, salvo para quem evolui devagar */
+    folga = !lento && u.rir >= 3,
     n = lento ? 2 : 1,
     cheias = h.slice(-(n + (leve ? 1 : 0))).filter(x => x.kg == u.kg && x.reps >= alvo).length;
   if (dor)
@@ -453,7 +525,15 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false,
         `Não suba agora: ${parado ? 'faz tempo' : 'o último treino foi difícil'}. ` +
         `Use ${String(u.kg).replace('.', ',')} kg ou menos.`,
     };
-  if (cheias >= n + (leve ? 1 : 0))
+  if (u.rir === 0 && u.reps >= alvo)
+    return {
+      kg: u.kg,
+      acao: 'manter',
+      txt:
+        `Você foi até o limite. Mantenha ${String(u.kg).replace('.', ',')} kg até ` +
+        `sobrar 1 ou 2 repetições.`,
+    };
+  if (cheias >= n + (leve ? 1 : 0) || (folga && cheias >= 1))
     return {
       kg: mais,
       acao: 'subir',
@@ -582,7 +662,7 @@ const evo = () => {
 const poupar = dt =>
     !!dt && (docs['treino-' + dt] ? !!docs['treino-' + dt].leve : !!window.Sono?.leve(docs, dt)),
   doseDe = (id, E = evo(), dt) => {
-    const d = dose(),
+    const d = doseManual(id),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,
       max = c.d.has || c.d.cardio ? 3 : 5,
@@ -592,12 +672,18 @@ const poupar = dt =>
       k = st >= 3 ? (up ? st - 3 : 2) : st;
     return {
       ...d,
-      sets: Math.max(1, Math.min(teto, d.sets + (up ? 1 : 0)) - (poupar(dt) ? 1 : 0)),
+      sets: Math.max(
+        1,
+        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id)) - (poupar(dt) ? 1 : 0),
+      ),
       reps: d.reps + 2 * k,
       sec: d.sec + 5 * k,
       st,
     };
   };
+/* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
+const atrasado = id =>
+  [...(HL[id] || '')].some(g => pf().prioridade?.includes(g)) && !pf().care.d.gest ? 1 : 0;
 const dtx = (id, d) => `${d.sets} × ${EX[id].time ? d.sec + ' s' : d.reps}`;
 const mins = (v, d = sel, dt) => {
   const E = evo(),

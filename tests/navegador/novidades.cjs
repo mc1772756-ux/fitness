@@ -360,9 +360,10 @@ rodar({
       A.equal(await dlgAberto(p), true);
       const passos = await percorrer(p);
       A.ok(
-        passos.filter(s => /Série/.test(s.d)).every(s => /de 2:/.test(s.d)),
+        passos.filter(s => /Série \d/.test(s.d)).every(s => /de 2:/.test(s.d)),
         'mais de 2 séries',
       );
+      A.equal(passos.filter(s => /Série leve/.test(s.d)).length, 1, 'sem série leve');
       await responder(p);
       const d = (await p.dados()).docs['treino-2026-12-21'];
       A.ok(d, 'treino não registrado');
@@ -426,6 +427,8 @@ rodar({
   'T03 Voltar ao treino depois de abrir Trocar não muda nada': t({}, async p => {
     await p.click('[data-wd="1"]');
     await p.click('#go');
+    await p.click('#nx');
+    await p.click('#nx');
     await p.click('#nx');
     await p.click('#tr');
     await p.click('#volta');

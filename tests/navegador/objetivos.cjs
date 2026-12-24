@@ -1,5 +1,12 @@
 const assert = require('node:assert/strict');
-const { abrir, rodar } = require('./lib.cjs');
+const { abrir: abrirApp, rodar } = require('./lib.cjs');
+
+// Os planos vêm recolhidos: abre a seção antes de tocar neles.
+const abrir = async opcoes => {
+  const p = await abrirApp(opcoes);
+  await p.evaluate(() => document.querySelector('#objS details:not([open]) > summary')?.click());
+  return p;
+};
 
 const obj = async p => (await p.dados()).docs.objetivo;
 const comecar = async (p, nome) => {

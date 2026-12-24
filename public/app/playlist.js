@@ -106,11 +106,17 @@ function renderEx() {
             : '<button class="btn" id="go">Começar treino</button><button ' +
               'class="ghost" id="rapido">Treino de 15 min</button>' +
               Viagem.botoes()) + '<button class="ghost" id="mark">Já fiz</button>'
-        : '<button class="btn" id="mark">Registrar caminhada</button>'
+        : '<button class="btn" id="mark">Registrar caminhada</button>' +
+          (d.k == 'caminhada'
+            ? '<button class="ghost" id="caminhar">' +
+              (window.Musicas?.textoCaminhar() ?? '') +
+              '</button>'
+            : '')
       : done
         ? '<button class="ghost" id="unmark">Desmarcar</button>'
         : '') +
     (prof?.idade || !loaded ? '' : '<a class="link" href="#perfil">Ajustar para mim</a>');
+  window.Comecar?.botao($('exBtns'));
   $('lug').hidden = p.local != 'ambos' || d.k != 'forca';
   $('lug')
     .querySelectorAll('input')
@@ -185,6 +191,7 @@ function renderEx() {
     p.care,
     'Cuidados no seu treino',
   );
+  $('caminhar') && ($('caminhar').onclick = () => Musicas.caminhar());
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = e =>
@@ -222,6 +229,7 @@ function renderEx() {
   $('listSub').textContent =
     d.k == 'forca'
       ? (pl && !pl.fim ? `Semana ${pl.semana} de 12${pl.leve ? ', leve' : ''}. ` : '') +
+        (pernasDescansam(sel) ? 'Dia seguido: as pernas descansam. ' : '') +
         'Toque em um exercício para ver como fazer ou trocar a dificuldade.'
       : '';
   const sig =
@@ -331,7 +339,7 @@ function renderEx() {
           `${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ` +
           (`` +
             (p.nivel == 'ini'
-              ? 'É um começo: suba aos poucos até 150.'
+              ? 'É um começo: o app sobe aos poucos até 150, a cada semana com treino.'
               : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],
