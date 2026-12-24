@@ -763,13 +763,75 @@ const RODA = Array.from({ length: 14 }, (_, i) => [
   Math.cos((i * Math.PI) / 7),
   Math.sin((i * Math.PI) / 7),
 ]);
-function draw(id, time, giro = GIRO) {
-  const mas = corpo == 'm',
-    K = 'var(--k)',
-    G = 'var(--longe)',
-    V = 'var(--musc)',
-    B = 'var(--pele)',
-    hl = HL[id] || '';
+/* aparelhos de cada exercício: quem chama diz como desenhar barra, placa e banco */
+function aparelhos(e, f) {
+  const { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR } = f;
+  const pr = e.prop;
+  if (pr == 'chair') {
+    par(50, 60, 50, 140, 5);
+    par(82, 112, 85, 140, 5);
+    barra([50, 62, 13], [50, 62, -13], 7);
+    barra([50, 80, 13], [50, 80, -13], 4);
+    banco(47, 85, 112, 13);
+  }
+  if (pr == 'wall')
+    placa(
+      [
+        [153, -14, 30],
+        [153, 141, 30],
+        [153, 141, -30],
+        [153, -14, -30],
+      ],
+      G,
+      se > 0 ? 90 : -90,
+      1 - 0.78 * clamp(se / 0.5, 0, 1),
+    );
+  if (pr == 'bench') {
+    banco(54, 128, 114, 11);
+    par(66, 114, 66, 140, 5, 9);
+    par(116, 114, 116, 140, 5, 9);
+  }
+  if (pr == 'stool') {
+    banco(76, 108, 114);
+    par(92, 114, 92, 140, 5, 9);
+  }
+  if (pr == 'low') {
+    banco(54, 104, 122);
+    par(64, 122, 64, 140, 5, 9);
+    par(96, 122, 96, 140, 5, 9);
+    par(128, 96, 128, 140, 6, 11);
+  }
+  if (pr == 'press') {
+    banco(62, 92, 127);
+    par(36, 76, 62, 127, 7, 9);
+    par(66, 127, 66, 140, 5, 9);
+    const a = [l1[1][0] - 3, l1[1][1] - 24],
+      b = [a[0] + 16, a[1] + 38];
+    placa(
+      [
+        [...a, 15],
+        [...b, 15],
+        [...b, -15],
+        [...a, -15],
+      ],
+      PR,
+    );
+  }
+  if (e.cable) {
+    const c = [...e.cable, 0],
+      m = m3(maos[0], maos[1], 0.5);
+    barra(maos[0], maos[1], 3, K);
+    barra(m, c, 1.6, K);
+    por(
+      tela(c)[2],
+      `<circle cx="${tela(c)[0].toFixed(1)}" cy="${tela(c)[1].toFixed(1)}" r="4" fill="${K}"/>`,
+    );
+  }
+  /* aparelho próprio do exercício */
+  e.apar?.({ barra, par, placa, banco, G, K });
+}
+/* onde fica cada articulação no instante `time`; o desenho e o 3D usam a mesma conta */
+function articular(id, time) {
   const e = EX[id],
     n = e.k.length,
     x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
@@ -803,6 +865,17 @@ function draw(id, time, giro = GIRO) {
     A = [0, 1, 2, 3].map(j =>
       ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
     );
+  return { e, p, H, S, hd, l1, l2, a1, a2, A };
+}
+function draw(id, time, giro = GIRO) {
+  const mas = corpo == 'm',
+    K = 'var(--k)',
+    G = 'var(--longe)',
+    V = 'var(--musc)',
+    B = 'var(--pele)',
+    hl = HL[id] || '';
+  const { e, p, H, S, hd, l1, l2, a1, a2, A } = articular(id, time),
+    T = 40;
   const QU = mas ? 5.6 : 6.4;
   /* câmera: levemente de cima, para o chão ter profundidade */
   const g = (giro * Math.PI) / 180,
@@ -900,67 +973,9 @@ function draw(id, time, giro = GIRO) {
         PR,
         tela([(x1 + x2) / 2, y, 0])[2] - 12,
       );
-  const pr = e.prop;
-  if (pr == 'chair') {
-    par(50, 60, 50, 140, 5);
-    par(82, 112, 85, 140, 5);
-    barra([50, 62, 13], [50, 62, -13], 7);
-    barra([50, 80, 13], [50, 80, -13], 4);
-    banco(47, 85, 112, 13);
-  }
-  if (pr == 'wall')
-    placa(
-      [
-        [153, -14, 30],
-        [153, 141, 30],
-        [153, 141, -30],
-        [153, -14, -30],
-      ],
-      G,
-      se > 0 ? 90 : -90,
-      1 - 0.78 * clamp(se / 0.5, 0, 1),
-    );
-  if (pr == 'bench') {
-    banco(54, 128, 114, 11);
-    par(66, 114, 66, 140, 5, 9);
-    par(116, 114, 116, 140, 5, 9);
-  }
-  if (pr == 'stool') {
-    banco(76, 108, 114);
-    par(92, 114, 92, 140, 5, 9);
-  }
-  if (pr == 'low') {
-    banco(54, 104, 122);
-    par(64, 122, 64, 140, 5, 9);
-    par(96, 122, 96, 140, 5, 9);
-    par(128, 96, 128, 140, 6, 11);
-  }
-  if (pr == 'press') {
-    banco(62, 92, 127);
-    par(36, 76, 62, 127, 7, 9);
-    par(66, 127, 66, 140, 5, 9);
-    const a = [l1[1][0] - 3, l1[1][1] - 24],
-      b = [a[0] + 16, a[1] + 38];
-    placa(
-      [
-        [...a, 15],
-        [...b, 15],
-        [...b, -15],
-        [...a, -15],
-      ],
-      PR,
-    );
-  }
-  if (e.cable) {
-    const c = [...e.cable, 0],
-      m = m3(maos[0], maos[1], 0.5);
-    barra(maos[0], maos[1], 3, K);
-    barra(m, c, 1.6, K);
-    por(tela(c)[2], `<circle cx="${f1(tela(c)[0])}" cy="${f1(tela(c)[1])}" r="4" fill="${K}"/>`);
-  }
-  /* aparelho próprio do exercício */
-  e.apar?.({ barra, par, placa, banco, G, K });
+  aparelhos(e, { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR });
   /* chão: sempre por baixo de tudo */
+  const pr = e.prop;
   const y = pr == 'mat' ? 143 : CHAO,
     chao = [
       [8, y, 30, 0.9],
@@ -981,7 +996,7 @@ const setFig = (el, id) => {
   el.setAttribute('aria-label', 'Figura demonstrando: ' + EX[id].n);
   delete el.dataset.giro;
   el.dataset.t = mid(id);
-  el.innerHTML = draw(id, mid(id));
+  pintaFig(el);
   if (el.hasAttribute('data-live')) {
     el.setAttribute('tabindex', '0');
     el.setAttribute('aria-description', 'Arraste, toque ou use as setas para girar.');
@@ -1010,7 +1025,11 @@ function tick(t) {
   }
 }
 const giroDe = el => +(el.dataset.giro ?? GIRO),
-  pintaFig = el => (el.innerHTML = draw(el.dataset.fig, +el.dataset.t || 0, giroDe(el))),
+  pintaFig = el => {
+    const t = +el.dataset.t || 0;
+    if (window.Boneco3D?.pintar(el, el.dataset.fig, t, giroDe(el))) return;
+    el.innerHTML = draw(el.dataset.fig, t, giroDe(el));
+  },
   girar = (el, g) => {
     el.dataset.giro = ((g % 360) + 360) % 360;
     pintaFig(el);

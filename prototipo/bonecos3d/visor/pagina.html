@@ -1,0 +1,35 @@
+<title>Bonecos 3D: escolha o estilo</title>
+<style>
+  :root { --fundo: #10131a; --cartao: #1b202a; --texto: #f2f4f7; --fraco: #9aa3b2;
+    --marca: #ff4a1c; }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) { --fundo: #f4f5f7; --cartao: #e3e6ec;
+      --texto: #14171d; --fraco: #525b6b; --palco1: #ffffff; --palco2: #d5dae3; }
+  }
+  :root[data-theme="light"] { --fundo: #f4f5f7; --cartao: #e3e6ec;
+    --texto: #14171d; --fraco: #525b6b; --palco1: #ffffff; --palco2: #d5dae3; }
+  body { margin: 0; background: var(--fundo); color: var(--texto);
+    font: 16px/1.4 system-ui, sans-serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 12px; }
+  h1 { font-size: 20px; margin: 4px 0 10px; }
+  #palco { width: 100%; height: min(56vh, 620px); touch-action: pan-y; cursor: grab;
+    border-radius: 14px; display: block;
+    background: radial-gradient(ellipse at 50% 38%, var(--palco1, #3a4252), var(--palco2, #161a22) 72%); }
+  .fila { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .fila button { flex: 1; min-height: 44px; border: 0; border-radius: 10px; padding: 6px 10px;
+    background: var(--cartao); color: var(--texto); font: inherit; }
+  .fila button[aria-pressed="true"] { background: var(--marca); color: #fff; font-weight: 700; }
+  .fila button.cor { flex: 0 0 44px; border: 3px solid var(--cartao); }
+  .fila button.cor[aria-pressed="true"] { border-color: var(--texto); }
+  p { color: var(--fraco); font-size: 14px; }
+</style>
+<main>
+  <h1>Novos bonecos 3D</h1>
+  <canvas id="palco" aria-label="Boneco 3D. Arraste para girar."></canvas>
+  <div class="fila" data-chave="estilo"></div>
+  <div class="fila" data-chave="sexo"></div>
+  <div class="fila" data-chave="exercicio"></div>
+  <div class="fila" data-chave="vista"></div>
+  <div class="fila" data-chave="pele" aria-label="Tom de pele"></div>
+  <p id="nota"></p>
+</main>
