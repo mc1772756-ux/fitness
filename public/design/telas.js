@@ -22,7 +22,6 @@
   const agenda = () => $('agenda').querySelector(':scope > .wrap');
   const bloco = sel => () => $(sel)?.closest('section');
   const CARTOES = [
-    ['agenda', 'linha', 'Linha do tempo', 'Sua evolução desde o primeiro dia', [() => $('linhaS')]],
     [
       'agenda',
       'calendario',
@@ -31,6 +30,8 @@
       [() => $('cal').closest('.cols')],
     ],
     ['agenda', 'plano', 'Plano de 12 semanas', 'Fases e semanas leves', [bloco('plano')]],
+    ['agenda', 'lembretes', 'Lembretes', 'Avisos no calendário do celular', [() => $('icsS')]],
+    ['agenda', 'linha', 'Linha do tempo', 'Sua evolução desde o primeiro dia', [() => $('linhaS')]],
     [
       'agenda',
       'evolucao',
@@ -40,9 +41,14 @@
     ],
     ['agenda', 'cargas', 'Diário de cargas', 'Pesos, repetições e recordes', [bloco('diario')]],
     ['agenda', 'teste', 'Teste do mês', 'Meça sua força e fôlego', [bloco('teste')]],
-    ['agenda', 'lembretes', 'Lembretes', 'Avisos no calendário do celular', [() => $('icsS')]],
     ['exercicio', 'mapa', 'Mapa do corpo', 'Músculos treinados na semana', [() => $('mapa')]],
-    ['exercicio', 'musica', 'Música', 'Playlists e estilos', [() => $('musS')]],
+    [
+      'exercicio',
+      'musica',
+      'Música',
+      'Do app, Spotify ou YouTube',
+      [() => $('musAppS'), () => $('musS')],
+    ],
     [
       'exercicio',
       'porque',
@@ -83,6 +89,8 @@
     dieta: () => $('menuSec'),
     perfil: () => $('medS'),
   };
+  // título que abre cada grupo de cartões, antes do primeiro dele
+  const GRUPOS = { calendario: 'Meu plano', linha: 'Minha evolução' };
   const grades = {};
   function grade(aba) {
     if (grades[aba]) return grades[aba];
@@ -109,6 +117,8 @@
         b.dataset.abre = id;
         b.innerHTML = `<span><b>${titulo}</b><small>${sub}</small></span><i aria-hidden="true">›</i>`;
         b.onclick = () => abrir(id);
+        if (GRUPOS[id])
+          g.append(Object.assign(document.createElement('h2'), { textContent: GRUPOS[id] }));
         g.append(b);
       }
       b.hidden = els.every(some);
