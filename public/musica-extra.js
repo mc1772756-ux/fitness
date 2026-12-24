@@ -5,6 +5,7 @@
   const CHAVE = 'passo-prato-musica-cfg';
   const PADRAO = {
     ritmo: 1,
+    genero: 'rock',
     musica: 1,
     avisos: 1,
     voz: 1,
@@ -24,6 +25,31 @@
 
   const ritmo = () => Number(cfg.ritmo) || 1;
   const vol = qual => Number(cfg[qual] ?? 1);
+
+  const GENEROS = [
+    ['rock', 'Rock'],
+    ['eletronica', 'Eletrônica'],
+    ['pop', 'Pop'],
+  ];
+  const genero = () => cfg.genero || 'rock';
+
+  /* O mesmo seletor de estilo aparece em "Músicas do app" e em Perfil › Sons */
+  function seletorGenero(caixa, aoMudar) {
+    const l = document.createElement('label');
+    const s = document.createElement('select');
+    s.className = 'generoMusica';
+    for (const [valor, texto] of GENEROS) s.add(new Option(texto, valor));
+    s.value = genero();
+    s.onchange = () => {
+      cfg.genero = s.value;
+      guardar();
+      for (const outro of document.querySelectorAll('.generoMusica')) outro.value = s.value;
+      dispatchEvent(new CustomEvent('passo:genero'));
+      aoMudar?.();
+    };
+    l.append('Estilo da música', s);
+    caixa.append(l);
+  }
 
   /* Entre as músicas do exercício: tira as puladas e prefere as curtidas */
   function escolher(lista, n) {
@@ -317,8 +343,12 @@
     campo('Ritmo das repetições', s);
   }
 
+  const estilo = document.getElementById('musGenero');
+  if (estilo) seletorGenero(estilo);
+
   window.Extra = {
     ritmo,
+    genero,
     vol,
     escolher,
     contagem,
@@ -331,6 +361,7 @@
 
   const ajustes = document.getElementById('musCfg');
   if (ajustes) {
+    seletorGenero(ajustes);
     controles(ajustes);
     testeTelaBloqueada(ajustes);
   }

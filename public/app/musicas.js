@@ -40,7 +40,7 @@
   /* Músicas de uma playlist, na ordem em que tocam */
   function faixas(chave, ids) {
     return ids.flatMap(id =>
-      (Banda.ACERVO[id] || []).map((m, versao) => ({
+      Banda.lista(id).map((m, versao) => ({
         chave,
         id,
         versao,
@@ -198,6 +198,12 @@
     e.target.setAttribute('aria-expanded', abrir);
     e.target.textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
   };
+
+  /* trocou de estilo: a lista muda e o que tocava para */
+  addEventListener('passo:genero', () => {
+    parar();
+    if (!caixa.hidden) montar();
+  });
 
   window.Musicas = { parar, caminhar, textoCaminhar };
 })();
