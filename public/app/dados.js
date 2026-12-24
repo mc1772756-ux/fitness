@@ -8,6 +8,12 @@ const DEF = {
   pendente: '',
   /* vazio até a pessoa informar: as contas usam o valor mais baixo, o feminino */
   sexo: '',
+  /* refinamento do objetivo (opcional; ver foco.js) */
+  obj2: '',
+  foco: '',
+  ritmo: '',
+  prazo: '',
+  prazoIni: '',
   idade: '',
   peso: '',
   altura: '',
@@ -116,5 +122,6 @@ const pf = () => {
             ? 'musculo'
             : 'saude';
   }
+  window.Foco?.aplicar(p, docs);
   return p;
 };

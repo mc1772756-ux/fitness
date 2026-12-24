@@ -44,6 +44,14 @@ function render() {
     },
   });
   window.Tutorial?.talvez({ loaded });
+  const pr = base();
+  window.Foco?.pintar({
+    docs,
+    hoje: today(),
+    plano: id => window.ObjRegras?.achar(id),
+    dias: pr.dias.map(Number),
+    reavaliar: pr.prazo && pr.prazoIni ? somaD(pr.prazoIni, pr.prazo * 7) : '',
+  });
   window.Objetivos?.pintar({
     docs,
     hoje: today(),

@@ -27,6 +27,7 @@ $('f').innerHTML =
         ['naosei', 'Não sei, sugira para mim'],
       ]),
     ) +
+      (window.Foco?.html(chips, fs) || '') +
       (`<div class="two">` +
         (num('idade', 'Idade') +
           num('peso', 'Peso (kg)', 'decimal') +
@@ -275,6 +276,8 @@ function readF() {
   o.food = { ...fp };
   o.zera = { ...base().zera };
   o.plano = base().plano;
+  /* a data do prazo só muda quando o prazo muda */
+  o.prazoIni = !o.prazo ? '' : (o.prazo == base().prazo && base().prazoIni) || today();
   o.manual = base().manual;
   o.fora = base().fora;
   o.depois = base().depois;
@@ -313,6 +316,8 @@ function vis(q) {
   const p = { ...q, doe: doencas(q) },
     c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
+  const dica = $('focoDica');
+  if (dica) dica.textContent = window.Foco.dica({ ...p, pend: !p.idade, care: c });
   $('doe-gest').closest('label').hidden = p.sexo == 'm';
   $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
   $('acBox').hidden = p.local != 'ambos';

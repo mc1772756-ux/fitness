@@ -13,7 +13,7 @@ function goals() {
   const bmi = w / (h / 100) ** 2,
     bmr = 10 * w + 6.25 * h - 5 * a + (p.sexo == 'm' ? 5 : -161),
     tdee = bmr * [1.4, 1.5, 1.6][L[p.nivel]];
-  let f = { emagrecer: 0.85, saude: 1, musculo: 1.1 }[p.obj],
+  let f = window.Foco?.fator(p) ?? { emagrecer: 0.85, saude: 1, musculo: 1.1 }[p.obj],
     why = p.sug ? 'Metas sugeridas para ' + ON[p.obj] : 'Metas diárias aproximadas';
   if (p.obj == 'emagrecer' && bmi < 20) {
     f = 1;
@@ -461,6 +461,7 @@ const opts = (i, usados) => {
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
           (x[7] ? 5 : 0) -
           excesso(x[2]) +
+          (window.Foco?.nota(p, x[1], x[2]) || 0) +
           (c.dm && x[3].includes('d') ? 6 : 0) +
           ((c.d.has || c.d.dislip || c.d.cardio) && x[3].includes('h') ? 6 : 0) +
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -

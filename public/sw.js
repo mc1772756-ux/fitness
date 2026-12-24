@@ -69,6 +69,7 @@ const FILES = [
   'musculos.js',
   'porque.js',
   'historia.js',
+  'foco.js',
   'objetivos/corrida.js',
   'objetivos/forca.js',
   'objetivos/posparto.js',
