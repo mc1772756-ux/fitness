@@ -1,0 +1,51 @@
+name: ia-rodada2
+on:
+  push:
+    branches: [claude/project-thread-m6c6d3]
+    paths: ['ia/teste_real.json']
+permissions:
+  contents: write
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow transformers datasets huggingface_hub
+      - run: cd ia && python -m unittest teste_dados
+      - run: python -u ia/fontes.py
+      - uses: actions/upload-artifact@v4
+        with: {name: fotos2, path: /tmp/fotos2}
+  treino:
+    needs: fotos
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        modelo: [mobilenet_v3_large, efficientnet_b0, efficientnet_b2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: fotos2, path: /tmp/fotos2}
+      - run: pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow onnx onnxruntime onnxconverter-common
+      - run: python -u ia/treino2.py ${{ matrix.modelo }} 150
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'modelo-${{ matrix.modelo }}', path: /tmp/saida}
+  resumo:
+    needs: treino
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: fotos2, path: /tmp/fotos2}
+      - uses: actions/download-artifact@v4
+        with: {pattern: 'modelo-*', path: /tmp/saidas}
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy pillow transformers
+      - run: python -u ia/resumo.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ia/resultados && git commit -m "ia: resultados da segunda rodada" && git pull --rebase && git push

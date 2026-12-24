@@ -32,7 +32,7 @@ def paginas(termo, maximo=200):
         q = urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrnamespace': 6,
             'gsrsearch': f'filetype:bitmap {termo}', 'gsrlimit': 50, 'gsroffset': pos, 'prop': 'imageinfo',
             'iiprop': 'url|extmetadata|mime', 'iiurlwidth': 500})
-        time.sleep(1)
+        time.sleep(2)
         try:
             r = json.loads(abrir('https://commons.wikimedia.org/w/api.php?' + q, 6))
         except Exception as e:
@@ -48,7 +48,7 @@ def paginas(termo, maximo=200):
 
 def foto(info):
     try:
-        time.sleep(.7)
+        time.sleep(2)
         return ImageOps.exif_transpose(Image.open(io.BytesIO(abrir(info['url'], 5)))).convert('RGB')
     except Exception as e:
         print('foto falhou', info['pagina'], e, flush=True)
