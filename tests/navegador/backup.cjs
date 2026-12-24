@@ -1,16 +1,35 @@
-const assert = require('assert'), fs = require('fs');
+const assert = require('assert'),
+  fs = require('fs');
 const { abrir, rodar } = require('./lib.cjs');
 const HOJE = '2026-12-23';
 const DOCS = {
   'med-1': { type: 'med', date: HOJE, k: 'peso', a: 81, at: 1 },
-  'ref-1': { type: 'meal', date: HOJE, at: 2, name: 'Almoço', items: [{ n: 'Arroz', kcal: 200, p: 4, q: 1 }] },
+  'ref-1': {
+    type: 'meal',
+    date: HOJE,
+    at: 2,
+    name: 'Almoço',
+    items: [{ n: 'Arroz', kcal: 200, p: 4, q: 1 }],
+  },
   'sono-1': { type: 'sono', date: HOJE, horas: 7 },
 };
-const FOTO = () => ({ name: 'f.png', mimeType: 'image/png', buffer: fs.readFileSync(__dirname + '/foto.png') });
-const arq = (o) => ({ name: 'b.json', mimeType: 'application/json', buffer: Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)) });
+const FOTO = () => ({
+  name: 'f.png',
+  mimeType: 'image/png',
+  buffer: fs.readFileSync(__dirname + '/foto.png'),
+});
+const arq = (o) => ({
+  name: 'b.json',
+  mimeType: 'application/json',
+  buffer: Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)),
+});
 const addFoto = async (p, data, pose = 'frente') => {
-  await p.fill('#pgData', data); await p.selectOption('#pgPose', pose); await p.setInputFiles('#pgArq', FOTO());
-  await p.waitForFunction(() => document.getElementById('pgMsg').textContent.startsWith('Foto guardada'));
+  await p.fill('#pgData', data);
+  await p.selectOption('#pgPose', pose);
+  await p.setInputFiles('#pgArq', FOTO());
+  await p.waitForFunction(() =>
+    document.getElementById('pgMsg').textContent.startsWith('Foto guardada'),
+  );
 };
 const baixar = async (p) => {
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#bkSalvar')]);
@@ -22,9 +41,11 @@ const texto = (p, id) => p.textContent('#' + id);
 rodar({
   'fotos: adiciona, compara, guarda ao recarregar e apaga com dois toques': async () => {
     const p = await abrir({ aba: 'perfil' });
-    await addFoto(p, '2026-10-01'); await addFoto(p, HOJE);
+    await addFoto(p, '2026-10-01');
+    await addFoto(p, HOJE);
     assert.equal(await p.locator('#pgComp img').count(), 2);
-    await p.reload(); await p.waitForFunction(() => document.querySelectorAll('#pgLista .item').length === 2);
+    await p.reload();
+    await p.waitForFunction(() => document.querySelectorAll('#pgLista .item').length === 2);
     await p.click('#pgLista [data-f] >> nth=0');
     assert.equal(await p.locator('#pgLista .item').count(), 2);
     await p.click('#pgLista [data-f] >> nth=0');
@@ -45,19 +66,27 @@ rodar({
     assert.match(await texto(b, 'bkResumo'), /3 registros, 1 foto e o perfil/);
     assert.equal((await b.dados()).prof, null, 'nada muda antes de confirmar');
     await b.click('#bkSim');
-    await b.waitForFunction(() => document.getElementById('bkMsg')?.textContent.startsWith('Dados restaurados'));
+    await b.waitForFunction(() =>
+      document.getElementById('bkMsg')?.textContent.startsWith('Dados restaurados'),
+    );
     await b.waitForFunction(() => document.querySelectorAll('#pgLista .item').length === 1);
     const d = await b.dados();
-    assert.equal(d.prof.peso, '80'); assert.deepEqual(Object.keys(d.docs).sort(), ['med-1', 'ref-1', 'sono-1']);
+    assert.equal(d.prof.peso, '80');
+    assert.deepEqual(Object.keys(d.docs).sort(), ['med-1', 'ref-1', 'sono-1']);
     assert.equal(await b.isChecked('#somOn'), false);
     assert.deepEqual(b.erros, []);
   },
   'restaurar não apaga o que já existe e cancelar não muda nada': async () => {
-    const p = await abrir({ aba: 'perfil', docs: { 'med-9': { type: 'med', date: HOJE, k: 'peso', a: 70, at: 9 } } });
+    const p = await abrir({
+      aba: 'perfil',
+      docs: { 'med-9': { type: 'med', date: HOJE, k: 'peso', a: 70, at: 9 } },
+    });
     const f = { app: 'passo-e-prato', versao: 1, criado: HOJE, prof: null, docs: DOCS };
-    await p.setInputFiles('#bkArq', arq(f)); await p.click('#bkNao');
+    await p.setInputFiles('#bkArq', arq(f));
+    await p.click('#bkNao');
     assert.deepEqual(Object.keys((await p.dados()).docs), ['med-9']);
-    await p.setInputFiles('#bkArq', arq(f)); await p.click('#bkSim');
+    await p.setInputFiles('#bkArq', arq(f));
+    await p.click('#bkSim');
     assert.equal(Object.keys((await p.dados()).docs).length, 4);
     for (const aba of ['exercicio', 'dieta', 'agenda', 'perfil']) await p.ir(aba);
     assert.deepEqual(p.erros, []);
@@ -67,7 +96,9 @@ rodar({
     const antes = JSON.stringify(await p.dados());
     for (const ruim of ['lixo', '{"app":"passo-e-prato","versao":9,"docs":{}}', { app: 'outro' }]) {
       await p.setInputFiles('#bkArq', arq(ruim));
-      await p.waitForFunction(() => document.getElementById('bkMsg').textContent.includes('Nada foi alterado'));
+      await p.waitForFunction(() =>
+        document.getElementById('bkMsg').textContent.includes('Nada foi alterado'),
+      );
       assert.equal(await p.isVisible('#bkConf'), false);
     }
     assert.equal(JSON.stringify(await p.dados()), antes);
@@ -76,7 +107,15 @@ rodar({
   'arquivo que quebraria uma tela é desfeito': async () => {
     const p = await abrir({ aba: 'perfil', docs: DOCS });
     const antes = JSON.stringify(await p.dados());
-    await p.setInputFiles('#bkArq', arq({ app: 'passo-e-prato', versao: 1, docs: {}, prof: { dias: [1, 3], troca: {}, food: {}, hora: '18:30', plano: { ini: 5, sem: 'x' } } }));
+    await p.setInputFiles(
+      '#bkArq',
+      arq({
+        app: 'passo-e-prato',
+        versao: 1,
+        docs: {},
+        prof: { dias: [1, 3], troca: {}, food: {}, hora: '18:30', plano: { ini: 5, sem: 'x' } },
+      }),
+    );
     await p.click('#bkSim');
     const d = await p.dados();
     for (const aba of ['exercicio', 'dieta', 'agenda', 'perfil']) await p.ir(aba);
