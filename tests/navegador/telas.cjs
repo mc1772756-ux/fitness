@@ -51,6 +51,52 @@ const casos = {
         A.equal(await ver(p, '#objS button[data-a=comecar]'), false);
       },
     ),
+  'a lupa não cobre o título de nenhuma aba': async () => {
+    for (const largura of [320, 390])
+      await com({ aba: 'agenda', largura }, async p => {
+        for (const aba of ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil']) {
+          await p.ir(aba);
+          const cobre = await p.evaluate(a => {
+            const l = document.querySelector('#lupa').getBoundingClientRect();
+            const h = document.querySelector(`#${a} h1`);
+            if (!h) return false;
+            const faixa = document.createRange();
+            faixa.selectNodeContents(h);
+            return [...faixa.getClientRects()].some(
+              r => r.right > l.left && r.left < l.right && r.top < l.bottom && r.bottom > l.top,
+            );
+          }, aba);
+          A.equal(cobre, false, `${aba} em ${largura}`);
+        }
+      });
+  },
+  '"Quanto e quando" vem recolhido': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#facts'), false);
+      await p.click('#exercicio .quanto summary');
+      A.equal(await ver(p, '#facts'), true);
+    }),
+  'um cartão de música junta o app e os outros apps': () =>
+    com({}, async p => {
+      await p.click('[data-abre=musica]');
+      A.equal(await ver(p, '#musAppS'), true);
+      A.equal(await ver(p, '#musSp'), true);
+    }),
+  'Agenda mostra os dois grupos': () =>
+    com({ aba: 'agenda' }, async p => {
+      A.deepEqual(await p.locator('#agenda .cartoes h2').allTextContents(), [
+        'Meu plano',
+        'Minha evolução',
+      ]);
+    }),
+  'fontes só no Perfil; o aviso sobre médico em todas as abas': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#fontes'), false);
+      A.equal(await ver(p, 'footer'), true);
+      A.match(await p.innerText('footer'), /não substitui médico/);
+      await p.ir('perfil');
+      A.equal(await ver(p, '#fontes'), true);
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);
@@ -85,7 +131,12 @@ const casos = {
     com({ aba: 'perfil' }, async p => {
       await p.check('#simplesOn');
       await p.ir('exercicio');
-      A.equal(await ver(p, '[data-abre=musica]'), false);
+      // as músicas do app continuam; os botões para outros apps somem
+      await p.click('[data-abre=musica]');
+      A.equal(await ver(p, '#musAppS'), true);
+      A.equal(await ver(p, '#musS'), false);
+      await p.click('#voltarCartao');
+      await p.waitForTimeout(150);
       A.equal(await ver(p, '[data-abre=mapa]'), true);
     }),
   'treino guiado termina na tela de fim': () =>

@@ -367,7 +367,7 @@ rodar({
 
   '27 caminhada: +5 min por degrau (um degrau = 55 min)': async () => {
     await com({ docs: CAM(serie('2026-12-14', 2), 'facil') }, async p => {
-      const f = await p.innerText('#facts');
+      const f = await p.textContent('#facts');
       A.ok(
         f.includes('165 minutos por semana, em blocos de 55'),
         'facts: ' + f.match(/Caminhada[^]*?\./)?.[0],
@@ -380,7 +380,7 @@ rodar({
 
   '28 caminhada: nunca passa de 60 min': async () => {
     await com({ docs: CAM(serie('2026-12-12', 6), 'facil') }, async p => {
-      const f = await p.innerText('#facts');
+      const f = await p.textContent('#facts');
       A.ok(f.includes('em blocos de 60'), 'facts: ' + f.match(/Caminhada[^]*?\./)?.[0]);
       A.ok(!f.includes('blocos de 65'), 'passou de 60');
     });

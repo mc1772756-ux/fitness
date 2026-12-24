@@ -67,8 +67,10 @@
           <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
           </section>
           <aside>
-            <h2>Quanto e quando</h2>
-            <dl class="facts" id="facts"></dl>
+            <details class="quanto">
+              <summary><h2>Quanto e quando</h2></summary>
+              <dl class="facts" id="facts"></dl>
+            </details>
           </aside>
         </div>
         <section class="b" id="musAppS">
@@ -408,7 +410,10 @@
       <footer class="small dim">
         <p>
           Este app traz orientação geral e não substitui médico, nutricionista ou profissional de
-          educação física. Referência de atividade:
+          educação física.
+        </p>
+        <p id="fontes">
+          Referência de atividade:
           <a
             href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario"
             >OMS/OPAS, 150 a 300 minutos por semana para adultos</a
