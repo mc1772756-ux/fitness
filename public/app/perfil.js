@@ -69,6 +69,7 @@ $('f').innerHTML =
           ['ambos', 'Alterno os dois'],
         ]),
       ) +
+      `<div id="eqcBox">${fs('O que você tem em casa? Sem nada também dá.', chips('eqcasa', 'checkbox', EQCASA))}</div><div id="eqaBox">${fs('O que sua academia tem? Desmarque o que faltar.', chips('eqacad', 'checkbox', EQACAD))}</div>` +
       `<div id="acBox" hidden>${fs('Quais dias são de academia?', chips('acad', 'checkbox', DIAS))}</div>` +
       fs('Dias para o treino de força (2 a 5)', chips('dias', 'checkbox', DIAS)) +
       `<label>Melhor horário<input type="time" id="hora" name="hora"></label>` +
@@ -221,7 +222,7 @@ $('fpref').onclick = e => {
   $('fpref').querySelector(`[data-k="${k}"]`).focus();
 };
 const F = $('f'),
-  MULTI = ['dias', 'lim', 'dieta', 'acad', 'doe', 'rem', 'gi', 'ok'];
+  MULTI = ['dias', 'lim', 'dieta', 'acad', 'eqcasa', 'eqacad', 'doe', 'rem', 'gi', 'ok'];
 function readF() {
   const d = new FormData(F),
     o = {};
@@ -252,6 +253,8 @@ function vis(p) {
   $('nadaBox').hidden = !prof?.pendente;
   $('mBox').hidden = p.meta != 'eu';
   $('acBox').hidden = p.local != 'ambos';
+  $('eqcBox').hidden = p.local == 'academia';
+  $('eqaBox').hidden = p.local == 'casa';
   $('giBox').hidden = !p.rem.includes('glp1');
   $('libBox').hidden = !p.doe.length;
   $('okBox').hidden = !sens(p);

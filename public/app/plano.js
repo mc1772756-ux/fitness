@@ -18,6 +18,50 @@ function weekPlan() {
   o[rest] = { k: 'descanso' };
   return { o, min, walk: min * w.length, n: st.length + w.length };
 }
+/* Aparelhos: em casa, peso improvisado vale; na academia só o que a pessoa marcou */
+const EQCASA = [
+    ['halteres', 'Halteres'],
+    ['banco', 'Banco firme'],
+    ['esteira', 'Esteira'],
+    ['bike', 'Bicicleta ergométrica'],
+  ],
+  EQACAD = [
+    ['halteres', 'Halteres'],
+    ['banco', 'Banco'],
+    ['legpress', 'Leg press'],
+    ['extensora', 'Cadeira extensora'],
+    ['flexora', 'Cadeira flexora'],
+    ['puxada', 'Puxada alta'],
+    ['remadacabo', 'Remada no cabo'],
+    ['esteira', 'Esteira'],
+    ['bike', 'Bicicleta ergométrica'],
+  ];
+const PRECISA = {
+  legpress: ['legpress'],
+  extensora: ['extensora'],
+  flexora: ['flexora'],
+  puxada: ['puxada'],
+  remadabaixa: ['remadacabo'],
+  supino: ['halteres', 'banco'],
+};
+const PESO_NIVEL = id => NV[id] || 1,
+  temEq = (id, cs) => {
+    const t = cs ? pf().eqacad : pf().eqcasa,
+      n = PRECISA[id] || (cs && EX[id].w ? ['halteres'] : []);
+    return n.every(x => t.includes(x));
+  };
+const SEM = {
+  legpress: ['extensora', 'agachamento', 'cadeira', 'ponte'],
+  extensora: ['legpress', 'cadeira'],
+  flexora: ['ponte', 'terra'],
+  puxada: ['remadabaixa', 'remada', 'perdigueiro'],
+  remadabaixa: ['puxada', 'remada', 'perdigueiro'],
+  supino: ['flexao', 'joelhos', 'parede', 'perdigueiro'],
+  terra: ['flexora', 'ponte'],
+  goblet: ['agachamento', 'cadeira'],
+  remada: ['remadabaixa', 'puxada', 'perdigueiro'],
+  desenvolvimento: ['perdigueiro', 'inseto'],
+};
 function session(v, d = sel) {
   const p = pf(),
     l = L[p.nivel],
@@ -72,16 +116,24 @@ function session(v, d = sel) {
             'marcha',
           ];
   }
+  /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
+  if (cs && !p.care.d.gest && v == 'B') {
+    const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
+    if (x) a[2] = x;
+  }
+  const serve = x => podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
+  a = a.map(x => (temEq(x, cs) ? x : (SEM[x] || []).find(y => serve(y) && !a.includes(y)) || ''));
+  a = a.filter(Boolean);
   a = [...new Set(a)];
   for (const x of p.care.d.gest
     ? ['perdigueiro', 'remada']
     : ['ponte', 'marcha', 'inseto', 'cadeira'])
-    if (a.length < 5 && !a.includes(x) && podeEx(x)) a.push(x);
+    if (a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
   const r = [
       ...new Set(
         a.map(x => {
           const t = p.troca[x];
-          return t && podeEx(t) && !a.includes(t) ? t : x;
+          return t && podeEx(t) && temEq(t, cs) && !a.includes(t) ? t : x;
         }),
       ),
     ],
@@ -94,7 +146,7 @@ function session(v, d = sel) {
       continue;
     }
     const t = viz(x, -1, [...r, ...usados]);
-    if (t && !doeu(t)) {
+    if (t && !doeu(t) && temEq(t, cs)) {
       usados.push(t);
       out.push(t);
     }
@@ -103,12 +155,7 @@ function session(v, d = sel) {
     out.push(
       Object.keys(EX).find(
         x =>
-          NV[x] == 1 &&
-          (cs || !['legpress', 'puxada', 'remadabaixa'].includes(x)) &&
-          !doeu(x) &&
-          podeEx(x) &&
-          x != 'caminhada' &&
-          x != 'alongar',
+          NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
   return out;
@@ -129,7 +176,7 @@ function podeEx(id) {
     g = p.care.d.gest;
   return (
     !(
-      (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo'].includes(id)) ||
+      (p.lim.includes('joelho') && ['agachamento', 'goblet', 'afundo', 'extensora'].includes(id)) ||
       (p.lim.includes('coluna') && ['goblet', 'terra', 'remada'].includes(id)) ||
       (p.lim.includes('ombro') &&
         [
@@ -145,6 +192,8 @@ function podeEx(id) {
         [
           'ponte',
           'ponte1',
+          'extensora',
+          'flexora',
           'joelhos',
           'flexao',
           'prancha',
@@ -161,7 +210,8 @@ const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
   if (!q || pf().pend) return '';
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
-    if (podeEx(q[i]) && !doeu(q[i]) && !ids.includes(q[i])) return q[i];
+    if (podeEx(q[i]) && temEq(q[i], onde() == 'academia') && !doeu(q[i]) && !ids.includes(q[i]))
+      return q[i];
   return '';
 };
 function trocar(de, para) {

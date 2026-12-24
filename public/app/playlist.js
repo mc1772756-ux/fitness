@@ -234,9 +234,11 @@ function renderEx() {
       });
   }
   const days = [...p.dias]
-    .map(Number)
-    .sort((a, b) => (a || 7) - (b || 7))
-    .map(x => DN[x]);
+      .map(Number)
+      .sort((a, b) => (a || 7) - (b || 7))
+      .map(x => DN[x]),
+    eqW =
+      p.local == 'casa' ? p.eqcasa : p.local == 'academia' ? p.eqacad : [...p.eqcasa, ...p.eqacad];
   window.Porque?.mostrar(
     $('porque'),
     p,
@@ -251,7 +253,7 @@ function renderEx() {
     [
       'Caminhada',
       W.walk
-        ? `${W.walk} minutos por semana, em blocos de ${W.min}, na rua ou na esteira. ${p.nivel == 'ini' ? 'É um começo: suba aos poucos até 150.' : 'A meta da OMS é de 150 a 300.'}`
+        ? `${W.walk} minutos por semana, em blocos de ${W.min}, ${eqW.includes('esteira') ? 'na rua ou na esteira' : 'na rua'}${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ${p.nivel == 'ini' ? 'É um começo: suba aos poucos até 150.' : 'A meta da OMS é de 150 a 300.'}`
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],
     ['Séries', `Começam em ${D.sets} por exercício, com ${D.rest} segundos de descanso.`],
