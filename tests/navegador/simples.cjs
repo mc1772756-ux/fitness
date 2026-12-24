@@ -22,6 +22,10 @@ const T={
   await p.ir('dieta');A.equal(await visivel(p,'#semSec'),false);A.equal(await visivel(p,'#wPlus'),true);
   await p.reload();await p.waitForTimeout(250);A.equal(await visivel(p,'nav a[href="#agenda"]'),false,'não persistiu');
   await p.ir('perfil');await p.uncheck('#simplesOn');A.equal(await visivel(p,'nav a[href="#agenda"]'),true)}),
+'modo simples: o endereço #agenda leva ao Exercício':()=>com({aba:'perfil'},async p=>{
+  await p.check('#simplesOn');await p.evaluate(()=>location.hash='agenda');await p.waitForTimeout(100);
+  A.equal(await visivel(p,'#agenda'),false);A.equal(await visivel(p,'#exercicio'),true);
+  A.equal(await p.getAttribute('nav a[href="#exercicio"]','aria-current'),'page')}),
 'modo simples mantém os avisos de saúde':()=>com({prof:{doe:['has','dm2'],rem:['glp1'],ok:['dados'],lib:'sim'}},async p=>{
   const n=await p.locator('#careT li').count();A.ok(n>0,'sem avisos no perfil de teste');
   await p.ir('perfil');await p.check('#simplesOn');await p.ir('exercicio');A.equal(await visivel(p,'#careT'),true)}),
