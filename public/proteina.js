@@ -87,7 +87,7 @@ const Proteina = (() => {
     const vistas = new Set();
     const todas = REFEICOES.map(r => montar(r, meta, pode))
       .map(itens => ({ itens, prot: Math.round(total(itens)), custo: custo(itens) }))
-      .filter(r => r.itens.length > 1)
+      .filter(r => r.itens.length > 1 && r.prot > 0)
       .filter(r => {
         const chave = String(r.itens);
         return !vistas.has(chave) && vistas.add(chave);
@@ -101,21 +101,31 @@ const Proteina = (() => {
   const linha = (itens, prot) =>
     `<li>${itens.map(item).join(' + ')}: <b>${Math.round(prot)} g</b></li>`;
 
-  function hoje(meta, comido, refeicao, pode) {
+  function hoje(meta, comido, refeicao, pode, temPrato) {
     const falta = Math.round(meta - comido);
     if (!comido || falta < 5) return '';
     const inicio = `<p><b>Hoje faltam ${falta} g.</b> `;
-    if (falta >= refeicao) return inicio + 'Faça uma das refeições acima e um lanche.</p>';
+    if (falta >= refeicao && temPrato)
+      return inicio + 'Faça uma das refeições acima e um lanche.</p>';
     const lanches = LANCHES.map(l => Object.entries(l))
       .filter(itens => itens.every(([k]) => pode(k)))
       .filter(itens => total(itens) >= falta * 0.9)
       .slice(0, 2);
-    if (!lanches.length) return inicio + 'Uma das refeições acima completa.</p>';
+    if (!lanches.length) return temPrato ? inicio + 'Uma das refeições acima completa.</p>' : '';
     return (
       inicio +
       'Um lanche completa:</p>' +
       `<ul>${lanches.map(l => linha(l, total(l))).join('')}</ul>`
     );
+  }
+
+  function exemplos(opcoes) {
+    if (!opcoes.length)
+      return (
+        `<p>Com os alimentos que você evita, não consegui montar um exemplo de prato. ` +
+        `Vale conversar com um nutricionista.</p>`
+      );
+    return `<p>Exemplos de prato:</p><ul>${opcoes.map(r => linha(r.itens, r.prot)).join('')}</ul>`;
   }
 
   function acima(p) {
@@ -144,10 +154,10 @@ const Proteina = (() => {
     caixa.innerHTML =
       `<h3>Proteína: 1/4 do prato pode não bastar</h3>` +
       `<p>Sua meta é ${R(meta.p)} g por dia, perto de ${refeicao} g no almoço e no ` +
-      `jantar. Exemplos de prato:</p>` +
-      `<ul>${opcoes.map(r => linha(r.itens, r.prot)).join('')}</ul>` +
+      `jantar.</p>` +
+      exemplos(opcoes) +
       (curtas ? `<p class="dim small">Para fechar o dia, inclua um lanche com proteína.</p>` : '') +
-      hoje(meta.p, comido, refeicao, pode) +
+      hoje(meta.p, comido, refeicao, pode, opcoes.length > 0) +
       acima(p);
   }
 

@@ -105,10 +105,12 @@ function pausarCaminhada() {
   if (andando.desde) {
     andando.feito = decorrido();
     andando.desde = 0;
-    if (window.Musicas?.tocando()?.chave == 'caminhada') Musicas.parar();
+    const comMusica = window.Musicas?.tocando()?.chave == 'caminhada';
+    andando.retomarMusica = comMusica ? Musicas.suspender() : null;
   } else {
     andando.desde = Date.now();
-    Musicas?.caminhar();
+    if (andando.retomarMusica) andando.retomarMusica();
+    else if (window.Musicas && Musicas.tocando()?.chave != 'caminhada') Musicas.caminhar();
   }
   $('camPausa').textContent = andando.desde ? 'Pausar' : 'Continuar';
 }

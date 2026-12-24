@@ -65,6 +65,18 @@
     Musicas.pintar();
   }
 
+  /* pausa no ponto em que está; devolve como continuar */
+  function suspender() {
+    if (!atual) return null;
+    const pausada = atual;
+    pausadaPelaVoz = false;
+    audio.pause();
+    outro.pause();
+    return () => {
+      if (atual === pausada) audio.play().catch(() => {});
+    };
+  }
+
   function tocarFaixa() {
     const { arq, v } = atual.lista[atual.i];
     audio.src = `passos/${arq}${v ? `?v=${v}` : ''}`;
@@ -160,5 +172,5 @@
     tocarFaixa();
   }
 
-  window.Gravadas = { tem, tocar, parar, tocando, restante };
+  window.Gravadas = { tem, tocar, parar, suspender, tocando, restante };
 })();

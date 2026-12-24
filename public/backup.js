@@ -189,6 +189,14 @@
     return JSON.stringify([...new Set([...lista(a), ...lista(b)])]);
   }
 
+  // Preferência restaurada: a do arquivo vale, menos nos casos em que se perderia algo.
+  function juntar(k, atual, doArquivo) {
+    if (k === 'passo-prato-fotos') return juntarCodigos(atual, doArquivo);
+    // restaurar um arquivo velho não faz o lembrete esquecer um backup mais recente
+    if (k === 'passo-prato-backup-data' && atual > doArquivo) return atual;
+    return doArquivo;
+  }
+
   let api = null,
     lido = null;
   const $ = id => document.getElementById(id);
@@ -359,7 +367,7 @@
     for (const [k, v] of Object.entries(r.local)) {
       try {
         const atual = localStorage.getItem(k),
-          novo = k === 'passo-prato-fotos' ? juntarCodigos(atual, v) : v;
+          novo = juntar(k, atual, v);
         if (atual !== novo) {
           localStorage.setItem(k, novo);
           mudou = true;

@@ -7,8 +7,16 @@
   let tinhaCopia = !!sw.controller;
   let botao = null;
 
+  const digitando = () => {
+    const campo = document.activeElement;
+    return !!campo?.matches('textarea, input:not([type=checkbox], [type=radio])') && !!campo.value;
+  };
   const ocupado = () =>
-    !!document.querySelector('dialog[open]') || !!window.ObjRelogio?.rodando() || dirty || !!scan;
+    !!document.querySelector('dialog[open]') ||
+    !!window.ObjRelogio?.rodando() ||
+    digitando() ||
+    dirty ||
+    !!scan;
 
   const mostrar = () => {
     botao.hidden = ocupado();

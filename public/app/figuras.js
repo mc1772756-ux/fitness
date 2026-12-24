@@ -1018,12 +1018,20 @@ function tick(t) {
     const r = el.getBoundingClientRect();
     return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
   });
-  for (const el of vis) {
+  for (const el of daVez(vis)) {
     if (el.id == 'pf' && figPausa != null && +el.dataset.t == figPausa) continue;
     el.dataset.t =
       el.id == 'pf' ? (figPausa ?? Math.max(0, t - figT0) * (window.Extra?.ritmo() ?? 1)) : t;
     pintaFig(el);
   }
+}
+/* boneco 3D custa caro: com muitos na tela, cada volta anima só alguns, em rodízio */
+const TETO_3D = 3;
+let rodizio = 0;
+function daVez(vis) {
+  if (vis.length <= TETO_3D || !window.Boneco3D?.ligado()) return vis;
+  rodizio = (rodizio + TETO_3D) % vis.length;
+  return Array.from({ length: TETO_3D }, (_, i) => vis[(rodizio + i) % vis.length]);
 }
 const giroDe = el => +(el.dataset.giro ?? GIRO),
   pintaFig = el => {

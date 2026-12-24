@@ -16,6 +16,10 @@ B3D.Visor = class {
     this.corpos = {};
   }
 
+  soltar() {
+    this.gl.getExtension('WEBGL_lose_context')?.loseContext();
+  }
+
   programa() {
     const gl = this.gl;
     const prog = gl.createProgram();
@@ -175,6 +179,7 @@ B3D.Visor = class {
       Object.assign(this.tela, { width: o.w, height: o.h });
     const pegadas = this.posar(p, o);
     p.esqueleto.matrizes(this.mats);
+    if (!this.mats.every(Number.isFinite) || !o.caixa.every(Number.isFinite)) return false;
     this.mats.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 54 * 16);
     gl.viewport(0, 0, o.w, o.h);
     gl.clearColor(0, 0, 0, 0);
@@ -208,6 +213,7 @@ B3D.Visor = class {
     gl.bindVertexArray(p.vao);
     gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
     this.sombra(p, u('sombra'));
+    return true;
   }
 
   /* o próprio corpo achatado no chão; o estêncil impede escurecer duas vezes */

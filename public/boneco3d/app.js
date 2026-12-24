@@ -46,9 +46,11 @@ window.Boneco3D = (() => {
     estado = 'carregando';
     try {
       if (!visor) {
-        for (const nome of ARQUIVOS) await script(nome);
+        /* os arquivos só entram uma vez: ao religar, o código já está na página */
+        if (!window.B3D?.Visor) for (const nome of ARQUIVOS) await script(nome);
         visor = new B3D.Visor();
         visor.tela.addEventListener('webglcontextlost', desistir);
+        fotos.clear();
       }
       await visor.carregar(sexo);
       estado = 'pronto';
@@ -59,11 +61,27 @@ window.Boneco3D = (() => {
     }
   }
 
+  const tirarTelas = () => document.querySelectorAll('canvas.boneco3d').forEach(c => c.remove());
+
+  /* devolve a memória de vídeo (texturas e malhas); religar monta tudo de novo */
+  function soltar() {
+    visor?.tela.removeEventListener('webglcontextlost', desistir);
+    visor?.soltar();
+    visor = null;
+  }
+
   function desistir() {
     estado = 'falhou';
-    document.querySelectorAll('canvas.boneco3d').forEach(c => c.remove());
+    soltar();
+    tirarTelas();
     repintar();
   }
+
+  /* um só observador para todos: observar de novo o mesmo desenho não duplica */
+  const tamanhos = new ResizeObserver(mudancas => {
+    for (const { target } of mudancas)
+      if (target.isConnected && target.dataset.fig) pintaFig(target);
+  });
 
   /* cor de uma variável do tema, já resolvida, em números de 0 a 1 */
   const sonda = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -109,10 +127,11 @@ window.Boneco3D = (() => {
     return justas.get(chave);
   }
 
-  /* desenha no dobro do tamanho: ao reduzir, as bordas ficam lisas */
+  /* desenha no dobro do tamanho: ao reduzir, as bordas ficam lisas.
+     false: pose com número quebrado, e quem chamou deixa o desenho 2D */
   function quadro(id, t, giro, w, h, caixa) {
     const x = Math.min(2, 1800 / Math.max(w, h));
-    visor.desenhar({
+    return visor.desenhar({
       sexo: sexo(),
       art: articular(id, t),
       id,
@@ -138,8 +157,8 @@ window.Boneco3D = (() => {
       tela.style.cssText = 'position:absolute;pointer-events:none;margin:0';
       if (getComputedStyle(pai).position == 'static') pai.style.position = 'relative';
       el.after(tela);
-      new ResizeObserver(() => el.isConnected && el.dataset.fig && pintaFig(el)).observe(el);
     }
+    tamanhos.observe(el);
     const r = el.getBoundingClientRect(),
       p = pai.getBoundingClientRect();
     if (!r.width || !r.height) return false;
@@ -152,7 +171,10 @@ window.Boneco3D = (() => {
     estilo.width = r.width + 'px';
     estilo.height = r.height + 'px';
     const inicio = performance.now();
-    quadro(id, t, giro, w, h, caixa);
+    if (!quadro(id, t, giro, w, h, caixa)) {
+      tela.remove();
+      return false;
+    }
     if (tela.width !== w || tela.height !== h) Object.assign(tela, { width: w, height: h });
     const ctx = tela.getContext('2d');
     ctx.clearRect(0, 0, w, h);
@@ -184,7 +206,7 @@ window.Boneco3D = (() => {
     if (!url) {
       const w = 220,
         h = Math.round((w * alt) / larg);
-      quadro(id, t, giro, w, h, caixa);
+      if (!quadro(id, t, giro, w, h, caixa)) return false;
       url = visor.tela.toDataURL();
       fotos.set(chave, url);
       if (fotos.size > 80) fotos.delete(fotos.keys().next().value);
@@ -217,11 +239,13 @@ window.Boneco3D = (() => {
   /* liga ou desliga pela tela */
   function usar(sim) {
     gravar(CHAVE, sim ? 'sim' : 'nao');
-    if (estado == 'falhou') {
-      estado = 'parado';
-      visor = null; // o contexto WebGL perdido não volta: monta de novo
+    if (estado != 'carregando') {
+      if (estado == 'falhou' || !sim) {
+        soltar();
+        estado = 'parado';
+      }
     }
-    if (!sim) document.querySelectorAll('canvas.boneco3d').forEach(c => c.remove());
+    if (!sim) tirarTelas();
     repintar();
   }
 

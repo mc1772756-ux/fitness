@@ -72,7 +72,19 @@
     pintar();
   }
 
-  /* plano: {passo: bpm fixo, leve: bateria macia, segundos: duração total} */
+  /* pausa guardando o ponto: devolve como continuar, ou null se nada tocava */
+  function suspender() {
+    const gravada = window.Gravadas?.suspender();
+    if (gravada) return gravada;
+    if (!atual) return null;
+    const { lista, i, n, passo, leve, segundos, fim } = atual;
+    const resta = segundos ? Math.max(1, fim - ac.currentTime) : segundos;
+    parar();
+    return () => tocar(lista, i, { n, passo, leve, segundos: resta });
+  }
+
+  /* plano: {passo: bpm fixo, leve: bateria macia, segundos: duração total,
+     n: compasso em que a primeira música continua} */
   async function tocar(lista, inicio, plano = {}) {
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
@@ -102,7 +114,7 @@
       return;
     }
     let t = ac.currentTime + 0.1;
-    let n = 0;
+    let n = pedido.n ?? 0;
     const fim = pedido.segundos ? t + pedido.segundos : Infinity;
     pedido.fim = fim;
     /* a playlist com duração se despede baixando o volume */
@@ -132,9 +144,9 @@
           bpm: (pedido.passo ?? bpmDe(f.id)) * (window.Extra?.ritmo() ?? 1),
           ultimo: n === COMPASSOS - 1,
         });
-        n++;
+        pedido.n = ++n;
         if (n < COMPASSOS) continue;
-        n = 0;
+        pedido.n = n = 0;
         pedido.i = (pedido.i + 1) % pedido.lista.length;
         pintar();
       }
@@ -228,5 +240,5 @@
     abafa?.gain.setTargetAtTime(voz ? COM_VOZ : 1, ac.currentTime, 0.08);
   });
 
-  window.Musicas = { parar, tocar, tocando, faixas, pintar, caminhar, textoCaminhar };
+  window.Musicas = { parar, suspender, tocar, tocando, faixas, pintar, caminhar, textoCaminhar };
 })();
