@@ -67,7 +67,7 @@ function careBox(id, list, c, title) {
   b.innerHTML = `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><p class="small dim">Não mude dose nem horário de remédio por causa do app. ${S.length ? 'Fontes: ' + S.map(k => `<a href="${SRC[k][1]}">${SRC[k][0]}</a>`).join('; ') + '.' : ''}</p>`;
 }
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
-function precheck(ids, dt, curto) {
+function precheck(ids, dt, curto, depois) {
   const c = pf().care,
     bp = c.d.has || c.d.cardio;
   $('play').innerHTML =
@@ -76,7 +76,7 @@ function precheck(ids, dt, curto) {
   const say = m => ($('pcM').textContent = m),
     run = () => {
       $('dlg').close();
-      play(ids, dt, curto);
+      depois ? depois() : play(ids, dt, curto);
     };
   const sick = () => {
     if ($('pcX').checked) {

@@ -42,6 +42,14 @@ function render() {
       location.hash = 'exercicio';
     },
   });
+  window.Objetivos?.pintar({
+    docs,
+    hoje: today(),
+    save,
+    ready,
+    p: pf(),
+    antes: f => precheck([], '', false, f),
+  });
   $('where').textContent = {
     load: 'Carregando seus dados…',
     conta: 'Seus registros ficam na sua conta, visíveis só para você.',
