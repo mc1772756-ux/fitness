@@ -544,7 +544,7 @@ if(!n)ruido(t,1,.18,'highpass',4000);return b*4}
 let rockLig=true;try{rockLig=localStorage.getItem('passo-prato-rock')!='0'}catch{}
 let rk=null,voz=false;
 /* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
-const volRock=()=>voz?.2:.7;
+const volRock=()=>voz?.18:.62;
 addEventListener('passo:voz',e=>{voz=!!e.detail;if(rk)rk.g.gain.setTargetAtTime(volRock(),AC.currentTime,.08)});
 function parar(){if(!rk)return;clearInterval(rk.iv);const{g,cp}=rk,t=AC.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value,t);g.gain.linearRampToValueAtTime(0,t+.08);setTimeout(()=>{g.disconnect();cp.disconnect()},150);rk=null}
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
