@@ -38,6 +38,7 @@ function anotar(id, box) {
     novo = antes && kg > antes.kg && !pf().care.d.gest;
   if (u && kg > u.kg) save('perfil', { ...(prof || {}), zera: { ...base().zera, [id]: at } });
   save('carga-' + id + '-' + today(), { type: 'carga', id, date: today(), at, kg, reps });
+  if (novo) som('recorde');
   toast(novo ? 'Carga anotada. Novo recorde!' : 'Carga anotada.');
 }
 /* Próximo passo de quem chegou ao topo do exercício, ou aviso de dor */

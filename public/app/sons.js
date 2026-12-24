@@ -6,27 +6,37 @@ try {
 } catch {}
 /* [frequência, início, duração, volume, tipo, frequência final] */
 const SOM = {
-  toque: [[1900, 0, 0.022, 0.05, 'square', 900]],
-  aba: [[520, 0, 0.05, 0.09, 'triangle', 380]],
-  marca: [[1250, 0, 0.03, 0.07, 'triangle', 1700]],
-  desmarca: [[1200, 0, 0.03, 0.06, 'triangle', 800]],
-  acao: [
-    [180, 0, 0.07, 0.2, 'sine', 90],
-    [760, 0.012, 0.05, 0.06, 'triangle'],
-  ],
-  carimbo: [
-    [120, 0, 0.11, 0.35, 'sine', 55],
-    [2200, 0, 0.018, 0.04, 'square', 700],
-  ],
-  conta: [[660, 0, 0.09, 0.13, 'triangle']],
+  /* todo botão: o mesmo toque, baixo e simples */
+  toque: [[660, 0, 0.13, 0.045, 'sine', 520]],
+  marca: [[740, 0, 0.13, 0.05, 'sine', 990]],
+  desmarca: [[740, 0, 0.13, 0.045, 'sine', 520]],
+  conta: [[660, 0, 0.13, 0.13, 'triangle']],
   ja: [[990, 0, 0.22, 0.16, 'triangle']],
-  fim: [
-    [120, 0, 0.11, 0.35, 'sine', 55],
-    [523, 0.16, 0.14, 0.12, 'triangle'],
-    [659, 0.28, 0.14, 0.12, 'triangle'],
-    [784, 0.4, 0.3, 0.13, 'triangle'],
-  ],
   erro: [[220, 0, 0.13, 0.13, 'triangle', 170]],
+  /* momentos importantes: acordes que soam mais tempo */
+  serie: [
+    [659, 0, 0.18, 0.12, 'triangle'],
+    [988, 0.11, 0.45, 0.13, 'triangle'],
+    [1976, 0.11, 0.3, 0.025, 'sine'],
+  ],
+  recorde: [
+    [784, 0, 0.15, 0.11, 'triangle'],
+    [988, 0.09, 0.15, 0.11, 'triangle'],
+    [1175, 0.18, 0.15, 0.11, 'triangle'],
+    [1568, 0.27, 0.7, 0.12, 'triangle'],
+    [2349, 0.33, 0.6, 0.025, 'sine'],
+    [784, 0.27, 0.7, 0.07, 'sine'],
+  ],
+  fim: [
+    [131, 0, 0.5, 0.2, 'sine', 65],
+    [523, 0.08, 0.16, 0.1, 'triangle'],
+    [659, 0.2, 0.16, 0.1, 'triangle'],
+    [784, 0.32, 0.16, 0.1, 'triangle'],
+    [1047, 0.46, 0.9, 0.11, 'triangle'],
+    [659, 0.46, 0.9, 0.07, 'sine'],
+    [784, 0.46, 0.9, 0.07, 'sine'],
+    [2093, 0.56, 0.7, 0.02, 'sine'],
+  ],
 };
 function som(n) {
   if (!somLig) return;
@@ -40,8 +50,13 @@ function som(n) {
       o.type = w;
       o.frequency.setValueAtTime(f, t + i);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + i + d);
-      g.gain.setValueAtTime(Math.max(0.0002, v * (window.Extra?.vol('avisos') ?? 1)), t + i);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i + d);
+      /* sobe em 5 ms: começar no volume cheio estala */
+      const alto = Math.max(0.0002, v * (window.Extra?.vol('avisos') ?? 1));
+      g.gain.setValueAtTime(0.0001, t + i);
+      g.gain.exponentialRampToValueAtTime(alto, t + i + 0.005);
+      /* some aos poucos: queda curta demais soa como estalo */
+      g.gain.exponentialRampToValueAtTime(alto * 0.02, t + i + d);
+      g.gain.linearRampToValueAtTime(0, t + i + d + 0.02);
       o.connect(g).connect(AC.destination);
       o.start(t + i);
       o.stop(t + i + d + 0.02);
@@ -53,15 +68,7 @@ addEventListener(
   e => {
     const b = e.target.closest?.('button,nav a,.drop,summary');
     if (!b || b.disabled || e.target.matches('input')) return;
-    som(
-      b.id == 'mark' || b.dataset.eat || b.id == 'scanSave'
-        ? 'carimbo'
-        : b.matches('nav a')
-          ? 'aba'
-          : b.classList.contains('btn') || b.classList.contains('drop') || b.dataset.fb
-            ? 'acao'
-            : 'toque',
-    );
+    som('toque');
   },
   true,
 );
