@@ -312,6 +312,7 @@ rodar({
     async p => {
       await p.click('[data-wd="1"]');
       A.equal(await p.locator('#rapido').count(), 1, 'botão não apareceu');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       A.equal(await p.locator('#clk').count(), 1);
       const passos = await percorrer(p);
@@ -335,6 +336,7 @@ rodar({
   'Q02 treino de 15 min: tempo estimado até 15 minutos (descansos e aquecimento medidos; cada série de repetições conta 40 s)':
     t({}, async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       let total = 0;
       for (let n = 0; n < 150; n++) {
@@ -352,6 +354,7 @@ rodar({
   'Q04 treino de 15 min com pressão alta: checagem antes, depois treina em 2 séries e registra 3 exercícios':
     t({ prof: { doe: ['has'] } }, async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       A.match(await titulo(p), /Antes de começar/, 'checagem não apareceu');
       await p.fill('#pcS', '130');
@@ -372,6 +375,7 @@ rodar({
   'Q05 treino de 15 min com pressão 165 por 100 não deixa treinar, e dor no peito na checagem bloqueia':
     t({ prof: { doe: ['has'] } }, async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       await p.fill('#pcS', '165');
       await p.fill('#pcD', '100');
@@ -389,6 +393,7 @@ rodar({
     { prof: { doe: ['has'] } },
     async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       await p.click('#pcN');
       A.equal(await relogio(p), '2:00', 'não começou o aquecimento de 2 minutos');
@@ -495,6 +500,7 @@ rodar({
     {},
     async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       await p.click('#nx');
       await p.click('#tr');
@@ -510,6 +516,7 @@ rodar({
   'T08 pular todos os exercícios: não registra treino, mostra aviso e não abre Como foi (adversarial)':
     t({}, async p => {
       await p.click('[data-wd="1"]');
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       await p.click('#nx');
       for (let k = 0; k < 3; k++) {
@@ -648,6 +655,7 @@ rodar({
         A.ok(await pronto(p), 'rolagem no dia de força');
         await p.click('details[data-ex="remada"] summary');
         A.ok(await pronto(p), 'rolagem com carga aberta');
+        await p.evaluate(() => (window.poucoOp.hidden = false));
         await p.click('#rapido');
         A.ok(await pronto(p), 'rolagem no treino de 15 min');
         await p.click('#nx');
@@ -667,6 +675,7 @@ rodar({
       for (const d of [0, 1, 2, 3, 4, 5, 6]) {
         await p.click(`[data-wd="${d}"]`);
         if (await p.locator('#rapido').count()) {
+          await p.evaluate(() => (window.poucoOp.hidden = false));
           await p.click('#rapido');
           await p.keyboard.press('Escape');
           await p.waitForTimeout(20);

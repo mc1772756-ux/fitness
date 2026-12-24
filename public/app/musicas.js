@@ -157,8 +157,6 @@
   function pintar() {
     const f = tocando();
     window.Roteiros?.pintar();
-    const andar = document.getElementById('caminhar');
-    if (andar) andar.textContent = textoCaminhar();
     const agora = document.getElementById('musAgora');
     agora.hidden = !f;
     if (f) {

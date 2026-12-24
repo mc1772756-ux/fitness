@@ -12,6 +12,7 @@ const com = async (opts, fn) => {
 };
 const ver = (p, s) => p.locator(s).first().isVisible();
 const guiado = async p => {
+  await p.evaluate(() => (window.poucoOp.hidden = false));
   await p.click('#rapido');
   for (let i = 0; i < 40 && (await p.locator('#dlg[open] #nx').count()); i++) {
     await p.click('#nx');
