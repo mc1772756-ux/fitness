@@ -37,14 +37,19 @@
     return lista;
   }
   let pronto = false;
-  const vistas = () => new Set(Design.ler('festas').split(',').filter(Boolean));
+  /* a memória cobre o aparelho que não deixa gravar: a festa não se repete */
+  const mostradas = new Set();
+  const vistas = () => new Set([...mostradas, ...Design.ler('festas').split(',').filter(Boolean)]);
   Design.aoPintar(() => {
     const v = vistas(),
       novas = conquistas().filter(c => !v.has(c[0]));
     const primeira = !pronto && !Design.ler('festas');
     pronto = true;
     if (!novas.length) return;
-    for (const c of novas) v.add(c[0]);
+    for (const c of novas) {
+      v.add(c[0]);
+      mostradas.add(c[0]);
+    }
     Design.gravar('festas', [...v].join(','));
     if (!primeira) esperar(novas.at(-1)); // o que já existia antes não vira festa
   });

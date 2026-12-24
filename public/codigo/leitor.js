@@ -210,8 +210,11 @@ const Leitor = {
     const refeicoes = MENU.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
     $('leProduto').innerHTML =
       this.campo('leNome', 'Nome', p.nome, 'text') +
+      /* com números escondidos, os valores são guardados sem aparecer */
+      `<div${pf().nums == 'nao' ? ' hidden' : ''}>` +
       this.campo('leKcal', 'Calorias em 100 g (kcal)', p.kcal) +
       this.campo('leProt', 'Proteína em 100 g (g)', p.prot) +
+      `</div>` +
       this.campo('leQtd', 'Quanto você comeu (g ou ml)', p.porcao) +
       `<label>Refeição<select id="leQual">${refeicoes}</select></label>` +
       `<button class="btn" id="leSalvar">Salvar refeição</button>`;
@@ -226,7 +229,11 @@ const Leitor = {
       qtd = valor('leQtd'),
       nome = $('leNome').value.trim() || 'Produto embalado';
     if (!(kcal >= 0 && kcal <= 900 && prot >= 0 && prot <= 100 && qtd > 0 && qtd <= 3000)) {
-      return this.avisar('Confira as calorias, a proteína e a quantidade.');
+      return this.avisar(
+        pf().nums == 'nao'
+          ? 'Faltam dados deste produto ou a quantidade. Se preferir, anote a refeição à mão.'
+          : 'Confira as calorias, a proteína e a quantidade.',
+      );
     }
     if (!ready()) return;
     const item = { n: `${nome} (${qtd} g)`, kcal, p: prot, q: qtd / 100 };

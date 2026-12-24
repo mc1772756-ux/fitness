@@ -130,7 +130,9 @@ function session(v, d = sel) {
   const cs = onde(d) == 'academia',
     perna = J || !l ? 'cadeira' : l == 1 ? 'agachamento' : C ? 'agachamento' : 'goblet',
     peito = O ? 'perdigueiro' : ['parede', 'joelhos', 'flexao'][l],
-    nucleo = O ? 'inseto' : l ? 'prancha' : 'pranchaj';
+    /* prancha é isométrica: fora para pressão alta e coração */
+    semPrancha = O || p.care.d.has || p.care.d.cardio,
+    nucleo = semPrancha ? 'inseto' : l ? 'prancha' : 'pranchaj';
   let a = cs
     ? v == 'A'
       ? [J ? 'ponte' : 'legpress', O || !l ? peito : 'supino', 'remadabaixa', 'panturrilha', nucleo]
@@ -260,6 +262,7 @@ function podeEx(id) {
           'supino',
           'desenvolvimento',
         ].includes(id)) ||
+      ((p.care.d.has || p.care.d.cardio) && ['prancha', 'pranchaj'].includes(id)) ||
       (g &&
         [
           'ponte',
@@ -316,7 +319,7 @@ const dose = () => {
     l = L[p.nivel],
     h = p.care.d.has || p.care.d.cardio;
   return {
-    sets: h ? Math.min(3, l + 2) : [2, 3, 4][l],
+    sets: h ? Math.min(3, l + 2) : Math.min(p.care.d.gest ? 3 : 4, [2, 3, 4][l]),
     reps: [10, 12, 12][l],
     sec: h ? 20 : [20, 30, 45][l],
     rest: h ? 90 : [60, 60, 75][l],
@@ -665,7 +668,7 @@ const poupar = dt =>
     const d = doseManual(id),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,
-      max = c.d.has || c.d.cardio ? 3 : 5,
+      max = c.d.has || c.d.cardio || c.d.gest ? 3 : 5,
       pl = plano(),
       teto = !pl || pl.fim ? 9 : pl.leve ? Math.max(1, d.sets - 1) : pl.semana <= 4 ? 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),

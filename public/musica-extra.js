@@ -107,8 +107,10 @@
     }
     try {
       const nova = await navigator.wakeLock?.request('screen');
-      if (quero && nova) trava = nova;
-      else nova?.release();
+      if (quero && nova) {
+        trava?.release().catch(() => {});
+        trava = nova;
+      } else nova?.release();
     } catch {}
   }
   document.addEventListener('visibilitychange', () => {
@@ -234,6 +236,8 @@
     botao.onclick = async () => {
       sessao();
       window.Musicas?.parar();
+      window.parar?.();
+      calarTeste();
       botao.disabled = true;
       botao.textContent = 'Preparando a música…';
       try {
@@ -257,6 +261,9 @@
 
   /* Teste de 1 minuto: a música toca do mesmo jeito que no treino,
      para a pessoa bloquear a tela e ver se o celular a mantém */
+  let pararTeste = null;
+  const calarTeste = () => pararTeste?.();
+
   function testeTelaBloqueada(caixa) {
     const botao = document.createElement('button');
     botao.type = 'button';
@@ -274,6 +281,7 @@
       botao.disabled = true;
       passos.hidden = false;
       if (!(await Banda.carregar(c))) {
+        c.close?.();
         passos.textContent = 'Não consegui carregar os instrumentos.';
         botao.disabled = false;
         return;
@@ -293,11 +301,19 @@
         }
         if (c.currentTime < fim) return;
         clearInterval(relogio);
+        pararTeste = null;
         tema(c, true);
         botao.disabled = false;
         setTimeout(() => c.close?.(), 3000);
       };
       relogio = setInterval(encher, 250);
+      /* qualquer outro som do app encerra o teste */
+      pararTeste = () => {
+        pararTeste = null;
+        clearInterval(relogio);
+        botao.disabled = false;
+        c.close?.();
+      };
       encher();
     };
     caixa.append(botao, passos);
@@ -347,6 +363,7 @@
   if (estilo) seletorGenero(estilo);
 
   window.Extra = {
+    calarTeste,
     ritmo,
     genero,
     vol,

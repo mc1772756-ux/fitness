@@ -30,7 +30,9 @@
     m.maxima.length && {
       titulo: 'Pressão (mmHg)',
       linhas: [
-        `Média: ${media(m.maxima)} por ${media(m.minima)}. ${m.maxima.length} dias medidos.`,
+        `Média: ${media(m.maxima)}` +
+          (m.minima.length ? ` por ${media(m.minima)}` : '') +
+          `. ${m.maxima.length} dias medidos.`,
         'Linha cheia: máxima. Tracejada: mínima.',
       ],
       ...grafico([{ pontos: m.maxima }, { pontos: m.minima, tracejada: true }], m.dias),

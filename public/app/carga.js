@@ -37,7 +37,19 @@ function anotar(id, box) {
     antes = recorde(cargas(id).filter(c => c.date != today())),
     novo = antes && kg > antes.kg && !pf().care.d.gest;
   if (u && kg > u.kg) save('perfil', { ...(prof || {}), zera: { ...base().zera, [id]: at } });
-  save('carga-' + id + '-' + today(), { type: 'carga', id, date: today(), at, kg, reps });
+  const chave = 'carga-' + id + '-' + today(),
+    hoje = docs[chave],
+    doc = { ...hoje, type: 'carga', id, date: today(), at, kg, reps };
+  /* mantém as séries do treino; o dia continua valendo pela mais pesada */
+  if (hoje?.series) {
+    const fim = hoje.series.at(-1);
+    const igual = fim?.kg == kg && fim?.reps == reps;
+    doc.series = igual ? hoje.series : [...hoje.series, { kg, reps }];
+    const topo = [...doc.series].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
+    doc.kg = topo.kg;
+    doc.reps = topo.reps;
+  }
+  save(chave, doc);
   if (novo) som('recorde');
   toast(novo ? 'Carga anotada. Novo recorde!' : 'Carga anotada.');
 }

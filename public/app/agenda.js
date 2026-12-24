@@ -349,7 +349,8 @@ function importar(p, d) {
   const desfazer = () => {
     [prof, docs] = antes;
   };
-  prof = p || prof;
+  /* junta: o que o arquivo não traz continua como está */
+  prof = p ? { ...prof, ...p } : prof;
   docs = { ...docs, ...d };
   try {
     fillF(base());

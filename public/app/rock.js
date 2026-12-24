@@ -193,6 +193,8 @@ function tocar(id, o) {
   figPausa = null;
   if (!rockLig || (document.hidden && !emCurso)) return;
   window.Extra?.sessao();
+  window.Extra?.calarTeste();
+  document.querySelector('#snSom audio')?.pause();
   try {
     AC ??= new (window.AudioContext || webkitAudioContext)();
     if (AC.state != 'running') AC.resume();

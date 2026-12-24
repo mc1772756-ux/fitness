@@ -295,6 +295,8 @@
     s.trava?.release().catch(() => {});
     s.aoFechar?.();
     window.speechSynthesis?.cancel();
+    // fala cancelada nem sempre avisa o fim: solta a música aqui
+    dispatchEvent(new CustomEvent('passo:voz', { detail: false }));
     const d = document.getElementById('treino-camera');
     d.querySelector('video').srcObject = null;
     if (d.open) d.close();

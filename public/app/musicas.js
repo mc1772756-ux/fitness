@@ -64,10 +64,12 @@
     atual = null;
     const g = saida;
     const c = comp;
+    const a = abafa;
     g.gain.setTargetAtTime(0, ac.currentTime, 0.03);
     setTimeout(() => {
       g.disconnect();
       c.disconnect();
+      a.disconnect();
     }, 200);
     pintar();
   }
@@ -77,6 +79,7 @@
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();
+    window.Extra?.calarTeste();
     window.Extra?.sessao();
     ac ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state !== 'running') ac.resume();

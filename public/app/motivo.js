@@ -35,7 +35,12 @@ function painelMotivo(de) {
   caixa.querySelectorAll('[data-x]').forEach(b =>
     b.addEventListener('click', () => {
       if (sempre && ready()) {
-        save('perfil', { ...(prof || {}), troca: { ...base().troca, [de]: b.dataset.x } });
+        /* se o atual já é um substituto, a troca vale para o exercício original */
+        const t = { ...base().troca },
+          origem = Object.keys(t).find(k => t[k] == de) || de;
+        if (origem == b.dataset.x) delete t[origem];
+        else t[origem] = b.dataset.x;
+        save('perfil', { ...(prof || {}), troca: t });
       }
     }),
   );
