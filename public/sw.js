@@ -1,5 +1,5 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v13';
+const CACHE = 'passo-prato-v14';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -44,12 +44,19 @@ const FILES = [
   'evolucao/dados.js',
   'evolucao/linha.js',
   'evolucao/linha.css',
+  'faixas/lista.js',
+  'faixas.js',
   'banda.js',
+  'generos.js',
   'musica-extra.js',
   'banda.mp3',
   'musicas/pernas.js',
   'musicas/bracos.js',
   'musicas/core.js',
+  'musicas/eletronica.js',
+  'musicas/pop.js',
+  'banda-eletronica.mp3',
+  'banda-pop.mp3',
   'corpo.js',
   'musculos.js',
   'porque.js',
@@ -97,7 +104,6 @@ const FILES = [
   'relatorio/blocos.js',
   'relatorio/relatorio.js',
   'relatorio/app.js',
-  'estilo.css',
   'app/aparencia.js',
   'app/base.js',
   'app/figuras.js',
@@ -114,6 +120,11 @@ const FILES = [
   'app/serie.js',
   'app/volume.js',
   'app/rock.js',
+  'app/musicas.js',
+  'app/roteiros.js',
+  'app/gravadas.js',
+  'app/baixar.js',
+  'passos/lista.json',
   'app/treino.js',
   'app/editar.js',
   'app/motivo.js',
@@ -126,6 +137,26 @@ const FILES = [
   'app/teste.js',
   'app/inicio.js',
 ];
+
+// Faixas gravadas, baixadas aos poucos por app/baixar.js
+const AUDIO = 'passo-prato-audio';
+
+// O iPhone pede o áudio em pedaços: do que está guardado, devolve só o pedaço pedido
+async function pedaco(pedido, salvo) {
+  const faixa = /bytes=(\d+)-(\d*)/.exec(pedido.headers.get('range') || '');
+  if (!faixa) return salvo;
+  const tudo = await salvo.blob();
+  const ini = Number(faixa[1]);
+  const fim = faixa[2] ? Math.min(Number(faixa[2]), tudo.size - 1) : tudo.size - 1;
+  return new Response(tudo.slice(ini, fim + 1), {
+    status: 206,
+    headers: {
+      'Content-Type': 'audio/mpeg',
+      'Content-Range': `bytes ${ini}-${fim}/${tudo.size}`,
+      'Content-Length': String(fim - ini + 1),
+    },
+  });
+}
 
 self.addEventListener('install', e => {
   e.waitUntil(
@@ -141,7 +172,9 @@ self.addEventListener('activate', e => {
     caches
       .keys()
       .then(keys =>
-        Promise.all(keys.filter(k => k !== CACHE && k !== CAMERA).map(k => caches.delete(k))),
+        Promise.all(
+          keys.filter(k => k !== CACHE && k !== CAMERA && k !== AUDIO).map(k => caches.delete(k)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -168,10 +201,21 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+  // Faixa gravada: a do aparelho primeiro; quem guarda é o app/baixar.js
+  if (/\/(passos|faixas)\/.*\.mp3$/.test(url.pathname)) {
+    e.respondWith(
+      caches.open(AUDIO).then(async c => {
+        const salvo = await c.match(e.request.url);
+        return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+      }),
+    );
+    return;
+  }
   e.respondWith(
     fetch(e.request)
       .then(res => {
-        if (res.ok) {
+        // 206 é um pedaço do áudio: não dá para guardar
+        if (res.ok && res.status !== 206) {
           const copy = res.clone();
           e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
         }
