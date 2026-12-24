@@ -174,3 +174,10 @@ test('barriga: recusa menor, abaixo do peso, transtorno alimentar e perfil vazio
   assert.ok(R.impede(p, perfil(corpo, { d: { ta: 1 } })));
   assert.ok(R.impede(p, perfil({ ...corpo, pend: true })));
 });
+
+test('barriga pede liberação para quem tem risco no exercício', () => {
+  const p = R.achar('barriga');
+  const risco = perfil({ peso: '80', altura: '175' }, { d: { dm2: 1 } });
+  assert.ok(R.iniciar(p, risco, {}, hoje).erro);
+  assert.ok(R.iniciar(p, risco, { lib: 'on' }, hoje).estado);
+});

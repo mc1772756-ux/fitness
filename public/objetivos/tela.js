@@ -247,7 +247,7 @@
     // Sem os dados carregados, mantém a pergunta na tela.
     if (!ctx.ready()) return;
     // Com alerta, o aviso de parar vem antes de qualquer número digitado.
-    const e = resultado === 'alerta' ? antes : comTestes(p, antes);
+    const e = resultado === 'alerta' ? comTestes(p, antes) || antes : comTestes(p, antes);
     if (!e) return;
     const novo = R().registrar(p, e, resultado, ctx.hoje);
     limpar();
@@ -301,8 +301,11 @@
       limpar();
       escolhido = p.id;
       const planos = { ...d.planos };
+      // Os testes anotados ficam guardados para o recomeço.
+      const testes = { ...d.testes };
+      if (planos[p.id]?.testes) testes[p.id] = planos[p.id].testes;
       delete planos[p.id];
-      if (ctx.ready()) ctx.save('objetivo', { ...d, ativo: null, planos });
+      if (ctx.ready()) ctx.save('objetivo', { ...d, ativo: null, planos, testes });
     }
     desenhar();
   }
@@ -326,7 +329,9 @@
       aviso = '';
       if (r.estado) {
         // Sem os dados carregados, o formulário fica como está.
-        if (!gravar(p.id, p.id, r.estado)) return;
+        const antigos = d.testes?.[p.id];
+        const estado = antigos ? { ...r.estado, testes: antigos } : r.estado;
+        if (!gravar(p.id, p.id, estado)) return;
         escolhido = null;
       }
       // Mostra o erro sem apagar o que a pessoa já marcou.

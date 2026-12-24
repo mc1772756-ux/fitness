@@ -46,6 +46,7 @@
     folga: 2,
     idadeMin: 18,
     perdaDePeso: true,
+    impacto: true,
     cuidaCom: ['joelho', 'coluna', 'ombro'],
     sessoes,
     sinais: [

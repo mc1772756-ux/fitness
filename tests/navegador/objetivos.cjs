@@ -236,6 +236,11 @@ rodar({
     assert.equal(e.passo, 1);
     assert.match(await p.textContent('#objS'), /Seus testes.*92,5 cm/s);
     await semSobra(p);
+    await p.click('#objS button:has-text("Recomeçar do zero")');
+    await p.click('#objS button:has-text("Toque de novo")');
+    await p.click('#objS form button:has-text("Começar o plano")');
+    assert.equal((await obj(p)).planos.barriga.passo, 0);
+    assert.equal((await obj(p)).planos.barriga.testes.length, 2);
     semErros(p);
   },
   'trocar de plano guarda o progresso; recomeçar pede dois toques': async () => {

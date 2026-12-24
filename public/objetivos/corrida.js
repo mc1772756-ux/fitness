@@ -57,6 +57,8 @@
   const testar = (i, testes, dica) => {
     sessoes[i] = { ...sessoes[i], testes, itens: [...sessoes[i].itens, dica] };
   };
+  const leve = 'Dia leve, para chegar descansado ao teste.';
+  sessoes[34] = { ...sessoes[34], itens: [...sessoes[34].itens, leve] };
   testar(11, [km], 'Teste da fase 1: anote a distância, se o celular ou relógio marcar.');
   testar(23, [km], 'Teste da fase 2: anote a distância no mesmo percurso.');
   testar(35, [tempo, km], 'Teste final: tente fazer 5 km e anote o tempo. Sem pressa.');
