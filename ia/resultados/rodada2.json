@@ -1,0 +1,138 @@
+{
+ "escolhido_pela_validacao": "mobilenet_v3_large",
+ "modelos": [
+  {
+   "modelo": "efficientnet_b0",
+   "epocas": 31,
+   "nota_validacao": 0.857,
+   "fotos_treino": 3525,
+   "val_real": {
+    "fotos": 308,
+    "acerto": 0.867,
+    "entre_3": 0.977,
+    "f1_medio": 0.841
+   },
+   "teste_real": {
+    "fotos": 36,
+    "acerto": 0.5,
+    "entre_3": 0.694,
+    "f1_medio": 0.426
+   },
+   "teste_foodseg": {
+    "fotos": 844,
+    "acerto": 0.846,
+    "entre_3": 0.975,
+    "f1_medio": 0.828
+   },
+   "teste_recortes": {
+    "fotos": 138,
+    "acerto": 0.891,
+    "entre_3": 0.986,
+    "f1_medio": 0.896
+   },
+   "mb": 16.1,
+   "teste_real_onnx": {
+    "fotos": 36,
+    "acerto": 0.5,
+    "entre_3": 0.694,
+    "f1_medio": 0.426
+   }
+  },
+  {
+   "modelo": "efficientnet_b2",
+   "epocas": 23,
+   "nota_validacao": 0.87,
+   "fotos_treino": 3525,
+   "val_real": {
+    "fotos": 308,
+    "acerto": 0.88,
+    "entre_3": 0.971,
+    "f1_medio": 0.849
+   },
+   "teste_real": {
+    "fotos": 36,
+    "acerto": 0.583,
+    "entre_3": 0.694,
+    "f1_medio": 0.515
+   },
+   "teste_foodseg": {
+    "fotos": 844,
+    "acerto": 0.858,
+    "entre_3": 0.968,
+    "f1_medio": 0.831
+   },
+   "teste_recortes": {
+    "fotos": 138,
+    "acerto": 0.913,
+    "entre_3": 1.0,
+    "f1_medio": 0.883
+   },
+   "mb": 15.5,
+   "teste_real_onnx": {
+    "fotos": 36,
+    "acerto": 0.583,
+    "entre_3": 0.694,
+    "f1_medio": 0.515
+   }
+  },
+  {
+   "modelo": "mobilenet_v3_large",
+   "epocas": 45,
+   "nota_validacao": 0.875,
+   "fotos_treino": 3525,
+   "val_real": {
+    "fotos": 308,
+    "acerto": 0.88,
+    "entre_3": 0.974,
+    "f1_medio": 0.869
+   },
+   "teste_real": {
+    "fotos": 36,
+    "acerto": 0.528,
+    "entre_3": 0.694,
+    "f1_medio": 0.439
+   },
+   "teste_foodseg": {
+    "fotos": 844,
+    "acerto": 0.842,
+    "entre_3": 0.95,
+    "f1_medio": 0.833
+   },
+   "teste_recortes": {
+    "fotos": 138,
+    "acerto": 0.855,
+    "entre_3": 0.964,
+    "f1_medio": 0.804
+   },
+   "mb": 16.9,
+   "teste_real_onnx": {
+    "fotos": 36,
+    "acerto": 0.528,
+    "entre_3": 0.694,
+    "f1_medio": 0.439
+   }
+  }
+ ],
+ "clip_sozinho_referencia": {
+  "teste_real": {
+   "fotos": 36,
+   "acerto": 0.806
+  },
+  "teste_foodseg": {
+   "fotos": 844,
+   "acerto": 0.64
+  }
+ },
+ "modelo_aberto_teste_real": {
+  "fotos": 36,
+  "acerto": 0.667,
+  "entre_3": 0.833,
+  "f1_medio": 0.628
+ },
+ "modelo_aberto_teste_foodseg": {
+  "fotos": 844,
+  "acerto": 0.632,
+  "entre_3": 0.825,
+  "f1_medio": 0.616
+ }
+}
