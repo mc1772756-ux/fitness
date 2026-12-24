@@ -1,25 +1,35 @@
 /* Preparo ilustrado: um desenho para cada passo da receita, no estilo "Mesa de verdade".
-   Uso: Pratos.passos('doure o frango, junte água e cozinhe', 'coxa batata')
-   devolve [{ texto, svg }]. Este arquivo só precisa ser baixado quando a receita é aberta. */
+   Tudo visto de cima. Este arquivo só precisa ser baixado quando a receita é aberta.
+   Uso: Pratos.passos('Doure o frango. Sirva com arroz.', 'coxa arroz', 'Frango ensopado')
+   devolve [{ texto, svg }]. */
 (() => {
   const P = window.Pratos;
-  const { peca, em, circ, caminho, linha, traco, sorteio } = P;
+  const { peca, em, circ, oval, caminho, linha, traco, espalha, monte, sorteio } = P;
   const { madeira, apoiado, comida } = P.mesa;
 
-  const VERBOS = 'doure|refogue|junte|cozinhe|sirva|tempere|tampe|mexa';
+  const VERBOS = 'doure|refogue|junte|cozinhe|sirva|tempere|tampe';
   const LEGUMES = 'batata cenoura cebola abobrinha chuchu abobora vagem tomate'.split(' ');
-  const NOMES = { frango: ['coxa', 'frango'], batata: ['batata'], cenoura: ['cenoura'] };
+  const NOMES = {
+    frango: ['coxa', 'frango'],
+    cebola: ['cebola'],
+    batata: ['batata'],
+    cenoura: ['cenoura'],
+  };
 
-  const separar = (preparo) =>
-    preparo
-      .split(new RegExp(`[.;]|,\\s*|\\s+e\\s+(?=(?:${VERBOS})\\b)`, 'i'))
+  /* Uma frase por passo; receita escrita numa frase só é quebrada nas vírgulas e verbos. */
+  const separar = (preparo) => {
+    let frases = preparo.split(/[.;]\s*/).filter(Boolean);
+    if (frases.length < 2) {
+      frases = preparo.split(new RegExp(`[.;]|,\\s*|\\s+e\\s+(?=(?:${VERBOS})\\b)`, 'i'));
+    }
+    return frases
       .map((t) => t.trim())
       .filter(Boolean)
       .map((t) => t[0].toUpperCase() + t.slice(1));
+  };
 
   /* Ingredientes que o passo põe na panela. */
-  const citados = (texto, ing) => {
-    const t = texto.toLowerCase();
+  const citados = (t, ing) => {
     const achados = Object.entries(NOMES)
       .filter(([palavra]) => t.includes(palavra))
       .flatMap(([, chaves]) => chaves.filter((k) => ing.includes(k)));
@@ -27,68 +37,78 @@
     return achados;
   };
 
-  const roda = (x, y, r, cor, extra = '') => circ(x, y, r, cor, extra);
-  const cabo = (d, cor, w) => linha(d, cor, w);
-
+  /* Chama de gás: só as pontas aparecem, porque o fogo fica embaixo da panela. */
   const fogo = () =>
-    Array.from({ length: 14 }, (_, i) => {
-      const chama = caminho('M-7 0Q-8-12 0-22Q8-12 7 0Z', '#ff7a1a', '');
-      const miolo = caminho('M-3 0Q-4-7 0-13Q4-7 3 0Z', '#ffd23f', '');
-      const giro = (i * 360) / 14;
-      return `<g transform="rotate(${giro}) translate(0 -70)">${chama}${miolo}</g>`;
+    Array.from({ length: 24 }, (_, i) => {
+      const chama = caminho('M-5 0Q-5-6 0-11Q5-6 5 0Z', '#3fa9ff', '');
+      return `<g transform="rotate(${i * 15}) translate(0 -69)">${chama}</g>`;
     }).join('');
 
-  const panela = (dentro) =>
+  const panela = (fundo) =>
+    fogo() +
     apoiado(
-      cabo('M-92 0h24M68 0h24', '#4b525c', 17) +
-        roda(0, 0, 72, '#aeb6c0') +
-        roda(0, 0, 65, '#e3e7ec') +
-        roda(0, 0, 59, dentro),
+      linha('M-92 0h24M68 0h24', '#4b525c', 17) +
+        circ(0, 0, 72, '#aeb6c0', '') +
+        circ(0, 0, 65, '#e3e7ec', '') +
+        circ(0, 0, 59, fundo, ''),
     );
 
-  /* Alimentos em roda dentro da panela. */
-  const conteudo = (lista, r) => {
-    const n = lista.length;
-    return lista
+  const naPanela = (lista, r) =>
+    lista
       .map((k, i) => {
-        const a = (i / n) * Math.PI * 2 - Math.PI / 2;
-        const d = n > 1 ? 30 : 0;
-        const escala = n > 2 ? 0.82 : 1.15;
+        const a = (i / lista.length) * Math.PI * 2 - Math.PI / 2;
+        const d = lista.length > 1 ? 30 : 0;
+        const escala = lista.length > 2 ? 0.8 : 1.05;
         return em(Math.cos(a) * d, Math.sin(a) * d, peca[k](r), escala);
       })
       .join('');
-  };
+
+  const oleo = (r) => `<g opacity=".75">${monte(36, '#e8b62c', r, '')}</g>`;
 
   const colher = () =>
-    cabo('M34 30L96 82', '#8a5a2b', 11) +
-    cabo('M34 30L96 82', '#d79a55', 7) +
-    P.oval(30, 26, 17, 12, '#d79a55', 40);
+    linha('M34 30L96 82', '#8a5a2b', 11) +
+    linha('M34 30L96 82', '#d79a55', 7) +
+    oval(30, 26, 17, 12, '#d79a55', 40);
 
-  const jarra = () =>
-    cabo('M-52-52Q-24-46-18-14', '#6cc6f0', 11) +
-    cabo('M-52-52Q-24-46-18-14', '#d5f1ff', 4) +
-    em(
-      -72,
+  const potinho = (x, y, dentro) =>
+    em(x, y, apoiado(circ(0, 0, 22, '#f4f1ea', '') + circ(0, 0, 17, '#ded7c9', '')) + dentro);
+  const dente = caminho('M-6 6C-12-4-2-10 4-14C6-6 12 2 4 9C0 12-4 10-6 6Z', '#fbf3df');
+  const temperos = (r) =>
+    potinho(
+      -78,
       -66,
-      caminho('M-22-20h38l8-8v10l-8 10-4 30h-30Z', '#eef6f8') +
-        caminho('M-18-4h30l-3 22h-24Z', '#6cc6f0', ''),
-      1,
-      24,
+      espalha(40, 13, r, (x, y) => circ(x, y, 1.8, '#fff', traco('#b8b2a4', 0.6))),
+    ) +
+    potinho(78, -66, comida(em(-5, -2, dente, 1, -20) + em(7, 3, dente, 0.9, 30))) +
+    potinho(-78, 66, circ(0, 0, 14, '#e8b62c', ''));
+
+  /* Jarra vista de cima: boca redonda, bico, alça e a água saindo. */
+  const jarra = () =>
+    linha('M-50-42Q-34-30-26-12', '#8fd3f5', 9) +
+    linha('M-50-42Q-34-30-26-12', '#e4f6ff', 3) +
+    em(
+      -70,
+      -60,
+      apoiado(
+        linha('M-22-8C-42-22-30-40-12-22', '#dfe9ee', 9) +
+          caminho('M10 22L30 28L24 6Z', '#eef6f8', '') +
+          circ(0, 0, 27, '#eef6f8', ''),
+      ) + circ(0, 0, 20, '#8fd3f5', ''),
     );
 
   const vapor = () =>
-    [-30, 4, 36]
+    [-34, -6, 22]
       .map((x, i) => {
-        const d = `M${x} ${-28 - i * 4}q-14-16 0-30t0-30`;
-        return `<g opacity=".85">${linha(d, '#fff', 8)}</g>`;
+        const d = `M${x} ${-34 - i * 5}q-12-14 0-26t0-24`;
+        return `<g opacity=".7">${linha(d, '#fff', 6)}</g>`;
       })
       .join('');
 
   const tampa = () =>
     apoiado(
-      roda(0, 0, 66, '#c3cad3') +
-        roda(0, 0, 54, '#dfe4ea', traco('#8b95a1', 1.5)) +
-        roda(0, 0, 13, '#2f343c'),
+      circ(0, 0, 66, '#c3cad3', '') +
+        circ(0, 0, 54, '#dfe4ea', traco('#8b95a1', 1.5)) +
+        circ(0, 0, 13, '#2f343c', ''),
     ) + linha('M-44-22A50 50 0 0 1-10-49', '#fff', 5);
 
   const moldura = (corpo) =>
@@ -96,25 +116,37 @@
     `${madeira}${corpo}</svg>`;
 
   const CENAS = {
-    doure: (itens, r) => fogo() + panela('#3b332c') + comida(conteudo(itens, r)) + comida(colher()),
-    junte: (itens, r) => fogo() + panela('#e9a93a') + comida(conteudo(itens, r)) + jarra(),
+    tempere: (itens, r) => panela('#3b332c') + oleo(r) + comida(naPanela(itens, r)) + temperos(r),
+    refogue: (itens, r) =>
+      panela('#3b332c') + oleo(r) + comida(naPanela(itens, r)) + comida(colher()),
+    agua: (itens, r) =>
+      panela('#4a3f35') +
+      oval(-12, 6, 40, 30, '#8fd3f5', 30, 'opacity=".55"') +
+      comida(naPanela(itens, r)) +
+      jarra(),
     cozinhe: (itens, r) =>
-      fogo() +
-      panela('#d9822b') +
-      comida(conteudo(itens, r)) +
-      `<g transform="translate(46 34) scale(.82)">${tampa()}</g>` +
+      panela('#d98a2b') +
+      P.cozido(itens, r, 58) +
+      `<g transform="translate(44 32) scale(.8)">${tampa()}</g>` +
       vapor(),
   };
 
-  P.passos = (preparo, ingredientes) => {
+  const escolher = (t) => {
+    if (/água/.test(t)) return 'agua';
+    if (/tampe|cozinhe/.test(t)) return 'cozinhe';
+    if (/tempere/.test(t)) return 'tempere';
+    return 'refogue';
+  };
+
+  P.passos = (preparo, ingredientes, nome) => {
     const ing = ingredientes.split(' ');
-    const r = sorteio(preparo);
-    const naPanela = [];
+    const r = sorteio(nome);
+    const dentro = [];
     return separar(preparo).map((texto) => {
-      naPanela.push(...citados(texto, ing).filter((k) => !naPanela.includes(k)));
-      const verbo = texto.split(' ')[0].toLowerCase();
-      const cena = CENAS[verbo] || CENAS.junte;
-      return { texto, svg: moldura(cena(naPanela.slice(0, 5), r)) };
+      const t = texto.toLowerCase();
+      if (/^sirva/.test(t)) return { texto, svg: P.svg(nome, ingredientes) };
+      dentro.push(...citados(t, ing).filter((k) => !dentro.includes(k)));
+      return { texto, svg: moldura(CENAS[escolher(t)](dentro.slice(0, 5), r)) };
     });
   };
 })();

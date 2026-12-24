@@ -122,7 +122,11 @@
       g,
     );
   const tres = (f) => () => f(-12, -7, -20) + f(13, -3, 28) + f(-2, 12, 4);
-  peca.batata = tres(gomo('#f7d774', '#c69a2c'));
+  const cubo = () =>
+    caminho('M-11-8h17l5 6v13h-17l-5-5Z', '#ffe9a3') +
+    caminho('M-11-8l5 6h17M-6-2v13', 'none', leve('#d3b25c'));
+  peca.batata = () =>
+    em(-13, -8, cubo(), 1, -14) + em(13, -6, cubo(), 0.95, 18) + em(-1, 12, cubo(), 1.05, 4);
   peca.doce = tres(gomo('#f2a33a', '#8c2f55'));
   peca.mandioca = () => {
     const tora =

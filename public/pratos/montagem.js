@@ -43,7 +43,8 @@
 
   const formato = (nome) => {
     if (/vitamina/.test(nome)) return 'copo';
-    if (/sopa|caldo/.test(nome)) return 'sopa';
+    if (/\bsopa|caldo/.test(nome)) return 'sopa';
+    if (/ensopad|guisad/.test(nome)) return 'ensopado';
     if (/mingau|^acai|^iogurte|cuscuz com leite|banana amassada/.test(nome)) return 'tigela';
     if (/^(pao|misto|sanduiche)|pao frances com/.test(nome)) return 'pao';
     if (/tapioca|crepioca|panqueca/.test(nome)) return 'dobrado';
@@ -102,6 +103,19 @@
           : '#e9a93a';
     const pedacos = f.filter((k) => !(k === 'abobora' && /creme|caldo de abobora/.test(nome)));
     return tigela(pedacos, r, caldo);
+  };
+
+  /* Arroz de um lado e o ensopado, já misturado ao molho, do outro. */
+  const SECOS = ['arroz', 'integral', 'cuscuz', 'macarrao'];
+  const ensopado = (f, r) => {
+    const secos = f.filter((k) => SECOS.includes(k));
+    const molho = P.cozido(
+      f.filter((k) => !SECOS.includes(k)),
+      r,
+      secos.length ? 44 : 62,
+    );
+    const lado = secos.map((k, i) => em(-38, -14 + i * 36, peca[k](r), 1.15)).join('');
+    return louca(84) + centro() + em(secos.length ? 23 : 0, 4, molho) + comida(lado);
   };
 
   const copo = (f) => {
@@ -178,6 +192,7 @@
         /mingau|banana amassada/.test(nome) ? '#f3ddab' : '#fffdf5',
       ),
     sopa: (f, r, nome) => sopa(f, r, nome),
+    ensopado: (f, r) => ensopado(f, r),
     copo: (f) => copo(f),
     pao: (f, r) => pao(f, r),
     dobrado: (f, r, nome) => dobrado(nome, f, r),
