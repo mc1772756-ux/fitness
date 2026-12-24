@@ -42,3 +42,12 @@ test('corrida e futebol pedem liberação aos 65+, IMC 35+, pressão alta ou dia
     assert.ok(R.iniciar(plano, app.ver(1).p, { antes: 'nao' }, '2026-01-05').estado, plano.id);
   }
 });
+
+test('com obesidade, ganhar músculo não aumenta as calorias', () => {
+  app.estado(perfil({ sexo: 'm', idade: '40', peso: '150', altura: '185', obj: 'musculo' }), {});
+  app.ver(1);
+  const ganhar = app.metas().kcal;
+  app.estado(perfil({ sexo: 'm', idade: '40', peso: '150', altura: '185', obj: 'saude' }), {});
+  app.ver(1);
+  assert.equal(ganhar, app.metas().kcal);
+});

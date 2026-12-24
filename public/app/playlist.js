@@ -133,6 +133,12 @@ function renderEx() {
             dose: x => doseDe(x),
             EX,
           });
+          if (!t.ids.length) {
+            return toast(
+              'O que caberia neste treino curto doeu antes. Faça só um alongamento leve ' +
+                'e procure um profissional.',
+            );
+          }
           p.care.check ? precheck(t.ids, dt, t.opcoes) : play(t.ids, dt, t.opcoes);
         }),
     );

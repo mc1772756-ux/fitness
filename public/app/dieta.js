@@ -19,6 +19,11 @@ function goals() {
     f = 1;
     why = 'Seu peso já é adequado para a altura: meta de manutenção.';
   }
+  /* com obesidade, ganhar músculo não pede sobra de calorias */
+  if (p.obj == 'musculo' && bmi >= 30) {
+    f = 1;
+    why = 'Para ganhar músculo com o seu peso, a meta é de manutenção, com mais proteína.';
+  }
   if (bmi < 18.5) {
     f = 1.1;
     why = 'Peso abaixo do recomendado: vale conversar com um nutricionista.';
