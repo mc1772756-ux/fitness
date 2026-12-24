@@ -9,6 +9,8 @@ chromium.launch = async (...a) => {
     nc = br.newContext.bind(br);
   br.newContext = async o => {
     const c = await nc(o);
+    // o tutorial cobriria a tela
+    await c.addInitScript(() => localStorage.setItem('passo-prato-tutorial', '1'));
     await c.route(
       u => /^https?:/.test(u.href),
       r => r.abort(),

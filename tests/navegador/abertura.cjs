@@ -29,6 +29,7 @@ async function iniciar() {
   await new Promise(ok => servidor.listen(0, ok));
   navegador = await chromium.launch();
   pagina = await navegador.newPage();
+  await pagina.addInitScript(() => localStorage.setItem('passo-prato-tutorial', '1'));
   pagina.erros = [];
   pagina.on('pageerror', e => pagina.erros.push(e.message));
   await pagina.goto(`http://localhost:${servidor.address().port}/`);

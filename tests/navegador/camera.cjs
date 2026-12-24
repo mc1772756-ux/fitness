@@ -107,6 +107,7 @@ async function app({
   p.on('request', r => p.reqs.push(r.url()));
   await p.clock.install({ time: new Date(agora + ':00-03:00') });
   await p.addInitScript(SEMENTE, { prof: { ...BASE, ...prof }, docs: {} });
+  await p.addInitScript(() => localStorage.setItem('passo-prato-tutorial', '1'));
   for (const s of init) await p.addInitScript(s);
   await p.goto(url_);
   await p.waitForTimeout(250);

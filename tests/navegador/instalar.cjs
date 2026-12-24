@@ -99,6 +99,8 @@ async function celular({
     lsBloq,
     seed: { prof: { ...BASE, ...prof }, docs: {} },
   };
+  // o tutorial cobriria a barra
+  await c.addInitScript(() => localStorage.setItem('passo-prato-tutorial', '1'));
   await c.addInitScript(cfg => {
     Object.defineProperty(navigator, 'maxTouchPoints', {
       configurable: true,
