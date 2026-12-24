@@ -97,6 +97,23 @@ const casos = {
       await p.ir('perfil');
       A.equal(await ver(p, '#fontes'), true);
     }),
+  'com letra grande, o boneco 3D fica do tamanho do quadro': () =>
+    com({ aba: 'perfil', boneco3d: true }, async p => {
+      // 'sim' impede que a máquina de teste, sem placa de vídeo, desista do 3D por lentidão
+      await p.evaluate(() => localStorage.setItem('passo-prato-3d', 'sim'));
+      await p.check('#letraOn');
+      await p.ir('exercicio');
+      await p.clock.runFor(200);
+      await p.waitForFunction(() => window.Boneco3D.estado() == 'pronto', null, { timeout: 20000 });
+      await p.clock.runFor(500);
+      const [quadro, tela] = await p.evaluate(() =>
+        ['#heroFig', '#heroFig + canvas'].map(s => {
+          const r = document.querySelector(s).getBoundingClientRect();
+          return [r.left, r.top, r.width, r.height].map(Math.round);
+        }),
+      );
+      quadro.forEach((v, i) => A.ok(Math.abs(v - tela[i]) <= 4, `${quadro} != ${tela}`));
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

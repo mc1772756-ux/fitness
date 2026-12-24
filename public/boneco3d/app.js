@@ -146,11 +146,13 @@ window.Boneco3D = (() => {
     const dpr = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(r.width * dpr),
       h = Math.round(r.height * dpr);
+    /* com "Letras grandes" a página tem zoom: as medidas da tela voltam para a escala do CSS */
+    const zoom = (pai.offsetWidth && Math.round((p.width / pai.offsetWidth) * 100) / 100) || 1;
     const estilo = tela.style;
-    estilo.left = r.left - p.left - pai.clientLeft + pai.scrollLeft + 'px';
-    estilo.top = r.top - p.top - pai.clientTop + pai.scrollTop + 'px';
-    estilo.width = r.width + 'px';
-    estilo.height = r.height + 'px';
+    estilo.left = (r.left - p.left) / zoom - pai.clientLeft + pai.scrollLeft + 'px';
+    estilo.top = (r.top - p.top) / zoom - pai.clientTop + pai.scrollTop + 'px';
+    estilo.width = r.width / zoom + 'px';
+    estilo.height = r.height / zoom + 'px';
     const inicio = performance.now();
     quadro(id, t, giro, w, h, caixa);
     if (tela.width !== w || tela.height !== h) Object.assign(tela, { width: w, height: h });
