@@ -302,6 +302,7 @@ rodar({
           .catch(() => {}),
       );
       await espera(p, 200);
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#rapido');
       await p.waitForSelector('#nx');
       await espera(p, 150);

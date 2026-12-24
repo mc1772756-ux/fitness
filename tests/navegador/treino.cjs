@@ -552,7 +552,7 @@ rodar({
         [8, '150'],
       ]) {
         await t({ prof: { nivel: 'ini' }, docs: semanas(n) }, async p => {
-          const f = await p.innerText('#facts');
+          const f = await p.textContent('#facts');
           A.equal(f.match(/(\d+) minutos por semana/)?.[1], esperado, n + ' semanas: ' + f);
         })();
       }
@@ -568,7 +568,7 @@ rodar({
     },
   },
   async p => {
-    const f = await p.innerText('#facts');
+    const f = await p.textContent('#facts');
     A.equal(f.match(/(\d+) minutos por semana/)?.[1], '105', f);
   },
 ),

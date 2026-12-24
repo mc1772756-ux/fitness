@@ -5,12 +5,17 @@
   const COMPASSOS = 48;
   /* nas playlists com duração, o fim é calmo para desacelerar */
   const DESACELERA = 90;
+  const DESPEDIDA = 10;
+  const COM_VOZ = 0.3;
   const CAMINHAR = ['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador'];
   const CALMAS = ['alongar', 'bomdia'];
 
   let ac = null;
   let saida = null;
   let comp = null;
+  /* baixa a música enquanto a voz fala */
+  let abafa = null;
+  let voz = false;
   let relogio = 0;
   let atual = null;
 
@@ -83,7 +88,9 @@
     comp.ratio.value = 3;
     comp.attack.value = 0.004;
     comp.release.value = 0.3;
-    saida.connect(comp).connect(ac.destination);
+    abafa = ac.createGain();
+    abafa.gain.value = voz ? COM_VOZ : 1;
+    saida.connect(comp).connect(abafa).connect(ac.destination);
     const pedido = { lista, i: inicio, ...plano };
     atual = pedido;
     pintar();
@@ -98,6 +105,12 @@
     let n = 0;
     const fim = pedido.segundos ? t + pedido.segundos : Infinity;
     pedido.fim = fim;
+    /* a playlist com duração se despede baixando o volume */
+    if (pedido.segundos) {
+      const alto = saida.gain.value;
+      saida.gain.setValueAtTime(alto, fim - DESPEDIDA);
+      saida.gain.linearRampToValueAtTime(0, fim);
+    }
     pintar();
     const encher = () => {
       /* com a tela apagada o relógio atrasa: agenda mais longe */
@@ -157,8 +170,6 @@
   function pintar() {
     const f = tocando();
     window.Roteiros?.pintar();
-    const andar = document.getElementById('caminhar');
-    if (andar) andar.textContent = textoCaminhar();
     const agora = document.getElementById('musAgora');
     agora.hidden = !f;
     if (f) {
@@ -210,6 +221,11 @@
   addEventListener('passo:genero', () => {
     parar();
     if (!caixa.hidden) montar();
+  });
+
+  addEventListener('passo:voz', e => {
+    voz = !!e.detail;
+    abafa?.gain.setTargetAtTime(voz ? COM_VOZ : 1, ac.currentTime, 0.08);
   });
 
   window.Musicas = { parar, tocar, tocando, faixas, pintar, caminhar, textoCaminhar };

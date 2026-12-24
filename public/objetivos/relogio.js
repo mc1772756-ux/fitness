@@ -102,5 +102,7 @@
     tic();
   }
 
-  globalThis.ObjRelogio = { montar, parar, posicao, tempo };
+  const rodando = () => t !== null;
+
+  globalThis.ObjRelogio = { montar, parar, rodando, posicao, tempo };
 })();

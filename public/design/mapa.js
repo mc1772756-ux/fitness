@@ -14,16 +14,23 @@
   caixa.className = 'b mapa';
   caixa.id = 'mapa';
   $('listTitle').closest('.cols').after(caixa);
-  const corpoCom = (letras, giro) => {
+  /* a pose do mapa só existe enquanto ele é desenhado */
+  const comPose = (letras, faz) => {
     const tinha = corpo;
     corpo = pf().sexo;
     EX._mapa = { n: '', k: [{ ...UP, a: 112, b: 100, a2: 68, b2: 80, pin: ['f', 100, 134] }] };
     HL._mapa = letras;
-    const svg = draw('_mapa', 0, giro);
+    const r = faz();
     delete EX._mapa;
     delete HL._mapa;
     corpo = tinha;
-    return svg;
+    return r;
+  };
+  const corpoCom = (letras, giro) => comPose(letras, () => draw('_mapa', 0, giro));
+  /* troca o desenho pelo 3D quando ele estiver disponível */
+  const em3d = (svg, letras, giro) => {
+    if (!comPose(letras, () => window.Boneco3D?.pintar(svg, '_mapa', 0, giro)))
+      svg.innerHTML = corpoCom(letras, giro);
   };
   Design.aoPintar(() => {
     const de = segD(today());
@@ -54,6 +61,12 @@
     if (caixa.dataset.sig != html) {
       caixa.dataset.sig = html;
       caixa.innerHTML = html;
+      caixa.querySelectorAll('svg').forEach((svg, i) => {
+        const giro = i ? 270 : 90;
+        svg.dataset.mapa = letras;
+        svg.addEventListener('boneco', () => em3d(svg, letras, giro));
+        em3d(svg, letras, giro);
+      });
     }
   });
 })();

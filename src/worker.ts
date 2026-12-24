@@ -3,6 +3,7 @@
 interface Env {
   AI: { run(modelo: string, entrada: unknown): Promise<unknown> };
   MODELO: string;
+  VERSAO?: { id: string };
   FOTOS: {
     get(chave: string): Promise<string | null>;
     put(chave: string, valor: string, opcoes?: { expirationTtl: number }): Promise<void>;
@@ -177,10 +178,18 @@ async function analisar(request: Request, env: Env) {
   }
 }
 
+// Muda a cada publicação; o app compara para avisar que há versão nova.
+function versao(env: Env) {
+  const res = json({ v: env.VERSAO?.id || '' });
+  res.headers.set('cache-control', 'no-store');
+  return res;
+}
+
 export default {
   async fetch(request: Request, env: Env) {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/prato') return analisar(request, env);
+    if (pathname === '/api/versao') return versao(env);
     try {
       if (pathname === '/api/foto') return await guardarFoto(request, env);
       if (pathname.startsWith('/api/foto/'))

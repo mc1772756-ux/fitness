@@ -92,6 +92,7 @@ rodar({
     A.equal(await q(p, '#exBtns [data-viagem="10"]'), 'Sem aparelho, 10 min');
   }),
   '02 5 minutos: aquecimento, exercícios de 1 série e alongamento': t({}, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="5"]');
     A.equal(await passo(p), 'Marcha no lugar');
     const r = await percorrer(p);
@@ -102,6 +103,7 @@ rodar({
     );
   }),
   '03 10 minutos: 2 séries por exercício': t({}, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="10"]');
     const r = await percorrer(p);
     A.ok(
@@ -114,6 +116,7 @@ rodar({
     );
   }),
   '04 sem peso nem aparelho, inclusive em Trocar ou pular': t({}, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="10"]');
     const r = await percorrer(p, true);
     A.ok(r.opcoes.length > 0, 'Trocar não foi testado');
@@ -129,6 +132,7 @@ rodar({
     );
   }),
   '05 terminar salva treino com curto:1 e conta na semana': t({}, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="5"]');
     await percorrer(p);
     await p.click('[data-fb="bom"]');
@@ -146,6 +150,7 @@ rodar({
     A.match(await q(p, '#weekSum'), /^1 de \d+ sessões feitas/);
   }),
   '06 Fácil no treino curto não sobe o degrau': t({ docs: ANTES }, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="5"]');
     await percorrer(p);
     await p.click('[data-fb="facil"]');
@@ -160,6 +165,7 @@ rodar({
     A.match(await q(p, '#toast'), /evoluiu/, 'o histórico não mudou o degrau');
   }),
   '08 dor no treino curto continua registrada, com curto:1': t({}, async p => {
+    await p.evaluate(() => (window.poucoOp.hidden = false));
     await p.click('#exBtns [data-viagem="5"]');
     await percorrer(p);
     await p.click('[data-fb="dor"]');
@@ -178,6 +184,7 @@ rodar({
   '09 pressão alta: pré-checagem vem antes do treino curto': t(
     { prof: { doe: ['has'] } },
     async p => {
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#exBtns [data-viagem="5"]');
       A.equal(await passo(p), 'Antes de começar');
       A.equal(await p.locator('#pcS').count(), 1, 'falta a pressão');
@@ -190,6 +197,7 @@ rodar({
   '10 insulina: pré-checagem pede glicemia': t(
     { prof: { doe: ['dm2'], rem: ['insulina'] } },
     async p => {
+      await p.evaluate(() => (window.poucoOp.hidden = false));
       await p.click('#exBtns [data-viagem="5"]');
       A.equal(await passo(p), 'Antes de começar');
       A.equal(await p.locator('#pcG').count(), 1, 'falta a glicemia');

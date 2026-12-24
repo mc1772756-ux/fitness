@@ -1,6 +1,6 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-3e71621b65';
+const CACHE = 'passo-prato-6b638891e7';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -11,6 +11,7 @@ const FILES = [
   'fontes/archivo-latin-ext.woff2',
   'lembretes.js',
   'voz.js',
+  'microfone.js',
   'comecar.js',
   'repetir.js',
   'receitas.js',
@@ -101,6 +102,14 @@ const FILES = [
   'app/boneco/roupa.js',
   'app/boneco/cabeca.js',
   'app/boneco/corpo.js',
+  'boneco3d/app.js',
+  'boneco3d/base.js',
+  'boneco3d/movimento.js',
+  'boneco3d/cenario.js',
+  'boneco3d/contato.js',
+  'boneco3d/enfeites.js',
+  'boneco3d/sombras.js',
+  'boneco3d/visor.js',
   'relatorio/dados.js',
   'relatorio/graficos.js',
   'relatorio/pdf.js',
@@ -129,6 +138,8 @@ const FILES = [
   'app/baixar.js',
   'passos/lista.json',
   'app/treino.js',
+  'app/caminhada.js',
+  'app/resumo.js',
   'app/editar.js',
   'app/motivo.js',
   'app/dieta.js',
@@ -139,6 +150,7 @@ const FILES = [
   'app/diario.js',
   'app/teste.js',
   'app/inicio.js',
+  'versao.js',
 ];
 
 // Faixas gravadas, baixadas aos poucos por app/baixar.js
@@ -231,6 +243,15 @@ async function responder(e) {
     const c = await caches.open(CACHE);
     const salvo = await c.match(url.href);
     return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+  }
+  // Malhas do boneco 3D: grandes, baixam no primeiro uso e ficam até a próxima versão
+  if (url.pathname.includes('/boneco3d/dados/')) {
+    const c = await caches.open(CACHE);
+    const salvo = await c.match(e.request);
+    if (salvo) return salvo;
+    const res = await fetch(e.request, { cache: 'reload' });
+    if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
+    return res;
   }
   // O resto: rede primeiro, cópia guardada se falhar
   try {

@@ -104,3 +104,13 @@ test('códigos de fotos doadas se somam', () => {
   assert.equal(juntarCodigos('["a"]', '["a","b"]'), '["a","b"]');
   assert.equal(juntarCodigos(null, 'ruim'), '[]');
 });
+
+test('lembrete mensal: só com registros, 30 dias depois do último backup', () => {
+  const docs = { a: { type: 'agua', date: '2026-11-01', n: 1 } };
+  const v = globalThis.Backup.vencido;
+  assert.equal(v({}, '', '2026-12-24'), false);
+  assert.equal(v(docs, '', '2026-11-30'), false);
+  assert.equal(v(docs, '', '2026-12-01'), true);
+  assert.equal(v(docs, '2026-12-01', '2026-12-24'), false);
+  assert.equal(v(docs, '2026-11-20', '2026-12-24'), true);
+});

@@ -419,17 +419,29 @@ ul {
 .cups {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 10px;
 }
 .cups i {
-  width: 18px;
-  height: 26px;
-  border: 2px solid var(--ink);
-  border-top: 0;
-  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+  width: 34px;
+  height: 48px;
+  border: 3px solid var(--ink);
+  border-top-width: 1px;
+  border-radius: 3px 3px 12px 12px;
 }
+/* a água não chega à borda, para o desenho continuar parecendo um copo */
 .cups i.f {
-  background: #2f7fd1;
+  background: linear-gradient(transparent 20%, #2f7fd1 20%);
+}
+/* as fontes aparecem só no Perfil; o aviso sobre médico fica em todas as abas */
+body:has(#perfil[hidden]) #fontes {
+  display: none;
+}
+#exercicio .quanto {
+  border: 0;
+  padding: 0;
+}
+#exercicio .quanto > summary h2 {
+  display: inline;
 }
 .item {
   display: grid;
@@ -843,6 +855,33 @@ dialog {
   gap: 14px;
   font-weight: 600;
 }
+#versaoNova {
+  position: fixed;
+  z-index: 9;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  max-width: 460px;
+  margin: auto;
+  min-height: 44px;
+  background: #0d0f14;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  font: inherit;
+  font-weight: 600;
+}
+#versaoNova[hidden] {
+  display: none;
+}
+body.ib #versaoNova {
+  bottom: calc(var(--ib, 0px) + 80px + env(safe-area-inset-bottom));
+}
+@media (min-width: 820px) {
+  #versaoNova {
+    bottom: 24px;
+  }
+}
 .drop {
   display: inline-flex;
   align-items: center;
@@ -1123,9 +1162,22 @@ html[data-simples] .chips span {
 }
 
 /* Preparo ilustrado, um desenho por passo (pratos/passos.js). */
-.passos{padding:0 0 0 1.3em;margin:8px 0 0;gap:16px}
-.menu .passos svg{display:block;width:100%;max-width:260px;height:auto;border-radius:6px;margin-bottom:6px}
-.passos li{font-weight:600}
+.passos {
+  padding: 0 0 0 1.3em;
+  margin: 8px 0 0;
+  gap: 16px;
+}
+.menu .passos svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.passos li {
+  font-weight: 600;
+}
 
 /* código de barras */
 #leitorBox:not([hidden]),

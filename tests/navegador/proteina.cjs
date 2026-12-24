@@ -38,14 +38,25 @@ rodar({
   'quem quer emagrecer vê quanto falta em comida': async () => {
     const t = await aviso({ obj: 'emagrecer', doe: [], dieta: [], evitar: '' });
     A.match(t, /1\/4 do prato pode não bastar/);
-    A.match(t, /Frango grelhado/);
-    A.match(t, /Feijão/);
+    A.match(t, /frango grelhado/);
+    A.match(t, /feijão/);
     A.match(t, /2,0 g\/kg/);
   },
   'vegano e "não como" tiram opções': async () => {
     const t = await aviso({ obj: 'musculo', doe: [], dieta: ['e'], evitar: 'lentilha' });
-    A.doesNotMatch(t, /Frango|Ovo cozido|Iogurte|Lentilha:/);
-    A.match(t, /Tofu/);
+    A.doesNotMatch(t, /frango|ovo cozido|iogurte|queijo|leite|lentilha/);
+    A.match(t, /tofu/);
+  },
+  'vegetariano chega perto com ovo e queijo, sem carne': async () => {
+    const t = await aviso({ obj: 'musculo', doe: [], dieta: ['v'], evitar: '' });
+    A.match(t, /ovo cozido/);
+    A.doesNotMatch(t, /frango|peixe|carne|sardinha/);
+  },
+  'sem quantidades exageradas': async () => {
+    for (const dieta of [[], ['v'], ['e'], ['l']]) {
+      const t = await aviso({ obj: 'musculo', peso: '120', doe: [], dieta, evitar: '' });
+      A.doesNotMatch(t, /\((?:[4-9]|\d{2}) (?:ovo|unidade|concha|pote|filé|copo)/);
+    }
   },
   'com doença renal não aparece': async () => {
     A.equal(await aviso({ obj: 'emagrecer', doe: ['renal'] }), '');

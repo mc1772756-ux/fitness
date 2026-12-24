@@ -63,6 +63,7 @@ rodar({
     );
     await pagina.evaluate(() => navigator.serviceWorker.getRegistration().then(r => r.update()));
     await troca;
+    await pagina.waitForSelector('#versaoNova', { state: 'attached' });
     await pagina.reload();
     assert.equal(await pagina.evaluate(() => window.NOVA), 1);
     await navegador.close();

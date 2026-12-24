@@ -48,6 +48,7 @@ async function abrir({
   http = true,
   boasVindas = false,
   novasTelas = false,
+  boneco3d = false,
 } = {}) {
   b ??= await motor.launch();
   const c = await b.newContext({
@@ -76,6 +77,8 @@ async function abrir({
     { prof: prof && { ...BASE, ...prof }, docs },
   );
   if (claude) await p.addInitScript(claude);
+  // a maioria dos testes olha o desenho em SVG; o 3D tem teste próprio (boneco3d.cjs)
+  if (!boneco3d) await p.addInitScript(() => localStorage.setItem('passo-prato-3d', 'nao'));
   // a tela de boas-vindas só abre nos testes que pedem
   if (!boasVindas) await p.addInitScript(() => localStorage.setItem('passo-prato-bv', '1'));
   // cartões e tela de fim de treino só nos testes que pedem (telas.cjs)

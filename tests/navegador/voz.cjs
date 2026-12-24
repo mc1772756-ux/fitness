@@ -45,6 +45,24 @@ const MOCK = () => {
     };
   };
 };
+// Microfone com permissão 'granted' e getUserMedia respondendo 'gum' (ok ou nome do erro).
+const PERM_FN = gum => {
+  Object.defineProperty(navigator, 'permissions', {
+    value: { query: async () => ({ state: 'granted' }) },
+    configurable: true,
+  });
+  Object.defineProperty(navigator, 'mediaDevices', {
+    value: {
+      getUserMedia: async () => {
+        if (gum === 'ok') return { getTracks: () => [{ stop() {} }] };
+        throw Object.assign(new Error(gum), { name: gum });
+      },
+    },
+    configurable: true,
+  });
+};
+const COM_PERM = gum =>
+  '(' + MOCK.toString() + ')();(' + PERM_FN.toString() + ')(' + JSON.stringify(gum) + ');';
 const SEM_FALA = () => {
   Object.defineProperty(window, 'speechSynthesis', { value: undefined, configurable: true });
 };
@@ -235,9 +253,16 @@ rodar({
     await ligar(p);
     await p.click('#vozMic');
     await p.evaluate(() => window.__recs.at(-1).onerror({ error: 'not-allowed' }));
-    A.match(await txt(p, '#vozDica'), /Não consegui usar o microfone/);
+    A.match(await txt(p, '#vozDica'), /O microfone está bloqueado/);
     A.equal(await txt(p, '#vozMic'), 'Comandos de voz');
     A.equal(await p.evaluate(() => localStorage.getItem('passo-prato-voz-mic')), '0');
+  }, COM_PERM('NotAllowedError')),
+  '11b rede fora do ar pede internet': t(async p => {
+    await iniciar(p);
+    await ligar(p);
+    await p.click('#vozMic');
+    await p.evaluate(() => window.__recs.at(-1).onerror({ error: 'network' }));
+    A.match(await txt(p, '#vozDica'), /precisa de internet/);
   }),
   '12 sem speechSynthesis o treino funciona sem erros': t(async p => {
     await iniciar(p);

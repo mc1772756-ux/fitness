@@ -12,6 +12,8 @@
   let alvo = '';
   let dia = 0;
   let botoes = null;
+  let abriu = false;
+  let tentativa = 0;
 
   const $ = id => document.getElementById(id);
 
@@ -135,7 +137,14 @@
     };
     r.onerror = e => {
       if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
-      fechar('Não consegui usar o microfone. Use o botão de começar.');
+      falhou(e.error);
+    };
+    // A contagem vale a partir da hora em que o microfone abre de fato.
+    r.onaudiostart = () => {
+      if (rec !== r || abriu) return;
+      abriu = true;
+      resta = ESPERA;
+      contagem();
     };
     // Alguns navegadores encerram a escuta sozinhos: religa enquanto houver tempo.
     r.onend = () => {
@@ -148,14 +157,25 @@
     try {
       r.start();
     } catch {
-      fechar('Não consegui usar o microfone. Use o botão de começar.');
+      falhou('');
     }
+  }
+
+  // Fecha o microfone e explica o que fazer. O botão normal continua valendo.
+  function falhou(codigo) {
+    fechar();
+    const vez = tentativa;
+    Microfone.explicar(codigo, texto => {
+      if (vez === tentativa) mostrar(texto, false);
+    });
   }
 
   function abrir() {
     fechar();
     liberarSom();
     dia = sel;
+    abriu = false;
+    tentativa += 1;
     resta = ESPERA;
     contagem();
     relogio = setInterval(() => {
@@ -164,6 +184,20 @@
       else fechar('Não ouvi "começar". Microfone fechado.');
     }, 1000);
     escutar();
+    esperarPermissao();
+  }
+
+  // Se o celular ainda vai perguntar pela permissão, dá tempo de responder.
+  function esperarPermissao() {
+    const vez = tentativa;
+    navigator.permissions
+      ?.query({ name: 'microphone' })
+      .then(p => {
+        if (vez !== tentativa || !rec || abriu || p.state !== 'prompt') return;
+        resta = 30;
+        contagem();
+      })
+      .catch(() => {});
   }
 
   /* Chamado cada vez que a tela do dia é desenhada. */

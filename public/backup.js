@@ -208,6 +208,63 @@
   };
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
 
+  /* ---------- Lembrete mensal ---------- */
+  const CHAVE = 'passo-prato-backup-data',
+    PRAZO = 30;
+  let adiado = false,
+    pediu = false;
+  const ler1 = () => {
+    try {
+      return localStorage.getItem(CHAVE) || '';
+    } catch {
+      return '';
+    }
+  };
+  const anotar = () => {
+    try {
+      localStorage.setItem(CHAVE, hoje());
+    } catch {}
+  };
+  const dias = (de, ate) => Math.round((Date.parse(ate) - Date.parse(de)) / 864e5);
+
+  // Conta a partir do último backup (ou "Depois"); sem nenhum, do registro mais antigo.
+  function vencido(docs, ultimo, agora) {
+    const datas = Object.values(docs)
+      .map(v => v?.date)
+      .filter(dia)
+      .sort();
+    if (!datas.length) return false;
+    return dias(dia(ultimo) ? ultimo : datas[0], agora) >= PRAZO;
+  }
+
+  function lembrar() {
+    const caixa = $('bkLembra');
+    if (!caixa || !api || window.claude) return;
+    const { docs } = api.dados();
+    // pede ao navegador para não apagar os dados quando faltar espaço
+    if (!pediu && Object.keys(docs).length) {
+      pediu = true;
+      navigator.storage?.persist?.().catch(() => {});
+    }
+    const mostrar = !adiado && vencido(docs, ler1(), hoje());
+    caixa.hidden = !mostrar;
+    if (!mostrar || caixa.childElementCount) return;
+    caixa.innerHTML = `
+      <p><b>Faz um mês sem backup.</b> Se o navegador apagar os dados, eles se perdem.</p>
+      <div class="row">
+        <button class="btn" type="button" id="bkAgora">Salvar backup</button>
+        <button class="link" type="button" id="bkDepois">Depois</button>
+      </div>`;
+    $('bkAgora').onclick = async () => {
+      if (await salvar()) api.toast('Backup salvo. O arquivo tem dados de saúde: guarde bem.');
+    };
+    $('bkDepois').onclick = () => {
+      adiado = true;
+      anotar();
+      caixa.hidden = true;
+    };
+  }
+
   async function salvar() {
     if (!api.pronto()) return;
     let fotos = [];
@@ -239,6 +296,9 @@
     setTimeout(() => URL.revokeObjectURL(u), 30000);
     const com = fotos.length ? ' com ' + plural(fotos.length, 'foto', 'fotos') : ' sem fotos';
     msg(`Arquivo ${nome} salvo${com}. Ele não tem senha: guarde em um lugar só seu.`);
+    anotar();
+    lembrar();
+    return true;
   }
 
   async function escolher(e) {
@@ -370,7 +430,8 @@
         api.toast(t);
       }
     } catch {}
+    lembrar();
   }
 
-  globalThis.Backup = { iniciar, ler, montar, juntarCodigos };
+  globalThis.Backup = { iniciar, lembrar, vencido, ler, montar, juntarCodigos };
 })();

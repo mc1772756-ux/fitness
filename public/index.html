@@ -47,7 +47,9 @@
         </div>
       </div>
       <div class="wrap">
+        <div class="note" id="resumo" style="margin-top: 20px" hidden></div>
         <div class="note" id="remarca" style="margin-top: 20px" hidden></div>
+        <div class="note" id="bkLembra" style="margin-top: 20px" hidden></div>
         <section class="b">
           <div class="row" style="justify-content: space-between">
             <h2>Sua semana</h2>
@@ -63,11 +65,13 @@
             <h2 id="listTitle"></h2>
             <p class="dim" id="listSub" style="margin-top: 6px"></p>
             <div id="exList" style="margin-top: 8px"></div>
-          <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
+            <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
           </section>
           <aside>
-            <h2>Quanto e quando</h2>
-            <dl class="facts" id="facts"></dl>
+            <details class="quanto">
+              <summary><h2>Quanto e quando</h2></summary>
+              <dl class="facts" id="facts"></dl>
+            </details>
           </aside>
         </div>
         <section class="b" id="musAppS">
@@ -407,7 +411,10 @@
       <footer class="small dim">
         <p>
           Este app traz orientação geral e não substitui médico, nutricionista ou profissional de
-          educação física. Referência de atividade:
+          educação física.
+        </p>
+        <p id="fontes">
+          Referência de atividade:
           <a
             href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario"
             >OMS/OPAS, 150 a 300 minutos por semana para adultos</a
@@ -437,6 +444,7 @@
     <script src="fotos.js"></script>
     <script src="backup.js"></script>
     <script src="lembretes.js"></script>
+    <script src="microfone.js"></script>
     <script src="voz.js"></script>
     <script src="comecar.js"></script>
     <script src="repetir.js"></script>
@@ -480,6 +488,7 @@
     <script src="app/boneco/cabeca.js"></script>
     <script src="app/boneco/corpo.js"></script>
     <script src="app/figuras.js"></script>
+    <script src="boneco3d/app.js"></script>
     <script src="app/novos/registro.js"></script>
     <script src="app/novos/pernas.js"></script>
     <script src="app/novos/bracos.js"></script>
@@ -500,6 +509,8 @@
     <script src="app/gravadas.js"></script>
     <script src="app/baixar.js"></script>
     <script src="app/treino.js"></script>
+    <script src="app/caminhada.js"></script>
+    <script src="app/resumo.js"></script>
     <script src="pratos/base.js"></script>
     <script src="pratos/graos.js"></script>
     <script src="pratos/proteinas.js"></script>
@@ -531,6 +542,7 @@
     <script src="evolucao/dados.js"></script>
     <script src="evolucao/linha.js"></script>
     <script src="app/inicio.js"></script>
+    <script src="versao.js"></script>
     <script src="design/comum.js"></script>
     <script src="design/aneis.js"></script>
     <script src="design/treino.js"></script>
