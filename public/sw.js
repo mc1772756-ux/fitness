@@ -16,6 +16,7 @@ const FILES = [
   'pratos/outros.js',
   'pratos/montagem.js',
   'pratos/regionais.js',
+  'duracao.js',
   'camera/contagem.js',
   'camera/treinador.js',
   'manifest.webmanifest',

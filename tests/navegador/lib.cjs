@@ -51,7 +51,9 @@ async function abrir({
   if (http)
     await c.route('http://localhost:8199/**', r => {
       const u = r.request().url().split('#')[0];
-      return /\/(voz|jogo|repetir|boasvindas|sono|camera\/contagem|camera\/treinador)\.js$/.test(u)
+      return /\/(voz|jogo|repetir|boasvindas|sono|duracao|camera\/contagem|camera\/treinador)\.js$/.test(
+        u,
+      )
         ? r.fulfill({
             path: __dirname + '/../../public/' + u.replace('http://localhost:8199/', ''),
             contentType: 'text/javascript',

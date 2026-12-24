@@ -86,7 +86,7 @@ function renderAg() {
     if (p.care.hipo) L.push([maisMin(p.hora, -30), 'Medir a glicemia antes do treino']);
     L.push([
       p.hora,
-      `<b>${KN[pl.k]}</b><br>${pl.k == 'forca' ? `Cerca de ${mins(pl.v, wd, dSel)} minutos, treino ${pl.v}` : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'}`,
+      `<b>${KN[pl.k]}</b><br>${pl.k == 'forca' ? `Cerca de ${mins(pl.v, wd, dSel)} minutos${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}` : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'}`,
     ]);
   }
   for (const [, x] of ms) {

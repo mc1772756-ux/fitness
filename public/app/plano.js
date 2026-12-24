@@ -519,17 +519,12 @@ const poupar = dt =>
   };
 const dtx = (id, d) => `${d.sets} × ${EX[id].time ? d.sec + ' s' : d.reps}`;
 const mins = (v, d = sel, dt) => {
-  const E = evo();
-  return (
-    Math.round(
-      (360 +
-        session(v, d).reduce((s, id) => {
-          const d = doseDe(id, E, dt);
-          return s + d.sets * ((EX[id].side ? 65 : 42) + d.rest);
-        }, 0)) /
-        300,
-    ) * 5
-  );
+  const E = evo(),
+    series = session(v, d).flatMap(id => {
+      const q = doseDe(id, E, dt);
+      return Array(q.sets).fill({ lado: !!EX[id].side, descanso: q.rest });
+    });
+  return Math.round((Duracao.previsto(series) * Duracao.fator(docs)) / 300) * 5;
 };
 const dateOf = wd => {
   const n = new Date(),

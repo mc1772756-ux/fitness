@@ -31,17 +31,37 @@ function play(ids, dt, curto) {
   });
   steps.pop();
   steps.push({ id: 'alongar', cool: 1, sec: curto ? 60 : 180 });
+  /* mede o ritmo só no treino completo: o curto tem outro aquecimento */
+  const planejadas = steps.filter(s => s.s).length,
+    feitas = new Set();
+  const ritmo = () =>
+    curto
+      ? null
+      : window.Duracao?.medir(
+          (Date.now() - t0) / 1000,
+          [...feitas].map(f => ({ lado: !!EX[f.id].side, descanso: D(f.id).rest })),
+          planejadas,
+        );
   let i = 0;
   const nx = () => {
       const f = steps[i];
-      if (f.s) feitos.add(f.id);
+      if (f.s) {
+        feitos.add(f.id);
+        feitas.add(f);
+      }
       i++;
       i < steps.length
         ? show()
         : (close(),
           feitos.size
             ? (window.Voz?.fim(),
-              finish(dt, 'forca', Math.max(1, Math.round((Date.now() - t0) / 60000)), [...feitos]))
+              finish(
+                dt,
+                'forca',
+                Math.max(1, Math.round((Date.now() - t0) / 60000)),
+                [...feitos],
+                ritmo(),
+              ))
             : toast('Nenhuma série feita, então o treino não foi registrado.'));
     },
     close = () => {
