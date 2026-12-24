@@ -125,12 +125,13 @@ Macarrão ao alho com frango e abobrinha|macarrao:120 frango:100 abobrinha:120 a
 
 /* Junta as receitas ao cardápio: kcal, proteína e etiquetas saem dos ingredientes. */
 window.RECEITAS.juntar=function(FOOD,CP,MENU){
-  const CARNE='frango coxa carne moida porco linguica peixe atum sardinha'.split(' ');
+  const CARNE='frango coxa carne moida porco linguica peixe atum sardinha pintado musculo'.split(' ');
   const LACTE='queijo mussarela ricota leite iogurte whey'.split(' ');
   const GLUTEN=['paof','pao','macarrao','aveia'];
-  const AMIDO=['arroz','integral','macarrao','batata','mandioca','cuscuz','doce'];
-  const SALGADO=['linguica','sardinha','atum','mussarela','milho','ervilha'];
-  for(const[k,v]of Object.entries(this.food)){
+  const AMIDO=['arroz','integral','macarrao','batata','mandioca','cuscuz','doce','cara','polenta','pinhao'];
+  const SALGADO=['linguica','sardinha','atum','mussarela','milho','ervilha','polenta','tucupi'];
+  const regioes=window.REGIOES;
+  for(const[k,v]of Object.entries({...this.food,...regioes?.food})){
     const[nome,kcal,prot,porcao,gramas,custo,pop]=v;
     FOOD[k]=[nome,kcal,prot,porcao,gramas];
     CP[k]=[custo,pop];
@@ -148,19 +149,24 @@ window.RECEITAS.juntar=function(FOOD,CP,MENU){
     const kcal=Math.round(soma(1)/10)*10;
     const prot=Math.round(soma(2));
     const amido=q.reduce((s,[k,g])=>s+(AMIDO.includes(k)?g:0),0);
+    const FRUTA=['banana','maca','laranja','mamao','manga','morango','goiaba','caju','cupuacu','acai'];
+    const fruta=q.reduce((s,[k,g])=>s+(FRUTA.includes(k)?g:0),0);
     const animal=tem(CARNE)||tem(LACTE)||f.includes('ovo');
     const etiquetas=[
       tem(CARNE)?'':'v',
       animal?'':'e',
       tem(GLUTEN)?'':'g',
       tem(LACTE)?'':'l',
-      !tem(['paof','tapioca'])&&amido<=150?'d':'',
+      !tem(['paof','tapioca'])&&amido<=150&&fruta<=100?'d':'',
       tem(SALGADO)?'':'h',
       kcal<=450&&prot>=10?'s':''
     ].join('');
     return[nome,kcal,prot,etiquetas,f.join(' '),Object.fromEntries(q),preparo];
   };
-  this.menu.forEach((bloco,i)=>{
-    MENU[i][1].push(...bloco.split('\n').map(receita));
-  });
+  const ler=bloco=>bloco.split('\n').map(receita);
+  this.menu.forEach((bloco,i)=>MENU[i][1].push(...ler(bloco)));
+  /* o 8º campo marca a região do prato */
+  for(const[r,blocos]of Object.entries(regioes?.menu||{})){
+    blocos.forEach((bloco,i)=>MENU[i][1].push(...ler(bloco).map(x=>[...x,r])));
+  }
 };
