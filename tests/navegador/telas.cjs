@@ -32,6 +32,24 @@ const casos = {
     com({}, async p => {
       A.equal(await ver(p, '#semPerfil'), false);
     }),
+  'planos por objetivo vêm recolhidos e abrem com um toque': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#objS button[data-a^="ver:"]'), false);
+      await p.click('#objS summary');
+      A.equal(await ver(p, '#objS button[data-a^="ver:"]'), true);
+    }),
+  'com plano ativo, o nome aparece com a seção fechada': () =>
+    com(
+      {
+        docs: {
+          objetivo: { type: 'objetivo', ativo: 'corrida', planos: { corrida: { passo: 0 } } },
+        },
+      },
+      async p => {
+        A.match(await p.textContent('#objS summary'), /5 km|corrida/i);
+        A.equal(await ver(p, '#objS button[data-a=comecar]'), false);
+      },
+    ),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

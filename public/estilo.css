@@ -1085,11 +1085,13 @@ html[data-simples] .chips span {
   margin-top: 8px;
 }
 /* a seção inteira vem fechada; o título é o botão que abre */
-#porque .tudo {
+#porque .tudo,
+#objS .tudo {
   border: 0;
   padding: 0;
 }
-#porque .tudo > summary h2 {
+#porque .tudo > summary h2,
+#objS .tudo > summary h2 {
   display: inline;
 }
 

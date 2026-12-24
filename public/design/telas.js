@@ -43,7 +43,6 @@
     ['agenda', 'lembretes', 'Lembretes', 'Avisos no calendário do celular', [() => $('icsS')]],
     ['exercicio', 'mapa', 'Mapa do corpo', 'Músculos treinados na semana', [() => $('mapa')]],
     ['exercicio', 'musica', 'Música', 'Playlists e estilos', [() => $('musS')]],
-    ['exercicio', 'objetivos', 'Objetivos', 'Planos para uma meta', [() => $('objS')]],
     [
       'exercicio',
       'porque',
