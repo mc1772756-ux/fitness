@@ -225,6 +225,7 @@ function calendario() {
       'END:VEVENT',
     );
   }
+  if (window.Lembretes) ev.push(...Lembretes.eventos(p, z(hj), ag));
   return [
     'BEGIN:VCALENDAR',
     'VERSION:2.0',
@@ -245,7 +246,7 @@ $('ics').onclick = () => {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(u), 30000);
-  toast('Abra o arquivo baixado para adicionar os treinos ao calendário.');
+  toast('Abra o arquivo baixado para adicionar os lembretes ao calendário.');
 };
 (
   document.querySelector(`#cor [value=${corFixa}]`) || document.querySelector('#cor input')

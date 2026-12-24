@@ -4,6 +4,7 @@ const CACHE = 'passo-prato-v8';
 const CAMERA = 'passo-prato-camera-0.10.21';
 const FILES = [
   './',
+  'lembretes.js',
   'voz.js',
   'repetir.js',
   'receitas.js',
