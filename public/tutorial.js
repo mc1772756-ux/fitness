@@ -1,0 +1,112 @@
+/* Tutorial: um passo por aba, só na primeira abertura, depois das boas-vindas.
+   Os passos vêm das abas que existem na barra, então abas novas entram sozinhas. */
+(() => {
+  const CHAVE = 'passo-prato-tutorial';
+  const TEXTOS = {
+    exercicio: 'Aqui fica o treino do dia. Comece o treino guiado e, no fim, diga como foi.',
+    dieta: 'Veja o que comer e registre refeições. A foto do prato estima calorias e proteínas.',
+    agenda: 'Seus dias e horários de treino.',
+    sono: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
+    perfil: 'Mude seus dados, saúde e preferências. Dá para rever este tutorial aqui.',
+  };
+  const ESTILO = `
+#tut{width:min(92vw,420px);height:fit-content;min-height:0;
+  margin:auto auto calc(84px + env(safe-area-inset-bottom));
+  padding:20px;border:2px solid var(--act);border-radius:12px;
+  background:var(--pbg);color:var(--pink)}
+#tut::backdrop{background:rgb(0 0 0 / .45)}
+#tut h2{margin:4px 0 8px}
+#tut p{margin:0 0 14px}
+#tut .row{justify-content:space-between}
+nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
+  let dlg, passos = [], n = 0, antes = '', esperando = false;
+
+  const lido = () => { try { return localStorage.getItem(CHAVE); } catch { return '1'; } };
+  const marcar = () => { try { localStorage.setItem(CHAVE, '1'); } catch {} };
+  const q = (s) => dlg.querySelector(s);
+  const abas = () => [...document.querySelectorAll('nav a[href^="#"]')];
+  const destacar = (link) => abas().forEach((a) => a.classList.toggle('tut-aqui', a === link));
+
+  function montar() {
+    if (dlg) return;
+    const css = document.createElement('style');
+    css.textContent = ESTILO;
+    dlg = document.createElement('dialog');
+    dlg.id = 'tut';
+    dlg.setAttribute('aria-labelledby', 'tutT');
+    dlg.innerHTML = `<p class="small dim" id="tutN"></p>
+<h2 id="tutT"></h2>
+<p id="tutX" aria-live="polite"></p>
+<div class="row">
+<button type="button" class="link" id="tutPula">Pular</button>
+<button type="button" class="link" id="tutVolta">Voltar</button>
+<button type="button" class="btn" id="tutOk">Próximo</button>
+</div>`;
+    document.head.append(css);
+    document.body.append(dlg);
+    q('#tutPula').onclick = () => dlg.close();
+    q('#tutVolta').onclick = () => ir(n - 1);
+    q('#tutOk').onclick = () => (n + 1 < passos.length ? ir(n + 1) : dlg.close());
+    // Qualquer forma de fechar (botão ou Esc) conta como visto.
+    dlg.addEventListener('close', () => {
+      marcar();
+      destacar(null);
+      location.hash = antes;
+    });
+  }
+
+  function ir(i) {
+    n = i;
+    const p = passos[n];
+    location.hash = p.link.hash;
+    destacar(p.link);
+    q('#tutN').textContent = `${n + 1} de ${passos.length}`;
+    q('#tutT').textContent = p.link.textContent.trim();
+    q('#tutX').textContent = p.texto;
+    q('#tutVolta').style.visibility = n ? 'visible' : 'hidden';
+    q('#tutOk').textContent = n + 1 < passos.length ? 'Próximo' : 'Começar';
+  }
+
+  function abrir() {
+    montar();
+    if (dlg.open) return;
+    antes = location.hash || '#exercicio';
+    passos = abas()
+      .map((link) => ({ link, texto: TEXTOS[link.hash.slice(1)] }))
+      .filter((p) => p.texto);
+    if (!passos.length) return;
+    dlg.showModal();
+    ir(0);
+    q('#tutOk').focus();
+  }
+
+  // Botão no fim do Perfil para rever quando quiser.
+  function botaoRever() {
+    const perfil = document.getElementById('perfil');
+    if (!perfil || document.getElementById('tutRever')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'tutRever';
+    b.className = 'link';
+    b.textContent = 'Ver o tutorial de novo';
+    b.onclick = abrir;
+    perfil.append(b);
+  }
+
+  window.Tutorial = {
+    abrir,
+    // O app chama a cada desenho da tela; espera os dados e as boas-vindas.
+    talvez({ loaded }) {
+      botaoRever();
+      if (!loaded || lido() || dlg?.open) return;
+      const outra = document.querySelector('dialog[open]');
+      if (!outra) return abrir();
+      if (esperando) return;
+      esperando = true;
+      outra.addEventListener('close', () => {
+        esperando = false;
+        setTimeout(() => this.talvez({ loaded }));
+      }, { once: true });
+    },
+  };
+})();
