@@ -234,7 +234,10 @@
   /* o prato pronto, com os cortes feitos e os temperos que a legenda cita */
   const servir = (nome, todos, t, s, r) => {
     const lista = todos.split(' ').map(k => (s.estado[k] ? P.estado(k, s.estado[k]) : k));
-    return P.svg(nome, lista.join(' ')).replace('</svg>', `${util.temperos(t, r)}</svg>`);
+    /* no preparo, o prato pronto é mais um passo */
+    return P.svg(nome, lista.join(' '))
+      .replace('class="prato"', 'class="passo"')
+      .replace('</svg>', `${util.temperos(t, r)}</svg>`);
   };
 
   /* passos em que o sanduíche ou a tapioca já aparecem montados */
