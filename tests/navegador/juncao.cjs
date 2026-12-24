@@ -100,7 +100,7 @@ const T={
     await p.click('nav a[href="#exercicio"]');await p.locator('#jogo').waitFor();
     A.match(await txt(p,'#jogo'),/Nível 1/,'modo jogo não mostrou o nível');
     await p.click('#mark');await p.click('[data-fb="bom"]');await espera(p,50);
-    A.match(await txt(p,'#jogo'),/Capítulo 1/,'história não avançou');
+    A.match(await txt(p,'#historia'),/mapa antigo/,'história não avançou');
     sem(p)}finally{await p.context().close()}},
 
 '(e) toque no boneco do treino guiado gira para a próxima vista': async()=>{
