@@ -67,6 +67,7 @@
 
   planos.push({
     id: 'futebol',
+    impacto: true,
     nome: 'Fortalecimento para quem joga futebol',
     resumo: 'Aquecimento e força para proteger coxa, virilha e joelho. 2 vezes por semana.',
     folga: 3,

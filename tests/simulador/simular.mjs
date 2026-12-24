@@ -86,7 +86,18 @@ function pessoa() {
       rnd() < 0.7
         ? {}
         : Object.fromEntries(alguns(Object.keys(app.FOOD), 0.12).map(k => [k, um([1, -1])])),
+    regiao: um(['', '', 'n', 'ne', 'co', 'se', 's']),
+    cintura: rnd() < 0.3 ? String(int(55, 140)) : '',
+    eqcasa: alguns(['halteres', 'banco', 'esteira', 'bike'], 0.3),
+    eqacad: rnd() < 0.6 ? [...app.DEF.eqacad] : alguns(app.DEF.eqacad, 0.55),
     ok: ['1'],
+    ...(rnd() < 0.07
+      ? {
+          meta: 'eu',
+          mkcal: String(int(sexo === 'm' ? 1500 : 1200, sexo === 'm' ? 1900 : 1600)),
+          mprot: String(int(30, 250)),
+        }
+      : {}),
   };
 }
 
@@ -105,32 +116,94 @@ const PROIBE = {
   banana: ['banana'],
   glúten: ['paof', 'pao', 'macarrao'],
 };
+const CARNES = [
+  'frango',
+  'coxa',
+  'carne',
+  'moida',
+  'musculo',
+  'porco',
+  'peixe',
+  'pintado',
+  'atum',
+  'sardinha',
+  'linguica',
+];
+const LACTEOS = ['leite', 'queijo', 'mussarela', 'ricota', 'iogurte', 'whey'];
+Object.assign(PROIBE, {
+  leite: LACTEOS,
+  lactose: LACTEOS,
+  queijo: ['queijo', 'mussarela', 'ricota'],
+  peixe: ['peixe', 'pintado', 'atum', 'sardinha'],
+  carne: ['carne', 'moida', 'musculo'],
+  frango: ['frango', 'coxa'],
+});
 const DIETA = {
-  v: ['frango', 'carne', 'moida', 'porco', 'peixe', 'atum', 'sardinha', 'linguica'],
-  e: [
-    'frango',
-    'carne',
-    'moida',
-    'porco',
-    'peixe',
-    'atum',
-    'sardinha',
-    'linguica',
-    'ovo',
-    'ovof',
-    'leite',
-    'queijo',
-    'mussarela',
-    'iogurte',
-    'whey',
-  ],
+  v: CARNES,
+  e: [...CARNES, ...LACTEOS, 'ovo', 'ovof'],
   g: ['paof', 'pao', 'macarrao'],
-  l: ['leite', 'queijo', 'mussarela', 'iogurte', 'whey'],
+  l: LACTEOS,
 };
 const NA_LIMITACAO = {
   joelho: ['agachamento', 'goblet', 'afundo'],
   coluna: ['goblet', 'terra', 'remada'],
   ombro: ['parede', 'joelhos', 'flexao', 'prancha', 'pranchaj', 'supino', 'desenvolvimento'],
+};
+
+/* Confere um exercício contra o perfil, sem usar o filtro do próprio app */
+function conferir(id, p, c, local, origem, ex) {
+  /* nível difícil que a própria pessoa escolheu não é falha, a não ser aos 70+ ou com IMC 40+ */
+  const fragil = +p.idade >= 70 || p.peso / (p.altura / 100) ** 2 >= 40,
+    escolhido = origem === 'TREINO' && Object.values(p.troca ?? {}).includes(id),
+    oferta = origem === 'TROCA';
+  const info = app.info(id),
+    nivel = { ini: 0, int: 1, adv: 2 }[p.nivel];
+  for (const l of p.lim)
+    if (NA_LIMITACAO[l].includes(id) || info?.evitar.includes(l))
+      achar(
+        origem + '-LIMITACAO',
+        'alta',
+        origem + ': exercício que força a parte do corpo que incomoda',
+        ex({ id, l }),
+      );
+  if (c.d.gest && info?.evitar.includes('gest'))
+    achar(origem + '-GESTANTE', 'alta', origem + ': exercício vetado na gravidez', ex({ id }));
+  if ((c.d.has || c.d.cardio) && info?.evitar.includes('pressao'))
+    achar(
+      origem + '-PRESSAO',
+      'alta',
+      origem + ': exercício vetado para pressão alta ou coração',
+      ex({ id }),
+    );
+  const tem = local === 'academia' ? p.eqacad : p.eqcasa;
+  const falta = [...(info?.eq ?? []), ...(APARELHO[id] ?? [])].filter(
+    e => !(local !== 'academia' && e === 'halteres') && !tem.includes(e),
+  );
+  if (falta.length)
+    achar(
+      origem + '-APARELHO',
+      'media',
+      origem + ': exercício pede aparelho que a pessoa não tem',
+      ex({ id, falta, local }),
+    );
+  if (
+    app.nivelEx(id) > (fragil ? 2 : nivel + 2) &&
+    (fragil ? oferta || origem === 'CURTO' : !escolhido && !oferta)
+  )
+    achar(
+      origem + '-DIFICIL',
+      'media',
+      origem + ': iniciante recebe exercício difícil',
+      ex({ id }),
+    );
+}
+const APARELHO = {
+  legpress: ['legpress'],
+  extensora: ['extensora'],
+  flexora: ['flexora'],
+  puxada: ['puxada'],
+  remadabaixa: ['remadacabo'],
+  supino: ['halteres', 'banco'],
 };
 
 const achados = new Map();
@@ -180,7 +253,10 @@ for (atual = 1; atual <= PESSOAS; atual++) {
     continue;
   }
   const docs = {},
-    perfil = { ...salvo };
+    perfil = { ...salvo, troca: {} };
+  if (rnd() < 0.4) perfil.plano = { ini: '2026-01-05' };
+  app.estado(perfil, docs);
+  planosPorObjetivo(o, app.ver(1).p);
   const persona = um(['facil', 'normal', 'normal', 'sofre', 'dor']),
     assiduidade = 0.4 + rnd() * 0.6;
   const emagrecendo = rnd() < 0.5,
@@ -225,6 +301,27 @@ for (atual = 1; atual <= PESSOAS; atual++) {
               'Exercício que força a parte do corpo que incomoda',
               ex({ id, l }),
             );
+      for (const id of v.ids) conferir(id, p, c, v.local, 'TREINO', ex);
+      if (v.min > 60 && +o.idade >= 70)
+        achar(
+          'EX-LONGO-IDOSO',
+          'media',
+          'Pessoa com 70+ recebe treino de mais de 60 minutos',
+          ex({ min: v.min }),
+        );
+      if (n % 14 < 7 && rnd() < 0.5) {
+        const trocas = app.trocas(semana, v.ids);
+        for (const t of trocas) for (const id of t.opcoes) conferir(id, p, c, v.local, 'TROCA', ex);
+        /* às vezes a pessoa aceita uma troca oferecida */
+        const t = um(trocas.filter(x => x.opcoes.length));
+        if (t && rnd() < 0.4) perfil.troca = { ...perfil.troca, [t.id]: um(t.opcoes) };
+        for (const min of [5, 10]) {
+          const ids = app.curto(semana, min);
+          if (!ids.length)
+            achar('CURTO-VAZIO', 'alta', 'Treino curto sem nenhum exercício', ex({ min }));
+          for (const id of ids) conferir(id, p, c, 'casa', 'CURTO', ex);
+        }
+      }
       if (v.ids.length < 4)
         achar('EX-POUCOS', 'baixa', 'Treino com menos de 4 exercícios', ex({ ids: v.ids }));
       if (v.min > 75) achar('EX-LONGO', 'media', 'Treino passa de 75 minutos', ex({ min: v.min }));
@@ -263,7 +360,14 @@ for (atual = 1; atual <= PESSOAS; atual++) {
             ex({ id: d.id, vezesComDor: doeu }),
           );
       }
-      if (idade >= 70 && v.ids.some(i => ['goblet', 'afundo', 'flexao', 'ponte1'].includes(i)))
+      if (
+        idade >= 70 &&
+        v.ids.some(
+          i =>
+            !Object.values(perfil.troca).includes(i) &&
+            ['goblet', 'afundo', 'flexao', 'ponte1'].includes(i),
+        )
+      )
         achar(
           'EX-IDOSO',
           'media',
@@ -272,7 +376,11 @@ for (atual = 1; atual <= PESSOAS; atual++) {
         );
       if (
         p.peso / (p.altura / 100) ** 2 >= 40 &&
-        v.ids.some(i => ['afundo', 'flexao', 'ponte1', 'goblet'].includes(i))
+        v.ids.some(
+          i =>
+            !Object.values(perfil.troca).includes(i) &&
+            ['afundo', 'flexao', 'ponte1', 'goblet'].includes(i),
+        )
       )
         achar(
           'EX-IMC40',
@@ -335,7 +443,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
           'Peso cai abaixo do normal e o app só recalcula, sem avisar',
           ex({ peso0: o.peso, peso, dia: n }),
         );
-      if (G.kcal) {
+      if (G.kcal && p.meta !== 'eu') {
         const tmb = 10 * peso + 6.25 * p.altura - 5 * idade + (p.sexo === 'm' ? 5 : -161);
         if (idade < 18) achar('META-MENOR', 'alta', 'Meta de calorias para menor de 18', ex({ G }));
         if (G.kcal < tmb * 0.9)
@@ -350,9 +458,21 @@ for (atual = 1; atual <= PESSOAS; atual++) {
         if (imc < 18.5 && G.kcal < tmb * 1.4)
           achar('META-MAGRO', 'alta', 'Abaixo do peso sem superávit', ex({ kcal: G.kcal }));
       }
-      if (G.p && G.p / peso > 2.2)
+      if (
+        p.meta === 'eu' &&
+        G.kcal &&
+        (idade < 18 || imc < 18.5) &&
+        !/abaixo|médico|nutri/i.test([G.why, ...c.F, ...c.T].join(' '))
+      )
+        achar(
+          'META-EU-SEM-AVISO',
+          'media',
+          'Meta baixa definida pela própria pessoa, abaixo do peso ou menor de idade, sem aviso',
+          ex({ kcal: G.kcal }),
+        );
+      if (p.meta !== 'eu' && G.p && G.p / peso > 2.2)
         achar('PROT-ALTA', 'media', 'Proteína acima de 2,2 g/kg', ex({ p: G.p, peso }));
-      if (G.p && G.p / Math.min(peso, 25 * alt ** 2) < 0.8)
+      if (p.meta !== 'eu' && G.p && G.p / Math.min(peso, 25 * alt ** 2) < 0.8)
         achar('PROT-BAIXA', 'media', 'Proteína abaixo de 0,8 g/kg', ex({ p: G.p, peso }));
       if (c.d.renal && (G.p || G.kcal || G.water))
         achar('META-RENAL', 'alta', 'Doença renal com meta numérica', ex({ G }));
@@ -485,6 +605,44 @@ for (atual = 1; atual <= PESSOAS; atual++) {
         perfil.peso = String(novo);
       }
     }
+  }
+}
+
+/* ---- Planos por objetivo: quem consegue começar sem liberação de um profissional ---- */
+function planosPorObjetivo(o, p) {
+  const R = app.regras(),
+    idade = +o.idade,
+    imc = o.peso / (o.altura / 100) ** 2,
+    c = p.care;
+  const ex = extra => ({ ...resumo(o), imc: +imc.toFixed(1), ...extra });
+  for (const plano of app.planos()) {
+    const form = { antes: 'nao', parto: '2025-10-01', regiao: 'joelho' };
+    const r = R.iniciar(plano, p, form, '2026-01-05', false);
+    if (!r.estado) continue;
+    const impacto = plano.id === 'corrida' || plano.id === 'futebol';
+    if (plano.id === 'posparto' && o.sexo === 'm')
+      achar('PLANO-POSPARTO-HOMEM', 'baixa', 'Homem consegue iniciar o plano pós-parto', ex({}));
+    if (impacto && idade >= 65)
+      achar(
+        'PLANO-IDOSO',
+        'alta',
+        'Corrida ou futebol (saltos) começa aos 65+ sem pedir liberação',
+        ex({ plano: plano.id }),
+      );
+    if (impacto && imc >= 35)
+      achar(
+        'PLANO-IMC',
+        'alta',
+        'Corrida ou futebol (saltos) começa com IMC 35+ sem pedir liberação',
+        ex({ plano: plano.id }),
+      );
+    if (impacto && (c.d.has || c.d.dm2 || c.m.betab))
+      achar(
+        'PLANO-DOENCA',
+        'media',
+        'Corrida ou futebol começa com pressão alta, diabetes ou betabloqueador sem pedir liberação',
+        ex({ plano: plano.id }),
+      );
   }
 }
 
