@@ -14,7 +14,7 @@ const RIR = [
 ];
 const ultimaCarga = id => sessao.peso[id] || cargas(id).at(-1);
 function painelSerie(s, q, depoisDe) {
-  if (!s.s || CARDIO.includes(s.id)) return;
+  if (!s.s || !depoisDe || CARDIO.includes(s.id)) return;
   const u = comPeso(s.id) ? ultimaCarga(s.id) : null;
   const campos = comPeso(s.id)
     ? `<div class="two"><label>Peso (kg)<input id="sKg" inputmode="decimal" autocomplete="off" ` +
@@ -38,6 +38,7 @@ function painelSerie(s, q, depoisDe) {
     enxuto() && campos
       ? `<details id="sAbre"><summary>Anotar peso</summary>${campos}</details>`
       : campos + esforco;
+  /* antes das instruções, para ficar à vista acima do botão */
   depoisDe.before(caixa);
 }
 /* Guarda o que está na tela quando a série é concluída */

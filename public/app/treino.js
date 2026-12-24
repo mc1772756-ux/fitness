@@ -195,7 +195,7 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
-    painelSerie(s, q, $('nx').parentNode);
+    painelSerie(s, q, $('play').querySelector('.in > p.small'));
     $('quit').onclick = e =>
       feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
     $('nx').onclick = nx;
