@@ -158,7 +158,7 @@ novo(
 
 novo(
   'extensaojoelho',
-  { nivel: 1, musc: 't', eq: [], evitar: [] },
+  { nivel: 1, musc: 't', eq: [], evitar: ['joelho'] },
   {
     n: 'Esticar o joelho sentado',
     m: 'Parte da frente da coxa',

@@ -19,6 +19,8 @@ const fazer = p =>
 // t: abre contexto, roda o teste, fecha o contexto e confere erros JS
 const t = (opts, fn) => async () => {
   const p = await abrir(opts);
+  // a comemoração de conquista cobre a tela: fecha, como a pessoa faria
+  await p.addLocatorHandler(p.locator('#festaFechar'), () => p.click('#festaFechar'));
   try {
     await fn(p);
     A.deepEqual(p.erros, [], 'erros JS: ' + p.erros.join(' | '));

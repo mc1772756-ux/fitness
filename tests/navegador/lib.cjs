@@ -43,11 +43,16 @@ async function abrir({
     timezoneId: 'America/Sao_Paulo',
     locale: 'pt-BR',
     acceptDownloads: true,
+    // o service worker buscaria os arquivos por fora das rotas do teste
+    serviceWorkers: 'block',
   });
   const p = await c.newPage();
   p.setDefaultTimeout(4000);
   p.erros = [];
-  p.on('pageerror', e => p.erros.push(e.message));
+  p.on('pageerror', e => {
+    process.env.PILHA && console.log(e.stack);
+    p.erros.push(e.message);
+  });
   await p.clock.install({ time: new Date(agora + ':00-03:00') });
   await p.addInitScript(
     x => {

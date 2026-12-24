@@ -344,12 +344,16 @@
       if (!ligado || !window.Banda || document.getElementById('dlg')?.open) {
         return;
       }
-      sessao();
-      const c = new (window.AudioContext || window.webkitAudioContext)();
-      Banda.carregar(c).then(() => {
-        tema(c, false);
-        setTimeout(() => c.close?.(), 3000);
-      });
+      try {
+        sessao();
+        const c = new (window.AudioContext || window.webkitAudioContext)();
+        Banda.carregar(c).then(() => {
+          tema(c, false);
+          setTimeout(() => c.close?.(), 3000);
+        });
+      } catch {
+        /* sem áudio no aparelho: segue sem o tema */
+      }
     },
     { once: true },
   );
