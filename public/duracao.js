@@ -6,10 +6,8 @@
   const ULTIMOS = 5; // treinos medidos que entram na conta
   const CONFIANCA = 3; // treinos para a correção valer por inteiro
 
-  const previsto = (series) => series.reduce(
-    (soma, s) => soma + (s.lado ? SERIE_POR_LADO : SERIE) + s.descanso,
-    FIXO,
-  );
+  const previsto = series =>
+    series.reduce((soma, s) => soma + (s.lado ? SERIE_POR_LADO : SERIE) + s.descanso, FIXO);
 
   // Devolve tempo real / previsto, ou null se o treino não serve de medida.
   function medir(segundos, feitas, planejadas) {
@@ -20,11 +18,12 @@
     return Math.round(ritmo * 100) / 100;
   }
 
-  const medidos = (docs) => Object.values(docs)
-    .filter((d) => d && d.type === 'treino' && d.ritmo)
-    .sort((a, b) => b.at - a.at)
-    .slice(0, ULTIMOS)
-    .map((d) => d.ritmo);
+  const medidos = docs =>
+    Object.values(docs)
+      .filter(d => d && d.type === 'treino' && d.ritmo)
+      .sort((a, b) => b.at - a.at)
+      .slice(0, ULTIMOS)
+      .map(d => d.ritmo);
 
   // Mediana: um treino fora do comum quase não mexe na previsão.
   function fator(docs) {
@@ -36,7 +35,7 @@
     return 1 + (mediana - 1) * peso;
   }
 
-  const temMedida = (docs) => medidos(docs).length > 0;
+  const temMedida = docs => medidos(docs).length > 0;
 
   globalThis.Duracao = { previsto, medir, fator, temMedida };
 })();

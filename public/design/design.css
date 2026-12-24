@@ -1,0 +1,355 @@
+/* Anéis do dia */
+.aneis-linha {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.aneis svg {
+  width: 150px;
+  height: 150px;
+  transform: rotate(-90deg);
+  flex: none;
+}
+.aneis circle {
+  fill: none;
+  stroke-width: 13;
+}
+.aneis .trilho {
+  stroke: var(--line);
+  opacity: 0.45;
+}
+.aneis .arco {
+  stroke-linecap: round;
+}
+.aneis ul {
+  list-style: none;
+  padding: 0;
+  gap: 4px;
+  flex: 1 1 150px;
+}
+.aneis li a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.aneis li i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  flex: none;
+}
+.aneis li span {
+  display: grid;
+  line-height: 1.25;
+}
+/* Capas das playlists */
+.capa {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  display: block;
+}
+.capas {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 420px;
+}
+.capas li {
+  display: grid;
+  gap: 4px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.2;
+  align-content: start;
+}
+/* Treino em tela cheia */
+#dlg.cheio .play {
+  grid-template-rows: auto minmax(260px, 1fr) auto;
+}
+#dlg.cheio .play > .stage {
+  min-height: 42vh;
+  max-height: 56vh;
+  --k: #0d0f14;
+  --pele: var(--tom, #fff);
+  --longe: color-mix(in srgb, var(--pele), var(--k) 26%);
+}
+#dlg.cheio .clock {
+  font-size: min(42vw, 210px);
+}
+#dlg.cheio .reps {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+#dlg.cheio .reps small {
+  font-size: 28px;
+  font-stretch: 66%;
+}
+#dlg.cheio .in h2 {
+  font-size: clamp(36px, 11vw, 60px);
+}
+.lista {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: 800;
+  font-stretch: 72%;
+  font-size: 20px;
+}
+.lista .capa {
+  width: 44px;
+  border: 2px solid var(--fon);
+}
+#dlg.pulsa[open] {
+  animation: pulsa var(--batida, 1.5s) ease-in-out infinite;
+}
+@keyframes pulsa {
+  50% {
+    background-color: color-mix(in srgb, var(--field), var(--fon) 14%);
+  }
+}
+/* Respiração no descanso */
+#dlg.descanso .play {
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+}
+#dlg.descanso .play > .stage {
+  min-height: 0;
+  height: 18vh;
+}
+.respira {
+  display: grid;
+  place-items: center;
+  gap: 10px;
+  height: 200px;
+  align-content: center;
+}
+.respira i {
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--fon) 22%, transparent);
+  border: 4px solid var(--fon);
+  transform: scale(0.5);
+  transition: transform 6s ease-in-out;
+}
+.respira.cheio-ar i {
+  transform: scale(1);
+  transition-duration: 4s;
+}
+.respira b {
+  font-size: 24px;
+  font-stretch: 66%;
+}
+/* Mapa do corpo */
+.mapa-figs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+  max-width: 440px;
+}
+.mapa figure {
+  margin: 0;
+  text-align: center;
+  font-weight: 700;
+}
+.mapa .stage {
+  height: 260px;
+  --k: #0d0f14;
+  --pele: var(--tom, #fff);
+  --longe: color-mix(in srgb, var(--pele), var(--k) 26%);
+  background: #fff;
+}
+/* Comemoração */
+#festa {
+  background: #ff4a1c;
+  color: #0d0f14;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+  overflow: hidden;
+}
+#festa:not([open]) {
+  display: none;
+}
+#festa h2 {
+  font-size: clamp(52px, 15vw, 96px);
+  animation: salta 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+#festa .btn {
+  background: #0d0f14;
+  border-color: #0d0f14;
+  color: #fff;
+}
+#festa .row {
+  justify-content: center;
+}
+.fitas i {
+  position: absolute;
+  top: -30px;
+  width: 10px;
+  height: 22px;
+  animation: cai 2.6s linear 2 both;
+}
+@keyframes cai {
+  to {
+    transform: translateY(105vh) rotate(720deg);
+  }
+}
+@keyframes salta {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+}
+/* Pele e cabelo do boneco */
+html[data-pele] :is(.stage, .fig, .mini) {
+  --pele: var(--tom);
+  --longe: color-mix(in srgb, var(--tom), #0d0f14 26%);
+}
+.amostra {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: inline-block;
+}
+/* Alto contraste */
+html[data-contraste] {
+  --field: #ffe600 !important;
+  --fon: #000 !important;
+  --acL: #ffe600 !important;
+  --acD: #ffe600 !important;
+  --pbg: #000;
+  --pink: #fff;
+  --pdim: #fff;
+  --pline: #fff;
+  --pleaf: #7dffb0;
+  --soft: #1a1a1a;
+  --corpo: #fff !important;
+}
+html[data-contraste] #dlg {
+  --field: #ffe600 !important;
+  --fon: #000 !important;
+}
+html[data-contraste] #dlg.pulsa {
+  animation: none;
+}
+html[data-contraste] :is(.note, .btn, .ghost) {
+  border-width: 3px;
+}
+/* Troca de abas */
+main:not([hidden]) {
+  animation: entra 0.22s ease-out;
+}
+html[data-lado='dir'] main:not([hidden]) {
+  animation-name: da-direita;
+}
+html[data-lado='esq'] main:not([hidden]) {
+  animation-name: da-esquerda;
+}
+@keyframes entra {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes da-direita {
+  from {
+    opacity: 0;
+    transform: translateX(40px);
+  }
+}
+@keyframes da-esquerda {
+  from {
+    opacity: 0;
+    transform: translateX(-40px);
+  }
+}
+/* Enfeites da época: uma faixa fina no alto da área colorida */
+html[data-epoca] main > .field:first-child {
+  background-repeat: repeat-x;
+  background-position: 0 0;
+}
+html[data-epoca='natal'] main > .field:first-child {
+  background-image:
+    radial-gradient(circle at 12px 9px, #d8123c 4px, transparent 5px),
+    radial-gradient(circle at 36px 13px, #0b7a3b 4px, transparent 5px),
+    radial-gradient(circle at 60px 9px, #fff 4px, transparent 5px);
+  background-size: 72px 20px;
+}
+html[data-epoca='anonovo'] main > .field:first-child {
+  background-image:
+    radial-gradient(circle at 10px 8px, #fff 2px, transparent 3px),
+    radial-gradient(circle at 30px 16px, #ffd700 3px, transparent 4px),
+    radial-gradient(circle at 52px 6px, #fff 1.5px, transparent 2.5px);
+  background-size: 64px 22px;
+}
+html[data-epoca='junina'] main > .field:first-child {
+  background-image: conic-gradient(from 150deg at 50% 100%, #0000 0, #fff 0 60deg, #0000 0);
+  background-size: 26px 16px;
+}
+html[data-epoca='verao'] main > .field:first-child {
+  background-image: radial-gradient(circle at calc(100% - 24px) 0, #fff6 34px, transparent 35px);
+  background-repeat: no-repeat;
+}
+/* Abertura do app instalado */
+#abertura {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #ff4a1c;
+  color: #0d0f14;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  font-size: 42px;
+  font-weight: 900;
+  font-stretch: 62%;
+  pointer-events: none;
+  animation: some 0.3s ease-in 0.75s forwards;
+}
+#abertura img {
+  width: 120px;
+  height: 120px;
+  border-radius: 26px;
+}
+@keyframes some {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  main:not([hidden]),
+  #dlg.pulsa[open],
+  #festa h2,
+  #abertura {
+    animation: none !important;
+  }
+  .fitas {
+    display: none;
+  }
+  .respira i {
+    transition: none !important;
+  }
+}
+#festa :is(h2, p, .row) {
+  position: relative;
+  z-index: 1;
+  background: #ff4a1c;
+  padding-inline: 8px;
+}

@@ -35,6 +35,8 @@ test('a correção cresce até o terceiro treino', () => {
 
 test('só os 5 treinos mais novos contam, pela mediana', () => {
   const docs = { velho: treino(2, 0) };
-  [1, 1.1, 1.2, 1.3, 1.9].forEach((r, i) => { docs['t' + i] = treino(r, i + 1); });
+  [1, 1.1, 1.2, 1.3, 1.9].forEach((r, i) => {
+    docs['t' + i] = treino(r, i + 1);
+  });
   assert.ok(Math.abs(fator(docs) - 1.2) < 1e-9);
 });
