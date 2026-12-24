@@ -160,6 +160,13 @@ $('f').innerHTML =
           ['livre', 'Sem limite'],
         ]),
       ) +
+      fs(
+        'Sua região (pratos típicos e preços)',
+        chips('regiao', 'radio', [
+          ['', 'Sem região'],
+          ...Object.entries(window.REGIOES?.nomes || {}),
+        ]),
+      ) +
       num('orc', 'Orçamento de comida por semana em R$ (opcional)', 'decimal') +
       fs(
         'Que tipo de comida prefere?',

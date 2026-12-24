@@ -10,6 +10,7 @@ const DEF = {
   obj: 'naosei',
   local: 'ambos',
   meta: 'app',
+  regiao: '',
   orc: '',
   mkcal: '',
   mprot: '',

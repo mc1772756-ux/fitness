@@ -345,8 +345,8 @@ const semAcento = t =>
 /* palavra do campo "não como" -> ingredientes que ela tira do cardápio */
 const SIN = [
   [/^ovo/, 'ovo ovof'],
-  [/^(leite|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela whey'],
-  [/^queijo/, 'queijo mussarela'],
+  [/^(leite|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
+  [/^queijo/, 'queijo mussarela ricota'],
   [/^(peixe|frutos do mar|pescado)/, 'peixe atum sardinha'],
   [/^carne( (vermelha|bovina|de boi))?$/, 'carne moida porco linguica'],
   [/^(carne de )?(porco|suino)/, 'porco linguica'],
@@ -354,7 +354,7 @@ const SIN = [
   [/^(gluten|trigo)/, 'paof pao macarrao aveia'],
   [/^pao/, 'paof pao'],
   [/^massa/, 'macarrao'],
-  [/^(fruta)/, 'banana maca laranja mamao manga morango'],
+  [/^(fruta)/, 'banana maca laranja mamao manga morango goiaba caju cupuacu acai pequi'],
   [/^(noz|oleaginosa|castanha)/, 'castanha'],
   [/^(verdura|folha)/, 'salada couve'],
   [/^soja/, 'tofu'],
@@ -371,7 +371,12 @@ function vetados(termos) {
   });
   return out;
 }
+/* com doença ou a partir dos 60 anos, a folga de proteína acima da meta é menor */
+const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
 const opts = (i, usados) => {
+  const meta = goals().p,
+    folga = teto();
+  const excesso = prot => (!meta ? 0 : prot > meta * folga * 0.3 ? 4 : prot > meta * 0.25 ? 2 : 0);
   const p = pf(),
     c = p.care,
     bad = p.evitar
@@ -390,7 +395,7 @@ const opts = (i, usados) => {
   const L0 = MENU[i][1]
     .map(x => {
       const f = x[4].split(' '),
-        cu = f.reduce((s, k) => s + CP[k][0], 0),
+        cu = custoX(x) * fatorRegiao(),
         pr = cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3,
         co = Math.max(...f.map(k => CP[k][1]));
       return {
@@ -400,6 +405,8 @@ const opts = (i, usados) => {
         co,
         sc:
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
+          (x[7] ? 5 : 0) -
+          excesso(x[2]) +
           (c.dm && x[3].includes('d') ? 6 : 0) +
           ((c.d.has || c.d.dislip || c.d.cardio) && x[3].includes('h') ? 6 : 0) +
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -
@@ -415,6 +422,7 @@ const opts = (i, usados) => {
     })
     .filter(
       o =>
+        (!o.x[7] || o.x[7] == p.regiao) &&
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
@@ -438,6 +446,7 @@ function saudaveis(L) {
   const b = L.filter(o => n(o) == max);
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
+window.RECEITAS?.juntar(FOOD, CP, MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 2 reforços tirados das opções de lanche. */
 function planoDia(dia) {
   const p = pf(),
@@ -447,12 +456,17 @@ function planoDia(dia) {
   const base = dia.reduce((s, x) => s + (x ? x.x[1] : 0), 0);
   if (!base) return o;
   o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+  const protBase = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0);
+  if (protBase && G.p)
+    o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
   let k = base * o.f,
     pr = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0) * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
   while (o.extras.length < 2 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
-      c = saudaveis(opts(2, dia)).filter(x => !usados.has(x.x[0]) && k + x.x[1] <= G.kcal * 1.1);
+      c = saudaveis(opts(2, dia)).filter(
+        x => !usados.has(x.x[0]) && k + x.x[1] <= G.kcal * 1.1 && pr + x.x[2] <= G.p * teto(),
+      );
     if (!c.length) break;
     const e = c.reduce((a, b) => ((falta ? b.x[2] - a.x[2] : b.x[1] - a.x[1]) > 0 ? b : a));
     usados.add(e.x[0]);
@@ -483,6 +497,9 @@ function renderMenu() {
   ].filter(Boolean);
   $('menuSub').textContent =
     'Porções médias para um adulto, com valores estimados.' +
+    (window.REGIOES?.nomes[p.regiao]
+      ? ` Inclui pratos da região ${window.REGIOES.nomes[p.regiao]}; preços ajustados pela cesta básica do DIEESE (estimativa).`
+      : '') +
     (why.length ? ' Dá prioridade a opções melhores para ' + why.join(', ') + '.' : '') +
     (p.dieta.length || p.evitar || Object.keys(p.food).length
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
@@ -490,7 +507,17 @@ function renderMenu() {
   const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
   $('menu').innerHTML = MENU.map(([n], i) => {
     const [x, k, o] = pickOf(i);
-    return `<article><h3>${n}</h3>${x ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>${p.nums == 'nao' ? '' : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`}<span class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span></span><div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>` : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'}</article>`;
+    return `<article><h3>${n}</h3>${
+      x
+        ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>${p.nums == 'nao' ? '' : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`}<span class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span></span>${
+            x[5]
+              ? `<details class="small"><summary>Como fazer</summary><p>${Object.entries(x[5])
+                  .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
+                  .join(', ')}. ${x[6]}</p></details>`
+              : ''
+          }<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>`
+        : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
+    }</article>`;
   }).join('');
   $('reforco').innerHTML = hoje.extras.length
     ? `<h3>Reforço para chegar à meta</h3>${hoje.extras.map((e, n) => `<div class="item"><div><p>${e.x[0]}</p><span class="dim">${e.x[1]} kcal, ${e.x[2]} g de proteína</span></div><button class="ghost" data-extra="${n}">Comi isso</button></div>`).join('')}`
@@ -498,7 +525,14 @@ function renderMenu() {
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
-const custo = o => o.f.reduce((s, k) => s + CP[k][0], 0) * (/2 ovos/.test(o.x[0]) ? 1.2 : 1);
+const custoX = x =>
+  x
+    .slice(4, 5)[0]
+    .split(' ')
+    .reduce((s, k) => s + CP[k][0] * (x[5] ? x[5][k] / FOOD[k][4] : 1), 0) *
+  (!x[5] && /2 ovos/.test(x[0]) ? 1.2 : 1);
+const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
+const custo = o => custoX(o.x) * fatorRegiao();
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde e varia os pratos. */
 function semana() {
   const p = pf(),
@@ -536,7 +570,7 @@ function semana() {
         dias[d].forEach((o, i) => {
           if (!o) return;
           const alt = pools[d][i]
-            .filter(a => custo(a) < custo(o) - 0.01)
+            .filter(a => custo(a) < custo(o) - 0.01 && (uso[a.x[0]] || 0) < 3)
             .sort((a, b) => (uso[a.x[0]] || 0) - (uso[b.x[0]] || 0) || custo(a) - custo(b))[0];
           if (alt) {
             const g = (custo(o) - custo(alt)) / (1 + (uso[alt.x[0]] || 0));
@@ -578,7 +612,9 @@ function compras(dias, planos) {
       if (!o) return;
       o.f.forEach(k => {
         const id = k == 'ovof' ? 'ovo' : k;
-        q[id] = (q[id] || 0) + (id == 'ovo' && /2 ovos/.test(o.x[0]) ? 2 : 1) * f;
+        q[id] =
+          (q[id] || 0) +
+          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && /2 ovos/.test(o.x[0]) ? 2 : 1) * f;
       });
       FORA.forEach(([re, n]) => re.test(o.x[0]) && fora.add(n));
     });

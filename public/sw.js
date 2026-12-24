@@ -6,6 +6,8 @@ const FILES = [
   './',
   'voz.js',
   'repetir.js',
+  'receitas.js',
+  'regioes.js',
   'jogo.js',
   'boasvindas.js',
   'sono.js',
