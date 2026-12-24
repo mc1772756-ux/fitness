@@ -1065,3 +1065,16 @@ html[data-simples] .chips span {
 #porque p {
   margin-top: 8px;
 }
+
+/* dedo: toda linha que abre e fecha tem pelo menos 44 px de altura */
+:where(summary) {
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+/* nomes longos de exercício quebram em vez de cortar (letras grandes em telas estreitas) */
+.ex summary h3,
+.ex summary span {
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
