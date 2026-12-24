@@ -171,7 +171,9 @@ function play(ids, dt, curto) {
         );
       };
     musica();
-    if (somLig) AC ??= new (window.AudioContext || webkitAudioContext)();
+    try {
+      if (somLig) AC ??= new (window.AudioContext || webkitAudioContext)();
+    } catch {}
     window.Aviso?.passo({
       linha: $('nx').parentNode,
       ctx: somLig ? AC : null,

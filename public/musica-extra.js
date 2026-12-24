@@ -37,7 +37,7 @@
 
   /* "1, 2, 3" nas baquetas. Devolve o momento em que a música começa */
   function contagem(c, saida, t) {
-    if (!window.Banda?.pronta()) return t;
+    if (!window.Banda?.pronta?.()) return t;
     for (let i = 0; i < 3; i++) {
       Banda.nota(c, saida, t + i * 0.6, 'd42', { v: 0.9 });
     }
@@ -46,7 +46,7 @@
 
   /* Assinatura curta de guitarra, ao abrir o app e ao terminar o treino */
   function tema(c, fim) {
-    if (!window.Banda?.pronta()) return;
+    if (!window.Banda?.pronta?.()) return;
     const g = c.createGain();
     g.gain.value = 0.4 * vol('musica');
     g.connect(c.destination);

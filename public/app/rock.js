@@ -184,10 +184,12 @@ function parar() {
 /* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
 function tocar(id, o) {
   const { calmo, ordem = 0, dia = today(), resta = 0, voltas = {} } = o;
+  /* com a tela apagada a música segue de um trecho para o outro, mas não começa do zero */
+  const emCurso = !!rk;
   parar();
   figT0 = performance.now();
   figPausa = null;
-  if (!rockLig) return;
+  if (!rockLig || (document.hidden && !emCurso)) return;
   window.Extra?.sessao();
   try {
     AC ??= new (window.AudioContext || webkitAudioContext)();
@@ -211,7 +213,7 @@ function tocar(id, o) {
       if (t < AC.currentTime) t = AC.currentTime + 0.05;
       while (t < AC.currentTime + (document.hidden ? 3 : 1.2)) {
         const durC = 240 / (calmo ? bpm / 2 : bpm);
-        t += window.Banda?.pronta()
+        t += window.Banda?.pronta?.()
           ? Banda.compasso(AC, g, t, {
               id,
               dia,
