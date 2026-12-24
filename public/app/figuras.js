@@ -82,7 +82,7 @@ if(hl.includes('g')){remendo([[em(.04,-5,z*QU*.8),4.6],[em(-.06,-3.5,z*QU),3.2]]
 volume([[v3(S,0),mas?4.4:3.6],[v3(m3(S,hd,.65),0),mas?3.8:3.1]],dp+.1);
 const ang=(p.hd??p.t)*Math.PI/180,cu=Math.cos(ang),su=Math.sin(ang),cab=(sobe,frente,z=0)=>[hd[0]+cu*sobe-su*frente,hd[1]+su*sobe+cu*frente,z],dh=Math.max(tela(v3(hd,0))[2],dp)+.6;
 volume([[cab(1,0),8.6],[cab(-3,2),6.4]],dh);
-const cabelo=(bolas,d)=>por(d,`<path d="${contorno(bolas)}" fill="${K}" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`);
+const cabelo=(bolas,d)=>por(d,`<path d="${contorno(bolas)}" fill="var(--cabelo,${K})" stroke="${K}" stroke-width="1" stroke-linejoin="round"/>`);
 /* z do rosto: >0 quando a pessoa olha para a câmera */
 const olha=-su*se;
 cabelo([[cab(2,-4.5),mas?5.6:7.4],[cab(mas?0:-3,-4.5),mas?4.8:6.4]],dh+(olha<-.25?.7:-.1));
