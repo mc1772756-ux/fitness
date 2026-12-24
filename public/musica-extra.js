@@ -126,8 +126,7 @@
      por isso continua com o celular bloqueado ---------- */
   const MINUTOS = 10;
 
-  function wav(audio) {
-    const d = audio.getChannelData(0);
+  function wav(d, sr) {
     const bytes = new ArrayBuffer(44 + d.length * 2);
     const v = new DataView(bytes);
     const texto = (pos, s) => {
@@ -139,8 +138,8 @@
     v.setUint32(16, 16, true);
     v.setUint16(20, 1, true);
     v.setUint16(22, 1, true);
-    v.setUint32(24, audio.sampleRate, true);
-    v.setUint32(28, audio.sampleRate * 2, true);
+    v.setUint32(24, sr, true);
+    v.setUint32(28, sr * 2, true);
     v.setUint16(32, 2, true);
     v.setUint16(34, 16, true);
     texto(36, 'data');
@@ -152,29 +151,43 @@
     return new Blob([bytes], { type: 'audio/wav' });
   }
 
+  /* Gera só um trecho de 8 compassos e repete: gerar 10 minutos inteiros
+     demoraria mais de um minuto no celular */
   async function gerarSono() {
     const sr = 22050;
-    const seg = MINUTOS * 60;
-    const c = new OfflineAudioContext(1, sr * seg, sr);
+    const bpm = 100;
+    const barra = 240 / (bpm / 2);
+    const volta = Math.round(barra * 8 * sr);
+    const c = new OfflineAudioContext(1, volta + sr * 3, sr);
     if (!(await Banda.carregar(c))) throw new Error('sem instrumentos');
     const g = c.createGain();
     g.gain.value = 0.5;
-    // o volume vai baixando nos últimos 4 minutos, até parar
-    g.gain.setValueAtTime(0.5, seg - 240);
-    g.gain.linearRampToValueAtTime(0, seg - 1);
     g.connect(c.destination);
-    let n = 0;
-    for (let t = 0; t < seg - 5; n++) {
-      t += Banda.compasso(c, g, t, {
+    for (let n = 0; n < 8; n++) {
+      Banda.compasso(c, g, n * barra, {
         id: 'alongar',
         dia: '2026-01-01',
         calmo: true,
         semBateria: true,
         n,
-        bpm: 100,
+        bpm,
       });
     }
-    return wav(await c.startRendering());
+    const trecho = (await c.startRendering()).getChannelData(0);
+    const total = sr * MINUTOS * 60;
+    const tudo = new Float32Array(total);
+    // a cauda de um trecho soa por cima do começo do seguinte
+    for (let ini = 0; ini < total; ini += volta) {
+      for (let i = 0; i < trecho.length && ini + i < total; i++) {
+        tudo[ini + i] += trecho[i];
+      }
+    }
+    // o volume vai baixando nos últimos 4 minutos, até parar
+    const queda = sr * 240;
+    for (let i = total - queda; i < total; i++) {
+      tudo[i] *= (total - i) / queda;
+    }
+    return wav(tudo, sr);
   }
 
   function dormir(caixa) {
@@ -206,6 +219,54 @@
       }
     };
     caixa.append(botao, audio);
+  }
+
+  /* Teste de 1 minuto: a música toca do mesmo jeito que no treino,
+     para a pessoa bloquear a tela e ver se o celular a mantém */
+  function testeTelaBloqueada(caixa) {
+    const botao = document.createElement('button');
+    botao.type = 'button';
+    botao.className = 'ghost';
+    botao.textContent = 'Testar som com a tela bloqueada';
+    const passos = document.createElement('p');
+    passos.className = 'small';
+    passos.hidden = true;
+    passos.textContent =
+      '1) Aumente o volume. 2) Bloqueie o celular agora. ' +
+      '3) Espere 1 minuto. 4) Ouviu sem parar até o toque final? Passou.';
+    botao.onclick = async () => {
+      sessao();
+      const c = new (window.AudioContext || window.webkitAudioContext)();
+      botao.disabled = true;
+      passos.hidden = false;
+      if (!(await Banda.carregar(c))) {
+        passos.textContent = 'Não consegui carregar os instrumentos.';
+        botao.disabled = false;
+        return;
+      }
+      const fim = c.currentTime + 60;
+      let t = c.currentTime + 0.1;
+      let n = 0;
+      let relogio = 0;
+      const encher = () => {
+        while (t < Math.min(c.currentTime + 3, fim)) {
+          t += Banda.compasso(c, c.destination, t, {
+            id: 'agachamento',
+            dia: '2026-01-01',
+            n: n++,
+            bpm: 160,
+          });
+        }
+        if (c.currentTime < fim) return;
+        clearInterval(relogio);
+        tema(c, true);
+        botao.disabled = false;
+        setTimeout(() => c.close(), 3000);
+      };
+      relogio = setInterval(encher, 250);
+      encher();
+    };
+    caixa.append(botao, passos);
   }
 
   /* Volumes separados e ritmo, na seção Sons do perfil */
@@ -259,6 +320,7 @@
   if (ajustes) {
     controles(ajustes);
     dormir(ajustes);
+    testeTelaBloqueada(ajustes);
   }
   // o navegador só deixa tocar depois de um toque: o tema sai no primeiro
   addEventListener(

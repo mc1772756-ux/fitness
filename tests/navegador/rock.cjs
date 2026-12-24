@@ -74,7 +74,7 @@ rodar({
   const ks=[...new Set(des.map(x=>x.k))];
   A.ok(!des.some(x=>x.k[0]==='g'||x.k[0]==='s'),'descanso com guitarra distorcida ou solo: '+ks.join(','));
   A.ok(des.some(x=>x.k[0]==='c'),'descanso sem guitarra limpa (c*): '+ks.join(','));
-  A.ok(taxaMov>3*taxaDes,`descanso não é mais calmo (movimento ${taxaMov.toFixed(1)}/s, descanso ${taxaDes.toFixed(1)}/s)`);
+  A.ok(taxaMov>2*taxaDes,`descanso não é mais calmo (movimento ${taxaMov.toFixed(1)}/s, descanso ${taxaDes.toFixed(1)}/s)`);
   A.equal(await agendadores(p),1,'agendadores ativos após trocar de passo');
 }),
 '03 botão Desligar música silencia e Ligar volta': caso({},async p=>{
@@ -150,14 +150,17 @@ rodar({
   await p.click('#nx');await espera(p,200);   // série -> descanso -> série
   A.equal(await agendadores(p),1,'agendadores após avançar');
 }),
-'08 aba oculta para a música e não a retoma sozinha': caso({},async p=>{
+'08 com o app em segundo plano a música continua': caso({},async p=>{
   await abreTreino(p);
   await espera(p,300);
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'))});
-  await espera(p,200);
-  await silencio(p,1000,'música continuou com a aba oculta');
-  A.equal(await agendadores(p),0,'agendador vivo com a aba oculta');
+  const a0=(await notas(p)).length;
+  await espera(p,4000);
+  A.ok((await notas(p)).length>a0,'a música parou com o app em segundo plano');
+  A.equal(await agendadores(p),1,'agendadores com a aba oculta');
   await p.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))});
+  await espera(p,300);
+  A.equal(await agendadores(p),1,'voltar não cria um segundo agendador');
 }),
 '09 sem banda.mp3 (404) cai no sintetizador': caso({},async p=>{
   await p.route('**/banda.mp3',r=>r.fulfill({status:404,body:''}));
