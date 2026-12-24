@@ -319,7 +319,7 @@ function renderEx() {
           `${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ` +
           (`` +
             (p.nivel == 'ini'
-              ? 'É um começo: suba aos poucos até 150.'
+              ? 'É um começo: o app sobe aos poucos até 150, a cada semana com treino.'
               : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],

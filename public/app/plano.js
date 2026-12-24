@@ -1,12 +1,22 @@
 /* ---------- Plano ---------- */
 const L = { ini: 0, int: 1, adv: 2 };
+/* Iniciante: começa em 100 min de caminhada e soma 10 por semana com treino, até 150 */
+function metaIniciante() {
+  const atual = segD(today());
+  const semanas = new Set(
+    Object.values(docs)
+      .filter(v => v.type == 'treino' && v.date < atual)
+      .map(v => segD(v.date)),
+  );
+  return Math.min(150, 100 + 10 * semanas.size);
+}
 function weekPlan() {
   const p = pf(),
     st = [...p.dias].map(Number).sort((a, b) => (a || 7) - (b || 7)),
     free = [1, 2, 3, 4, 5, 6, 0].filter(d => !st.includes(d)),
     rest = free.includes(0) ? 0 : free[free.length - 1],
     w = free.filter(d => d !== rest),
-    goal = [100, 150, 200][L[p.nivel]],
+    goal = p.nivel == 'ini' ? metaIniciante() : [100, 150, 200][L[p.nivel]],
     min = w.length
       ? p.pend
         ? 15
