@@ -39,6 +39,8 @@
       molhado(s, r, 0.28) +
       `<g transform="translate(42 24) scale(.86)">${u.tampa(true)}</g>`,
     finalize: (s, r) => u.panela(corCaldo(s), false) + molhado(s, r, 0.28),
+    /* De molho na tigela, sem fogo. */
+    hidrate: (s, r) => u.tigela('#cfe9f7') + itens(s, r) + u.jarra(),
     misture: (s, r) => u.tigela() + itens(s, r) + comida(u.colher()),
     amasse: (s, r) => u.tigela() + itens(s, r) + comida(u.garfo()),
     bata: (s, r) => u.tigela('#fff3cf') + itens(s, r) + u.fouet(),

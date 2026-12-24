@@ -6,5 +6,9 @@ import { fileURLToPath } from 'node:url';
 
 test('pessoas fictícias não encontram quebras nem violações', () => {
   const script = fileURLToPath(new URL('./simulador/simular.mjs', import.meta.url));
-  assert.doesNotThrow(() => execFileSync(process.execPath, [script, '--pessoas=60', '--dias=60', '--estrito=1'], { stdio: 'pipe' }));
+  assert.doesNotThrow(() =>
+    execFileSync(process.execPath, [script, '--pessoas=60', '--dias=60', '--estrito=1'], {
+      stdio: 'pipe',
+    }),
+  );
 });

@@ -1,0 +1,59 @@
+// Mapa do corpo: o boneco 3D acende os músculos treinados na semana e mostra os esquecidos.
+(() => {
+  const NOMES = {
+    t: 'coxas',
+    g: 'glúteos',
+    k: 'panturrilhas',
+    p: 'peito',
+    c: 'costas',
+    a: 'abdômen',
+    s: 'ombros',
+    b: 'braços',
+  };
+  const caixa = document.createElement('section');
+  caixa.className = 'b mapa';
+  caixa.id = 'mapa';
+  $('listTitle').closest('.cols').after(caixa);
+  const corpoCom = (letras, giro) => {
+    const tinha = corpo;
+    corpo = pf().sexo;
+    EX._mapa = { n: '', k: [{ ...UP, a: 112, b: 100, a2: 68, b2: 80, pin: ['f', 100, 134] }] };
+    HL._mapa = letras;
+    const svg = draw('_mapa', 0, giro);
+    delete EX._mapa;
+    delete HL._mapa;
+    corpo = tinha;
+    return svg;
+  };
+  Design.aoPintar(() => {
+    const de = segD(today());
+    const feitos = treinosFeitos().filter(t => t.date >= de && t.date <= today());
+    const letras = [
+      ...new Set(
+        feitos
+          .flatMap(t => t.ids || [])
+          .map(id => HL[id] || '')
+          .join(''),
+      ),
+    ].join('');
+    const lista = sim =>
+      Object.keys(NOMES)
+        .filter(k => letras.includes(k) == sim)
+        .map(k => NOMES[k])
+        .join(', ');
+    const fig = (giro, rotulo) =>
+      `<figure><svg class="stage" viewBox="50 -10 100 162" ` +
+      `aria-hidden="true">${corpoCom(letras, giro)}</svg><figcaption>` +
+      `${rotulo}</figcaption></figure>`;
+    const html =
+      `<h2>Mapa do corpo</h2><p class="dim">O que você treinou nesta ` +
+      `semana aparece em vermelho.</p>` +
+      `<div class="mapa-figs">${fig(90, 'Frente')}${fig(270, 'Costas')}</div>` +
+      (`<p><b>Treinados:</b> ${lista(true) || 'nada ainda'}.</p><p><b>` +
+        `Faltam:</b> ${lista(false) || 'nenhum, semana completa'}.</p>`);
+    if (caixa.dataset.sig != html) {
+      caixa.dataset.sig = html;
+      caixa.innerHTML = html;
+    }
+  });
+})();

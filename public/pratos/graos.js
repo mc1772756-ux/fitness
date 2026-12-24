@@ -2,15 +2,15 @@
 (() => {
   const P = window.Pratos;
   const { peca, monte, espalha, oval, circ, linha, traco } = P;
-  const leve = (cor) => traco(cor, 1);
+  const leve = cor => traco(cor, 1);
 
-  const arroz = (fundo, grao, borda) => (r) =>
+  const arroz = (fundo, grao, borda) => r =>
     monte(30, fundo, r) +
     espalha(34, 24, r, (x, y) => oval(x, y, 4.6, 2, grao, r() * 180, leve(borda)));
   peca.arroz = arroz('#fffaf0', '#fff', '#c9bb94');
   peca.integral = arroz('#d9b978', '#ecd29a', '#9d7c3f');
 
-  const feijao = (caldo, grao, brilho) => (r) =>
+  const feijao = (caldo, grao, brilho) => r =>
     monte(31, caldo, r) +
     espalha(17, 24, r, (x, y) => {
       const g = r() * 180;
@@ -18,18 +18,18 @@
     });
   peca.feijao = feijao('#7a2e1a', '#9c4328', '#3f150b');
   peca.preto = feijao('#2c1a18', '#1c1214', '#8a6a66');
-  peca.fradinho = (r) =>
+  peca.fradinho = r =>
     feijao('#c9975a', '#f0dcae', '#8a6a3a')(r) +
     espalha(9, 20, r, (x, y) => circ(x, y, 1.4, P.K, ''));
 
-  peca.lentilha = (r) =>
+  peca.lentilha = r =>
     monte(30, '#8b5a22', r) +
     espalha(30, 24, r, (x, y) => circ(x, y, 3.3, '#b3822f', leve('#5c3a12')));
-  peca.grao = (r) =>
+  peca.grao = r =>
     monte(29, '#c98a32', r) +
     espalha(16, 23, r, (x, y) => circ(x, y, 5.4, '#f0c062', leve('#8d5d17')));
 
-  peca.macarrao = (r) => {
+  peca.macarrao = r => {
     let s = monte(31, '#f2b632', r);
     for (let i = 0; i < 11; i++) {
       const y = -20 + i * 4 + r() * 3;
@@ -39,14 +39,14 @@
     return s;
   };
 
-  peca.cuscuz = (r) =>
+  peca.cuscuz = r =>
     monte(31, '#ffc61a', r) +
     espalha(46, 25, r, (x, y, i) => circ(x, y, 1.9, i % 3 ? '#ffe27a' : '#e59a00', ''));
 
-  peca.aveia = (r) =>
+  peca.aveia = r =>
     espalha(20, 21, r, (x, y) => oval(x, y, 5.6, 3.8, '#eecb8b', r() * 180, leve('#8a6229')));
 
-  peca.milho = (r) =>
+  peca.milho = r =>
     espalha(19, 22, r, (x, y) => oval(x, y, 4.6, 5.2, '#ffcf1f', r() * 60, leve('#a86f00')));
-  peca.ervilha = (r) => espalha(19, 22, r, (x, y) => circ(x, y, 4.6, '#62b32e', leve('#2e6410')));
+  peca.ervilha = r => espalha(19, 22, r, (x, y) => circ(x, y, 4.6, '#62b32e', leve('#2e6410')));
 })();

@@ -2,10 +2,10 @@
    Cada peça é desenhada em volta do ponto 0,0, com raio perto de 30. */
 window.Pratos = (() => {
   const K = '#0d0f14';
-  const n = (v) => Math.round(v * 10) / 10;
+  const n = v => Math.round(v * 10) / 10;
 
   /* Sorteio fixo pelo nome: o mesmo prato sai sempre igual. */
-  const sorteio = (texto) => {
+  const sorteio = texto => {
     let s = 7;
     for (const c of texto) s = (s * 31 + c.charCodeAt(0)) >>> 0;
     return () => (s = (s * 1664525 + 1013904223) >>> 0) / 4294967296;
@@ -21,7 +21,8 @@ window.Pratos = (() => {
     `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(a)}" ry="${n(b)}" fill="${cor}" ${extra}` +
     ` transform="rotate(${n(giro)} ${n(x)} ${n(y)})"/>`;
   const em = (x, y, conteudo, escala = 1, giro = 0) =>
-    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(giro)}) scale(${n(escala * 100) / 100})">` +
+    `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(giro)}) scale(` +
+    `${n(escala * 100) / 100})">` +
     `${conteudo}</g>`;
 
   /* Posições espalhadas em espiral, para montes de grãos e pedaços. */

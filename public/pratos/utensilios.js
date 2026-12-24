@@ -153,6 +153,9 @@
     [/orégano|ervas|tempero verde/, po('#6f8f3a', '#3f5a1a')],
     [/extrato|molho de tomate/, liquido('#b3261a')],
     [/limão/, limao],
+    [/canela/, po('#a8602a', '#6e3a14')],
+    [/pimenta/, po('#4a4038', '#1f1a16')],
+    [/vinagre/, liquido('#d9c27a')],
   ];
   const CANTOS = [
     [-78, -66],
