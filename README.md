@@ -27,6 +27,10 @@ Em `public/camera/`. `contagem.js` conta repetições e gera os avisos de postur
 
 `public/voz.js` fala o exercício, conta o ritmo e aceita comandos no treino guiado. Começa desligado. Os comandos usam o reconhecimento de fala do navegador, que pode enviar o áudio ao Google ou à Apple.
 
+## Aba Sono
+
+Uma pergunta por dia (como dormiu e, se quiser, quantas horas). Noite ruim (resposta "mal" ou menos de 6 horas) deixa o treino do dia mais leve: uma série a menos e caminhada mais curta, e a pessoa pode pedir o treino normal. Os registros ficam com os outros dados, em `docs['sono-AAAA-MM-DD']`. Código em `public/sono.js`.
+
 ## Modo jogo
 
 Opcional, ligado no Perfil. `public/jogo.js` calcula nível, missões e capítulos só a partir dos treinos registrados.

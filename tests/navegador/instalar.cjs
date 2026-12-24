@@ -14,7 +14,7 @@ const UA={
 };
 const TXT_IOS='Toque em Compartilhar e depois em Adicionar à Tela de Início.';
 const TXT_AND='Abra o menu ⋮ do navegador e toque em Instalar app ou Adicionar à tela inicial.';
-const ABAS=['exercicio','dieta','agenda','perfil'];
+const ABAS=['exercicio','dieta','agenda','dormir','perfil'];
 let browser;
 
 // Cria contexto + página. Opções: ua, largura, prof, docs, claude (api do claude.ai), display ('standalone'), standalone (navigator.standalone), lsBloq, aba
@@ -185,7 +185,7 @@ const T={
   const r=await pagina(p,()=>{const b=document.getElementById('instBar').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect();return{bTop:b.top,bBot:b.bottom,navBot:n.bottom,vh:innerHeight,sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}});
   A.ok(r.bTop>=r.navBot,'barra sob a nav: '+JSON.stringify(r));A.ok(r.bBot<=r.vh,'barra fora da tela: '+JSON.stringify(r));A.ok(r.sw<=r.cw,'rolagem horizontal: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
 
-'em 320 px os quatro itens da nav cabem sem texto estourando o botão':async()=>{const{c,p}=await celular({ua:'iphone',largura:320,alt:568});try{
+'em 320 px os itens da nav cabem sem texto estourando o botão':async()=>{const{c,p}=await celular({ua:'iphone',largura:320,alt:568});try{
   const r=await pagina(p,()=>[...document.querySelectorAll('nav a')].map(a=>({t:a.textContent,sw:a.scrollWidth,cw:a.clientWidth})));
   for(const a of r)A.ok(a.sw<=a.cw+1,'texto "'+a.t+'" estoura: '+JSON.stringify(r));sem(p)}finally{await c.close()}},
 
