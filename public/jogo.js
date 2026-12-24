@@ -80,11 +80,26 @@
         chave.checked = ligado;
         return;
       }
-      save('jogo', chave.checked ? { type: 'jogo', on: true } : null);
+      const veste = docs.jogo?.veste;
+      const fica = chave.checked || veste;
+      save('jogo', fica ? { type: 'jogo', on: chave.checked, ...(veste && { veste }) } : null);
     };
     caixa.hidden = !ligado;
-    const historia = () =>
-      globalThis.Historia?.pintar({ ligado, lista: contadas(docs, hoje), hoje });
+    // campanha e guarda-roupa, em arquivos próprios
+    const historia = () => {
+      const lista = contadas(docs, hoje);
+      globalThis.Historia?.pintar({ ligado, lista, hoje });
+      globalThis.Guarda?.pintar({
+        ligado,
+        lista,
+        veste: docs.jogo?.veste,
+        vestir(parte, id) {
+          if (!ready()) return;
+          const veste = { ...docs.jogo?.veste, [parte]: id };
+          save('jogo', { type: 'jogo', on: true, veste });
+        },
+      });
+    };
     if (!ligado) {
       caixa.innerHTML = ultimo = '';
       historia();
