@@ -201,7 +201,7 @@ function play(ids, dt, curto) {
       };
     if ($('tr')) $('tr').onclick = escolher;
     window.Voz?.passo($('play'), {
-      tipo: s.rest ? 'descanso' : s.warm || s.leve ? 'aquecer' : s.cool ? 'alongar' : 'serie',
+      tipo: s.rest ? 'descanso' : s.leve ? 'leve' : s.warm ? 'aquecer' : s.cool ? 'alongar' : 'serie',
       nome: e.n,
       serie: s.rest ? n.s : s.s,
       series: q.sets,
