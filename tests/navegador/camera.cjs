@@ -31,7 +31,10 @@ let navegador, servidor, origem, pasta;
 // Serve public/ e uma cópia temporária da foto de teste em /teste/. Nada sai daqui.
 async function subir() {
   navegador = await require('playwright')[process.env.NAVEGADOR || 'chromium'].launch({
-    args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
+    // a câmera de mentira por opção de linha de comando só existe no Chromium
+    args: process.env.NAVEGADOR
+      ? []
+      : ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'],
   });
   pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'passo-cam-'));
   if (TEM_FOTO) fs.copyFileSync(FOTO, path.join(pasta, 'pose.jpg'));
