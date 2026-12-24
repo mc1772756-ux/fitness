@@ -149,6 +149,8 @@ function session(v, d = sel) {
           l ? 'inseto' : 'panturrilha',
         ];
   if (!cs && l == 2 && v == 'B' && !C && !J) a.splice(2, 0, 'terra');
+  /* B também empurra: peito e costas duas vezes mesmo com 2 dias de força */
+  if (v == 'B' && !O) a[a.length - 1] = peito;
   if (p.care.d.gest) {
     const g = onde(d) == 'academia';
     a =
@@ -168,8 +170,10 @@ function session(v, d = sel) {
             'marcha',
           ];
   }
+  const meu = manualDe(v, p);
+  if (meu) a = meu.map(x => x.id).filter(x => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
-  if (cs && !p.care.d.gest && v == 'B') {
+  if (cs && !p.care.d.gest && v == 'B' && !meu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
@@ -180,7 +184,7 @@ function session(v, d = sel) {
   for (const x of p.care.d.gest
     ? ['perdigueiro', 'remada']
     : ['ponte', 'marcha', 'inseto', 'cadeira'])
-    if (a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
+    if (!meu && a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
   const r = [
       ...new Set(
         a.map(x => {
@@ -210,17 +214,30 @@ function session(v, d = sel) {
           NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
-  return pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
+  const meus = !meu && pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
+  return ajustarRotina(meus, p, cs);
+}
+/* Tira o que a pessoa não quer e inclui o que ficou para este treino */
+function ajustarRotina(lista, p, cs) {
+  const r = lista.filter(x => !p.fora.includes(x));
+  for (const x of p.depois) {
+    if (EX[x] && !r.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x)) r.push(x);
+  }
+  return r.length ? r : ['alongar'];
 }
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados = [];
 const doeu = id => {
   const de = Date.parse(today()) - 60 * 864e5;
-  return (
-    Object.values(docs).filter(
-      v => v.type == 'treino' && v.fb == 'dor' && v.dor?.includes(id) && Date.parse(v.date) >= de,
-    ).length >= 2
-  );
+  const dias = Object.values(docs)
+    .filter(
+      v =>
+        Date.parse(v.date) >= de &&
+        ((v.type == 'treino' && v.fb == 'dor' && v.dor?.includes(id)) ||
+          (v.type == 'dor' && v.id == id)),
+    )
+    .map(v => v.date);
+  return new Set(dias).size >= 2;
 };
 /* Exercícios que não combinam com a limitação informada */
 function podeEx(id) {
@@ -643,7 +660,7 @@ const evo = () => {
 const poupar = dt =>
     !!dt && (docs['treino-' + dt] ? !!docs['treino-' + dt].leve : !!window.Sono?.leve(docs, dt)),
   doseDe = (id, E = evo(), dt) => {
-    const d = dose(),
+    const d = doseManual(id),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,
       max = c.d.has || c.d.cardio ? 3 : 5,
@@ -653,12 +670,18 @@ const poupar = dt =>
       k = st >= 3 ? (up ? st - 3 : 2) : st;
     return {
       ...d,
-      sets: Math.max(1, Math.min(teto, d.sets + (up ? 1 : 0)) - (poupar(dt) ? 1 : 0)),
+      sets: Math.max(
+        1,
+        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id)) - (poupar(dt) ? 1 : 0),
+      ),
       reps: d.reps + 2 * k,
       sec: d.sec + 5 * k,
       st,
     };
   };
+/* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
+const atrasado = id =>
+  [...(HL[id] || '')].some(g => pf().prioridade?.includes(g)) && !pf().care.d.gest ? 1 : 0;
 const dtx = (id, d) => `${d.sets} × ${EX[id].time ? d.sec + ' s' : d.reps}`;
 const mins = (v, d = sel, dt) => {
   const E = evo(),

@@ -312,6 +312,7 @@ function play(ids, dt, curto) {
         )
         .join('')}<button ` +
       `class="btn" id="pula">Pular este exercício</button></div>`;
+    painelMotivo(de);
     $('volta').onclick = show;
     $('play')
       .querySelectorAll('[data-x]')

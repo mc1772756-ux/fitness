@@ -275,6 +275,11 @@ function finish(dt, k, m, ids, ritmo, curto) {
     iniciarSeries();
   }
   save('treino-' + dt, doc);
+  /* o que tinha ficado para depois e foi feito sai da fila */
+  const fila = base().depois || [];
+  if (fila.some(x => ids.includes(x))) {
+    save('perfil', { ...(prof || {}), depois: fila.filter(x => !ids.includes(x)) });
+  }
   som('fim');
   if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), 900);
   pergunta(dt, doc);
