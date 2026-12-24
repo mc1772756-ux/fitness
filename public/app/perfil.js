@@ -270,6 +270,10 @@ function readF() {
   o.food = { ...fp };
   o.zera = { ...base().zera };
   o.plano = base().plano;
+  o.manual = base().manual;
+  o.fora = base().fora;
+  o.depois = base().depois;
+  if (base().prioridade) o.prioridade = base().prioridade;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};
   for (const k of ['idade', 'peso', 'altura', 'cintura', 'magra', 'orc', 'mkcal', 'mprot', 'magua'])
     o[k] = o[k].replace(',', '.');
@@ -389,7 +393,8 @@ F.onsubmit = e => {
   $('fErr').hidden = true;
   dirty = false;
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
-  o.pendente = prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
+  o.pendente =
+    prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
   save('perfil', o);
   fillF(o);
   location.hash = 'exercicio';

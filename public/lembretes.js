@@ -44,7 +44,8 @@
 
   const eventoDiario = ({ id, titulo, inicio, data, carimbo }) => [
     'BEGIN:VEVENT',
-    `UID:${id}-${Date.now()}@passo-e-prato`,
+    `UID:${id}@passo-e-prato`,
+    `SEQUENCE:${Math.floor(Date.now() / 60000)}`,
     `DTSTAMP:${carimbo}`,
     `DTSTART:${data}T${relogio(inicio)}`,
     'DURATION:PT5M',

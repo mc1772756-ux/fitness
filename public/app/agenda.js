@@ -182,6 +182,7 @@ function renderAg() {
   }
   renderPlano();
   renderCargas();
+  renderVolume();
   renderTeste();
   $('evo').innerHTML =
     li.join('') ||
@@ -282,7 +283,9 @@ function calendario() {
     if (x.k == 'descanso') continue;
     ev.push(
       'BEGIN:VEVENT',
-      `UID:${wd}-${Date.now()}@passo-e-prato`,
+      /* UID fixo por dia da semana: baixar de novo atualiza em vez de duplicar */
+      `UID:treino-${wd}@passo-e-prato`,
+      `SEQUENCE:${Math.floor(Date.now() / 60000)}`,
       'DTSTAMP:' + ag,
       `DTSTART:${z(d)}T${p.hora.replace(':', '')}00`,
       `DURATION:PT${duracaoDo(x, wd, d)}M`,

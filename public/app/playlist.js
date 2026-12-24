@@ -222,6 +222,7 @@ function renderEx() {
   $('listSub').textContent =
     d.k == 'forca'
       ? (pl && !pl.fim ? `Semana ${pl.semana} de 12${pl.leve ? ', leve' : ''}. ` : '') +
+        (pernasDescansam(sel) ? 'Dia seguido: as pernas descansam. ' : '') +
         'Toque em um exercício para ver como fazer ou trocar a dificuldade.'
       : '';
   const sig =
@@ -331,7 +332,7 @@ function renderEx() {
           `${eqW.includes('bike') ? ', ou pedale na bicicleta' : ''}. ` +
           (`` +
             (p.nivel == 'ini'
-              ? 'É um começo: suba aos poucos até 150.'
+              ? 'É um começo: o app sobe aos poucos até 150, a cada semana com treino.'
               : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],

@@ -353,3 +353,18 @@ html[data-epoca='verao'] main > .field:first-child {
   background: #ff4a1c;
   padding-inline: 8px;
 }
+
+/* com o registro da série na tela, o boneco encolhe para os campos caberem acima do botão */
+#dlg .play:has(#serieBox) > .stage {
+  height: 22vh;
+  min-height: 0;
+  max-height: 22vh;
+}
+#dlg .play:has(#serieBox) .clock.reps {
+  display: none;
+}
+#serieBox fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
