@@ -1,79 +1,407 @@
-<!DOCTYPE html>
-<html lang="pt-BR"><head><meta charset="utf-8">
-<title>Passo e Prato</title>
-<meta name="claude:search" content="Aplicativo de saúde em português com plano semanal de exercícios e diário alimentar. A pessoa vê o treino do dia com figuras animadas que mostram o movimento, faz o treino guiado com cronômetro, fotografa o prato para estimar calorias e nutrientes, registra água e refeições e recebe sugestões de cardápio, com treinos para casa e academia. Tem agenda e histórico, evolução automática do treino e sons. Visual esportivo, com cores que mudam conforme a hora: vibrantes no treino e frias no sono. Também: app fitness, treino em casa, dieta, contador de calorias por foto.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Passo e Prato"><meta name="theme-color" content="#ff4a1c">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&display=swap">
-<link rel="stylesheet" href="estilo.css"></head><body>
-<nav aria-label="Seções"><span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#dormir">Sono</a><a href="#perfil">Perfil</a></nav>
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Passo e Prato</title>
+    <meta
+      name="claude:search"
+      content="Aplicativo de saúde em português com plano semanal de exercícios e diário alimentar. A pessoa vê o treino do dia com figuras animadas que mostram o movimento, faz o treino guiado com cronômetro, fotografa o prato para estimar calorias e nutrientes, registra água e refeições e recebe sugestões de cardápio, com treinos para casa e academia. Tem agenda e histórico, evolução automática do treino e sons. Visual esportivo, com cores que mudam conforme a hora: vibrantes no treino e frias no sono. Também: app fitness, treino em casa, dieta, contador de calorias por foto."
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icon-192.png" />
+    <link rel="apple-touch-icon" href="icon-180.png" />
+    <meta name="apple-mobile-web-app-title" content="Passo e Prato" />
+    <meta name="theme-color" content="#ff4a1c" />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..100,400..900&display=swap"
+    />
+    <link rel="stylesheet" href="estilo.css" />
+  </head>
+  <body>
+    <nav aria-label="Seções">
+      <span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a
+      ><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#dormir">Sono</a
+      ><a href="#perfil">Perfil</a>
+    </nav>
 
-<main id="exercicio">
-<div class="field"><div class="wrap hero"><svg class="stage" id="heroFig" role="img"></svg><div class="txt"><h1 id="exTitle"></h1><p id="exSub"></p><div class="chips" id="lug" role="group" aria-label="Onde você vai treinar" hidden><label><input type="radio" name="lugar" value="casa"><span>Em casa</span></label><label><input type="radio" name="lugar" value="academia"><span>Na academia</span></label></div><p id="blk" class="tip" style="color:inherit" hidden></p><div class="row" id="exBtns"></div></div></div></div>
-<div class="wrap"><div class="note" id="remarca" style="margin-top:20px" hidden></div><section class="b"><div class="row" style="justify-content:space-between"><h2>Sua semana</h2><span id="weekSum" class="dim"></span></div><div class="week" id="week"></div></section>
-<div id="sonoAviso" hidden></div>
-<section class="b" id="jogo" hidden></section>
-<div class="cols"><section><h2 id="listTitle"></h2><p class="dim" id="listSub" style="margin-top:6px"></p><div id="exList" style="margin-top:8px"></div></section>
-<aside><h2>Quanto e quando</h2><dl class="facts" id="facts"></dl></aside></div>
-<section class="b" id="musS"><h2>Música de hoje</h2><p id="musT" style="margin:6px 0 12px"></p><div class="row"><a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a><a class="ghost" id="musYt" target="_blank" rel="noopener">Abrir no YouTube Music</a></div><p class="dim small" style="margin:14px 0 6px">Marque os estilos que você gosta. A sugestão muda a cada dia.</p><div class="chips" id="mus" role="group" aria-label="Estilos de música"></div></section>
-<section class="b"><div class="note" id="careT" style="margin-bottom:16px" hidden></div><div class="note"><h3>Pare o treino se sentir</h3><p>Dor ou aperto no peito, tontura, falta de ar fora do normal ou dor forte na articulação. Dor no peito que não passa é emergência: ligue 192 (SAMU).</p></div></section></div>
-</main>
+    <main id="exercicio">
+      <div class="field">
+        <div class="wrap hero">
+          <svg class="stage" id="heroFig" role="img"></svg>
+          <div class="txt">
+            <h1 id="exTitle"></h1>
+            <p id="exSub"></p>
+            <div class="chips" id="lug" role="group" aria-label="Onde você vai treinar" hidden>
+              <label><input type="radio" name="lugar" value="casa" /><span>Em casa</span></label
+              ><label
+                ><input type="radio" name="lugar" value="academia" /><span>Na academia</span></label
+              >
+            </div>
+            <p id="blk" class="tip" style="color: inherit" hidden></p>
+            <div class="row" id="exBtns"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <div class="note" id="remarca" style="margin-top: 20px" hidden></div>
+        <section class="b">
+          <div class="row" style="justify-content: space-between">
+            <h2>Sua semana</h2>
+            <span id="weekSum" class="dim"></span>
+          </div>
+          <div class="week" id="week"></div>
+        </section>
+        <div id="sonoAviso" hidden></div>
+        <section class="b" id="jogo" hidden></section>
+        <div class="cols">
+          <section>
+            <h2 id="listTitle"></h2>
+            <p class="dim" id="listSub" style="margin-top: 6px"></p>
+            <div id="exList" style="margin-top: 8px"></div>
+          </section>
+          <aside>
+            <h2>Quanto e quando</h2>
+            <dl class="facts" id="facts"></dl>
+          </aside>
+        </div>
+        <section class="b" id="musS">
+          <h2>Música de hoje</h2>
+          <p id="musT" style="margin: 6px 0 12px"></p>
+          <div class="row">
+            <a class="btn" id="musSp" target="_blank" rel="noopener">Abrir no Spotify</a
+            ><a class="ghost" id="musYt" target="_blank" rel="noopener">Abrir no YouTube Music</a>
+          </div>
+          <p class="dim small" style="margin: 14px 0 6px">
+            Marque os estilos que você gosta. A sugestão muda a cada dia.
+          </p>
+          <div class="chips" id="mus" role="group" aria-label="Estilos de música"></div>
+        </section>
+        <section class="b">
+          <div class="note" id="careT" style="margin-bottom: 16px" hidden></div>
+          <div class="note">
+            <h3>Pare o treino se sentir</h3>
+            <p>
+              Dor ou aperto no peito, tontura, falta de ar fora do normal ou dor forte na
+              articulação. Dor no peito que não passa é emergência: ligue 192 (SAMU).
+            </p>
+          </div>
+        </section>
+      </div>
+    </main>
 
-<main id="dieta" hidden>
-<div class="field"><div class="wrap"><div class="hero"><svg class="stage" id="plate" viewBox="0 0 424 230" role="img" aria-label="Prato dividido: metade verduras e legumes, um quarto arroz e feijão, um quarto proteína"></svg>
-<div class="txt"><h1>Fotografe seu prato</h1><p>Você recebe uma estimativa de calorias e proteínas, ajusta as porções e salva no diário do dia.</p>
-<div class="row"><label class="btn drop">Tirar foto<input type="file" id="cam" accept="image/*" capture="environment"></label><label class="ghost drop">Escolher da galeria<input type="file" id="gal" accept="image/*"></label></div>
-<div class="row"><button class="link" id="pick">Marcar alimentos na lista</button><button class="link" id="noPhoto">Descrever em texto</button></div></div></div><div id="scan"></div></div></div>
-<div class="wrap"><section class="b"><div class="row" style="justify-content:space-between"><h2>Hoje até agora</h2><span class="dim small" id="goalNote"></span></div><div class="nut" id="nut"></div><p class="small dim" id="nutSrc" hidden></p></section>
-<div class="cols"><section><h2>Refeições de hoje</h2><div id="meals"></div><div id="repetir" style="margin-top:22px" hidden><h3>Repetir com um toque</h3><div id="repLista"></div></div></section>
-<aside><h2>Água</h2><p id="waterTxt" style="margin:8px 0 12px"></p><div class="cups" id="cups" aria-hidden="true"></div><div class="row" style="margin-top:14px"><button class="btn" id="wPlus">Bebi um copo</button><button class="link" id="wMinus">Desfazer</button></div></aside></div>
-<section class="b" id="menuSec"><h2>Cardápio sugerido para hoje</h2><p class="dim" id="menuSub" style="margin-top:6px"></p><div class="menu" id="menu"></div><div id="reforco" style="margin-top:14px"></div></section>
-<section class="b" id="semSec"><h2>Semana e lista de compras</h2><p class="dim" id="semSub" style="margin-top:6px"></p><div id="semDias"></div><h3 style="margin-top:22px">Lista de compras</h3><ul id="compras"></ul><p class="dim small" id="comprasNota"></p><div class="row" style="margin-top:12px"><button class="ghost" id="copiaLista">Copiar lista</button></div><textarea id="listaTxt" rows="10" style="width:100%" aria-label="Lista de compras" hidden></textarea></section>
-<section style="padding-bottom:30px"><div class="note" id="careF" style="margin-bottom:16px" hidden></div><div class="note"><h3>Como montar o prato</h3><ul><li>Metade de verduras e legumes, com cores variadas.</li><li>Um quarto de arroz, batata, mandioca ou massa, junto do feijão.</li><li>Um quarto de proteína: ovo, peixe, frango, carne ou mais leguminosas.</li><li>Dê preferência a comida fresca e deixe ultraprocessados para raras ocasiões, como orienta o Guia Alimentar para a População Brasileira.</li></ul></div></section></div>
-</main>
+    <main id="dieta" hidden>
+      <div class="field">
+        <div class="wrap">
+          <div class="hero">
+            <svg
+              class="stage"
+              id="plate"
+              viewBox="0 0 424 230"
+              role="img"
+              aria-label="Prato dividido: metade verduras e legumes, um quarto arroz e feijão, um quarto proteína"
+            ></svg>
+            <div class="txt">
+              <h1>Fotografe seu prato</h1>
+              <p>
+                Você recebe uma estimativa de calorias e proteínas, ajusta as porções e salva no
+                diário do dia.
+              </p>
+              <div class="row">
+                <label class="btn drop"
+                  >Tirar foto<input
+                    type="file"
+                    id="cam"
+                    accept="image/*"
+                    capture="environment" /></label
+                ><label class="ghost drop"
+                  >Escolher da galeria<input type="file" id="gal" accept="image/*"
+                /></label>
+              </div>
+              <div class="row">
+                <button class="link" id="pick">Marcar alimentos na lista</button
+                ><button class="link" id="noPhoto">Descrever em texto</button>
+              </div>
+            </div>
+          </div>
+          <div id="scan"></div>
+        </div>
+      </div>
+      <div class="wrap">
+        <section class="b">
+          <div class="row" style="justify-content: space-between">
+            <h2>Hoje até agora</h2>
+            <span class="dim small" id="goalNote"></span>
+          </div>
+          <div class="nut" id="nut"></div>
+          <p class="small dim" id="nutSrc" hidden></p>
+        </section>
+        <div class="cols">
+          <section>
+            <h2>Refeições de hoje</h2>
+            <div id="meals"></div>
+            <div id="repetir" style="margin-top: 22px" hidden>
+              <h3>Repetir com um toque</h3>
+              <div id="repLista"></div>
+            </div>
+          </section>
+          <aside>
+            <h2>Água</h2>
+            <p id="waterTxt" style="margin: 8px 0 12px"></p>
+            <div class="cups" id="cups" aria-hidden="true"></div>
+            <div class="row" style="margin-top: 14px">
+              <button class="btn" id="wPlus">Bebi um copo</button
+              ><button class="link" id="wMinus">Desfazer</button>
+            </div>
+          </aside>
+        </div>
+        <section class="b" id="menuSec">
+          <h2>Cardápio sugerido para hoje</h2>
+          <p class="dim" id="menuSub" style="margin-top: 6px"></p>
+          <div class="menu" id="menu"></div>
+          <div id="reforco" style="margin-top: 14px"></div>
+        </section>
+        <section class="b" id="semSec">
+          <h2>Semana e lista de compras</h2>
+          <p class="dim" id="semSub" style="margin-top: 6px"></p>
+          <div id="semDias"></div>
+          <h3 style="margin-top: 22px">Lista de compras</h3>
+          <ul id="compras"></ul>
+          <p class="dim small" id="comprasNota"></p>
+          <div class="row" style="margin-top: 12px">
+            <button class="ghost" id="copiaLista">Copiar lista</button>
+          </div>
+          <textarea
+            id="listaTxt"
+            rows="10"
+            style="width: 100%"
+            aria-label="Lista de compras"
+            hidden
+          ></textarea>
+        </section>
+        <section style="padding-bottom: 30px">
+          <div class="note" id="careF" style="margin-bottom: 16px" hidden></div>
+          <div class="note">
+            <h3>Como montar o prato</h3>
+            <ul>
+              <li>Metade de verduras e legumes, com cores variadas.</li>
+              <li>Um quarto de arroz, batata, mandioca ou massa, junto do feijão.</li>
+              <li>Um quarto de proteína: ovo, peixe, frango, carne ou mais leguminosas.</li>
+              <li>
+                Dê preferência a comida fresca e deixe ultraprocessados para raras ocasiões, como
+                orienta o Guia Alimentar para a População Brasileira.
+              </li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </main>
 
-<main id="agenda" hidden>
-<div class="field"><div class="wrap"><h1>Agenda e histórico</h1><p id="agSub" style="margin-top:12px;font-size:17px"></p></div></div>
-<div class="wrap"><section style="padding-top:28px"><h2>Plano de 12 semanas</h2><div id="plano"></div></section><div class="cols" style="padding-top:28px"><section><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="mesT"></h2><div class="step"><button id="mesA" aria-label="Mês anterior">‹</button><button id="mesP" aria-label="Próximo mês">›</button></div></div><div class="cal" id="cal"></div></section>
-<section><h2 id="diaT"></h2><ul class="dia" id="dia"></ul></section></div>
-<div class="cols" style="padding-block:34px"><section><h2>Últimas semanas</h2><div class="sem" id="sem"></div></section><section><h2>Sua evolução</h2><div id="evo"></div></section></div>
-<section id="icsS" style="padding-bottom:34px" hidden><h2>Lembretes no celular</h2><p style="margin:8px 0 14px">Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos antes. Se mudar os dias, apague os antigos e baixe de novo.</p><button class="ghost" id="ics">Adicionar ao calendário</button></section></div>
-</main>
+    <main id="agenda" hidden>
+      <div class="field">
+        <div class="wrap">
+          <h1>Agenda e histórico</h1>
+          <p id="agSub" style="margin-top: 12px; font-size: 17px"></p>
+        </div>
+      </div>
+      <div class="wrap">
+        <section style="padding-top: 28px">
+          <h2>Plano de 12 semanas</h2>
+          <div id="plano"></div>
+        </section>
+        <div class="cols" style="padding-top: 28px">
+          <section>
+            <div class="row" style="justify-content: space-between; flex-wrap: nowrap">
+              <h2 id="mesT"></h2>
+              <div class="step">
+                <button id="mesA" aria-label="Mês anterior">‹</button
+                ><button id="mesP" aria-label="Próximo mês">›</button>
+              </div>
+            </div>
+            <div class="cal" id="cal"></div>
+          </section>
+          <section>
+            <h2 id="diaT"></h2>
+            <ul class="dia" id="dia"></ul>
+          </section>
+        </div>
+        <div class="cols" style="padding-block: 34px">
+          <section>
+            <h2>Últimas semanas</h2>
+            <div class="sem" id="sem"></div>
+          </section>
+          <section>
+            <h2>Sua evolução</h2>
+            <div id="evo"></div>
+          </section>
+        </div>
+        <section id="icsS" style="padding-bottom: 34px" hidden>
+          <h2>Lembretes no celular</h2>
+          <p style="margin: 8px 0 14px">
+            Baixe seus treinos para o calendário do Android ou do iPhone, com aviso 15 minutos
+            antes. Se mudar os dias, apague os antigos e baixe de novo.
+          </p>
+          <button class="ghost" id="ics">Adicionar ao calendário</button>
+        </section>
+      </div>
+    </main>
 
-<main id="dormir" hidden></main>
+    <main id="dormir" hidden></main>
 
-<main id="perfil" hidden><div class="wrap" style="max-width:720px;padding-block:28px 40px"><h1>Meu perfil</h1><p style="margin:10px 0 26px" id="perfSub">Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.</p><div class="note" id="inst" style="margin-bottom:24px" hidden></div><div id="verS" style="margin-bottom:24px"><h2>Ver melhor</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="letraOn"><span>Letras grandes</span></label><label><input type="checkbox" id="simplesOn"><span>Modo simples</span></label></div><p class="small dim" id="simplesT" hidden>Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo de novo.</p></div><form id="f" novalidate></form>
-<section class="b" id="medS"><h2>Minhas medidas</h2><p class="dim" style="margin:6px 0 14px">Registre para acompanhar e mostrar na consulta.</p><div class="two"><label>O que mediu<select id="mk"><option value="peso">Peso (kg)</option><option value="pa">Pressão (mmHg)</option><option value="gli">Glicemia (mg/dL)</option></select></label><label id="maL"><span id="maT">Valor</span><input id="ma" inputmode="decimal" autocomplete="off"></label><label id="mbL" hidden>Mínima<input id="mb" inputmode="numeric" autocomplete="off"></label></div><p class="tip" id="mMsg" role="status" style="margin-top:12px"></p><button class="btn" id="mAdd">Registrar medida</button><div id="mList" style="margin-top:14px"></div></section>
-<section style="padding-bottom:28px"><h2>Cores</h2><div class="chips" id="cor" role="radiogroup" aria-label="Cores do app" style="margin-top:6px"><label><input type="radio" name="cor" value="hora"><span>Mudam com a hora</span></label><label><input type="radio" name="cor" value="viva"><span>Sempre vibrantes</span></label><label><input type="radio" name="cor" value="fria"><span>Sempre frias</span></label></div></section>
-<section style="padding-bottom:28px"><h2>Sons</h2><div class="chips" style="margin-top:6px"><label><input type="checkbox" id="somOn"><span>Tocar sons nos botões e no cronômetro</span></label></div></section>
-<section style="padding-bottom:28px" id="modoJogoS"><h2>Modo jogo</h2><p class="dim" style="margin:6px 0">Níveis, missões e uma história que avança a cada treino. É opcional.</p><div class="chips"><label><input type="checkbox" id="jogoOn"><span>Ligar o modo jogo</span></label></div></section>
-<section><h2>Meus dados</h2><p style="margin:8px 0 14px" id="privT"></p><div class="row"><button class="ghost" id="copyR">Copiar resumo para o médico</button><button class="link" id="wipe">Apagar todos os meus dados</button></div><div id="doaBox" style="margin-top:14px" hidden><p id="doaT"></p><button class="link" id="doaX">Apagar minhas fotos doadas</button></div><textarea id="rep" rows="8" readonly hidden style="margin-top:14px" aria-label="Resumo para o médico"></textarea></section></div></main>
+    <main id="perfil" hidden>
+      <div class="wrap" style="max-width: 720px; padding-block: 28px 40px">
+        <h1>Meu perfil</h1>
+        <p style="margin: 10px 0 26px" id="perfSub">
+          Suas respostas definem os exercícios, as séries, os dias e a meta de alimentação.
+        </p>
+        <div class="note" id="inst" style="margin-bottom: 24px" hidden></div>
+        <div id="verS" style="margin-bottom: 24px">
+          <h2>Ver melhor</h2>
+          <div class="chips" style="margin-top: 6px">
+            <label><input type="checkbox" id="letraOn" /><span>Letras grandes</span></label
+            ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label>
+          </div>
+          <p class="small dim" id="simplesT" hidden>
+            Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo
+            de novo.
+          </p>
+        </div>
+        <form id="f" novalidate></form>
+        <section class="b" id="medS">
+          <h2>Minhas medidas</h2>
+          <p class="dim" style="margin: 6px 0 14px">
+            Registre para acompanhar e mostrar na consulta.
+          </p>
+          <div class="two">
+            <label
+              >O que mediu<select id="mk">
+                <option value="peso">Peso (kg)</option>
+                <option value="pa">Pressão (mmHg)</option>
+                <option value="gli">Glicemia (mg/dL)</option>
+              </select></label
+            ><label id="maL"
+              ><span id="maT">Valor</span
+              ><input id="ma" inputmode="decimal" autocomplete="off" /></label
+            ><label id="mbL" hidden
+              >Mínima<input id="mb" inputmode="numeric" autocomplete="off"
+            /></label>
+          </div>
+          <p class="tip" id="mMsg" role="status" style="margin-top: 12px"></p>
+          <button class="btn" id="mAdd">Registrar medida</button>
+          <div id="mList" style="margin-top: 14px"></div>
+        </section>
+        <section style="padding-bottom: 28px">
+          <h2>Cores</h2>
+          <div
+            class="chips"
+            id="cor"
+            role="radiogroup"
+            aria-label="Cores do app"
+            style="margin-top: 6px"
+          >
+            <label
+              ><input type="radio" name="cor" value="hora" /><span>Mudam com a hora</span></label
+            ><label
+              ><input type="radio" name="cor" value="viva" /><span>Sempre vibrantes</span></label
+            ><label><input type="radio" name="cor" value="fria" /><span>Sempre frias</span></label>
+          </div>
+        </section>
+        <section style="padding-bottom: 28px">
+          <h2>Sons</h2>
+          <div class="chips" style="margin-top: 6px">
+            <label
+              ><input type="checkbox" id="somOn" /><span
+                >Tocar sons nos botões e no cronômetro</span
+              ></label
+            >
+          </div>
+        </section>
+        <section style="padding-bottom: 28px" id="modoJogoS">
+          <h2>Modo jogo</h2>
+          <p class="dim" style="margin: 6px 0">
+            Níveis, missões e uma história que avança a cada treino. É opcional.
+          </p>
+          <div class="chips">
+            <label><input type="checkbox" id="jogoOn" /><span>Ligar o modo jogo</span></label>
+          </div>
+        </section>
+        <section>
+          <h2>Meus dados</h2>
+          <p style="margin: 8px 0 14px" id="privT"></p>
+          <div class="row">
+            <button class="ghost" id="copyR">Copiar resumo para o médico</button
+            ><button class="link" id="wipe">Apagar todos os meus dados</button>
+          </div>
+          <div id="doaBox" style="margin-top: 14px" hidden>
+            <p id="doaT"></p>
+            <button class="link" id="doaX">Apagar minhas fotos doadas</button>
+          </div>
+          <textarea
+            id="rep"
+            rows="8"
+            readonly
+            hidden
+            style="margin-top: 14px"
+            aria-label="Resumo para o médico"
+          ></textarea>
+        </section>
+      </div>
+    </main>
 
-<div class="wrap"><footer class="small dim"><p>Este app traz orientação geral e não substitui médico, nutricionista ou profissional de educação física. Referência de atividade: <a href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario">OMS/OPAS, 150 a 300 minutos por semana para adultos</a>. Progressão de treino: <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/">ACSM</a>. Esforço em cada tipo de flexão: <a href="https://doi.org/10.1519/JSC.0b013e31820c8587">Ebben e outros, 2011</a>. Alimentos mais comuns: <a href="https://scielosp.org/pdf/rsp/2021.v55suppl1/4s/pt">pesquisa nacional do IBGE, 2017 a 2018</a>. Faixas de preço: estimativa própria, com parte dos valores de <a href="https://pt.preciosmundi.com/brasil/precos-supermercado">novembro de 2026</a>. <span id="where"></span></p></footer></div>
-<dialog id="dlg" aria-label="Treino guiado"><div class="play" id="play"></div></dialog>
-<div id="instBar" role="region" aria-label="Instalar o app" hidden><p><b>Instale o app no celular</b><span id="ibMsg" hidden></span></p><div class="ib-b"><button id="ibGo" type="button">Instalar app</button><button id="ibNo" type="button">Agora não</button></div></div>
-<div id="toast" role="status" hidden></div>
+    <div class="wrap">
+      <footer class="small dim">
+        <p>
+          Este app traz orientação geral e não substitui médico, nutricionista ou profissional de
+          educação física. Referência de atividade:
+          <a
+            href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario"
+            >OMS/OPAS, 150 a 300 minutos por semana para adultos</a
+          >. Progressão de treino: <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/">ACSM</a>.
+          Esforço em cada tipo de flexão:
+          <a href="https://doi.org/10.1519/JSC.0b013e31820c8587">Ebben e outros, 2011</a>. Alimentos
+          mais comuns:
+          <a href="https://scielosp.org/pdf/rsp/2021.v55suppl1/4s/pt"
+            >pesquisa nacional do IBGE, 2017 a 2018</a
+          >. Faixas de preço: estimativa própria, com parte dos valores de
+          <a href="https://pt.preciosmundi.com/brasil/precos-supermercado">novembro de 2026</a>.
+          <span id="where"></span>
+        </p>
+      </footer>
+    </div>
+    <dialog id="dlg" aria-label="Treino guiado"><div class="play" id="play"></div></dialog>
+    <div id="instBar" role="region" aria-label="Instalar o app" hidden>
+      <p><b>Instale o app no celular</b><span id="ibMsg" hidden></span></p>
+      <div class="ib-b">
+        <button id="ibGo" type="button">Instalar app</button
+        ><button id="ibNo" type="button">Agora não</button>
+      </div>
+    </div>
+    <div id="toast" role="status" hidden></div>
 
-<script src="app/aparencia.js"></script>
-<script src="voz.js"></script>
-<script src="repetir.js"></script>
-<script src="jogo.js"></script>
-<script src="boasvindas.js"></script>
-<script src="sono.js"></script>
-<script src="camera/contagem.js"></script><script src="camera/treinador.js"></script>
-<script src="app/base.js"></script>
-<script src="app/figuras.js"></script>
-<script src="app/sons.js"></script>
-<script src="app/dados.js"></script>
-<script src="app/saude.js"></script>
-<script src="app/plano.js"></script>
-<script src="app/playlist.js"></script>
-<script src="app/carga.js"></script>
-<script src="app/rock.js"></script>
-<script src="app/treino.js"></script>
-<script src="app/dieta.js"></script>
-<script src="app/foto.js"></script>
-<script src="app/instalar.js"></script>
-<script src="app/perfil.js"></script>
-<script src="app/agenda.js"></script>
-<script src="app/inicio.js"></script></body></html>
+    <script src="app/aparencia.js"></script>
+    <script src="voz.js"></script>
+    <script src="repetir.js"></script>
+    <script src="jogo.js"></script>
+    <script src="boasvindas.js"></script>
+    <script src="sono.js"></script>
+    <script src="camera/contagem.js"></script>
+    <script src="camera/treinador.js"></script>
+    <script src="app/base.js"></script>
+    <script src="app/figuras.js"></script>
+    <script src="app/sons.js"></script>
+    <script src="app/dados.js"></script>
+    <script src="app/saude.js"></script>
+    <script src="app/plano.js"></script>
+    <script src="app/playlist.js"></script>
+    <script src="app/carga.js"></script>
+    <script src="app/rock.js"></script>
+    <script src="app/treino.js"></script>
+    <script src="app/dieta.js"></script>
+    <script src="app/foto.js"></script>
+    <script src="app/instalar.js"></script>
+    <script src="app/perfil.js"></script>
+    <script src="app/agenda.js"></script>
+    <script src="app/inicio.js"></script>
+  </body>
+</html>

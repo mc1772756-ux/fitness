@@ -2,43 +2,73 @@
 const CACHE = 'passo-prato-v6';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
-const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'boasvindas.js', 'sono.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const FILES = [
+  './',
+  'voz.js',
+  'repetir.js',
+  'jogo.js',
+  'boasvindas.js',
+  'sono.js',
+  'camera/contagem.js',
+  'camera/treinador.js',
+  'manifest.webmanifest',
+  'icon-192.png',
+  'icon-512.png',
+  'icon-180.png',
+];
 
-self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then(c => c.addAll(FILES))
+      .then(() => self.skipWaiting()),
+  );
 });
 
-self.addEventListener('activate', (e) => {
+self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE && k !== CAMERA).map((k) => caches.delete(k))))
+    caches
+      .keys()
+      .then(keys =>
+        Promise.all(keys.filter(k => k !== CACHE && k !== CAMERA).map(k => caches.delete(k))),
+      )
       .then(() => self.clients.claim()),
   );
 });
 
-self.addEventListener('fetch', (e) => {
+self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.startsWith('/api/')) return;
+  if (
+    e.request.method !== 'GET' ||
+    url.origin !== location.origin ||
+    url.pathname.startsWith('/api/')
+  )
+    return;
   // Os arquivos do treinador são grandes e a versão está no nome da pasta: baixa uma vez só.
   if (url.pathname.includes('/camera/vendor-')) {
-    e.respondWith(caches.open(CAMERA).then(async (c) => {
-      const salvo = await c.match(e.request);
-      if (salvo) return salvo;
-      const res = await fetch(e.request);
-      if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
-      return res;
-    }));
+    e.respondWith(
+      caches.open(CAMERA).then(async c => {
+        const salvo = await c.match(e.request);
+        if (salvo) return salvo;
+        const res = await fetch(e.request);
+        if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
+        return res;
+      }),
+    );
     return;
   }
   e.respondWith(
     fetch(e.request)
-      .then((res) => {
+      .then(res => {
         if (res.ok) {
           const copy = res.clone();
-          e.waitUntil(caches.open(CACHE).then((c) => c.put(e.request, copy)));
+          e.waitUntil(caches.open(CACHE).then(c => c.put(e.request, copy)));
         }
         return res;
       })
-      .catch(async () => (await caches.match(e.request, { ignoreSearch: true })) || caches.match('./')),
+      .catch(
+        async () => (await caches.match(e.request, { ignoreSearch: true })) || caches.match('./'),
+      ),
   );
 });
