@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Grava as falas "A seguir: <exercício>." em public/avisos.mp3 e imprime as linhas de TRECHOS para aviso.js.
+"""Grava as falas "A seguir: <exercício>." em public/avisos.mp3 e atualiza TRECHOS em public/aviso.js.
 
 Voz: Kokoro-82M, pm_alex (Apache 2.0). Sem custo.
 Precisa de: pip install numpy onnxruntime espeakng-loader soundfile; ffmpeg.
@@ -16,10 +16,29 @@ RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SR, PAUSA = 24000, 0.3
 modelo, voz, config = sys.argv[1:4]
 
-html = (RAIZ / 'public/index.html').read_text()
-tabela = html[html.index('const EX={'):]
-tabela = tabela[:tabela.index('const NV=')]
-nomes = dict(re.findall(r"^ ?([a-z0-9_]+):\{n:'([^']+)'", tabela, re.M))
+# os nomes vêm das próprias tabelas do app, carregadas no Node
+CARREGAR = '''
+const fs = require('fs');
+const vm = require('vm');
+const app = process.argv[1] + '/public/app/';
+const arquivos = ['figuras.js', 'novos/registro.js', 'novos/pernas.js',
+                  'novos/bracos.js', 'novos/tronco.js'];
+const codigo = arquivos.map((a) => fs.readFileSync(app + a, 'utf8')).join(';');
+const fim = ';JSON.stringify(Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.n])))';
+// figuras.js também liga eventos da tela: aqui eles viram um objeto que aceita tudo
+const nada = new Proxy(function () {}, {
+  get: (alvo, chave) => (chave === Symbol.toPrimitive ? () => 0 : nada),
+  apply: () => nada,
+  construct: () => nada,
+});
+const tela = ['addEventListener', 'document', 'window', 'matchMedia', 'requestAnimationFrame',
+              'localStorage', 'navigator', 'setInterval', 'setTimeout'];
+const contexto = Object.fromEntries(tela.map((nome) => [nome, nada]));
+process.stdout.write(vm.runInNewContext(codigo + fim, contexto));
+'''
+saida = subprocess.run(['node', '-e', CARREGAR, str(RAIZ)],
+                       check=True, capture_output=True, text=True)
+nomes = json.loads(saida.stdout)
 
 lib = ctypes.cdll.LoadLibrary(str(espeakng_loader.get_library_path()))
 lib.espeak_Initialize(2, 0, str(espeakng_loader.get_data_path()).encode(), 0)
@@ -51,5 +70,9 @@ for ex, nome in nomes.items():
 with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
     sf.write(wav.name, np.concatenate(partes), SR)
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav.name, '-b:a', '64k', str(RAIZ / 'public/avisos.mp3')], check=True)
-for ex, trecho in mapa.items():
-    print(f'    {ex}: {json.dumps(trecho)},')
+linhas = ''.join(f'    {ex}: {json.dumps(trecho)},\n' for ex, trecho in mapa.items())
+js = RAIZ / 'public/aviso.js'
+novo = re.sub(r'(const TRECHOS = \{\n).*?(  \};\n)', lambda m: m[1] + linhas + m[2],
+              js.read_text(), count=1, flags=re.S)
+js.write_text(novo)
+print(len(mapa), 'gravações')

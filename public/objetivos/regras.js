@@ -25,8 +25,20 @@
     return '';
   }
 
+  /* Corrida e saltos: idade, peso ou doença pedem avaliação antes.
+     ACSM, triagem antes do exercício, 2015 (doi 10.1249/MSS.0000000000000664);
+     os cortes de 65 anos e IMC 35 são uma margem de cuidado do app. */
+  function riscoImpacto(p) {
+    const d = p.care?.d || {},
+      m = p.care?.m || {},
+      imc = +p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0;
+    return +p.idade >= 65 || imc >= 35 || !!(d.has || d.cardio || d.dm1 || d.dm2 || m.betab);
+  }
+
   const precisaLiberar = (plano, p) =>
-    !!plano.libera || (p.lim || []).some(x => plano.cuidaCom.includes(x));
+    !!plano.libera ||
+    (p.lim || []).some(x => plano.cuidaCom.includes(x)) ||
+    (!!plano.impacto && riscoImpacto(p));
 
   // Confere o formulário de início. Devolve o estado novo ou a mensagem de erro.
   function iniciar(plano, p, form, hoje, alerta) {

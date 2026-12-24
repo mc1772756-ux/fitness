@@ -145,7 +145,12 @@ const T = {
       // próxima etapa e sair
       await p.click('#nx');
       await espera(p, 300);
-      await p.click('#quit').then(() => p.locator('#quit[data-confirma]').click({ timeout: 500 }).catch(() => {}));
+      await p.click('#quit').then(() =>
+        p
+          .locator('#quit[data-confirma]')
+          .click({ timeout: 500 })
+          .catch(() => {}),
+      );
       await espera(p, 100);
       A.equal(await dlgAberto(p), false, 'sair não fechou o treino');
       sem(p);
@@ -633,7 +638,7 @@ const T = {
 
   '(s) service worker: cache da câmera à parte, mantido na troca de versão': async () => {
     const sw = require('fs').readFileSync(__dirname + '/../../public/sw.js', 'utf8');
-    A.match(sw, /const CACHE = 'passo-prato-v8';/);
+    A.match(sw, /const CACHE = 'passo-prato-v9';/);
     A.match(sw, /const CAMERA = 'passo-prato-camera-0\.10\.21';/);
     A.match(sw, /caches\.open\(CAMERA\)/);
     A.match(sw, /k !== CACHE && k !== CAMERA/);

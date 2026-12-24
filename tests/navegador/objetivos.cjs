@@ -89,7 +89,10 @@ rodar({
   },
   'pressão alta: confere a pressão antes de começar': async () => {
     const p = await abrir({ prof: { doe: ['has'] } });
+    /* com pressão alta, corrida e futebol pedem a liberação marcada */
     await comecar(p, 'Fortalecimento');
+    await p.check('#objS input[name=lib]');
+    await p.click('#objS form button:has-text("Começar o plano")');
     await p.click('#objS button:has-text("Começar sessão")');
     await p.fill('#pcS', '190');
     await p.fill('#pcD', '110');

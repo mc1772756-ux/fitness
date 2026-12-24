@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildPrompt, parseAnswer } from '../src/worker.js';
+import worker, { buildPrompt, parseAnswer } from '../src/worker.ts';
 
 const ok =
   '{"comida":true,"itens":[{"nome":"Feijão","gramas":100,"kcal":76,"proteina":5}],"dica":"Boa!"}';

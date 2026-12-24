@@ -1,5 +1,13 @@
 // Carrega o código real do index.html em Node, com uma tela de mentira e um relógio que o simulador controla.
 import { codigoDoApp } from '../fonte.mjs';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
+// Módulos fora de app/ que mudam treino, cardápio ou avisos
+const EXTRAS =
+  /^(regioes|receitas|repetir|corpo|sono)\.js$|^objetivos\/(corrida|forca|posparto|lesao|regras)\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -65,7 +73,13 @@ export function carregar(caminho) {
     console,
     AbortController,
   });
-  const script = codigoDoApp(caminho);
+  const index = caminho ?? join(PUBLIC, 'index.html');
+  ctx.window = ctx;
+  const extras = [...readFileSync(index, 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)]
+    .map(m => m[1])
+    .filter(n => EXTRAS.test(n))
+    .map(n => readFileSync(join(dirname(index), n), 'utf8'));
+  const script = [...extras, codigoDoApp(index)].join('\n');
   const ponte = `
   let __form; readF = () => __form;
   globalThis.__app = {
@@ -75,11 +89,21 @@ export function carregar(caminho) {
     ver(dia) { sel = dia; lugar = null; const p = pf(), W = weekPlan(), d = W.o[dia];
       const ids = d.k == 'forca' ? session(d.v) : [];
       return { p, plano: W, d, ids, podem: ids.filter((i) => !podeEx(i)), local: onde(),
-        doses: ids.map((i) => ({ id: i, ...doseDe(i) })), min: d.k == 'forca' ? mins(d.v) : d.min || 0 }; },
+        doses: ((E) => ids.map((i) => ({ id: i, ...doseDe(i, E) })))(evo()), min: d.k == 'forca' ? mins(d.v) : d.min || 0 }; },
     tela(dia) { sel = dia; render(); },
     metas: () => goals(),
+    // alternativas que os botões de troca oferecem, e o treino curto sem aparelho
+    trocas(dia, ids) { sel = dia; lugar = null; return ids.map((id) => ({ id, opcoes: [...new Set([viz(id, -1, ids), viz(id, 1, ids), ...outras(id, ids)].filter(Boolean))] })); },
+    curto(dia, min) { sel = dia; lugar = null; const p = pf(); return Viagem.montar(min, { nivel: L[p.nivel], cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70), pode: (x) => podeEx(x) && !doeu(x), dose: (x) => doseDe(x), EX }).ids; },
+    pode(dia, id) { sel = dia; lugar = null; return podeEx(id); },
+    temAparelho(id) { return temEq(id, onde() == 'academia'); },
+    info: (id) => INFO[id],
+    nivelEx: (id) => NV[id] || 1,
+    planos: () => ObjPlanos,
+    regras: () => ObjRegras,
     cardapio: (i) => opts(i),
-    porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)).f : 1),
+    // porção ajustada e reforços de lanche que o app soma ao dia
+    porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)) : { f: 1, extras: [] }),
     checagem: (s, d, g) => judge(s, d, g) || (typeof aten == 'function' ? aten(s, d, g) : ''), // aviso que pede um segundo toque também conta
     evolucao: () => evo(),
     viz: (i, k, ids) => viz(i, k, ids),

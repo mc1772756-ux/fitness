@@ -247,7 +247,12 @@ rodar({
       await espera(p, 500);
     }
     await p.evaluate(() => Voz.comando('pausar'));
-    await p.click('#quit').then(() => p.locator('#quit[data-confirma]').click({ timeout: 500 }).catch(() => {}));
+    await p.click('#quit').then(() =>
+      p
+        .locator('#quit[data-confirma]')
+        .click({ timeout: 500 })
+        .catch(() => {}),
+    );
     A.equal(await p.evaluate(() => document.getElementById('dlg').open), false);
   }, SEM_FALA),
   '13 série leve é anunciada, sem contar, e em segundos quando for por tempo': t(async p => {

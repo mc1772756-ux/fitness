@@ -133,6 +133,12 @@ function renderEx() {
             dose: x => doseDe(x),
             EX,
           });
+          if (!t.ids.length) {
+            return toast(
+              'O que caberia neste treino curto doeu antes. Faça só um alongamento leve ' +
+                'e procure um profissional.',
+            );
+          }
           p.care.check ? precheck(t.ids, dt, t.opcoes) : play(t.ids, dt, t.opcoes);
         }),
     );
@@ -182,7 +188,11 @@ function renderEx() {
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = e =>
-      confirmar(e.target, 'Toque de novo para apagar', () => ready() && save('treino-' + dt, null)));
+      confirmar(
+        e.target,
+        'Toque de novo para apagar',
+        () => ready() && save('treino-' + dt, null),
+      ));
   renderMus(dt, d.k);
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]

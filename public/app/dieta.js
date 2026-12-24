@@ -19,6 +19,11 @@ function goals() {
     f = 1;
     why = 'Seu peso já é adequado para a altura: meta de manutenção.';
   }
+  /* com obesidade, ganhar músculo não pede sobra de calorias */
+  if (p.obj == 'musculo' && bmi >= 30) {
+    f = 1;
+    why = 'Para ganhar músculo com o seu peso, a meta é de manutenção, com mais proteína.';
+  }
   if (bmi < 18.5) {
     f = 1.1;
     why = 'Peso abaixo do recomendado: vale conversar com um nutricionista.';
@@ -555,9 +560,7 @@ function renderMenu() {
     (p.dieta.length || p.evitar || Object.keys(p.food).length
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
       : '') +
-    (c.d.gest
-      ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.'
-      : '');
+    (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
   const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
   $('menu').innerHTML = MENU.map(([n], i) => {
     const [x, k, o] = pickOf(i);

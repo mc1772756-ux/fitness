@@ -66,7 +66,7 @@ async function celular({
   aba = 'exercicio',
   alt = 844,
 } = {}) {
-  browser ??= await chromium.launch();
+  browser ??= await require('playwright')[process.env.NAVEGADOR || 'chromium'].launch();
   const [agent, platform, touch, mobile] = UA[ua];
   const c = await browser.newContext({
     userAgent: agent,
@@ -674,9 +674,9 @@ const T = {
     }
   },
 
-  'o service worker usa o cache passo-prato-v8': async () => {
+  'o service worker usa o cache passo-prato-v9': async () => {
     const sw = fs.readFileSync(path.join(PUB, 'sw.js'), 'utf8');
-    A.match(sw, /const CACHE = 'passo-prato-v8';/);
+    A.match(sw, /const CACHE = 'passo-prato-v9';/);
   },
 };
 
