@@ -856,16 +856,23 @@ function articular(id, time) {
   const S = P(H, p.t, T),
     hd = P(S, p.hd ?? p.t, 17);
   const leg = (h, s, f) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
-    arm = (a, b, h) => (h ? ik(S, h, 20, -1) : [P(S, a, 20), P(P(S, a, 20), b, 20)]);
+    arm = (a, b, h) => (h ? ik(S, h, 20, -1) : [P(S, a, 20 * cu), P(P(S, a, 20 * cu), b, 20 * cu)]);
+  /* cu e cp2: braço ou perna "encurtados" no desenho porque abrem para o lado */
+  const cu = p.cu ?? 1,
+    cp2 = p.cp2 ?? 1;
   const l1 = leg(p.h, p.s, ft),
-    l2 = leg(p.h2, p.s2, p.foot2 || e.foot2),
+    l2 =
+      p.foot2 || e.foot2
+        ? leg(p.h2, p.s2, p.foot2 || e.foot2)
+        : [P(H, p.h2, L * cp2), P(P(H, p.h2, L * cp2), p.s2, L * cp2)],
     a1 = arm(p.a, p.b, e.hand),
     a2 = arm(p.a2, p.b2, e.hand2);
   const ab = ABRE[id],
     A = [0, 1, 2, 3].map(j =>
       ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
     );
-  return { e, p, H, S, hd, l1, l2, a1, a2, A };
+  /* lz2: afastamento extra da perna de trás (abrir uma perna só) */
+  return { e, p, H, S, hd, l1, l2, a1, a2, A, lz2: p.lz2 || 0 };
 }
 function draw(id, time, giro = GIRO) {
   const mas = corpo == 'm',
@@ -874,7 +881,7 @@ function draw(id, time, giro = GIRO) {
     V = 'var(--musc)',
     B = 'var(--pele)',
     hl = HL[id] || '';
-  const { e, p, H, S, hd, l1, l2, a1, a2, A } = articular(id, time),
+  const { e, p, H, S, hd, l1, l2, a1, a2, A, lz2 } = articular(id, time),
     T = 40;
   const QU = mas ? 5.6 : 6.4;
   /* câmera: levemente de cima, para o chão ter profundidade */
@@ -935,7 +942,7 @@ function draw(id, time, giro = GIRO) {
     ang: ((p.hd ?? p.t) * Math.PI) / 180,
     pernas: [
       { l: l1, z: QU, pe: p.fa, abreJ: A[2], abreP: A[3] },
-      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2], abreP: -A[3] },
+      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2] - lz2, abreP: -A[3] - 2 * lz2 },
     ],
     bracos: [
       { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },

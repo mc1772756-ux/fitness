@@ -14,6 +14,10 @@ const app = [
   'novos/registro',
   'novos/pernas',
   'novos/tronco',
+  'mais/pernas',
+  'mais/tronco',
+  'mais/chao',
+  'mais/cardio',
   'novos/bracos',
 ].map(n => ler(`app/${n}.js`));
 const tres = ['base', 'movimento', 'cenario', 'contato'].map(n => ler(`boneco3d/${n}.js`));

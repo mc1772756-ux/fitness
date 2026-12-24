@@ -1,7 +1,7 @@
 /* Exercícios extras: registro, restrições e variações. */
 /* INFO guarda o que o filtro de aparelhos e de limitações precisa. */
 /* eq usa os mesmos nomes da escolha de aparelhos: halteres, banco, bike... */
-/* evitar: joelho, coluna, ombro, gest (gestação), pressao (pressão alta ou coração) */
+/* evitar: joelho, coluna, ombro, gest (gestação), pressao (pressão alta ou coração), impacto (saltos) */
 const INFO = {};
 
 function novo(id, info, fig) {
@@ -20,24 +20,31 @@ function vetado(id) {
   const p = pf();
   const d = p.care.d;
   const tem = x => info.evitar.includes(x);
-  return p.lim.some(tem) || (!!d.gest && tem('gest')) || (!!(d.has || d.cardio) && tem('pressao'));
+  /* salto: mesmo corte que o app usa para corrida e futebol (65 anos ou IMC 35) */
+  const semSalto = tem('impacto') && (+p.idade >= 65 || imc(p) >= 35 || !!d.gest);
+  return (
+    semSalto ||
+    p.lim.some(tem) ||
+    (!!d.gest && tem('gest')) ||
+    (!!(d.has || d.cardio) && tem('pressao'))
+  );
 }
 
 /* Cada família começa no exercício que o plano já usa */
 const FAMILIAS = [
-  ['cadeira', 'extensaojoelho'],
-  ['agachamento', 'agachaparede', 'degrau', 'agachaafastado'],
-  ['ponte', 'coice', 'pelvica'],
-  ['terra', 'bomdia', 'flexajoelho'],
+  ['cadeira', 'extensaojoelho', 'pantsentado'],
+  ['agachamento', 'agachaparede', 'degrau', 'agachaafastado', 'passada', 'bulgaro', 'salto'],
+  ['ponte', 'coice', 'pelvica', 'pontemarcha', 'coiceempe', 'abducaoempe'],
+  ['terra', 'bomdia', 'flexajoelho', 'terraunilateral'],
   ['parede', 'flexaoinclinada'],
-  ['supino', 'supinochao', 'mergulho'],
-  ['remada', 'remadaunilateral', 'rosca', 'anjoparede'],
+  ['supino', 'supinochao', 'mergulho', 'crucifixo'],
+  ['remada', 'remadaunilateral', 'rosca', 'anjoparede', 'crucifixoinverso'],
   ['puxada', 'pullover'],
-  ['desenvolvimento', 'elevacaofrontal', 'triceps'],
+  ['desenvolvimento', 'elevacaofrontal', 'triceps', 'elevacaolateral', 'tricepscoice'],
   ['perdigueiro', 'superman'],
   ['prancha', 'pranchaalta', 'escalador'],
-  ['inseto', 'abdominal', 'abdominalinverso'],
-  ['marcha', 'marchasentada', 'bicicleta'],
+  ['inseto', 'abdominal', 'abdominalinverso', 'elevacaopernas', 'tesoura'],
+  ['marcha', 'marchasentada', 'bicicleta', 'polichinelo', 'joelhoalto'],
 ];
 
 /* Variações que a pessoa pode usar no lugar de um exercício */

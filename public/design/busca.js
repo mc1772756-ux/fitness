@@ -101,7 +101,9 @@
       corpo = pf().sexo;
       div.innerHTML =
         `<svg class="fig" viewBox="20 -14 160 166" aria-hidden="true">${draw(i.id, 0)}</svg><p>${e.m}.</p>` +
-        `<ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b>Erro comum:</b> ${e.e}</p>`;
+        `<ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b>Erro comum:</b> ${e.e}</p>` +
+        `<p><b>Para facilitar:</b> ${e.l}</p>` +
+        (e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : '');
     } else if (i.t == 'Receita') div.innerHTML = `<p>${esc(i.preparo)}</p>`;
     else div.innerHTML = `<p>${esc(i.frase || '')}</p><p>Toca no exercício: ${esc(i.p)}.</p>`;
     li.append(div);

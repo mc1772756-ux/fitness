@@ -15,6 +15,10 @@ const codigo = [
   'novos/pernas',
   'novos/bracos',
   'novos/tronco',
+  'mais/pernas',
+  'mais/tronco',
+  'mais/chao',
+  'mais/cardio',
 ]
   .map(f => ler(`${f}.js`).split('/* girar: arrastar')[0])
   .join('\n');
@@ -24,8 +28,8 @@ const { EX, INFO, FAMILIAS, draw } = new Function(
    ${codigo}; return { EX, INFO, FAMILIAS, draw };`,
 )();
 
-test('24 exercícios novos, cada um com todos os dados', () => {
-  assert.equal(Object.keys(INFO).length, 24);
+test('40 exercícios novos, cada um com todos os dados', () => {
+  assert.equal(Object.keys(INFO).length, 40);
   for (const [id, info] of Object.entries(INFO)) {
     const e = EX[id];
     assert.ok(e.n && e.m && e.e && e.l && e.s.length >= 3, id);
