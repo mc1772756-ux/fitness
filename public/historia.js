@@ -159,6 +159,7 @@
     const agendar = () => {
       const treinando = document.getElementById('dlg')?.open;
       if (treinando || document.hidden || mudo() || !botao.isConnected) { parar(); return; }
+      if (t < ac.currentTime) t = ac.currentTime + 0.05; // depois de travar, não solta tudo de uma vez
       while (t < ac.currentTime + 1.5) {
         t += window.Banda.compasso(ac, saida, t, {
           id: c.m, dia: hoje, versao: 0, n: n++, bpm: c.bpm, camadas: 3,
