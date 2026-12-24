@@ -47,6 +47,7 @@ async function abrir({
   claude = null,
   http = true,
   boasVindas = false,
+  novasTelas = false,
 } = {}) {
   b ??= await motor.launch();
   const c = await b.newContext({
@@ -77,6 +78,8 @@ async function abrir({
   if (claude) await p.addInitScript(claude);
   // a tela de boas-vindas só abre nos testes que pedem
   if (!boasVindas) await p.addInitScript(() => localStorage.setItem('passo-prato-bv', '1'));
+  // cartões e tela de fim de treino só nos testes que pedem (telas.cjs)
+  if (!novasTelas) await p.addInitScript(() => localStorage.setItem('passo-prato-novastelas', '0'));
   // file:// perde o localStorage ao recarregar em alguns casos; http:true serve o app como um site
   if (http)
     await c.route('http://localhost:8199/**', r => {
