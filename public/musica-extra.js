@@ -268,7 +268,7 @@
         clearInterval(relogio);
         tema(c, true);
         botao.disabled = false;
-        setTimeout(() => c.close(), 3000);
+        setTimeout(() => c.close?.(), 3000);
       };
       relogio = setInterval(encher, 250);
       encher();
@@ -348,7 +348,7 @@
       const c = new (window.AudioContext || window.webkitAudioContext)();
       Banda.carregar(c).then(() => {
         tema(c, false);
-        setTimeout(() => c.close(), 3000);
+        setTimeout(() => c.close?.(), 3000);
       });
     },
     { once: true },
