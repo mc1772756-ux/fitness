@@ -26,7 +26,7 @@ for f in F['foods']:
         n=m['measure'].replace(' (Guia Alimentar)','').replace(' (de servir)',' de servir')
         if n in vistos: continue
         vistos.add(n); ms.append([n,m['grams']])
-    linhas.append([f['name'],round(k),round(p,1),ms])
+    linhas.append([f['name'].strip(),round(k),round(p,1),ms])
 linhas.sort(key=lambda x:x[0])
 def js(v): return json.dumps(v,ensure_ascii=False).replace('"',"'") if "'" not in json.dumps(v,ensure_ascii=False) else json.dumps(v,ensure_ascii=False)
 def num(v): return str(int(v)) if v==int(v) else str(v)
