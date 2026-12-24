@@ -78,7 +78,8 @@ void main() {
   n = relevo(n, b.r * .16);
   vec3 base; float brilho = .09, dureza = 18.;
   bool roupaTreino = pano == 1 || pano == 2 || pano == 6;
-  if (estilo == 1 && !roupaTreino && pano != 7 && pano != 9 && pano != 4 && pano != 5 && pano != 8) {
+  if (estilo == 1 && !roupaTreino && pano != 7 && pano != 9
+    && pano != 4 && pano != 5 && pano != 8) {
     vec3 carne = treino ? vec3(.86, .10, .04) : vec3(.52, .19, .16);
     if (treinados != 0 && !treino) carne = vec3(.45, .25, .23);
     carne *= .84 + .3 * fibra;
