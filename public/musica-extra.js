@@ -207,6 +207,7 @@
     audio.hidden = true;
     botao.onclick = async () => {
       sessao();
+      window.Musicas?.parar();
       botao.disabled = true;
       botao.textContent = 'Preparando a música…';
       try {
@@ -325,12 +326,12 @@
     acordar,
     sessao,
     botoes,
+    dormir,
   };
 
   const ajustes = document.getElementById('musCfg');
   if (ajustes) {
     controles(ajustes);
-    dormir(ajustes);
     testeTelaBloqueada(ajustes);
   }
   // o navegador só deixa tocar depois de um toque: o tema sai no primeiro

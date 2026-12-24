@@ -208,7 +208,10 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
 <div class="wrap" style="max-width:720px;` +
       `padding-bottom:30px"><section class="b" id="snHoje"></section>` +
       `<section class="b" id="snSemana"></section><section class="b" ` +
-      `id="snHora"></section>
+      `id="snHora"></section>` +
+      `<section class="b"><h2>Música para dormir</h2>` +
+      `<p style="margin:6px 0 12px">Música calma, sem bateria, que vai baixando até parar.</p>` +
+      `<div id="snSom" style="display:grid;gap:12px;max-width:360px"></div></section>
 <section class="b"><h2>Para dormir ` +
       `melhor</h2><ul style="margin-top:10px"><li>Acorde no mesmo horário ` +
       `todos os dias, inclusive no fim de semana.</li><li>Quarto escuro, ` +
@@ -232,6 +235,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
           `<li><a href="https://doi.org/${d}" target="_blank" rel="noopener">` + `${n}</a></li>`,
       ).join('')}</ul>` +
       `</section></div>`;
+    window.Extra?.dormir(aba.querySelector('#snSom'));
   }
 
   globalThis.Sono = { pintar, leve, ruim };

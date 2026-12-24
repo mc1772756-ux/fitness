@@ -67,6 +67,7 @@
   async function tocar(lista, inicio) {
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
+    document.querySelector('#snSom audio')?.pause();
     window.Extra?.sessao();
     ac ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state !== 'running') ac.resume();
