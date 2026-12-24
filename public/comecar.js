@@ -1,0 +1,206 @@
+/* Começar por voz: um toque abre o microfone, a pessoa diz "começar",
+   o treino e a música iniciam e o microfone fecha.
+   O toque é obrigatório: sem ele o navegador não libera microfone nem som. */
+(() => {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const ESPERA = 8; // segundos com o microfone aberto, sem resposta
+  const ALVOS = '#go, #caminhar';
+
+  let rec = null;
+  let relogio = 0;
+  let resta = 0;
+  let alvo = '';
+  let dia = 0;
+  let botoes = null;
+
+  const $ = id => document.getElementById(id);
+
+  const norm = texto =>
+    texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+  // Só frases curtas: conversa e letra de música não começam o treino.
+  function entender(texto) {
+    const t = ' ' + norm(texto) + ' ';
+    if (/ (dor|tontura|tonto|tonta|passando mal|falta de ar) /.test(t)) return 'alerta';
+    if (t.trim().split(' ').length > 4) return null;
+    if (/ (nao|cancelar|cancela) /.test(t)) return 'cancelar';
+    if (/ (comecar|comeca|iniciar|inicia) /.test(t)) return 'comecar';
+    return null;
+  }
+
+  function caixa() {
+    let c = $('comecarBox');
+    if (c) return c;
+    c = document.createElement('div');
+    c.id = 'comecarBox';
+    c.hidden = true;
+    const texto = document.createElement('p');
+    texto.id = 'comecarTxt';
+    texto.setAttribute('role', 'status');
+    texto.style.fontWeight = '700';
+    const nota = document.createElement('p');
+    nota.id = 'comecarNota';
+    nota.className = 'small dim';
+    const sair = document.createElement('button');
+    sair.type = 'button';
+    sair.id = 'comecarSair';
+    sair.className = 'link';
+    sair.textContent = 'Fechar microfone';
+    sair.onclick = () => fechar();
+    c.append(texto, sair, nota);
+    botoes.after(c);
+    return c;
+  }
+
+  function mostrar(texto, aberto) {
+    const c = caixa();
+    c.hidden = !texto;
+    $('comecarTxt').textContent = texto;
+    $('comecarSair').hidden = !aberto;
+    $('comecarNota').textContent = aberto
+      ? 'O navegador pode enviar o áudio ao Google ou à Apple.'
+      : '';
+  }
+
+  // Fecha o microfone e, se houver, deixa um recado curto na tela.
+  function fechar(recado = '') {
+    clearInterval(relogio);
+    const r = rec;
+    rec = null;
+    try {
+      r?.abort();
+    } catch {}
+    if (botoes) mostrar(recado, false);
+  }
+
+  const contagem = () => mostrar(`Microfone aberto. Diga "começar" (${resta} s).`, true);
+
+  // O navegador só toca som depois de um toque: libera agora para usar depois.
+  function liberarSom() {
+    try {
+      AC ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (AC.state !== 'running') AC.resume();
+    } catch {}
+    try {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      speechSynthesis.speak(u);
+    } catch {}
+  }
+
+  function iniciar() {
+    const botao = botoes.querySelector(alvo);
+    const mudou = dia !== sel;
+    fechar();
+    if (!botao || mudou) return;
+    window.Voz?.semMic();
+    botao.click();
+    // Quem tem checagem de saúde responde antes, na tela.
+    falar($('pc') && $('dlg').open ? 'Antes, responda as perguntas na tela.' : 'Começando.');
+  }
+
+  // Uma fala só. Com o treinador por voz ligado, ele já anuncia o exercício.
+  function falar(texto) {
+    if (window.Voz?.ligada || !window.speechSynthesis) return;
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR';
+    speechSynthesis.speak(u);
+  }
+
+  function ouvir(r, frase) {
+    if (rec !== r) return;
+    const c = entender(frase);
+    if (c === 'comecar') iniciar();
+    else if (c === 'cancelar') fechar('Microfone fechado.');
+    else if (c === 'alerta') {
+      fechar('Não comece agora. Descanse. Se não passar, ligue 192.');
+    }
+  }
+
+  function escutar() {
+    const r = new Rec();
+    r.lang = 'pt-BR';
+    r.continuous = true;
+    r.interimResults = false;
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) ouvir(r, e.results[i][0].transcript);
+      }
+    };
+    r.onerror = e => {
+      if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
+      fechar('Não consegui usar o microfone. Use o botão de começar.');
+    };
+    // Alguns navegadores encerram a escuta sozinhos: religa enquanto houver tempo.
+    r.onend = () => {
+      if (rec !== r) return;
+      setTimeout(() => {
+        if (rec === r) escutar();
+      }, 300);
+    };
+    rec = r;
+    try {
+      r.start();
+    } catch {
+      fechar('Não consegui usar o microfone. Use o botão de começar.');
+    }
+  }
+
+  function abrir() {
+    fechar();
+    liberarSom();
+    dia = sel;
+    resta = ESPERA;
+    contagem();
+    relogio = setInterval(() => {
+      resta -= 1;
+      if (resta > 0) contagem();
+      else fechar('Não ouvi "começar". Microfone fechado.');
+    }, 1000);
+    escutar();
+  }
+
+  /* Chamado cada vez que a tela do dia é desenhada. */
+  function botao(el) {
+    botoes = el;
+    const principal = el.querySelector(ALVOS);
+    if (rec && (dia !== sel || !principal)) fechar();
+    if (!principal) {
+      if ($('comecarBox')) $('comecarBox').hidden = true;
+      return;
+    }
+    alvo = '#' + principal.id;
+    if (!Rec) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'porVoz';
+    b.className = 'ghost';
+    b.textContent = 'Começar por voz';
+    b.onclick = abrir;
+    principal.after(b);
+  }
+
+  addEventListener('visibilitychange', () => {
+    if (document.hidden && rec) fechar('Microfone fechado.');
+  });
+  addEventListener('hashchange', () => {
+    if (rec) fechar();
+  });
+  // Qualquer outro botão de começar também fecha o microfone.
+  addEventListener(
+    'click',
+    e => {
+      if (!e.target.closest?.('#go, #rapido, #caminhar, #mark, [data-viagem]')) return;
+      if (rec) fechar();
+    },
+    true,
+  );
+
+  window.Comecar = { botao, fechar, entender };
+})();
