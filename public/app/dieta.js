@@ -465,8 +465,16 @@ const opts = (i, usados) => {
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -
           f.filter(
             k =>
-              !['arroz', 'integral', 'feijao', 'salada', 'tomate', 'cenoura'].includes(k) &&
-              ja.has(k.replace('ovof', 'ovo')),
+              ![
+                'arroz',
+                'integral',
+                'feijao',
+                'salada',
+                'tomate',
+                'cenoura',
+                'azeite',
+                'cebola',
+              ].includes(k) && ja.has(k.replace('ovof', 'ovo')),
           ).length *
             2 -
           (p.estilo == 'comum' ? 2 * (co - 1) : 0) -
@@ -769,7 +777,7 @@ function renderSemana() {
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
-    'Temperos e óleo não entram na conta.';
+    'Temperos como sal, alho e cheiro-verde não entram na conta.';
   listaAtual = 'Lista de compras (7 dias)\n' + L.map(([n, t]) => `- ${n}: ${t}`).join('\n');
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
