@@ -22,6 +22,7 @@ for (const arq of [
   'pratos/vegetais.js',
   'pratos/outros.js',
   'pratos/regionais.js',
+  'pratos/estados.js',
   'pratos/mesa.js',
   'pratos/cozido.js',
   'pratos/montagem.js',
@@ -156,5 +157,19 @@ test('o preparo das receitas novas cita todos os ingredientes', () => {
       if (k !== 'azeite' && !re.test(r[6].toLowerCase())) faltam.push(`${nome}: ${k}`);
     }
   }
+  assert.deepEqual(faltam, []);
+});
+
+test('o que a legenda cita aparece no desenho do passo', () => {
+  const faltam = [];
+  for (const r of receitas)
+    for (const p of win.Pratos.passos(r[6], r[4], r[0])) {
+      const t = p.texto.toLowerCase();
+      for (const k of r[4].split(' ')) {
+        const re = CHAMADO[k] || new RegExp(FOOD[k][0].toLowerCase().split(/[ (]/)[0]);
+        if (k !== 'azeite' && re.test(t) && !p.mostra.includes(k))
+          faltam.push(`${r[0]} | ${k} | ${p.texto}`);
+      }
+    }
   assert.deepEqual(faltam, []);
 });

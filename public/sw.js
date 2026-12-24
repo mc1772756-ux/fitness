@@ -42,6 +42,7 @@ const FILES = [
   'pratos/proteinas.js',
   'pratos/vegetais.js',
   'pratos/outros.js',
+  'pratos/estados.js',
   'pratos/mesa.js',
   'pratos/cozido.js',
   'pratos/montagem.js',

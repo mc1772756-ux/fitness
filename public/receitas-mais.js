@@ -24,7 +24,8 @@
       'Rabanada de forno|pao:50 ovo:50 leite:80 banana:70|Bata o ovo com o leite e canela. ' +
         'Molhe o pão integral. Asse até dourar. Sirva com a banana fatiada.',
       'Cuscuz com queijo e tomate|cuscuz:120 queijo:40 tomate:60|Hidrate o cuscuz com água e ' +
-        'pouco sal. Cozinhe o cuscuz no vapor. Sirva com o queijo branco e o tomate picado.',
+        'pouco sal. Cozinhe o cuscuz no vapor. Sirva com o queijo branco em cubos e o tomate ' +
+        'picado.',
       'Cuscuz com carne moída no café|cuscuz:120 moida:60 cebola:30 azeite:4|Hidrate o ' +
         'cuscuz e cozinhe no vapor. Refogue a cebola no azeite. Junte a carne moída e doure. ' +
         'Sirva sobre o cuscuz.',
@@ -338,8 +339,8 @@
     ],
     [
       'Sopa de abóbora com carne|abobora:200 musculo:80 cebola:30 batata:80 azeite:8|Doure a ' +
-        'carne no azeite com a cebola e alho. Junte água e cozinhe na pressão. Junte a abóbora ' +
-        'e a batata. Amasse parte e finalize com cheiro-verde.',
+        'carne em cubos no azeite com a cebola e alho. Junte água e cozinhe na pressão. Junte ' +
+        'a abóbora e a batata. Amasse parte e finalize com cheiro-verde.',
       'Sopa de mandioca com frango|mandioca:120 coxa:100 cenoura:60 couve:30 ' +
         'azeite:8|Refogue o frango no azeite com alho. Junte água, a mandioca e a cenoura. ' +
         'Cozinhe até amaciar. Desfie o frango. Junte a couve.',
@@ -409,13 +410,14 @@
         'frango já cozido. Espalhe a goma de tapioca na frigideira. Recheie com o frango. ' +
         'Sirva com a salada e o tomate.',
       'Sanduíche de carne desfiada|paof:50 musculo:80 cebola:40 tomate:60 salada:30|Cozinhe ' +
-        'o músculo e desfie. Refogue com a cebola. Monte o pão francês com a carne, o tomate e ' +
-        'a salada.',
+        'o músculo e desfie. Refogue a carne com a cebola. Monte o pão francês com a carne, o ' +
+        'tomate e a salada.',
       'Sanduíche de lombo com repolho|pao:50 porco:70 repolho:70 tomate:50|Fatie o lombo já ' +
-        'assado. Corte o repolho bem fino com limão. Monte no pão integral com o tomate.',
+        'assado. Corte o repolho bem fino com limão. Monte no pão integral o lombo, o repolho ' +
+        'e o tomate.',
       'Sanduíche de frango com iogurte e cenoura no pão francês|paof:50 frango:80 iogurte:40 ' +
-        'cenoura:40 salada:30|Desfie o frango e misture o iogurte. Rale a cenoura. Recheie o ' +
-        'pão francês com tudo e a salada.',
+        'cenoura:40 salada:30|Desfie o frango já cozido e misture o iogurte. Rale a cenoura. ' +
+        'Recheie o pão francês com tudo e a salada.',
       'Cuscuz com frango ensopado|cuscuz:150 coxa:100 tomate:80 cebola:30 azeite:8|Tempere o ' +
         'frango e doure no azeite. Junte a cebola, o tomate e água e cozinhe. Sirva sobre o ' +
         'cuscuz cozido no vapor.',

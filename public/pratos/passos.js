@@ -31,7 +31,7 @@
     frango: /frango|filé|galinha/,
     carne: /carne|bife/,
     moida: /carne/,
-    musculo: /carne/,
+    musculo: /carne|músculo/,
     porco: /lombo|porco/,
     peixe: /peixe|filé/,
     pintado: /peixe|pintado|posta/,
@@ -40,13 +40,14 @@
     linguica: /linguiça/,
     tofu: /tofu/,
     queijo: /queijo/,
-    mussarela: /queijo|muçarela/,
+    mussarela: /queijo|muçarela|mussarela/,
     ricota: /ricota/,
     leite: /leite/,
     iogurte: /iogurte/,
     banana: /banana/,
     maca: /maçã/,
     mamao: /mamão/,
+    manga: /manga/,
     laranja: /laranja/,
     morango: /morango/,
     goiaba: /goiaba/,
@@ -103,7 +104,10 @@
 
   /* A primeira regra que combina com a legenda escolhe a cena. */
   const REGRAS = [
+    [/^não (morda|coma)/, 'aviso'],
     [/liquidificador/, 'liquidificador'],
+    [/^(monte|recheie|abra)\b.*pão|^passe .*no pão/, 'pao'],
+    [/^lave e (corte|pique)/, 'fatie'],
     [/geladeira|véspera/, 'geladeira'],
     [/^hidrate/, 'hidrate'],
     [/pressão/, 'pressao'],
@@ -113,6 +117,7 @@
     [/finalize/, 'finalize'],
     [/(^| )água|ferva/, 'agua'],
     [/forno|\basse\b|gratine|^unte/, 'asse'],
+    [/\bforma\b|forminhas|assadeira/, 'forma'],
     [/grelhe|toste|\bsele\b/, 'grelhe'],
     [/^(lave|escorra|coe|seque)\b/, 'lave'],
     [/^(fatie|pique|desfie|corte|descasque|tire|rale|passe)\b/, 'fatie'],
@@ -135,7 +140,10 @@
 
   /* A vasilha só guarda o que já tinha quando o passo continua nela. */
   const continua = (t, cena, antes) => {
-    if (cena === 'monte') return true;
+    /* na forma entra também o que já foi preparado antes */
+    if (cena === 'monte' || (cena === 'forma' && antes)) return true;
+    /* misturar, cobrir e regar não tiram da vasilha o que já estava */
+    if (antes && /^(misture|cubra|regue|recheie)\b/.test(t)) return true;
     if (!NO_FOGO.test(cena) || !NO_FOGO.test(antes || '')) return false;
     return /^(junte|finalize|cozinhe|tampe)/.test(t);
   };
@@ -148,33 +156,126 @@
       return k;
     });
 
+  const CRUS = 'frango coxa carne moida musculo porco peixe pintado'.split(' ');
+  const COZE = /doure|grelhe|\basse\b|cozinhe|refogue|frite|pressão|salteie|ferva|^sirva/;
+  const MOLES = 'abobora batata mandioca cara banana feijao doce'.split(' ');
+
+  /* carnes que entram cruas; as "já cozidas" ou de sobra não */
+  const cruas = (frases, ing) =>
+    new Set(
+      ing.filter(
+        k =>
+          CRUS.includes(k) &&
+          !frases.some(f => citados(f.toLowerCase(), [k]).length && /já (cozid|assad)/.test(f)),
+      ),
+    );
+
+  /* quais ingredientes o passo pica ou amassa */
+  const cortes = (t, ing, noFogo) => {
+    const mudou = {};
+    const marcar = (lista, como) => lista.forEach(k => (mudou[k] = como));
+    if (/^(pique|corte|lave e (pique|corte))/.test(t)) marcar(citados(t, ing), 'p');
+    if (/^amasse/.test(t)) {
+      const moles = noFogo && /parte/.test(t) ? ing : citados(t, ing);
+      marcar(
+        moles.filter(k => MOLES.includes(k)),
+        'a',
+      );
+    }
+    if (/ e amasse/.test(t))
+      marcar(
+        citados(t, ing).filter(k => MOLES.includes(k)),
+        'a',
+      );
+    for (const trecho of t.split(/,| e (?=o |a |os |as )/)) {
+      if (/picad|em cubos/.test(trecho)) marcar(citados(trecho, ing), 'p');
+      if (/amassad/.test(trecho)) marcar(citados(trecho, ing), 'a');
+    }
+    return mudou;
+  };
+
+  const chaves = (lista, s) =>
+    lista.map(k => {
+      if (s.cru.has(k)) return P.estado(k, s.estado[k] === 'p' ? 'pcru' : 'cru');
+      return s.estado[k] ? P.estado(k, s.estado[k]) : k;
+    });
+
   const moldura = corpo =>
     '<svg class="passo" viewBox="-110 -100 220 200" aria-hidden="true" focusable="false">' +
     `${madeira}${corpo}</svg>`;
+
+  const MODELA = /modele|faça bolinh|bolinhas/;
+  const MASSA = ['moida', 'lentilha', 'grao', 'sardinha', 'banana', 'aveia'];
+  const FORA_DA_MASSA = ['pao', 'paof', 'salada', 'tomate', 'arroz', 'iogurte', 'mussarela'];
+
+  /* junta o que foi modelado numa chave só, para aparecer como bolinhos */
+  const modelar = s => {
+    const massa = MASSA.find(k => s.dentro.includes(k));
+    if (!massa) return;
+    s.absorvidos = s.dentro.filter(k => !FORA_DA_MASSA.includes(k));
+    s.bolo = massa;
+  };
+
+  const modelados = (lista, s) => {
+    if (!s.bolo) return chaves(lista, s);
+    const resto = lista.filter(k => !s.absorvidos.includes(k));
+    const temMassa = lista.some(k => s.absorvidos.includes(k));
+    return [...(temMassa ? [P.estado(s.bolo, 'bolo')] : []), ...chaves(resto, s)];
+  };
+
+  /* o prato pronto, com os cortes feitos e os temperos que a legenda cita */
+  const servir = (nome, todos, t, s, r) => {
+    const lista = todos.split(' ').map(k => (s.estado[k] ? P.estado(k, s.estado[k]) : k));
+    return P.svg(nome, lista.join(' ')).replace('</svg>', `${util.temperos(t, r)}</svg>`);
+  };
 
   P.passos = (preparo, ingredientes, nome) => {
     const ing = ingredientes.split(' ').filter(k => k !== 'azeite' && peca[k]);
     const r = sorteio(nome);
     const escala = ing.length <= 2 ? 1.5 : ing.length === 3 ? 1.2 : 0.95;
+    const frases = separar(preparo);
     const s = { dentro: [], oleo: false, vermelho: false, cheiro: false, escala };
-    return separar(preparo).map(texto => {
+    Object.assign(s, { cru: cruas(frases, ing), estado: {}, absorvidos: [] });
+    return frases.map(texto => {
       const t = texto.toLowerCase();
-      if (/^sirva|^coma/.test(t)) return { texto, svg: P.svg(nome, ingredientes) };
-      const cena = escolher(t, s.cena);
+      const antes = s.cena;
+      const noFogo = NO_FOGO.test(antes || '');
+      Object.assign(s.estado, cortes(t, ing, noFogo));
+      if (COZE.test(t)) for (const k of [...citados(t, ing), ...s.dentro]) s.cru.delete(k);
+      if (/^sirva|^coma/.test(t)) {
+        s.cru.clear();
+        return { texto, svg: servir(nome, ingredientes, t, s, r), mostra: ing };
+      }
+      let cena = escolher(t, antes);
+      if (antes === 'forma' && cena === 'monte') cena = 'forma';
+      /* quem entra numa panela tampada precisa aparecer: abre a panela */
+      if (cena === 'pressao' && !/pressão/.test(t)) cena = 'cozinhe';
+      if (/^amasse/.test(t) && noFogo) cena = 'finalize';
       const novos = citados(t, ing);
-      if (continua(t, cena, s.cena)) s.dentro = [...new Set([...s.dentro, ...novos])];
+      if (cena === 'aviso') {
+        const alvo = novos.length ? novos : ing;
+        const visivel = { ...s, dentro: chaves(alvo, s) };
+        return { texto, svg: moldura(cenas.aviso(visivel, r)), mostra: alvo };
+      }
+      if (continua(t, cena, antes)) s.dentro = [...new Set([...novos, ...s.dentro])];
+      else if (cena === 'pao') s.dentro = [...new Set([...novos, ...(s.bolo ? [s.bolo] : [])])];
       else if (novos.length) s.dentro = novos;
       if (!s.dentro.length) s.dentro = ing;
+      if (MODELA.test(t)) modelar(s);
       s.cena = cena;
       s.desfiado ||= /desfi/.test(t) && !/^desfie/.test(t);
       s.oleo ||= /óleo|azeite/.test(t);
       s.vermelho ||= /colorau|extrato|molho de tomate/.test(t);
       s.cheiro ||= /cheiro-verde/.test(t);
       const como = s.desfiado ? `${t} desfiado` : t;
-      const visivel = { ...s, dentro: preparado(s.dentro.slice(0, 5), como) };
+      const mostra = s.dentro.slice(0, 6);
+      const visivel = { ...s, dentro: modelados(preparado(mostra, como), s) };
+      /* bolinhos não são mexidos com a colher */
+      const desenho = s.bolo && cena === 'refogue' ? cenas.doure : cenas[cena];
       return {
         texto,
-        svg: moldura(cenas[cena](visivel, r) + (cena === 'lave' ? '' : util.temperos(t, r))),
+        svg: moldura(desenho(visivel, r) + (cena === 'lave' ? '' : util.temperos(t, r))),
+        mostra,
       };
     });
   };

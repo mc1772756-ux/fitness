@@ -21,6 +21,12 @@
   const ajustar = (nome, lista) => {
     let f = lista.filter(k => k !== 'azeite');
     const troca = (de, para) => (f = f.map(k => (k === de ? para : k)));
+    const modelar = k => f.includes(k) && troca(k, P.estado(k, 'bolo'));
+    if (/hamburguer|almondega|bolinho/.test(nome)) {
+      const massa = ['moida', 'lentilha', 'grao', 'sardinha'].find(k => f.includes(k));
+      if (massa) modelar(massa);
+      f = f.filter(k => k !== 'aveia');
+    }
     if (/desfiad|strogonoff|escondidinho/.test(nome)) troca('frango', 'desfiado');
     if (/omelete/.test(nome)) troca('ovo', 'omelete');
     if (/mexid/.test(nome) && !/tofu mexido/.test(nome)) troca('ovo', 'mexido');
@@ -46,13 +52,16 @@
     if (/\bsopa|caldo/.test(nome)) return 'sopa';
     if (/ensopad|guisad/.test(nome)) return 'ensopado';
     if (/mingau|^acai|^iogurte|cuscuz com leite|banana amassada/.test(nome)) return 'tigela';
-    if (/^(pao|misto|sanduiche)|pao frances com/.test(nome)) return 'pao';
+    if (/^(pao|misto|sanduiche|hamburguer)|pao frances com/.test(nome)) return 'pao';
     if (/tapioca|crepioca|panqueca/.test(nome)) return 'dobrado';
     if (/escondidinho/.test(nome)) return 'forno';
     return 'prato';
   };
 
-  const peso = k => (BASES.includes(k) ? 0 : CARNES.includes(k) ? 1 : 2);
+  const peso = chave => {
+    const k = chave.split('~')[0];
+    return BASES.includes(k) ? 0 : CARNES.includes(k) ? 1 : 2;
+  };
 
   /* Lugares no prato conforme a quantidade: [x, y, escala]. */
   const LUGARES = {
@@ -193,7 +202,7 @@
     comida(
       assadeira(-72, -50, 144, 100, 24, '#ffc94a') +
         espalha(20, 56, r, (x, y) => oval(x, y, 9, 5, '#e58c12', r() * 180, '')) +
-        em(36, 16, peca.desfiado(r), 0.8) +
+        em(36, 16, peca[f.find(k => CARNES.includes(k.split('~')[0])) || 'desfiado'](r), 0.8) +
         em(-34, -12, peca.tomate(r), 0.7),
     );
 
@@ -231,4 +240,5 @@
     return s;
   };
   P.montar = { ajustar, formato };
+  P.louca = { porcoes };
 })();
