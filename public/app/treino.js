@@ -171,6 +171,13 @@ function play(ids, dt, curto) {
         );
       };
     musica();
+    if (somLig) AC ??= new (window.AudioContext || webkitAudioContext)();
+    window.Aviso?.passo({
+      linha: $('nx').parentNode,
+      ctx: somLig ? AC : null,
+      id: s.rest ? n.id : null,
+      pausado: () => pausado,
+    });
     if (s.sec) {
       let left = (s.falta || s.sec) * 1000,
         end = Date.now() + left + (s.s && rockLig && window.Extra ? 1800 : 0),

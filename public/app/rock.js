@@ -166,6 +166,7 @@ addEventListener('passo:voz', e => {
   if (rk) rk.g.gain.setTargetAtTime(volRock(), AC.currentTime, 0.08);
 });
 function parar() {
+  window.Aviso?.calar();
   if (!rk) return;
   clearInterval(rk.iv);
   const { g, cp } = rk,

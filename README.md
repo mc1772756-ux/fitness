@@ -74,3 +74,10 @@ Anéis, treino em tela cheia, capas, mapa do corpo, comemorações, temas, bonec
 
 ## Créditos do som
 Guitarra e baixo: tonejs-instruments (CC BY 3.0). Bateria: The Black Pearl 1.0, de Glen MacArthur (GPL). Gerado por tools/banda.py.
+
+## Aviso falado
+`public/aviso.js` diz o próximo exercício no começo do descanso.
+As gravações ficam em `public/avisos.mp3` (voz Kokoro pm_alex, Apache 2.0).
+Dá para desligar na tela do treino, e ele fica quieto com o treinador por voz ligado.
+Ao criar ou renomear um exercício, regravar com `tools/gerar-avisos.py`.
+Ao republicar no claude.ai, incluir `aviso.js` e `avisos.mp3`.
