@@ -23,6 +23,10 @@ Em `public/camera/`. `contagem.js` conta repetições e gera os avisos de postur
 
 `draw()` monta cada boneco em SVG a partir das poses em `EX`, sem biblioteca. `ABRE` define quanto braços e pernas se afastam para o lado.
 
+## Exercícios extras
+
+Em `public/app/novos/`. Cada um registra em `INFO` o nível, os músculos, o aparelho (`eq`) e as limitações (`evitar`). `FAMILIAS` diz por qual exercício do plano cada um pode ser trocado.
+
 ## Treinador por voz
 
 `public/voz.js` fala o exercício, conta o ritmo e aceita comandos no treino guiado. Começa desligado. Os comandos usam o reconhecimento de fala do navegador, que pode enviar o áudio ao Google ou à Apple.

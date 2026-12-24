@@ -40,7 +40,7 @@ const GIRO=30,VISTAS=[90,180,270],DEITADO=[60,120,180];
 const ABRE={desenvolvimento:[[16,15],[9,3]],puxada:[[6,13],[18,12]],supino:[[9,7],[20,12]],flexao:[[5,4],[14,4]],joelhos:[[5,4],[14,4]],parede:[[5,4],[13,4]],agachamento:[[2,2,1,1],[4,3,6,3]],goblet:[[9,-5,1,1],[10,-5,7,3]],remada:[[3,2],[9,3]],remadabaixa:[[3,0],[6,0]],alongar:[[3,3],[7,2]],cadeira:[[2,2],[2,2]]};
 const casco=p=>{p.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const v=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),meio=l=>{const h=[];for(const q of l){while(h.length>1&&v(h[h.length-2],h[h.length-1],q)<=0)h.pop();h.push(q)}h.pop();return h};return meio(p).concat(meio(p.slice().reverse()))};
 const RODA=Array.from({length:14},(_,i)=>[Math.cos(i*Math.PI/7),Math.sin(i*Math.PI/7)]);
-function draw(id,time,giro=GIRO){const mas=corpo=='m',K='var(--k)',G='var(--longe)',V='var(--musc)',B='var(--pele)',hl=HL[id]||'';const e=EX[id],n=e.k.length,x=(time/(id=='caminhada'?380:id=='marcha'?480:1500))%n,i=Math.floor(x);let t=x-i;t=id=='caminhada'?t:clamp((t-.12)/.76,0,1);t=t*t*(3-2*t);
+function draw(id,time,giro=GIRO){const mas=corpo=='m',K='var(--k)',G='var(--longe)',V='var(--musc)',B='var(--pele)',hl=HL[id]||'';const e=EX[id],n=e.k.length,x=(time/(e.ms||(id=='caminhada'?380:id=='marcha'?480:1500)))%n,i=Math.floor(x);let t=x-i;t=id=='caminhada'||e.ms?t:clamp((t-.12)/.76,0,1);t=t*t*(3-2*t);
 const p=mix(e.k[i],e.k[(i+1)%n],t),pin=p.pin||e.pin,L=28,T=40;let H=[0,0];
 const ft=p.foot||e.foot,off={h:[0,0],k:P(H,p.h||0,L),f:P(P(H,p.h||0,L),p.s||0,L),sh:P(H,p.t,T)}[pin[0]];
 H=[pin[1]-off[0],pin[2]-off[1]];const S=P(H,p.t,T),hd=P(S,p.hd??p.t,17);
@@ -109,6 +109,8 @@ if(pr=='stool'){banco(76,108,114);par(92,114,92,140,5,9)}
 if(pr=='low'){banco(54,104,122);par(64,122,64,140,5,9);par(96,122,96,140,5,9);par(128,96,128,140,6,11)}
 if(pr=='press'){banco(62,92,127);par(36,76,62,127,7,9);par(66,127,66,140,5,9);const a=[l1[1][0]-3,l1[1][1]-24],b=[a[0]+16,a[1]+38];placa([[...a,15],[...b,15],[...b,-15],[...a,-15]],PR)}
 if(e.cable){const c=[...e.cable,0],m=m3(maos[0],maos[1],.5);barra(maos[0],maos[1],3,K);barra(m,c,1.6,K);por(tela(c)[2],`<circle cx="${f1(tela(c)[0])}" cy="${f1(tela(c)[1])}" r="4" fill="${K}"/>`)}
+/* aparelho próprio do exercício */
+e.apar?.({barra,par,placa,banco,G,K});
 /* chão: sempre por baixo de tudo */
 const y=pr=='mat'?143:CHAO,chao=[[8,y,30,.9],[192,y,30,.9],[192,y,-30,.9],[8,y,-30,.9]];
 placa(chao,G,-1e3,pr=='mat'?.85:.35);
