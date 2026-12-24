@@ -176,7 +176,8 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
-    $('quit').onclick = close;
+    $('quit').onclick = e =>
+      feitos.size ? confirmar(e.target, 'Sair sem salvar?', close) : close();
     $('nx').onclick = nx;
     $('nx').focus();
     if ($('bk'))

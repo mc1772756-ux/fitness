@@ -1101,6 +1101,5 @@ html[data-simples] .chips span {
 /* setas de mês da agenda: alvo de toque de pelo menos 44px */
 #mesA,
 #mesP {
-  min-width: 44px;
   min-height: 44px;
 }

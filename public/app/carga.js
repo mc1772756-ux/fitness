@@ -1,8 +1,19 @@
+/* O último treino com resposta deste exercício foi "Difícil"? */
+const cansou = id =>
+  Object.values(docs)
+    .filter(t => t.type == 'treino' && t.fb && t.ids?.includes(id))
+    .sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at)
+    .at(-1)?.fb == 'dificil';
 /* Guia de carga */
 function cargaHTML(id, E) {
   const h = cargas(id),
     u = h.at(-1),
-    g = sugerirCarga(h, doseDe(id, E).reps, { dor: !!E[id]?.dor, lento: lento(pf()) });
+    g = sugerirCarga(h, doseDe(id, E).reps, {
+      dor: !!E[id]?.dor,
+      lento: lento(pf()),
+      segurar: cansou(id),
+      agora: Date.now(),
+    });
   return (
     `<div class="carga" style="display:grid;gap:8px"><b>Sua carga</b>` +
     `<div class="two"><label>Peso (kg)<input data-kg inputmode="decimal" ` +
@@ -44,7 +55,7 @@ function aviso(id, E, ids) {
         ` Se a `) +
       `dor continuar, procure um profissional.</p>`
     );
-  if (e.st < 4) return '';
+  if (e.st < 4 || cansou(id)) return '';
   const x = !lento(pf()) && viz(id, 1, ids);
   return x
     ? `<p class="tip">Você está pronto para ${EX[x].n.toLowerCase()}. Use o ` +

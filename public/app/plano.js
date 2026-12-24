@@ -213,7 +213,7 @@ const viz = (id, d, ids) => {
   const q = FILA.find(f => f.includes(id));
   const p = pf();
   /* "mais difícil" não vale para quem evolui devagar, nem passa do nível da pessoa */
-  if (!q || p.pend || (d > 0 && lento(p))) return '';
+  if (!q || p.pend || (d > 0 && (lento(p) || evo()[id]?.dor || cansou(id)))) return '';
   /* com 70 anos ou mais, ou IMC 40 ou mais, não oferece nível difícil */
   const teto = +p.idade >= 70 || imc(p) >= 40 ? 2 : 3;
   for (let i = q.indexOf(id) + d; i >= 0 && i < q.length; i += d)
@@ -421,7 +421,7 @@ function remarcar(hoje, planoDe, feito) {
   };
 }
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
+function sugerirCarga(hist, alvo, { dor = false, lento = false, segurar = false, agora } = {}) {
   const h = [...hist].sort((a, b) => a.at - b.at),
     u = h.at(-1);
   if (!u) return null;
@@ -442,6 +442,16 @@ function sugerirCarga(hist, alvo, { dor = false, lento = false } = {}) {
       kg: menos,
       acao: 'baixar',
       txt: `Pesado demais. Tente ${String(menos).replace('.', ',')} kg.`,
+    };
+  /* mais de 21 dias parado ou último treino "Difícil": repete a carga */
+  const parado = !!agora && agora - u.at > 21 * 864e5;
+  if (parado || segurar)
+    return {
+      kg: u.kg,
+      acao: 'manter',
+      txt:
+        `Não suba agora: ${parado ? 'faz tempo' : 'o último treino foi difícil'}. ` +
+        `Use ${String(u.kg).replace('.', ',')} kg ou menos.`,
     };
   if (cheias >= n + (leve ? 1 : 0))
     return {
