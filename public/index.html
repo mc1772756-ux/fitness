@@ -385,8 +385,18 @@ if(!cs&&l==2&&v=='B'&&!C&&!J)a.splice(2,0,'terra');
 if(p.care.d.gest){const g=onde(d)=='academia';a=v=='A'?['cadeira',O?'panturrilha':'parede',g?'remadabaixa':C?'perdigueiro':'remada','panturrilha','marcha']:['cadeira',O?'panturrilha':'desenvolvimento','perdigueiro','panturrilha','marcha']}
 /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
 if(cs&&!p.care.d.gest&&v=='B'){const x=['extensora','flexora'].find(x=>temEq(x,true)&&podeEx(x));if(x)a[2]=x}
-const serve=x=>podeEx(x)&&temEq(x,cs)&&(PESO_NIVEL(x)<=l+2);a=a.map(x=>temEq(x,cs)?x:(SEM[x]||[]).find(y=>serve(y)&&!a.includes(y))||'');a=a.filter(Boolean);
-a=[...new Set(a)];for(const x of p.care.d.gest?['perdigueiro','remada']:['ponte','marcha','inseto','cadeira'])if(a.length<5&&!a.includes(x)&&podeEx(x)&&temEq(x,cs))a.push(x);const r=[...new Set(a.map(x=>{const t=p.troca[x];return t&&podeEx(t)&&temEq(t,cs)&&!a.includes(t)?t:x}))],usados=[],out=[];tirados=r.filter(doeu);for(const x of r){if(!doeu(x)){out.push(x);continue}const t=viz(x,-1,[...r,...usados]);if(t&&!doeu(t)&&temEq(t,cs)){usados.push(t);out.push(t)}}if(!out.length)out.push(Object.keys(EX).find(x=>NV[x]==1&&!doeu(x)&&podeEx(x)&&temEq(x,cs)&&x!='caminhada'&&x!='alongar')||'alongar');return out}
+const serve=x=>podeEx(x)&&temEq(x,cs)&&(PESO_NIVEL(x)<=l+2);
+a=a.map(x=>temEq(x,cs)?x:(SEM[x]||[]).find(y=>serve(y)&&!a.includes(y))||'');
+a=a.filter(Boolean);
+a=[...new Set(a)];
+for(const x of p.care.d.gest?['perdigueiro','remada']:['ponte','marcha','inseto','cadeira'])if(a.length<5&&!a.includes(x)&&podeEx(x)&&temEq(x,cs))a.push(x);
+const r=[...new Set(a.map(x=>{const t=p.troca[x];return t&&podeEx(t)&&temEq(t,cs)&&!a.includes(t)?t:x}))],usados=[],out=[];
+tirados=r.filter(doeu);
+for(const x of r){
+if(!doeu(x)){out.push(x);continue}const t=viz(x,-1,[...r,...usados]);if(t&&!doeu(t)&&temEq(t,cs)){usados.push(t);out.push(t)}
+}
+if(!out.length)out.push(Object.keys(EX).find(x=>NV[x]==1&&!doeu(x)&&podeEx(x)&&temEq(x,cs)&&x!='caminhada'&&x!='alongar')||'alongar');
+return out}
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados=[];const doeu=id=>{const de=Date.parse(today())-60*864e5;return Object.values(docs).filter(v=>v.type=='treino'&&v.fb=='dor'&&v.dor?.includes(id)&&Date.parse(v.date)>=de).length>=2};
 /* Exercícios que não combinam com a limitação informada */
@@ -590,10 +600,10 @@ $('exList').addEventListener('click',e=>{const id=e.target.closest('[data-cam]')
 function goals(){const p=pf(),w=+p.peso,h=+p.altura,a=+p.idade;if(!prof||!w||!h||!a)return{why:'Preencha seu perfil para ter metas.'};
 const water=p.care.noWater?0:clamp(Math.round(w*35/250),6,14),glp=p.care.m.glp1;if(p.care.noGoal)return{why:p.care.noGoal};if(a<18)return{water,why:'Antes dos 18 anos, não calculamos meta de calorias.'};if(p.nums=='nao')return{water};
 const bmi=w/(h/100)**2,bmr=10*w+6.25*h-5*a+(p.sexo=='m'?5:-161),tdee=bmr*[1.4,1.5,1.6][L[p.nivel]];let f={emagrecer:.85,saude:1,musculo:1.1}[p.obj],why=p.sug?'Metas sugeridas para '+ON[p.obj]:'Metas diárias aproximadas';if(p.obj=='emagrecer'&&bmi<20){f=1;why='Seu peso já é adequado para a altura: meta de manutenção.'}if(bmi<18.5){f=1.1;why='Peso abaixo do recomendado: vale conversar com um nutricionista.'}
-if(p.meta!='eu'&&glp&&p.care.noDef)return{p:Math.round(clamp(Math.min(w,25*(h/100)**2)*1.4,0,120)/5)*5,water,why:'Com esses remédios juntos, combine as calorias com seu médico. Mantenha a proteína e não pule refeições.'};
+if(p.meta!='eu'&&glp&&p.care.noDef)return{p:Math.round(clamp(Math.min(w,25*(h/100)**2)*1.4,Math.min(80,Math.min(w,25*(h/100)**2)*1.6),120)/5)*5,water,why:'Com esses remédios juntos, combine as calorias com seu médico. Mantenha a proteína e não pule refeições.'};
 if(p.meta=='eu')return{kcal:+p.mkcal,p:+p.mprot,water:p.care.noWater?0:+p.magua||water,why:'Metas definidas por você'};
 if(p.care.noDef&&f<1){f=1;why='Meta de manutenção. Com insulina ou sulfonilureia, combine a redução de calorias com seu médico.'}if(glp&&f<=1)why='Tente chegar a estes valores, mesmo com pouca fome.';
-const kcal=Math.round(Math.max(tdee*f,glp?(p.sexo=='m'?1800:1200):p.sexo=='m'?1500:1200)/50)*50,ref=Math.min(w,25*(h/100)**2),pr=glp?Math.round(clamp(ref*1.4,0,120)/5)*5:Math.round(ref*(p.obj=='saude'?1.2:1.6)/5)*5;return{kcal,p:pr,water,why}}
+const kcal=Math.round(Math.max(tdee*f,glp?(p.sexo=='m'?1800:1200):p.sexo=='m'?1500:1200)/50)*50,ref=Math.min(w,25*(h/100)**2),pr=glp?Math.round(clamp(ref*1.4,Math.min(80,ref*1.6),120)/5)*5:Math.round(ref*(p.obj=='saude'?1.2:1.6)/5)*5;return{kcal,p:pr,water,why}}
 const sum=it=>it.reduce((s,x)=>{for(const k of['kcal','p'])s[k]+=x[k]*(x.q??1);return s},{kcal:0,p:0});
 const R=v=>Math.round(v).toLocaleString('pt-BR');
 function renderDiet(){const G=goals(),d=today(),ms=mealsOf(d),T=sum(ms.flatMap(m=>m[1].items)),hide=pf().nums=='nao';
