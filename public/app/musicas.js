@@ -3,6 +3,9 @@
 (() => {
   /* cerca de um minuto por música */
   const COMPASSOS = 48;
+  /* na caminhada o passo não muda de uma música para outra */
+  const PASSO = 158;
+  const DO_PASSEIO = ['caminhada', 'marcha'];
   const CAMINHAR = ['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador'];
   const CALMAS = ['alongar', 'bomdia'];
 
@@ -64,7 +67,7 @@
     pintar();
   }
 
-  async function tocar(lista, inicio) {
+  async function tocar(lista, inicio, passo) {
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();
@@ -80,7 +83,7 @@
     comp.attack.value = 0.004;
     comp.release.value = 0.3;
     saida.connect(comp).connect(ac.destination);
-    const pedido = { lista, i: inicio };
+    const pedido = { lista, i: inicio, passo };
     atual = pedido;
     pintar();
     const abriu = await Banda.carregar(ac);
@@ -104,7 +107,7 @@
           dia: today(),
           calmo: f.calmo,
           n,
-          bpm: bpmDe(f.id) * (window.Extra?.ritmo() ?? 1),
+          bpm: (pedido.passo ?? bpmDe(f.id)) * (window.Extra?.ritmo() ?? 1),
           ultimo: n === COMPASSOS - 1,
         });
         n++;
@@ -134,7 +137,8 @@
       return;
     }
     const [, , ids] = grupos().find(g => g[0] === 'folego');
-    tocar(faixas('folego', ids), 0);
+    const passeio = ids.filter(id => DO_PASSEIO.includes(id));
+    tocar(faixas('folego', passeio), 0, PASSO);
   }
 
   const textoCaminhar = () =>

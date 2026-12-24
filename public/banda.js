@@ -324,6 +324,8 @@
     const b = bases.reduce((x, y) => (Math.abs(y - m) < Math.abs(x - m) ? y : x));
     return [prefixo + b, 2 ** ((m - b) / 12)];
   }
+  /* Caminhada e cardio duram muito mais que uma série: bateria macia e sem viradas */
+  const LEVES = new Set(['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador']);
   /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso
      antes de voltar ao movimento */
   function compasso(c, saida, t, opcoes) {
@@ -332,6 +334,8 @@
     const { camadas = 3, final = false, semBateria = false } = opcoes;
     /* parte: na gravação, separa 'base' (bateria e baixo), 'guitarra' e 'solo' */
     const { parte: so } = opcoes;
+    const leve = LEVES.has(id);
+    const forcaBateria = leve ? 0.6 : 1;
     const toca = qual => !so || so === qual;
     const m = faixaDe(id, dia, versao) ?? improviso(id, dia, ordem),
       b = 60 / (calmo ? bpm / 2 : bpm);
@@ -351,7 +355,7 @@
       semBateria ||
       !toca('base') ||
       soar(quando(tempo), (v < 0.6 && MAPA['e' + peca] ? 'e' : 'd') + peca, {
-        v: v < 0.6 && MAPA['e' + peca] ? v * 1.4 : v,
+        v: (v < 0.6 && MAPA['e' + peca] ? v * 1.4 : v) * forcaBateria,
         pan,
         molhado: peca === 38 ? sl : null,
       });
@@ -379,7 +383,7 @@
       }
     };
     if (genero !== 'rock' && !calmo && window.Generos) {
-      const partes = { m, n, b, camadas, final, sala: sl, bat, baixo, soar, afinar, quando };
+      const partes = { m, n, b, leve, camadas, final, sala: sl, bat, baixo, soar, afinar, quando };
       window.Generos.compasso(genero, partes);
       return 4 * b;
     }
@@ -412,7 +416,7 @@
     const parte = (n >> 2) % 4,
       fase = n % 4,
       refrao = parte % 2 === 1,
-      virada = fase === 3 || final,
+      virada = !leve && (fase === 3 || final),
       tom = m.tom;
     /* A cada volta de 16 compassos a música muda um pouco, para não repetir igual:
        0 = como foi escrita; 1 = solo também sobre o riff B; 2 = começa só com bateria e baixo, solo mais grave */

@@ -91,7 +91,7 @@
       raiz: m.tom + grau,
       notas: triade(genero, grau),
       refrao: parte % 2 === 1,
-      enche: fase === 3 || p.final,
+      enche: !p.leve && (fase === 3 || p.final),
       queda: (n >> 4) % 3 === 2 && parte === 0,
     };
     const f = ferramentas(p);
