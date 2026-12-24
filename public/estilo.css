@@ -1103,3 +1103,11 @@ html[data-simples] .chips span {
 #mesP {
   min-height: 44px;
 }
+
+/* tabela de alimentos */
+#tabelaBox:not([hidden]),
+#tabelaBox > div:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}

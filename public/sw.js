@@ -12,6 +12,8 @@ const FILES = [
   'voz.js',
   'repetir.js',
   'receitas.js',
+  'tabela/dados.js',
+  'tabela/tela.js',
   'regioes.js',
   'fotos.js',
   'backup.js',
