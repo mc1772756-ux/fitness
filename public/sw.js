@@ -26,6 +26,7 @@ const FILES = [
   'jogo.js',
   'guarda-roupa.js',
   'boasvindas.js',
+  'ajuda.js',
   'sono.js',
   'pratos/base.js',
   'pratos/graos.js',
