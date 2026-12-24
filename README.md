@@ -37,7 +37,7 @@ Uma pergunta por dia (como dormiu e, se quiser, quantas horas). Noite ruim (resp
 
 ## Modo jogo
 
-Opcional, ligado no Perfil. `public/jogo.js` calcula nível, missões e capítulos só a partir dos treinos registrados.
+Opcional, ligado no Perfil. `public/jogo.js` calcula nível, missões e capítulos só a partir dos treinos registrados. `public/historia.js` é a campanha (8 capítulos com desafios) e toca a banda do app quando ela existe.
 
 ## Testes
 

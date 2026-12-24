@@ -276,7 +276,7 @@ const T = {
       await p.click('#mark');
       await p.click('[data-fb="bom"]');
       await espera(p, 50);
-      A.match(await txt(p, '#jogo'), /Capítulo 1/, 'história não avançou');
+      A.match(await txt(p, '#historia'), /mapa antigo/, 'história não avançou');
       sem(p);
     } finally {
       await p.context().close();

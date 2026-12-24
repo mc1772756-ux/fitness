@@ -32,6 +32,7 @@ const FILES = [
   'musicas/core.js',
   'corpo.js',
   'porque.js',
+  'historia.js',
   'camera/contagem.js',
   'camera/treinador.js',
   'manifest.webmanifest',
