@@ -560,9 +560,7 @@ function renderMenu() {
     (p.dieta.length || p.evitar || Object.keys(p.food).length
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
       : '') +
-    (c.d.gest
-      ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.'
-      : '');
+    (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
   const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
   $('menu').innerHTML = MENU.map(([n], i) => {
     const [x, k, o] = pickOf(i);

@@ -144,7 +144,12 @@ const T = {
       // próxima etapa e sair
       await p.click('#nx');
       await espera(p, 300);
-      await p.click('#quit').then(() => p.locator('#quit[data-confirma]').click({ timeout: 500 }).catch(() => {}));
+      await p.click('#quit').then(() =>
+        p
+          .locator('#quit[data-confirma]')
+          .click({ timeout: 500 })
+          .catch(() => {}),
+      );
       await espera(p, 100);
       A.equal(await dlgAberto(p), false, 'sair não fechou o treino');
       sem(p);

@@ -293,7 +293,12 @@ rodar({
         await espera(p, 20);
       }
       A.match(await faixa(p), /Calmaria/, 'alongamento sem a playlist Calmaria');
-      await p.click('#quit').then(() => p.locator('#quit[data-confirma]').click({ timeout: 500 }).catch(() => {}));
+      await p.click('#quit').then(() =>
+        p
+          .locator('#quit[data-confirma]')
+          .click({ timeout: 500 })
+          .catch(() => {}),
+      );
       await espera(p, 200);
       await p.click('#rapido');
       await p.waitForSelector('#nx');

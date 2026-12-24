@@ -188,7 +188,11 @@ function renderEx() {
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = e =>
-      confirmar(e.target, 'Toque de novo para apagar', () => ready() && save('treino-' + dt, null)));
+      confirmar(
+        e.target,
+        'Toque de novo para apagar',
+        () => ready() && save('treino-' + dt, null),
+      ));
   renderMus(dt, d.k);
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]
