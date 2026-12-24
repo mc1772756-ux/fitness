@@ -14,30 +14,30 @@ const passar = async (p, ms) => {
   await p.clock.runFor(ms);
   await p.waitForTimeout(60);
 };
-const ditos = (p) => p.$$eval('.so-leitor', (l) => l.map((e) => e.textContent).join('|'));
+const ditos = p => p.$$eval('.so-leitor', l => l.map(e => e.textContent).join('|'));
 rodar({
   'o primeiro item da página pula para o conteúdo': () =>
-    com({}, async (p) => {
+    com({}, async p => {
       A.equal(await p.evaluate(() => document.body.firstElementChild.className), 'pular');
       await p.focus('.pular');
       await p.keyboard.press('Enter');
       A.equal(await p.evaluate(() => document.activeElement.id), 'exercicio');
     }),
   'trocar de aba é anunciado': () =>
-    com({}, async (p) => {
+    com({}, async p => {
       await p.click('nav a[href="#dieta"]');
       await passar(p, 300);
       A.match(await ditos(p), /Aba Dieta/);
     }),
   'o treino diz o passo e mostra o progresso': () =>
-    com({}, async (p) => {
+    com({}, async p => {
       await p.click('#go');
       await passar(p, 300);
       A.match(await ditos(p), /Marcha no lugar/);
       A.equal(await p.getAttribute('#play .bar', 'role'), 'progressbar');
     }),
   'botão principal do treino fica visível em tela pequena': () =>
-    com({ largura: 320 }, async (p) => {
+    com({ largura: 320 }, async p => {
       await p.setViewportSize({ width: 320, height: 568 });
       await p.click('#go');
       await p.click('#nx');
