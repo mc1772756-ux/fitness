@@ -14,7 +14,7 @@ async function medir() {
     const out = [];
     const todas = Object.entries(Banda.ACERVO).flatMap(([id, l]) => l.map((m, versao) => [id, versao]));
     for (const [id, versao] of todas) {
-      const sr = 44100, calmo = id === 'alongar', bpm = id === 'marcha' ? 125 : id === 'caminhada' ? 158 : 160, barra = 240 / (calmo ? bpm / 2 : bpm), total = barra * (calmo ? 8 : 16);
+      const sr = 44100, calmo = id === 'alongar', bpm = ({ marcha: 125, caminhada: 158, marchasentada: 100, bicicleta: 100, escalador: 120 })[id] || 160, barra = 240 / (calmo ? bpm / 2 : bpm), total = barra * (calmo ? 8 : 16);
       const c = new OfflineAudioContext(1, sr * (total + 1) | 0, sr); await Banda.carregar(c);
       const g = c.createGain(), cp = c.createDynamicsCompressor(); g.gain.value = .62; cp.threshold.value = -10; cp.knee.value = 12; cp.ratio.value = 3; cp.attack.value = .004; cp.release.value = .3; g.connect(cp).connect(c.destination);
       notas.length = 0; estouros.length = 0;
