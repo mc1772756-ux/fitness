@@ -59,6 +59,7 @@
       m = imc(p);
     return (
       !p.pend &&
+      !['nunca', '6m'].includes(p.hist) &&
       idade >= 18 &&
       idade < 60 &&
       !(p.doe || []).length &&
@@ -71,8 +72,12 @@
     );
   }
 
-  const podeEmagrecer = p =>
-    !p.pend && +p.idade >= 18 && imc(p) >= 18.5 && !p.care.d.ta && !p.care.d.gest;
+  // Com alguma trava de saúde, o programa não muda o objetivo da dieta.
+  function podeEmagrecer(p) {
+    const c = p.care,
+      trava = c.noDef || c.noGoal || c.block || c.d.ta || c.d.gest || c.d.cardio || c.d.dm1;
+    return !p.pend && +p.idade >= 18 && imc(p) >= 18.5 && !trava;
+  }
 
   // Ajusta o perfil calculado (p), sem mudar o que está salvo.
   function aplicar(p, docs) {

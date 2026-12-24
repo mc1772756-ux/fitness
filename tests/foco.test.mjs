@@ -74,3 +74,18 @@ test('próximas datas respeitam o descanso e os dias de força', () => {
   assert.deepEqual(F.proximas(P.barra, { passo: 36 }, '2026-12-24', [1, 3, 5]), []);
   assert.equal(F.proximas(P.corrida, { passo: 0 }, '2026-12-24', [0, 1, 2, 3, 4, 5, 6]).length, 6);
 });
+
+test('doença do coração ou insulina: o programa não muda o objetivo da dieta', () => {
+  const docs = comPrograma('barriga');
+  for (const care of [{ d: { cardio: 1 } }, { d: { dm1: 1 } }, { noDef: true }, { block: true }]) {
+    const p = F.aplicar(perfil({ obj: 'saude' }, care), docs);
+    assert.equal(p.obj, 'saude');
+  }
+});
+
+test('sedentário não ganha ritmo puxado', () => {
+  for (const hist of ['nunca', '6m']) {
+    const p = F.aplicar(perfil({ ritmo: 'puxado', hist }), {});
+    assert.equal(p.ritmoFinal, 'normal');
+  }
+});
