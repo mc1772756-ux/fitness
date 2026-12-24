@@ -89,7 +89,19 @@
     }
     /* 16 compassos: riff A (4), refrão com solo (4), riff B (4), refrão (4) */
     const parte = (n >> 2) % 4, fase = n % 4, refrao = parte % 2 === 1, virada = fase === 3, tom = m.tom;
-    const kit = refrao ? m.bateria.refrao : m.bateria.a;
+    /* A cada volta de 16 compassos a música muda um pouco, para não repetir igual:
+       0 = como foi escrita; 1 = solo também sobre o riff B; 2 = começa só com bateria e baixo, solo mais grave */
+    const volta = (n >> 4) % 3;
+    const queda = volta === 2 && parte === 0;
+    const comSolo = volta === 1 && parte === 2;
+    const oitava = volta === 2 ? 12 : 24;
+    const kit = refrao || comSolo ? m.bateria.refrao : m.bateria.a;
+    const tocarSolo = () => {
+      for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
+        const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + oitava + semi);
+        tocarNota(c, saida, quando(q), nome, { v: .34, dur: dur * b, taxa, pan: .15, molhado: sl, vibrato: true });
+      }
+    };
     if (fase === 0) bat(0, 49, .6, -.3);
     for (let i = 0; i < 8; i++) { if (virada && i >= 4) break; bat(i / 2, kit.chimbal, i % 2 ? .28 : .45, .35); }
     for (const x of kit.bu) if (!virada || x < 2) bat(x, 36, .95);
@@ -97,15 +109,16 @@
     if (virada) [38, 38, 50, 50, 47, 47, 43, 43].forEach((p, i) => bat(2 + i / 4, p, .4 + i * .07, i / 10 - .3));
     if (!refrao) {
       const riff = parte === 0 ? m.a : m.b;
-      for (const [q, semi, dur, abafado] of riff[fase % riff.length]) { guitarra(q, tom + semi, dur, abafado); baixo(q, tom + semi, dur); }
+      for (const [q, semi, dur, abafado] of riff[fase % riff.length]) {
+        if (!queda) guitarra(q, tom + semi, dur, abafado);
+        baixo(q, tom + semi, dur);
+      }
+      if (comSolo) tocarSolo();
     } else {
       const raiz = tom + m.refrao[fase % m.refrao.length];
       guitarra(0, raiz, 1.4); guitarra(1.5, raiz, .9); for (const q of [2.5, 3, 3.5]) guitarra(q, raiz, .4);
       for (let i = 0; i < 8; i++) baixo(i / 2, raiz + (i === 3 || i === 7 ? 12 : 0), .45, i % 2 ? .65 : .8);
-      for (const [q, semi, dur] of m.solo[fase % m.solo.length]) {
-        const [nome, taxa] = afinar('s', [64, 69, 74, 79], tom + 24 + semi);
-        tocarNota(c, saida, quando(q), nome, { v: .34, dur: dur * b, taxa, pan: .15, molhado: sl, vibrato: true });
-      }
+      tocarSolo();
     }
     return 4 * b;
   }
