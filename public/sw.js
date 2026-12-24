@@ -2,7 +2,7 @@
 const CACHE = 'passo-prato-v5';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
-const FILES = ['./', 'voz.js', 'repetir.js', 'jogo.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
+const FILES = ['./', 'voz.js', 'repetir.js', 'receitas.js', 'jogo.js', 'camera/contagem.js', 'camera/treinador.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
