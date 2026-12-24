@@ -222,6 +222,7 @@ function renderEx() {
   $('listSub').textContent =
     d.k == 'forca'
       ? (pl && !pl.fim ? `Semana ${pl.semana} de 12${pl.leve ? ', leve' : ''}. ` : '') +
+        (pernasDescansam(sel) ? 'Dia seguido: as pernas descansam. ' : '') +
         'Toque em um exercício para ver como fazer ou trocar a dificuldade.'
       : '';
   const sig =

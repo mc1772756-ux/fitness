@@ -81,6 +81,38 @@ const SEM = {
   remada: ['remadabaixa', 'puxada', 'perdigueiro'],
   desenvolvimento: ['perdigueiro', 'inseto'],
 };
+/* Dias seguidos de força: no 2º (e 4º) dia as pernas descansam e o foco vira tronco */
+const dePerna = id => /^(Pernas|Glúteos|Panturrilhas|Frente|Parte d[ea] [a-zçá ]*coxa)/.test(EX[id].m);
+function pernasDescansam(d) {
+  const W = weekPlan();
+  let dt = dateOf(d);
+  let antes = 0;
+  while (antes < 6) {
+    dt = somaD(dt, -1);
+    if (!docs['treino-' + dt]?.ids?.some(dePerna) && planOf(dt, W).k != 'forca') break;
+    antes++;
+  }
+  return antes % 2 == 1;
+}
+/* Troca os exercícios de pernas por tronco e abdômen que a pessoa consegue fazer */
+function pouparPernas(lista, cs, l) {
+  const r = lista.filter(x => !dePerna(x));
+  const tronco = [
+    ['parede', 'joelhos', 'flexao'][l],
+    cs ? 'remadabaixa' : 'remada',
+    'desenvolvimento',
+    'perdigueiro',
+    l ? 'inseto' : 'pranchaj',
+    l ? 'prancha' : 'inseto',
+    'puxada',
+    'parede',
+  ];
+  for (const x of tronco) {
+    const serve = podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 2;
+    if (r.length < 5 && serve && !r.includes(x)) r.push(x);
+  }
+  return r.length >= 3 ? r : lista;
+}
 function session(v, d = sel) {
   const p = pf(),
     l = L[p.nivel],
@@ -177,7 +209,7 @@ function session(v, d = sel) {
           NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
-  return out;
+  return pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
 }
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados = [];

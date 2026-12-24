@@ -572,4 +572,19 @@ rodar({
     A.equal(f.match(/(\d+) minutos por semana/)?.[1], '105', f);
   },
 ),
+  /* quarta (hoje) vem depois de terça, então não repete pernas */
+  '40 dias seguidos de força: o segundo dia não repete pernas': t(
+    { prof: { dias: [2, 3, 5] } },
+    async p => {
+      const nomes = () => p.$$eval('#exList h3', e => e.map(x => x.textContent));
+      const perna = /Agachamento|Sentar e levantar|Ponte|Afundo|panturrilha|Levantamento/i;
+      const quarta = await nomes();
+      A.ok(quarta.length >= 3, quarta.join());
+      A.ok(!quarta.some(n => perna.test(n)), quarta.join());
+      A.match(await p.innerText('#listSub'), /pernas descansam/);
+      await p.click('[data-wd="2"]');
+      A.ok((await nomes()).some(n => perna.test(n)), 'terça sem pernas');
+      A.doesNotMatch(await p.innerText('#listSub'), /pernas descansam/);
+    },
+  ),
 });
