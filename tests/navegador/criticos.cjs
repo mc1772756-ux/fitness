@@ -134,8 +134,9 @@ rodar({
   ),
   'sair no meio pede segundo toque': t({}, async p => {
     await p.evaluate(() => play(['cadeira'], '2026-12-23'));
-    await p.click('#nx');
-    await p.click('#nx');
+    await p.click('#nx'); // aquecimento
+    await p.click('#nx'); // série leve, que não conta
+    await p.click('#nx'); // primeira série
     await p.click('#quit');
     A.ok(await p.evaluate(() => document.getElementById('dlg').open));
     await p.click('#quit');
