@@ -1071,7 +1071,7 @@ html[data-simples] .chips span {
   border-radius: 6px;
 }
 #porque h3 {
-  margin: 22px 0 6px;
+  display: inline;
 }
 #porque details {
   border-bottom: 1px solid var(--line);
@@ -1083,6 +1083,14 @@ html[data-simples] .chips span {
 }
 #porque p {
   margin-top: 8px;
+}
+/* a seção inteira vem fechada; o título é o botão que abre */
+#porque .tudo {
+  border: 0;
+  padding: 0;
+}
+#porque .tudo > summary h2 {
+  display: inline;
 }
 
 /* dedo: toda linha que abre e fecha tem pelo menos 44 px de altura */
