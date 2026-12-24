@@ -7,11 +7,19 @@ window.pintarRelatorio = () => {
     .filter(Boolean)
     .join(', ') || 'não informado';
   const semNumeros = pf().nums === 'nao';
+  // A massa magra não tem histórico: vale a atual (bioimpedância ou estimativa).
+  const corpoAtual = semNumeros ? null : window.Corpo?.ver(p);
+  const origem = { bio: 'bioimpedância', cintura: 'estimada pela cintura', imc: 'estimada' };
+  const corpo = [
+    p.cintura ? `Cintura atual: ${p.cintura} cm.` : '',
+    corpoAtual ? `Massa magra: ${corpoAtual.magra}% (${origem[corpoAtual.origem]}).` : '',
+  ].filter(Boolean).join(' ');
   Relatorio.pintar({
     docs,
     hoje: today(),
     ficha: [
       `Idade: ${p.idade || '?'}. Altura: ${p.altura || '?'} cm.`,
+      ...(corpo ? [corpo] : []),
       `Condições: ${nomes('doe')}${p.outra ? '; ' + p.outra : ''}.`,
       `Remédios: ${nomes('rem')}${p.outrem ? '; ' + p.outrem : ''}.`,
       `Lesões ou cirurgias: ${p.lesao || 'não informado'}.`,

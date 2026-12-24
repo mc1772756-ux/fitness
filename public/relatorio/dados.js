@@ -49,7 +49,6 @@
       dias: diasDoMes(m),
       peso: medida('peso'),
       cintura: medida('cintura'),
-      magra: medida('magra'),
       glicemia: medida('gli'),
       maxima: medida('pa'),
       minima: porDia(med.filter((v) => v.k === 'pa'), (v) => numero(v.b)),

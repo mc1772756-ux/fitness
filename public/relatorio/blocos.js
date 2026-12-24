@@ -76,7 +76,6 @@
     return [
       !op.semNumeros && medida('Peso', m.peso, 'kg', m.dias),
       medida('Circunferência abdominal', m.cintura, 'cm', m.dias),
-      !op.semNumeros && medida('Massa magra', m.magra, 'kg', m.dias),
       pressao(m),
       medida('Glicemia', m.glicemia, 'mg/dL', m.dias),
       treino(m, op.nome),
