@@ -115,7 +115,11 @@
   };
 
   const copo = (f) => {
-    const cor = f.includes('mamao') ? '#ff9a4a' : f.includes('morango') ? '#ff7d97' : '#ffe08a';
+    const cor = f.includes('mamao')
+      ? '#ff9a4a'
+      : /morango|goiaba/.test(f.join())
+        ? '#ff7d97'
+        : '#ffe08a';
     return (
       sombra('<path d="M-44-62h88l-12 138h-64Z"/>') +
       caminho('M-44-62h88l-12 138h-64Z', '#fff', traco(K, 3.4)) +
@@ -123,7 +127,12 @@
       oval(0, -40, 39, 9, '#fff4cf') +
       linha('M12-40L34-86', K, 11) +
       linha('M12-40L34-86', '#e6195e', 6) +
-      em(-44, -54, peca[f.includes('mamao') ? 'mamao' : 'rodelas'](sorteio(cor)), 0.62) +
+      em(
+        -44,
+        -54,
+        peca[['mamao', 'goiaba'].find((k) => f.includes(k)) || 'rodelas'](sorteio(cor)),
+        0.62,
+      ) +
       linha('M-27-22l5 72', '#fff', 6)
     );
   };
