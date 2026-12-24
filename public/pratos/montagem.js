@@ -2,7 +2,7 @@
    Uso: Pratos.svg('Arroz, feijão e coxa de frango', 'arroz feijao coxa salada') */
 (() => {
   const P = window.Pratos;
-  const { peca, em, oval, caminho, linha, traco, espalha, sorteio } = P;
+  const { peca, em, oval, caminho, linha, traco, espalha, monte, sorteio } = P;
   const { madeira, louca, centro, apoiado, comida, suave } = P.mesa;
   /* Ordem no prato: primeiro a base, depois a proteína e por fim o resto. */
   const BASES = 'arroz integral macarrao cuscuz feijao preto fradinho lentilha grao'.split(' ');
@@ -107,6 +107,19 @@
 
   /* Arroz de um lado e o ensopado, já misturado ao molho, do outro. */
   const SECOS = ['arroz', 'integral', 'cuscuz', 'macarrao'];
+  /* Montinho solto, sem contorno liso, para o arroz não parecer uma tigela. */
+  const montinho = (k, r) => {
+    if (k !== 'arroz' && k !== 'integral') return peca[k](r);
+    const [base, grao, borda] =
+      k === 'arroz' ? ['#f3e7c6', '#fffdf6', '#c4b287'] : ['#d9b978', '#ecd29a', '#a58446'];
+    const solto = (x, y) => oval(x, y, 4.6, 2, grao, r() * 180, traco(borda, 0.9));
+    return (
+      `<g transform="translate(2 4)" opacity=".18">${monte(31, '#3a2a1a', r, '')}</g>` +
+      monte(29, base, r, '') +
+      espalha(70, 32, r, solto)
+    );
+  };
+
   const ensopado = (f, r) => {
     const secos = f.filter((k) => SECOS.includes(k));
     const molho = P.cozido(
@@ -114,9 +127,9 @@
       r,
       true,
     );
-    const lado = secos.map((k, i) => em(-47, -14 + i * 36, peca[k](r), 1.1)).join('');
-    const onde = secos.length ? 'translate(23 4) scale(.8)' : 'scale(1.05)';
-    return louca(84) + centro() + `<g transform="${onde}">${molho}</g>` + apoiado(suave(lado));
+    const lado = secos.map((k, i) => em(-35, -12 + i * 32, montinho(k, r), 0.95)).join('');
+    const onde = secos.length ? 'translate(24 6) scale(.74)' : 'scale(1.05)';
+    return louca(84) + centro() + `<g transform="${onde}">${molho}</g>` + suave(lado);
   };
 
   const copo = (f) => {
