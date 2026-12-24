@@ -16,7 +16,7 @@ const app = [
   'novos/tronco',
   'novos/bracos',
 ].map(n => ler(`app/${n}.js`));
-const tres = ['base', 'movimento', 'cenario'].map(n => ler(`boneco3d/${n}.js`));
+const tres = ['base', 'movimento', 'cenario', 'contato'].map(n => ler(`boneco3d/${n}.js`));
 
 const { EX, posar } = new Function(`
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -28,7 +28,10 @@ const { EX, posar } = new Function(`
     const art = articular(id, t), c = new B3D.Esqueleto(ossos), m = new Float32Array(55 * 16);
     B3D.mov.posar(c, art, id, sexo == 'm');
     c.matrizes(m);
-    return [...m, ...B3D.cenario.fazer(art, [[0, 0, 0], [0, 0, 0]]).pos];
+    return [...m, ...B3D.cenario.fazer(art, [
+      { centro: [0, 0, 0], eixo: [1, 0, 0] },
+      { centro: [0, 0, 0], eixo: [1, 0, 0] },
+    ]).pos];
   } };
 `)();
 

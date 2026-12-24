@@ -7,6 +7,7 @@ B3D.Visor = class {
       alpha: true,
       premultipliedAlpha: true,
       preserveDrawingBuffer: true,
+      stencil: true,
     });
     if (!gl) throw new Error('sem WebGL2');
     this.gl = gl;
@@ -113,6 +114,16 @@ B3D.Visor = class {
       cores,
       relevo,
       esqueleto: new B3D.Esqueleto(info.ossos),
+      enfeites: B3D.enfeites.preparar(info.ossos, pos, info.olhos[0][1]),
+      contato: B3D.contato.preparar(
+        info.ossos.map(o => o.n),
+        {
+          pos,
+          osso: parte('osso', Uint8Array),
+          peso: parte('peso', Uint8Array),
+          peca: parte('peca', Uint8Array),
+        },
+      ),
     };
     this.soltos = this.soltos || this.criarSoltos();
   }
@@ -149,23 +160,26 @@ B3D.Visor = class {
     gl.drawArrays(gl.TRIANGLES, 0, pos.length / 3);
   }
 
+  /* põe o esqueleto na pose do instante, já encostado no chão e nos aparelhos */
+  posar(p, o) {
+    B3D.mov.posar(p.esqueleto, o.art, o.id, o.sexo == 'm');
+    return B3D.contato.ajustar(p.esqueleto, p.contato, o.art, o.id, o.sexo == 'm');
+  }
+
   /* o: {sexo, art, id, w, h, giro, caixa:[x, y, larg, alt] do desenho, cores, musculos} */
   desenhar(o) {
     const gl = this.gl,
-      { V, mov } = B3D,
       p = this.corpos[o.sexo],
       u = n => gl.getUniformLocation(this.prog, n);
     if (this.tela.width !== o.w || this.tela.height !== o.h)
       Object.assign(this.tela, { width: o.w, height: o.h });
-    mov.posar(p.esqueleto, o.art, o.id, o.sexo == 'm');
+    const pegadas = this.posar(p, o);
     p.esqueleto.matrizes(this.mats);
-    const meio = p.esqueleto.onde('pelvis');
-    const raio = o.art.e.prop == 'mat' ? 5.5 : 3.2;
-    this.mats.set([raio, 0, 0, 0, 0, 1, 0, 0, 0, 0, raio, 0, 0, 0.03, meio[2], 1], 53 * 16);
     this.mats.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], 54 * 16);
     gl.viewport(0, 0, o.w, o.h);
     gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.clearStencil(0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
     this.camera(o, u('camera'), u('olhar'));
     gl.uniformMatrix4fv(u('ossos'), false, this.mats);
@@ -183,46 +197,83 @@ B3D.Visor = class {
     gl.bindTexture(gl.TEXTURE_2D, p.cores);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, p.relevo);
-    /* sombra no chão */
-    gl.enable(gl.BLEND);
-    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
-    const q = [
-      [-1, -1],
-      [1, -1],
-      [1, 1],
-      [-1, -1],
-      [1, 1],
-      [-1, 1],
-    ];
-    this.soltosDesenhar(
-      q.flatMap(([x, z]) => [x, 0, z]),
-      q.flatMap(() => [0, 1, 0]),
-      q.flat(),
-      4,
-      53,
-    );
-    gl.depthMask(true);
-    const maos = ['r', 'l'].map(s => {
-      const punho = p.esqueleto.onde(`hand_${s}`),
-        dedo = p.esqueleto.onde(`middle_01_${s}`);
-      return V.soma(punho, V.vezes(V.sub(dedo, punho), 0.8));
-    });
-    const c = B3D.cenario.fazer(o.art, maos);
+    B3D.enfeites.pintar(gl, u, p.enfeites, o.usando, o.rgb);
+    for (const x of B3D.enfeites.pecas(p.enfeites, o.usando, o.rgb)) {
+      gl.uniform3fv(u('solta'), x.cor);
+      this.soltosDesenhar(x.pos, x.nor, Array((x.pos.length / 3) * 2).fill(0), 7, x.osso);
+    }
+    const c = B3D.cenario.fazer(o.art, pegadas);
+    gl.uniform1i(u('sombra'), 0);
     if (c.pos.length) this.soltosDesenhar(c.pos, c.nor, c.cor, 6, 54);
     gl.bindVertexArray(p.vao);
     gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
+    this.sombra(p, u('sombra'));
+  }
+
+  /* o próprio corpo achatado no chão; o estêncil impede escurecer duas vezes */
+  sombra(p, liga) {
+    const gl = this.gl;
+    gl.enable(gl.BLEND);
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+    gl.enable(gl.STENCIL_TEST);
+    gl.stencilFunc(gl.NOTEQUAL, 1, 255);
+    gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+    gl.depthMask(false);
+    gl.uniform1i(liga, 1);
+    gl.drawElements(gl.TRIANGLES, p.n, gl.UNSIGNED_SHORT, 0);
+    gl.depthMask(true);
+    gl.disable(gl.STENCIL_TEST);
+    gl.disable(gl.BLEND);
+  }
+
+  /* quadro justo no movimento inteiro, para o boneco aparecer maior sem pular */
+  justa(o, instantes) {
+    const p = this.corpos[o.sexo],
+      { V, mov } = B3D,
+      { dir, cima } = this.eixos(o.giro);
+    let x0 = Infinity,
+      x1 = -Infinity,
+      y0 = Infinity,
+      y1 = -Infinity;
+    for (const art of instantes) {
+      const pegadas = this.posar(p, { ...o, art });
+      const pts = B3D.contato.pele(p.esqueleto, p.contato, p.contato.g.tudo);
+      const cena = B3D.cenario.fazer({ ...art, e: { ...art.e, prop: semColchao(art) } }, pegadas);
+      /* aparelho longe do corpo (roldana, poste) pode sair do quadro */
+      const [de, ate] = limites(pts);
+      for (let i = 0; i < cena.pos.length; i += 3) {
+        const q = cena.pos.slice(i, i + 3);
+        if (q.every((v, j) => v > de[j] - 1.5 && v < ate[j] + 1.5)) pts.push(q);
+      }
+      for (const q of pts) {
+        const x = 100 + V.ponto(q, dir) / mov.S,
+          y = 141.5 - V.ponto(q, cima) / mov.S;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y);
+      }
+    }
+    const [, , larg, alt] = o.caixa;
+    const l = Math.max((x1 - x0) * 1.12, larg / 1.6),
+      a = Math.max((y1 - y0) * 1.12, alt / 1.6);
+    return [(x0 + x1 - l) / 2, (y0 + y1 - a) / 2, l, a];
+  }
+
+  eixos(giro) {
+    const { V } = B3D;
+    const g = (giro * Math.PI) / 180,
+      alto = 0.14;
+    const olhar = [-Math.cos(g) * Math.cos(alto), Math.sin(alto), Math.sin(g) * Math.cos(alto)];
+    const dir = [Math.sin(g), 0, Math.cos(g)];
+    return { olhar, dir, cima: V.cruz(olhar, dir) };
   }
 
   /* câmera sem perspectiva, com o mesmo enquadramento do desenho */
   camera(o, lugar, lugarOlhar) {
     const gl = this.gl,
       { V, mov } = B3D;
-    const g = (o.giro * Math.PI) / 180,
-      alto = 0.14;
-    const olhar = [-Math.cos(g) * Math.cos(alto), Math.sin(alto), Math.sin(g) * Math.cos(alto)];
-    const dir = [Math.sin(g), 0, Math.cos(g)],
-      cima = V.cruz(olhar, dir);
+    const { olhar, dir, cima } = this.eixos(o.giro);
     const [x, y, larg, altura] = o.caixa;
     /* quanto o desenho encolhe para caber no quadro */
     const k = Math.min(o.w / larg, o.h / altura);
@@ -241,3 +292,9 @@ B3D.Visor = class {
     gl.uniform3fv(lugarOlhar, olhar);
   }
 };
+
+/* o colchonete pode ser cortado pela borda: não entra na conta do quadro */
+const semColchao = art => (art.e.prop == 'mat' ? undefined : art.e.prop);
+
+const limites = pts =>
+  [Math.min, Math.max].map(f => [0, 1, 2].map(j => pts.reduce((m, q) => f(m, q[j]), pts[0][j])));

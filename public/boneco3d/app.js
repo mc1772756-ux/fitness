@@ -1,7 +1,7 @@
 /* Boneco 3D no app: assume os desenhos quando o aparelho aguenta; senão fica o desenho. */
 window.Boneco3D = (() => {
   const CHAVE = 'passo-prato-3d';
-  const ARQUIVOS = ['base', 'movimento', 'cenario', 'sombras', 'visor'];
+  const ARQUIVOS = ['base', 'movimento', 'cenario', 'contato', 'enfeites', 'sombras', 'visor'];
   const PELE = '#d99e74',
     CABELO = '#1f1a17';
   let visor = null,
@@ -25,7 +25,11 @@ window.Boneco3D = (() => {
   const fraco = () => (navigator.deviceMemory || 4) < 2;
   const ligado = () => escolha() == 'sim' || (escolha() == 'auto' && !fraco());
 
-  const repintar = () => document.querySelectorAll('svg[data-fig]').forEach(pintaFig);
+  const repintar = () => {
+    document.querySelectorAll('svg[data-fig]').forEach(pintaFig);
+    /* o mapa do corpo se redesenha sozinho (design/mapa.js) */
+    document.querySelectorAll('svg[data-mapa]').forEach(e => e.dispatchEvent(new Event('boneco')));
+  };
 
   const script = nome =>
     new Promise((ok, falhou) => {
@@ -83,17 +87,43 @@ window.Boneco3D = (() => {
     };
   }
 
+  const justas = new Map();
+
+  /* enquadramento do exercício, calculado uma vez ao longo do movimento */
+  function justa(id, giro, caixa) {
+    const chave = [sexo(), id, giro, caixa].join();
+    if (!justas.has(chave)) {
+      const e = EX[id];
+      const ciclo = e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500);
+      const vezes = Array.from({ length: e.k.length * 2 }, (_, i) => (i * ciclo) / 2);
+      const o = { sexo: sexo(), id, giro, caixa };
+      justas.set(
+        chave,
+        visor.justa(
+          o,
+          vezes.map(t => articular(id, t)),
+        ),
+      );
+      if (justas.size > 200) justas.delete(justas.keys().next().value);
+    }
+    return justas.get(chave);
+  }
+
+  /* desenha no dobro do tamanho: ao reduzir, as bordas ficam lisas */
   function quadro(id, t, giro, w, h, caixa) {
+    const x = Math.min(2, 1800 / Math.max(w, h));
     visor.desenhar({
       sexo: sexo(),
       art: articular(id, t),
       id,
-      w,
-      h,
+      w: Math.round(w * x),
+      h: Math.round(h * x),
       giro,
-      caixa,
+      caixa: justa(id, giro, caixa),
       cores: cores(),
       musculos: HL[id] || '',
+      usando: window.Guarda?.usando() || {},
+      rgb,
     });
   }
 
@@ -126,7 +156,8 @@ window.Boneco3D = (() => {
     if (tela.width !== w || tela.height !== h) Object.assign(tela, { width: w, height: h });
     const ctx = tela.getContext('2d');
     ctx.clearRect(0, 0, w, h);
-    ctx.drawImage(visor.tela, 0, 0);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(visor.tela, 0, 0, w, h);
     medir(performance.now() - inicio);
     el.innerHTML = '';
     return true;
@@ -147,10 +178,11 @@ window.Boneco3D = (() => {
   /* miniaturas: uma foto do boneco dentro do próprio quadro */
   function foto(el, id, t, giro, caixa) {
     const [x, y, larg, alt] = caixa;
-    const chave = [sexo(), id, t, giro, caixa, JSON.stringify(cores())].join();
+    const veste = Object.values(window.Guarda?.usando() || {}).map(i => i[0]);
+    const chave = [sexo(), id, HL[id], t, giro, caixa, veste, JSON.stringify(cores())].join();
     let url = fotos.get(chave);
     if (!url) {
-      const w = 260,
+      const w = 220,
         h = Math.round((w * alt) / larg);
       quadro(id, t, giro, w, h, caixa);
       url = visor.tela.toDataURL();
@@ -165,7 +197,7 @@ window.Boneco3D = (() => {
 
   /* devolve true quando o 3D cuidou do quadro */
   function pintar(el, id, t, giro) {
-    if (!ligado() || estado == 'falhou' || id == '_mapa') return false;
+    if (!ligado() || estado == 'falhou') return false;
     if (!visor?.corpos[sexo()]) {
       preparar(sexo());
       return false;

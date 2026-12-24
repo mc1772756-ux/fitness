@@ -122,7 +122,7 @@ B3D.mov = (() => {
       if (maos[s]) {
         const alvo = ponto(maos[s]);
         const noChao = alvo[1] < 1.8;
-        alvo[0] = k * (noChao ? 2.7 : 2.1);
+        alvo[0] = k * (noChao ? 2.2 : 2.1);
         alvo[1] = Math.max(alvo[1], 0.55);
         const d = noChao ? [0.6 * k, 0.1, -0.8] : [0.5 * k, -0.7, -0.5];
         c.alcancar(`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`, semDeslocar(alvo), d, -1);
@@ -160,5 +160,10 @@ B3D.mov = (() => {
     prender(c, art, pts);
     maosEPes(c, art);
   }
-  return { posar, ponto, dePonto, S };
+  /* depois de o corpo mudar de altura, leva mãos e pés de volta aos pontos presos */
+  const refazer = (c, art, mas) => {
+    prender(c, art, pontas(art, mas));
+    maosEPes(c, art);
+  };
+  return { posar, refazer, ponto, dePonto, S };
 })();

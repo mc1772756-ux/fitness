@@ -24,7 +24,7 @@ B3D.cenario = (() => {
     };
 
     /* cilindro de a até b */
-    function tubo(a, b, raio, k, lados = 10) {
+    function tubo(a, b, raio, k, lados = 12) {
       const eixo = V.uni(V.sub(b, a));
       const u = V.uni(V.cruz(eixo, Math.abs(eixo[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
       const v = V.cruz(eixo, u);
@@ -54,7 +54,7 @@ B3D.cenario = (() => {
     return { pos, nor, cor, tubo, placa };
   }
 
-  /* `art` do desenho e as mãos do boneco 3D já posado */
+  /* `art` do desenho e as pegadas das mãos do boneco 3D já posado */
   function fazer(art, maos) {
     const { e } = art;
     const m = montar();
@@ -90,18 +90,17 @@ B3D.cenario = (() => {
       se: 0,
       por: () => {},
       l1: art.l1,
-      maos: maos.map(dePonto),
+      maos: maos.map(x => dePonto(x.centro)),
       m3: meio,
       PR: 'metal',
     });
     if (e.cable) m.tubo(ponto(e.cable, -3), ponto(e.cable, 3), 4 * S, ESCURO);
     if (e.w)
-      for (const p of maos) {
-        const a = V.soma(p, [-0.75, 0, 0]),
-          b = V.soma(p, [0.75, 0, 0]);
-        m.tubo(a, b, 0.16, METAL);
-        for (const c of [a, b])
-          m.tubo(V.soma(c, [-0.2, 0, 0]), V.soma(c, [0.2, 0, 0]), 0.6, ESCURO);
+      for (const { centro, eixo, presa } of maos) {
+        if (presa) continue;
+        const em = d => V.soma(centro, V.vezes(eixo, d));
+        m.tubo(em(-0.72), em(0.72), 0.17, METAL);
+        for (const d of [-0.72, 0.72]) m.tubo(em(d - 0.17), em(d + 0.17), 0.56, ESCURO, 8);
       }
     if (e.prop == 'mat') {
       const q = (x, z) => [x, -0.1, z];

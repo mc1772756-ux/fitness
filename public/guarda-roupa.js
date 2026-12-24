@@ -243,6 +243,7 @@
     alvo.append(bloco);
   });
 
-  globalThis.Guarda = { ITENS, PARTES, liberados, proximo, novos, vestido, pintar };
+  const agora = () => usando;
+  globalThis.Guarda = { ITENS, PARTES, liberados, proximo, novos, vestido, pintar, usando: agora };
   globalThis.Enfeites = { cabeca, perna, braco, peito };
 })();

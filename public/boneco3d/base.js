@@ -39,19 +39,30 @@ B3D.M = (() => {
   };
   /* rotação que leva (direção, lado) do repouso ao destino */
   const mirar = (d0, l0, d1, l1) => vezes(base(d1, l1), virar(base(d0, l0)));
-  return { um, em, vezes, x, mirar };
+  /* gira `ang` em torno de um eixo qualquer (de tamanho 1) */
+  const eixo = (a, ang) => {
+    const c = Math.cos(ang),
+      s = Math.sin(ang);
+    return um.map(v =>
+      V.soma(V.soma(V.vezes(v, c), V.vezes(V.cruz(a, v), s)), V.vezes(a, V.ponto(a, v) * (1 - c))),
+    );
+  };
+  return { um, em, vezes, x, mirar, eixo };
 })();
 
 B3D.Esqueleto = class {
   constructor(ossos) {
     this.ossos = ossos;
     this.por = Object.fromEntries(ossos.map(o => [o.n, o]));
+    this.filhos = {};
+    for (const o of ossos) (this.filhos[o.pai] ||= []).push(o.n);
     this.comeco();
   }
 
   comeco() {
     this.r = {};
     this.h = {};
+    this.fixo = {};
     this.mudou = [0, 0, 0];
   }
 
@@ -80,9 +91,21 @@ B3D.Esqueleto = class {
     }
   }
 
+  /* quem vem depois deste osso precisa ser calculado de novo */
+  esquecer(nome) {
+    for (const f of this.filhos[nome] || []) {
+      delete this.h[f];
+      if (!this.fixo[f]) delete this.r[f];
+      this.esquecer(f);
+    }
+  }
+
   girar(nome, rotacao) {
     this.r[nome] = rotacao;
+    this.fixo[nome] = true;
+    delete this.h[nome];
     this.h[nome] = this.inicio(nome);
+    this.esquecer(nome);
   }
 
   /* dois ossos até o alvo; `dobra` = para onde o joelho ou cotovelo aponta */

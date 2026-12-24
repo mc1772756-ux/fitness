@@ -104,6 +104,8 @@ const FILES = [
   'boneco3d/base.js',
   'boneco3d/movimento.js',
   'boneco3d/cenario.js',
+  'boneco3d/contato.js',
+  'boneco3d/enfeites.js',
   'boneco3d/sombras.js',
   'boneco3d/visor.js',
   'relatorio/dados.js',
