@@ -1,5 +1,5 @@
 // Mantém o app abrindo sem internet: busca a versão nova na rede e usa a cópia guardada se falhar.
-const CACHE = 'passo-prato-v9';
+const CACHE = 'passo-prato-v11';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -20,6 +20,7 @@ const FILES = [
   'avisos.mp3',
   'jogo.js',
   'boasvindas.js',
+  'ajuda.js',
   'sono.js',
   'pratos/base.js',
   'pratos/graos.js',
