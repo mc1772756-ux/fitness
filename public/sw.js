@@ -10,6 +10,7 @@ const FILES = [
   'regioes.js',
   'fotos.js',
   'backup.js',
+  'viagem.js',
   'jogo.js',
   'boasvindas.js',
   'sono.js',

@@ -93,8 +93,8 @@ function renderEx() {
       ? d.k == 'forca'
         ? (p.care.block
             ? ''
-            : '<button class="btn" id="go">Começar treino</button><button class="ghost" id="rapido">Treino de 15 min</button>') +
-          '<button class="ghost" id="mark">Já fiz</button>'
+            : '<button class="btn" id="go">Começar treino</button><button class="ghost" id="rapido">Treino de 15 min</button>' +
+              Viagem.botoes()) + '<button class="ghost" id="mark">Já fiz</button>'
         : '<button class="btn" id="mark">Registrar caminhada</button>'
       : done
         ? '<button class="ghost" id="unmark">Desmarcar</button>'
@@ -108,6 +108,22 @@ function renderEx() {
   $('blk').textContent = p.care.block
     ? 'Pelo que você informou, peça a liberação do seu médico antes de começar a treinar. Depois, marque a liberação na aba Perfil.'
     : '';
+  /* Modo viagem / sem tempo (viagem.js): conta como o treino do dia */
+  $('exBtns')
+    .querySelectorAll('[data-viagem]')
+    .forEach(
+      b =>
+        (b.onclick = () => {
+          const t = Viagem.montar(+b.dataset.viagem, {
+            nivel: L[p.nivel],
+            cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70),
+            pode: x => podeEx(x) && !doeu(x),
+            dose: x => doseDe(x),
+            EX,
+          });
+          p.care.check ? precheck(t.ids, dt, t.opcoes) : play(t.ids, dt, t.opcoes);
+        }),
+    );
   $('go') && ($('go').onclick = () => (p.care.check ? precheck(ids, dt) : play(ids, dt)));
   $('rapido') &&
     ($('rapido').onclick = () =>

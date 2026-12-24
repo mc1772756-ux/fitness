@@ -175,11 +175,12 @@ const logMed = (k, a, b) => {
       ...(b ? { b } : {}),
     });
 };
-function finish(dt, k, m, ids, ritmo) {
+function finish(dt, k, m, ids, ritmo, curto) {
   if (!ready()) return;
   const doc = { type: 'treino', date: dt, kind: k, min: m, ids, at: Date.now() };
   if (window.Sono?.leve(docs, dt)) doc.leve = 1;
   if (ritmo) doc.ritmo = ritmo;
+  if (curto) doc.curto = 1;
   save('treino-' + dt, doc);
   som('fim');
   if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), 900);

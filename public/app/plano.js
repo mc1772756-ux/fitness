@@ -218,7 +218,8 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
         if (e.dor) e.st = Math.max(0, e.st - 2);
         continue;
       }
-      if (!t.fb) continue;
+      /* treino curto não muda o degrau; a dor, acima, continua valendo */
+      if (!t.fb || t.curto) continue;
       e.dor = false;
       if (t.leve && t.fb == 'facil') continue;
       if (t.fb == 'facil') {

@@ -17,10 +17,11 @@ function play(ids, dt, curto) {
   const E = evo(),
     D = id => {
       const q = doseDe(id, E, dt);
-      return curto ? { ...q, sets: Math.min(2, q.sets) } : q;
+      if (!curto) return q;
+      return { ...q, sets: Math.min(curto.sets || 2, q.sets), rest: curto.rest ?? q.rest };
     },
     t0 = Date.now(),
-    steps = [{ id: 'marcha', warm: 1, sec: curto ? 120 : 180 }],
+    steps = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }],
     feitos = new Set();
   ids.forEach(id => {
     const q = D(id);
@@ -30,7 +31,7 @@ function play(ids, dt, curto) {
     }
   });
   steps.pop();
-  steps.push({ id: 'alongar', cool: 1, sec: curto ? 60 : 180 });
+  steps.push({ id: 'alongar', cool: 1, sec: curto ? curto.alongar || 60 : 180 });
   /* mede o ritmo só no treino completo: o curto tem outro aquecimento */
   const planejadas = steps.filter(s => s.s).length,
     feitas = new Set();
@@ -61,6 +62,7 @@ function play(ids, dt, curto) {
                 Math.max(1, Math.round((Date.now() - t0) / 60000)),
                 [...feitos],
                 ritmo(),
+                curto?.semPeso,
               ))
             : toast('Nenhuma série feita, então o treino não foi registrado.'));
     },
@@ -218,7 +220,7 @@ function play(ids, dt, curto) {
       usados = steps.map(t => t.id),
       op = [[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])]
         .map(([k, t]) => [viz(de, k, usados), t])
-        .filter(([x]) => x);
+        .filter(([x]) => x && !(curto?.semPeso && comPeso(x)));
     outras(de, usados).forEach(x => op.push([x, 'Outra opção']));
     $('play').innerHTML =
       `<div class="row" style="justify-content:flex-end"><button class="link" id="volta">Voltar ao treino</button></div><div class="in" style="align-content:center;justify-items:stretch"><h2>Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais fácil ou pule.</p>${op.map(([x, t]) => `<button class="ghost" data-x="${x}">${t}: ${EX[x].n}</button>`).join('')}<button class="btn" id="pula">Pular este exercício</button></div>`;
