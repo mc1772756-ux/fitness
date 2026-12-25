@@ -524,7 +524,7 @@ function planoDia(dia) {
   const cabe = x =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= G.kcal * 1.1 &&
-    (x.x[2] <= 5 || pr + x.x[2] <= G.p * teto()) &&
+    pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0)) &&
     (!sintomas || x.x[1] <= 250);
   while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
@@ -619,21 +619,30 @@ const custoX = x =>
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 const custo = o => custoX(o.x) * fatorRegiao();
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
-   e varia os pratos. */
+   e varia o preparo usando, sempre que dá, os mesmos ingredientes. */
 function semana() {
   const p = pf(),
     c = p.care,
     uso = {},
     dias = [MENU.map((_, i) => pickOf(i)[2] || null)],
     pools = [];
-  const conta = o => o && (uso[o.x[0]] = (uso[o.x[0]] || 0) + 1);
+  /* os pratos reaproveitam o que já vai ser comprado: cada ingrediente novo tira pontos */
+  const comprados = new Set(),
+    ingredientes = o => o.f.map(k => k.replace('ovof', 'ovo')),
+    novos = o => ingredientes(o).filter(k => !comprados.has(k)).length,
+    conta = o => {
+      if (!o) return;
+      uso[o.x[0]] = (uso[o.x[0]] || 0) + 1;
+      ingredientes(o).forEach(k => comprados.add(k));
+    };
   dias[0].forEach(conta);
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
-      const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+      const nota = o =>
+        o.sc - 2 * novos(o) - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
       const o = P.length ? P.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : null;
       conta(o);
       dia.push(o);
