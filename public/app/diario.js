@@ -4,12 +4,18 @@ const kgTxt = c => `${virgula(c.kg)} kg × ${c.reps}`;
 const recorde = lista => [...lista].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
 /* Sugestão de carga com as regras de saúde: na gravidez não se busca subir */
 function sugestaoDe(id, E) {
-  const g = sugerirCarga(cargas(id), doseDe(id, E).reps, {
+  let g = sugerirCarga(cargas(id), doseDe(id, E).reps, {
     dor: !!E[id]?.dor,
     lento: lento(pf()),
-    segurar: cansou(id),
+    segurar: cansou(id) || !!window.Pausa?.alivia(),
     agora: Date.now(),
   });
+  const v = g && window.Pausa?.volta();
+  if (v) {
+    const kg = Math.max(0.5, Math.round(cargas(id).at(-1).kg * v.peso * 2) / 2);
+    const txt = `Volta depois de parar: use perto de ${virgula(kg)} kg.`;
+    g = { kg: Math.min(g.kg, kg), acao: 'baixar', txt };
+  }
   if (!g || !pf().care.d.gest || g.acao == 'baixar') return g;
   const txt = 'Na gravidez, não busque recorde: fique numa carga confortável.';
   return { ...g, acao: 'manter', txt };

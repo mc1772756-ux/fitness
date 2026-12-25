@@ -30,7 +30,8 @@ function play(ids, dt, curto) {
     },
     t0 = Date.now(),
     steps = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }],
-    feitos = new Set();
+    feitos = new Set(),
+    par = window.Dupla?.pegar() || '';
   ids.forEach((id, n) => {
     const q = D(id);
     /* série leve antes do primeiro exercício: não conta como série feita */
@@ -39,8 +40,9 @@ function play(ids, dt, curto) {
       steps.push({ rest: 1, sec: 30 });
     }
     for (let s = 1; s <= q.sets; s++) {
-      steps.push({ id, s, sec: EX[id].time ? q.sec : 0 });
-      steps.push({ rest: 1, sec: q.rest });
+      const sec = EX[id].time ? q.sec : 0;
+      if (par) steps.push(...Dupla.serie(id, s, sec, q.rest));
+      else steps.push({ id, s, sec }, { rest: 1, sec: q.rest });
     }
   });
   steps.pop();
@@ -48,8 +50,9 @@ function play(ids, dt, curto) {
   /* mede o ritmo só no treino completo: o curto tem outro aquecimento */
   const planejadas = steps.filter(s => s.s).length,
     feitas = new Set();
+  /* em dupla o relógio inclui as séries da outra pessoa: não serve para medir o ritmo */
   const ritmo = () =>
-    curto
+    curto || par
       ? null
       : window.Duracao?.medir(
           (Date.now() - t0) / 1000,
@@ -59,8 +62,8 @@ function play(ids, dt, curto) {
   let i = 0;
   const nx = () => {
       const f = steps[i];
-      anotarSerie(f);
-      if (f.s) {
+      if (!f.par) anotarSerie(f);
+      if (f.s && !f.par) {
         feitos.add(f.id);
         feitas.add(f);
         som('serie');
@@ -136,10 +139,14 @@ function play(ids, dt, curto) {
       `flex-wrap:nowrap"><div class="bar" style="flex:1"><i style="width:` +
       `${(i / steps.length) * 100}%"></i></div><button class="link" ` +
       `id="quit">Sair</button></div><svg class="stage" data-live id="pf" ` +
-      `role="img"></svg><div class="in"><h2>${s.rest ? 'Descanse' : e.n}</h2><p>` +
+      `role="img"></svg><div class="in"><h2>${s.troca ? 'Troquem' : s.rest ? 'Descanse' : e.n}</h2><p>` +
       `${
-        s.rest
-          ? 'A seguir: ' + e.n + (n.s ? `, série ${n.s} de ${q.sets}` : '')
+        (par && s.s ? `<b>${n.par ? 'Vez de ' + esc(par) : 'Sua vez'}.</b> ` : '') +
+        (s.rest
+          ? 'A seguir: ' +
+            e.n +
+            (n.s ? `, série ${n.s} de ${q.sets}` : '') +
+            (par && n.s ? `, ${n.par ? 'vez de ' + esc(par) : 'sua vez'}` : '')
           : s.leve
             ? textoLeve(s, q)
             : s.warm
@@ -153,7 +160,7 @@ function play(ids, dt, curto) {
                   q.sets +
                   `: ` +
                   (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
-                  `${e.side ? ' de cada lado' : ''}`
+                  `${e.side ? ' de cada lado' : ''}`)
       }</p>` +
       (`` +
         (s.sec
@@ -162,15 +169,17 @@ function play(ids, dt, curto) {
         `<p `) +
       `class="small" id="faixa"></p><div class="row"><button class="btn" ` +
       (`id="nx">` +
-        (s.rest
-          ? 'Pular descanso'
-          : s.warm
-            ? 'Já aqueci'
-            : s.cool
-              ? 'Concluir treino'
-              : s.leve
-                ? 'Concluí a série leve'
-                : 'Concluí a série') +
+        (s.troca
+          ? 'Começar já'
+          : s.rest
+            ? 'Pular descanso'
+            : s.warm
+              ? 'Já aqueci'
+              : s.cool
+                ? 'Concluir treino'
+                : s.leve
+                  ? 'Concluí a série leve'
+                  : 'Concluí a série') +
         `</button`) +
       `>${s.sec ? '<button class="ghost" id="ps">Pausar</button>' : ''}` +
       `${cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : ''}` +
@@ -200,7 +209,7 @@ function play(ids, dt, curto) {
       else if (!pausado) musica();
     };
     setFig($('pf'), n.id);
-    painelSerie(s, q, $('play').querySelector('.in > p.small'));
+    if (!s.par) painelSerie(s, q, $('play').querySelector('.in > p.small'));
     $('quit').onclick = e => (feitos.size ? confirmar(e.target, 'Sair sem salvar?', sair) : sair());
     $('nx').onclick = nx;
     $('nx').focus();
