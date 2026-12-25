@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 300">
+  <circle cx="312" cy="66" r="54" fill="#ffe066" opacity=".3"/>
+  <circle cx="312" cy="66" r="34" fill="#ffe066"/>
+  <linearGradient id="c" x1="0" x2="390" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+    <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".2" stop-color="#fff"/>
+    <stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <rect x="0" y="261.5" width="390" height="3" fill="url(#c)"/>
+</svg>

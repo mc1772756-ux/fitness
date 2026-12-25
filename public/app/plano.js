@@ -382,7 +382,7 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
 /* Momento do dia, em minutos: o treino vem primeiro, depois o sono */
 const PAL = {
   manha: '#ffc21a',
-  tarde: '#00bd96',
+  tarde: '#8ccff5',
   nascer: '#f7b6a6',
   por: '#9c2f62',
   treino: '#ff4a1c',

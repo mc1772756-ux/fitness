@@ -202,6 +202,7 @@ const casos = {
   'nascer e pôr do sol têm o sol atrás do boneco': async () => {
     for (const [hora, momento, arquivo] of [
       ['07:00', 'nascer', 'sol-nascer.svg'],
+      ['15:00', 'tarde', 'sol-tarde.svg'],
       ['18:00', 'por', 'sol-por.svg'],
     ])
       // treino de hoje já feito: a cor de treino não passa na frente
@@ -220,12 +221,13 @@ const casos = {
         },
       );
   },
-  'de manhã não há estrelas': () =>
+  'de manhã e à tarde há um sol liso, sem estrelas': () =>
     com({ agora: '2026-12-23T09:00' }, async p => {
       const fig = await p.evaluate(
         () => getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
       );
-      A.equal(fig, 'none');
+      A.ok(fig.includes('sol-manha.svg'), fig);
+      A.ok(!fig.includes('estrelas'), fig);
     }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {

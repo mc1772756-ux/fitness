@@ -91,6 +91,8 @@ const FILES = [
   'design/noite.css',
   'design/sol.css',
   'design/sol-nascer.svg',
+  'design/sol-manha.svg',
+  'design/sol-tarde.svg',
   'design/sol-por.svg',
   'design/sono-suave.css',
   'design/estrelas.svg',
