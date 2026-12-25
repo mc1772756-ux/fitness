@@ -640,6 +640,35 @@ function semana() {
     });
     dias.push(dia);
   }
+  /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
+  const limite = goals().p * teto();
+  const proteina = d => {
+    const { f, extras } = planoDia(d);
+    return d.reduce((s, o) => s + (o ? o.x[2] * f : 0), 0) + extras.reduce((s, o) => s + o.x[2], 0);
+  };
+  for (let d = 1; limite && d < 7; d++) {
+    const dia = dias[d];
+    for (let n = 0; n < 8 && proteina(dia) > limite; n++) {
+      const usados = new Set(dia.map(o => o?.x[0]));
+      const porProteina = dia
+        .map((o, i) => i)
+        .filter(i => dia[i])
+        .sort((a, b) => dia[b].x[2] - dia[a].x[2]);
+      let trocou = false;
+      for (const i of porProteina) {
+        const menos = pools[d][i].filter(o => o.x[2] < dia[i].x[2] - 3 && !usados.has(o.x[0]));
+        if (!menos.length) continue;
+        const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+        const nova = menos.reduce((a, b) => (nota(b) > nota(a) ? b : a));
+        uso[dia[i].x[0]]--;
+        conta(nova);
+        dia[i] = nova;
+        trocou = true;
+        break;
+      }
+      if (!trocou) break;
+    }
+  }
   const diaCusto = d => {
       const { f, extras } = planoDia(d);
       return (
