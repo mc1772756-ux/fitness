@@ -103,6 +103,7 @@ function renderDiet() {
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
   window.Proteina?.render(G, T.p);
+  window.Fora?.render(pf());
   renderGasto(G);
   const C = pf().care;
   careBox('careF', C.F, 'Cuidados na sua alimentação');
@@ -168,6 +169,7 @@ const water = x => {
 $('wPlus').onclick = () => water(1);
 $('wMinus').onclick = () => water(-1);
 /* id:[nome, kcal/100 g, proteína/100 g, porção, gramas]. Médias aproximadas para comida pronta. */
+/* "falar o que comi" (fala/interpretar.js) também lê daqui */
 const FOOD = {
   arroz: ['Arroz branco', 128, 2.5, '4 colheres de sopa', 100],
   integral: ['Arroz integral', 124, 2.6, '4 colheres de sopa', 100],
@@ -224,6 +226,7 @@ const FOOD = {
   suco: ['Suco de laranja', 37, 0.7, '1 copo', 240],
   cerveja: ['Cerveja', 41, 0.6, '1 lata', 350],
 };
+window.FOOD = FOOD;
 /* Custo aproximado da porção em reais e popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
 const CP = Object.fromEntries(
   (

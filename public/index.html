@@ -150,6 +150,7 @@
               <div class="row">
                 <button class="link" id="pick">Marcar alimentos na lista</button
                 ><button class="link" id="noPhoto">Descrever em texto</button>
+                <button class="link" id="abreFala">Falar o que comi</button>
                 <button class="link" id="abreTabela">Buscar na tabela de alimentos</button>
                 <button class="link" id="abreLeitor">Ler código de barras</button>
               </div>
@@ -203,6 +204,14 @@
           </aside>
         </div>
         <section class="b" id="remSec" hidden></section>
+        <section class="b">
+          <details id="foraSec">
+            <summary><b>Comer fora ou pedir</b></summary>
+            <p class="dim small">Sushi, pizza, hambúrguer, árabe, churrasco e mais.</p>
+            <div class="row flist" id="foraLugares"></div>
+            <div id="foraLista"></div>
+          </details>
+        </section>
         <section class="b" id="menuSec">
           <h2>Cardápio sugerido para hoje</h2>
           <p class="dim" id="menuSub" style="margin-top: 6px"></p>
@@ -574,6 +583,10 @@
     <script src="app/foto.js"></script>
     <script src="tabela/dados.js"></script>
     <script src="tabela/tela.js"></script>
+    <script src="fala/interpretar.js"></script>
+    <script src="fala/tela.js"></script>
+    <script src="fora/dados.js"></script>
+    <script src="fora/tela.js"></script>
     <script src="despensa.js"></script>
     <script src="proteina.js"></script>
     <script src="codigo/leitor.js"></script>
