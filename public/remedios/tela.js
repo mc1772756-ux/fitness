@@ -58,7 +58,8 @@ const Remedios = (() => {
     `${
       m.info
         ? esc(m.info.txt) +
-          (m.info.f ? ` <a href="${m.info.f}" target="_blank" rel="noopener">Fonte</a>` : '')
+          (m.info.f ? ` <a href="${m.info.f}" target="_blank" rel="noopener">Fonte</a>` : '') +
+          (m.info.f2 ? ` <a href="${m.info.f2}" target="_blank" rel="noopener">NHS</a>` : '')
         : 'O app não tem informação sobre este remédio: siga a bula ou pergunte ao médico ou ' +
           'farmacêutico.'
     }</span></div><button class="x" data-tira="${n}" aria-label="Remover ${esc(m.n)}">×</button>` +

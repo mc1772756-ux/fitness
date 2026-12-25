@@ -1,5 +1,5 @@
 /* Remédios mais usados e a relação de cada um com a comida. Conferido em 25/12/2026 no
-   MedlinePlus (Biblioteca de Medicina dos EUA) e no NHS. "f" é a página de onde a regra veio.
+   MedlinePlus, no DailyMed (EUA) e no NHS. "f" é a página de onde a regra veio.
    Campos: q = quando tomar (jejum | antes | com | depois); w = minutos antes de comer;
    txt = o que a página diz; sem = 'ferro' tira leite, ovo, café e chá da refeição junta;
    longe = {grupo: [horas antes, horas depois]} que o outro remédio precisa respeitar;
@@ -33,7 +33,7 @@
   r('Captopril', 'a682823', { q: 'antes', w: 60, txt: 'Em jejum, 1 hora antes de comer. ' + sal });
   r('Anlodipino|amlodipina|amlodipino', 'a692044', { txt: tanto + 'Siga a dieta com pouco sal.' });
   r('Hidroclorotiazida|hctz', 'a682571', {
-    txt: 'Siga o que o médico disse sobre sal e potássio.',
+    txt: 'A fonte não dá regra de comida. Siga o médico sobre sal e potássio.',
   });
   r('Furosemida', 'https://www.nhs.uk/medicines/furosemide/how-and-when-to-take-furosemide/', {
     txt: tanto + 'Evite álcool e siga o que o médico disse sobre líquidos.',
@@ -41,7 +41,7 @@
   r('Espironolactona', 'a682627', {
     txt: 'Pergunte quanto pode de banana, laranja e outros ricos em potássio. ' + sal,
   });
-  r('Atenolol', 'a684031', { txt: normal });
+  r('Atenolol', 'a684031', { txt: tanto + normal });
   r('Propranolol', 'a682607', { txt: alcool });
   r('Metoprolol', 'a682864', {
     q: 'com',
@@ -72,7 +72,9 @@
   });
   r(
     'Rivaroxabana|xarelto',
-    'https://www.medicinesresources.nhs.uk/en/Medicines-Awareness/Safety-Alerts/Safety-alerts/Rivaroxaban-Xarelto-reminder-that-15-mg-and-20-mg-tablets-should-be-taken-with-food-/',
+    'https://www.medicinesresources.nhs.uk/en/Medicines-Awareness/Safety-Alerts/' +
+      'Safety-alerts/Rivaroxaban-Xarelto-reminder-that-15-mg-and-20-mg-tablets-should-be-' +
+      'taken-with-food-/',
     { q: 'com', risco: 1, txt: 'Os comprimidos de 15 e 20 mg devem ser tomados com comida.' },
   );
   r('Apixabana|eliquis', 'a613032', { risco: 1, txt: normal });
@@ -162,11 +164,15 @@
   });
 
   /* estômago, tireoide, ossos e sangue */
-  r('Omeprazol', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b43f6b44-9de3-4efb-a467-487aee28f6a0', {
-    q: 'antes',
-    w: 0,
-    txt: 'A bula dos EUA manda tomar antes de comer; o NHS aceita com ou sem comida.',
-  });
+  r(
+    'Omeprazol',
+    'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b43f6b44-9de3-4efb-a467-487aee28f6a0',
+    {
+      q: 'antes',
+      w: 0,
+      txt: 'A bula dos EUA manda tomar antes de comer; o NHS aceita com ou sem comida.',
+    },
+  );
   r('Pantoprazol', 'a601246', { txt: 'O comprimido pode ser com ou sem comida.' });
   r('Levotiroxina|puran|euthyrox|synthroid', 'a682461', {
     q: 'jejum',

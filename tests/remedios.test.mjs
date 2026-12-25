@@ -18,11 +18,16 @@ const ver = (...l) =>
     refeicoes,
   );
 
-test('dezenas de remédios, todos com texto e fonte do MedlinePlus ou NHS', () => {
+test('dezenas de remédios, todos com texto e fonte oficial', () => {
   assert.ok(window.REMEDIOS.length >= 60);
   for (const r of window.REMEDIOS) {
     assert.ok(r.txt, r.nome);
-    if (r.f) assert.match(r.f, /^https:\/\/(medlineplus\.gov|www\.nhs\.uk)\//, r.nome);
+    if (r.f)
+      assert.match(
+        r.f,
+        /^https:\/\/(medlineplus\.gov|www\.(medicinesresources\.)?nhs\.uk|dailymed\.nlm\.nih\.gov)\//,
+        r.nome,
+      );
   }
 });
 test('reconhece apelido, acento e dose; o nome mais comprido vence', () => {
@@ -68,4 +73,10 @@ test('antiácido antes ou depois da rosuvastatina pede intervalo', () => {
 });
 test('nomes de marca com risco de hipoglicemia são reconhecidos', () => {
   for (const n of ['Lantus', 'Amaryl', 'repaglinida']) assert.ok(achar(n).hipo, n);
+});
+test('omeprazol antes de comer, sem adiar o café; a caneta não mexe na refeição', () => {
+  const a = ver(['omeprazol', '06:45'], ['ozempic', '08:00']);
+  assert.equal(a.horas[0], undefined);
+  assert.match(a.notas[0].join(), /omeprazol às 06:45, antes desta refeição/);
+  assert.deepEqual(a.conflitos, []);
 });

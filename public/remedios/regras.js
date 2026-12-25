@@ -69,7 +69,7 @@ const Encaixe = (() => {
         const info = achar(m.n);
         /* sem informação, vale o que a pessoa leu na receita */
         const q = info?.q || m.r || '';
-        const w = info?.w ?? (q == 'jejum' ? 30 : q == 'antes' ? 30 : 0);
+        const w = info?.w ?? (q == 'jejum' || q == 'antes' ? 30 : 0);
         return { n: m.n.trim(), h: m.h, t: min(m.h), info, q, w };
       });
     const nota = (i, texto) => (notas[i] ??= []).push(texto);
@@ -92,13 +92,17 @@ const Encaixe = (() => {
         if (antes)
           conflito(
             m,
-            `${m.n} é em jejum, mas está às ${m.h}, pouco depois do ${antes.nome.toLowerCase()}.`,
+            `${m.n} é ${m.q == 'jejum' ? 'em jejum' : 'antes de comer'}, mas está às ${m.h}, ` +
+              `pouco depois do ${antes.nome.toLowerCase()}.`,
             `${m.n} às ${hora(horaDe(refeicoes[0]) - m.w)}, antes de comer.`,
           );
         else if (depois && horaDe(depois) - m.t < m.w) {
           novaHora[depois.i] = m.t + m.w;
           nota(depois.i, `Coma a partir das ${hora(m.t + m.w)}: ${m.n} é em jejum, às ${m.h}.`);
-        } else if (depois) nota(depois.i, `${m.n} às ${m.h}, em jejum, antes desta refeição.`);
+        } else if (depois) {
+          const como = m.q == 'jejum' ? 'em jejum, antes' : 'antes';
+          nota(depois.i, `${m.n} às ${m.h}, ${como} desta refeição.`);
+        }
       } else if (m.q == 'com' || m.q == 'depois') {
         const como = m.q == 'com' ? 'junto com esta refeição' : 'logo depois desta refeição';
         if (dist <= 45) nota(perto.i, `${m.n} (${m.h}): tome ${como}.`);
