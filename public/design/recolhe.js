@@ -43,8 +43,8 @@
 
   Design.aoPintar(() => {
     agrupar();
-    dobrar('alivio', n => `${n.querySelector('h3')?.textContent}: 1 série a menos`, 'h3, p.small');
+    dobrar('alivio', n => `${n.querySelector('h3')?.textContent}: 1 série a menos`, 'h3, p.small, button');
     for (const h of $('alivio')?.querySelectorAll('h3') || []) h.remove();
-    dobrar('remarca', n => n.querySelector('p')?.textContent.split('.')[0], 'nada');
+    dobrar('remarca', n => n.querySelector('p')?.textContent.split('.')[0], 'button');
   });
 })();
