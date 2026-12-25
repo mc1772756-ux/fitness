@@ -214,7 +214,12 @@
     opacity: 0;
   }
 }
-/* Pele e cabelo do boneco */
+/* Pele e cabelo do boneco. Sem escolha, um tom natural em qualquer fundo (igual ao do 3D);
+   no alto contraste o boneco continua claro */
+html:not([data-contraste]) :is(.stage, .fig, .mini) {
+  --pele: var(--tom, #d99e74);
+  --longe: color-mix(in srgb, var(--pele), #0d0f14 26%);
+}
 html[data-pele] :is(.stage, .fig, .mini) {
   --pele: var(--tom);
   --longe: color-mix(in srgb, var(--tom), #0d0f14 26%);
