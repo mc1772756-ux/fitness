@@ -221,6 +221,18 @@ const casos = {
         },
       );
   },
+  'no alto contraste não há estrelas': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const v = await p.evaluate(() => {
+        document.documentElement.toggleAttribute('data-contraste', true);
+        const campo = document.querySelector('#exercicio .field');
+        return [
+          getComputedStyle(campo, '::before').backgroundImage,
+          getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+        ];
+      });
+      A.deepEqual(v, ['none', 'none']);
+    }),
   'de manhã e à tarde há um sol liso, sem estrelas': () =>
     com({ agora: '2026-12-23T09:00' }, async p => {
       const fig = await p.evaluate(
