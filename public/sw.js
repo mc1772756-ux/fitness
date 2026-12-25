@@ -112,6 +112,8 @@ const FILES = [
   'design/estrelas-sono.svg',
   'design/telas.js',
   'design/fim.js',
+  'design/recolhe.js',
+  'design/compacto.css',
   'design/perfil-vazio.js',
   'design/busca.css',
   'design/busca.js',

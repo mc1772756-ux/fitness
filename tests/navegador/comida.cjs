@@ -14,6 +14,7 @@ const com = async (opts, fn) => {
 const fora = async (p, lugar) => {
   await p.click('#foraSec summary');
   await p.click(`[data-lugar="${lugar}"]`);
+  await p.evaluate(() => document.querySelector('#foraLista details')?.setAttribute('open', ''));
   return p.innerText('#foraLista');
 };
 

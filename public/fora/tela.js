@@ -1,5 +1,6 @@
 /* Comer fora ou pedir: escolhe o lugar, vê o que rende mais proteína e registra o que comeu. */
 const Fora = (() => {
+  const VISIVEIS = 4;
   let lugar = null;
 
   function valores(ingredientes) {
@@ -64,21 +65,25 @@ const Fora = (() => {
     ).join('');
     if (!l) return (caixa.innerHTML = '');
     const lista = pratos(p, l);
+    const linha = x =>
+      `<div class="item"><div><p>${esc(x.nome)}</p>` +
+      (p.nums == 'nao'
+        ? ''
+        : `<span class="dim small">cerca de ${x.kcal} kcal, ${x.p} g de proteína</span>`) +
+      `</div><button class="ghost" data-comi="${esc(x.nome)}">Comi isso</button></div>`;
+    /* os primeiros à vista; o resto abre com um toque */
+    const resto = lista.slice(VISIVEIS);
     caixa.innerHTML =
       sobra(p) +
-      `<p>${esc(l.dica)}</p>` +
+      `<p class="small">${esc(l.dica)}</p>` +
       avisos(p) +
       (lista.length
-        ? lista
-            .map(
-              x =>
-                `<div class="item"><div><p>${esc(x.nome)}</p>` +
-                (p.nums == 'nao'
-                  ? ''
-                  : `<span class="dim">cerca de ${x.kcal} kcal, ${x.p} g de proteína</span>`) +
-                `</div><button class="ghost" data-comi="${esc(x.nome)}">Comi isso</button></div>`,
-            )
-            .join('') +
+        ? lista.slice(0, VISIVEIS).map(linha).join('') +
+          (resto.length
+            ? `<details><summary>Ver mais ${resto.length}</summary>` +
+              resto.map(linha).join('') +
+              '</details>'
+            : '') +
           `<p class="dim small">Do que rende mais proteína para o que rende menos. Estimativa ` +
           `pela TACO; o peso muda de um lugar para outro.</p>`
         : '<p>Nenhum prato daqui atende às suas restrições.</p>');
