@@ -71,6 +71,9 @@ const Medidas = (() => {
     braco: escala(m.braco, 0.8),
     antebraco: escala(m.antebraco, 0.85),
   };
+  /* tronco um pouco mais cheio: frente e costas 18%, lados 24% */
+  for (const x of [m, f])
+    x.tronco = x.tronco.map(([u, a, c, l]) => [u, a * 1.18, c * 1.18, l * 1.24]);
   /* bermuda: acompanha quadril e começo da coxa, um pouco mais larga */
   for (const x of [m, f]) {
     x.calcao = escala(trecho(x.tronco, 0.34), 1, 0.25);
