@@ -7,6 +7,11 @@ window.Boneco3D = (() => {
   let visor = null,
     estado = 'parado';
   const lentos = [];
+  const carregados = new Set();
+  let tentativas = 0;
+  /* qualidade desta visita: 0 cheia, 1 sem desenhar em dobro, 2 também com menos quadros */
+  let nivel = 0,
+    aquecendo = 5;
   const fotos = new Map();
 
   const ler = k => {
@@ -21,7 +26,8 @@ window.Boneco3D = (() => {
       localStorage.setItem(k, v);
     } catch {}
   };
-  const escolha = () => ler(CHAVE) || 'auto';
+  /* 'lento' era gravado para sempre por versões antigas: agora vale como automático */
+  const escolha = () => (ler(CHAVE) == 'lento' ? 'auto' : ler(CHAVE) || 'auto');
   const fraco = () => (navigator.deviceMemory || 4) < 2;
   const ligado = () => escolha() == 'sim' || (escolha() == 'auto' && !fraco());
 
@@ -47,7 +53,11 @@ window.Boneco3D = (() => {
     try {
       if (!visor) {
         /* os arquivos só entram uma vez: ao religar, o código já está na página */
-        if (!window.B3D?.Visor) for (const nome of ARQUIVOS) await script(nome);
+        for (const nome of ARQUIVOS)
+          if (!carregados.has(nome)) {
+            await script(nome);
+            carregados.add(nome);
+          }
         visor = new B3D.Visor();
         visor.tela.addEventListener('webglcontextlost', desistir);
         fotos.clear();
@@ -63,8 +73,20 @@ window.Boneco3D = (() => {
     } catch (erro) {
       console.warn('Boneco 3D indisponível:', erro.message);
       desistir();
+      /* internet ruim: tenta de novo sozinho, sem precisar reabrir o app */
+      if (++tentativas < 4) setTimeout(tentarDeNovo, 5000 * tentativas);
     }
   }
+
+  function tentarDeNovo() {
+    if (estado != 'falhou') return;
+    estado = 'parado';
+    repintar();
+  }
+  addEventListener('online', () => {
+    tentativas = 0;
+    tentarDeNovo();
+  });
 
   const tirarTelas = () => document.querySelectorAll('canvas.boneco3d').forEach(c => c.remove());
 
@@ -132,10 +154,10 @@ window.Boneco3D = (() => {
     return justas.get(chave);
   }
 
-  /* desenha no dobro do tamanho: ao reduzir, as bordas ficam lisas.
+  /* desenha no dobro do tamanho (se o aparelho aguentar): ao reduzir, as bordas ficam lisas.
      false: pose com número quebrado, e quem chamou deixa o desenho 2D */
   function quadro(id, t, giro, w, h, caixa) {
-    const x = Math.min(2, 1800 / Math.max(w, h));
+    const x = Math.min(nivel ? 1 : 2, 1800 / Math.max(w, h));
     return visor.desenhar({
       sexo: sexo(),
       art: articular(id, t),
@@ -164,10 +186,16 @@ window.Boneco3D = (() => {
       el.after(tela);
     }
     tamanhos.observe(el);
+    /* aparelho apertado: mantém o quadro anterior um pouco mais */
+    const pose = [sexo(), id, giro].join();
+    if (nivel == 2 && tela.dataset.pose == pose && performance.now() < +tela.dataset.ate) {
+      el.innerHTML = '';
+      return true;
+    }
     const r = el.getBoundingClientRect(),
       p = pai.getBoundingClientRect();
     if (!r.width || !r.height) return false;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, nivel ? 1.5 : 2);
     const w = Math.round(r.width * dpr),
       h = Math.round(r.height * dpr);
     /* com "Letras grandes" a página tem zoom: as medidas da tela voltam para a escala do CSS */
@@ -187,21 +215,24 @@ window.Boneco3D = (() => {
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(visor.tela, 0, 0, w, h);
-    medir(performance.now() - inicio);
+    const custo = performance.now() - inicio;
+    tela.dataset.pose = pose;
+    tela.dataset.ate = inicio + custo * 3;
+    medir(custo);
     el.innerHTML = '';
     return true;
   }
 
-  /* aparelho lento: volta para o desenho e lembra disso */
+  /* aparelho lento (ou em economia de bateria): baixa a qualidade antes de desistir.
+     Nada fica gravado: na próxima abertura ele tenta de novo com tudo. */
   function medir(ms) {
+    if (aquecendo > 0) return aquecendo--;
     lentos.push(ms);
     if (lentos.length < 30) return;
     const meio = [...lentos].sort((a, b) => a - b)[15];
     lentos.length = 0;
-    if (meio > 45 && escolha() == 'auto') {
-      gravar(CHAVE, 'lento');
-      desistir();
-    }
+    if (meio > 40 && nivel < 2) nivel++;
+    else if (meio > 180 && escolha() == 'auto') desistir();
   }
 
   /* miniaturas: uma foto do boneco dentro do próprio quadro */

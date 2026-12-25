@@ -87,6 +87,17 @@
       ],
     },
     {
+      t: 'E o gasto com a rotina e os treinos?',
+      x:
+        'Se você disser como é o seu dia, somamos a rotina (faixas da FAO/OMS) e os treinos ' +
+        'do plano (valores do Compêndio de Atividades Físicas). É uma estimativa: quem acerta ' +
+        'o resto é o seu peso, pesado algumas vezes ao longo de 3 semanas ou mais.',
+      f: [
+        ['Herrmann e colegas, 2024', '10.1016/j.jshs.2023.10.010'],
+        ['Hall e colegas, 2011', '10.1016/S0140-6736(11)60812-X'],
+      ],
+    },
+    {
       t: 'Existe um mínimo de calorias?',
       x:
         'O app não desce de 1.200 para mulheres e 1.500 para homens. É o começo da faixa ' +

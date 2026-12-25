@@ -1,11 +1,11 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-9bd84bbdbe';
+const CACHE = 'passo-prato-e704fed746';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
 // Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
-const DADOS = 'passo-prato-3d-ae416decae';
+const DADOS = 'passo-prato-3d-498770bbfc';
 const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',
@@ -28,6 +28,8 @@ const FILES = [
   'regioes.js',
   'fotos.js',
   'backup.js',
+  'energia.js',
+  'app/energia.js',
   'viagem.js',
   'aviso.js',
   'avisos.mp3',
@@ -74,6 +76,7 @@ const FILES = [
   'app/referencias.js',
   'historia.js',
   'foco.js',
+  'inteligente.js',
   'objetivos/corrida.js',
   'objetivos/forca.js',
   'objetivos/posparto.js',

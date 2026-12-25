@@ -12,7 +12,10 @@ function goals() {
   if (p.nums == 'nao') return { water };
   const bmi = w / (h / 100) ** 2,
     bmr = 10 * w + 6.25 * h - 5 * a + (p.sexo == 'm' ? 5 : -161),
-    tdee = bmr * [1.4, 1.5, 1.6][L[p.nivel]];
+    semana = window.Energia && p.trab ? gastoSemana(p) : 0,
+    antigo = [1.4, 1.5, 1.6][L[p.nivel]],
+    atividade = window.Energia?.fator({ trabalho: p.trab, antigo, semana, bmr }) ?? antigo,
+    tdee = bmr * atividade;
   let f = window.Foco?.fator(p) ?? { emagrecer: 0.85, saude: 1, musculo: 1.1 }[p.obj],
     why = p.sug ? 'Metas sugeridas para ' + ON[p.obj] : 'Metas diárias aproximadas';
   if (p.obj == 'emagrecer' && bmi < 20) {
@@ -64,12 +67,24 @@ function goals() {
       'redução de calorias com seu médico.';
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
-  const kcal =
-      Math.round(
-        Math.max(tdee * f, glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200) / 50,
-      ) * 50,
+  const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    /* aos 65+ nenhum corte guardado vale */
+    ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
+    kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
     pr = glp ? piso : Math.round((ref * (p.obj == 'saude' ? 1.2 : 1.6)) / 5) * 5;
-  return { kcal, p: pr, water, why };
+  /* se o mínimo de calorias anulou o ajuste, não dizer que ele está incluído */
+  if (ajuste && tdee * f + ajuste >= minimo)
+    why += `. Inclui ${ajuste > 0 ? '+' : '−'}${Math.abs(ajuste)} kcal pelo seu peso`;
+  const gasto = {
+    repouso: Math.round(bmr),
+    total: Math.round(tdee),
+    treino: p.trab ? Math.round(semana / 7) : 0,
+    trabalho: !!p.trab,
+    piso: minimo,
+    f,
+  };
+  return { kcal, p: pr, water, why: why.replace(/\.\./g, '.'), gasto };
 }
 const sum = it =>
   it.reduce(
@@ -88,6 +103,7 @@ function renderDiet() {
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
   window.Proteina?.render(G, T.p);
+  renderGasto(G);
   const C = pf().care;
   careBox('careF', C.F, 'Cuidados na sua alimentação');
   $('nut').hidden = hide;

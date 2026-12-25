@@ -8,7 +8,7 @@ const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 
 export function codigoDoApp(index = join(PUBLIC, 'index.html')) {
   const html = readFileSync(index, 'utf8');
-  return [...html.matchAll(/<script src="(duracao\.js|viagem\.js|app\/[^"]+)"><\/script>/g)]
+  return [...html.matchAll(/<script src="(duracao\.js|energia\.js|viagem\.js|app\/[^"]+)"><\/script>/g)]
     .map(m => readFileSync(join(dirname(index), m[1]), 'utf8'))
     .join('\n');
 }

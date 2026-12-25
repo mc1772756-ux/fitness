@@ -36,6 +36,17 @@ bool enfeiteCabeca() {
   return e_cabeca.a > 1.5 ? h > .45 : h > .34 && h < .56;
 }
 
+/* ruído suave entre pontos de uma grade */
+float ruido(vec3 p) {
+  vec3 i = floor(p), f = fract(p);
+  f = f * f * (3. - 2. * f);
+  float s = dot(i, vec3(1., 57., 113.));
+  vec4 a = fract(sin(vec4(s, s + 1., s + 57., s + 58.)) * 43758.5);
+  vec4 b = fract(sin(vec4(s + 113., s + 114., s + 170., s + 171.)) * 43758.5);
+  vec2 x = mix(a.xz, a.yw, f.x), y = mix(b.xz, b.yw, f.x);
+  return mix(mix(x.x, x.y, f.y), mix(y.x, y.y, f.y), f.z);
+}
+
 vec3 relevo(vec3 n, float h) {
   vec3 px = dFdx(vpos), py = dFdy(vpos);
   float hx = dFdx(h), hy = dFdy(h);
@@ -85,11 +96,11 @@ void main() {
     return;
   }
   if (peca == 2) {
-    float fio = sin(vrep.x * 90. + sin(vrep.y * 7.) * 2.) * .5 + .5;
-    float fino = sin(vrep.x * 227. + vrep.z * 61. + sin(vrep.y * 13.) * 3.) * .5 + .5;
-    vec3 c = cabelo * (.72 + .3 * fio + .25 * fino);
+    float mecha = ruido(vrep * vec3(11., 2.5, 4.));
+    float fio = ruido(vrep * vec3(34., 6., 9.));
+    vec3 c = cabelo * (.82 + .26 * mecha + .1 * fio);
     if (enfeiteCabeca()) c = e_cabeca.rgb;
-    cor = vec4(luz(c, n, .14 * fino, 22.), 1.);
+    cor = vec4(luz(c, n, .06 + .07 * mecha, 16.), 1.);
     return;
   }
   if (peca == 5) {
@@ -121,6 +132,11 @@ void main() {
   if (e_pulso.a > .5 && (volta(0) || volta(1))) base = e_pulso.rgb;
   if (e_meia.a > .5 && (volta(2) || volta(3))) base = e_meia.rgb;
   vec3 final = luz(base, n, brilho, 18.);
+  if (pano == 0 || pano == 4 || pano == 5 || pano == 7) {
+    float claro = dot(pele, vec3(.3, .6, .1));
+    final *= mix(vec3(1.), vec3(.93, .875, .84), smoothstep(.5, .85, claro));
+    final += base * vec3(.06, .012, -.012);
+  }
   if (pano == 0 || pano == 7) {
     float vira = 1. - abs(dot(n, normalize(olhar)));
     final += vec3(.07, .012, 0.) * vira * vira;
