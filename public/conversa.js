@@ -1,0 +1,320 @@
+/* Conversa no fim do treino: pergunta como foi e se a pessoa gostou da dieta de hoje.
+   Fala, abre o microfone, ouve, responde e fecha o microfone.
+   Só acontece para quem usou a voz (treinador ligado ou "começar por voz").
+   Os botões da tela continuam valendo o tempo todo. */
+(() => {
+  const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const synth = window.speechSynthesis;
+  const ESPERA = 8000; // microfone aberto sem resposta
+
+  // Todas as falas ficam aqui, para gravar depois com a voz nova.
+  const FALAS = {
+    treino: 'Como foi o treino?',
+    facil: 'Que bom! Se continuar fácil, o próximo treino sobe um pouco.',
+    bom: 'Ótimo! Treino na medida certa.',
+    dificil: 'Você terminou, e isso conta. O plano alivia se continuar difícil.',
+    dor: 'Sinto muito. Marque na tela onde doeu. Se for dor no peito, ligue 192.',
+    repetir: 'Não entendi. Diga fácil, na medida, difícil ou dor.',
+    dieta: 'E a dieta de hoje, você gostou?',
+    gostou: 'Que bom! Até a próxima.',
+    naoGostou: 'Anotado. Na aba Dieta você pode trocar os pratos.',
+    repetirDieta: 'Não entendi. Diga sim ou não.',
+  };
+
+  let vez = 0; // muda quando a conversa acaba: o que estava esperando é ignorado
+  let rec = null;
+  let prazo = 0;
+  let espera = 0;
+  let caixa = null;
+
+  const $ = id => document.getElementById(id);
+
+  const norm = texto =>
+    ' ' +
+    texto
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z ]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim() +
+    ' ';
+
+  const tem = (t, palavras) => new RegExp(` (${palavras}) `).test(t);
+  const MAL = 'tontura|tonto|tonta|passando mal|falta de ar|dor no peito';
+
+  function entenderTreino(texto) {
+    const t = norm(texto).replace(/ (sem|nenhuma|nao senti|nao tive) (dor|tontura)(?= )/g, '');
+    if (tem(t, `dor|doeu|doendo|machuquei|machucou|${MAL}`)) return 'dor';
+    const nao = tem(t, 'nao|nada|nem');
+    if (tem(t, 'dificil|pesado|puxado|cansativo|sofrido|ruim')) return nao ? 'bom' : 'dificil';
+    if (tem(t, 'facil|leve|tranquilo|moleza|suave')) return nao ? 'dificil' : 'facil';
+    if (tem(t, 'na medida|bom|boa|bem|otimo|legal|gostei|normal|massa|top')) {
+      return nao ? 'dificil' : 'bom';
+    }
+    return null;
+  }
+
+  function entenderDieta(texto) {
+    const t = norm(texto);
+    if (tem(t, 'nao|ruim|odiei|detestei|fome|enjoei|pessima|mais ou menos')) return 'naoGostou';
+    if (tem(t, 'sim|gostei|adorei|amei|otima|otimo|boa|bom|legal|claro|muito')) return 'gostou';
+    return null;
+  }
+
+  function desligar() {
+    clearTimeout(prazo);
+    const r = rec;
+    rec = null;
+    try {
+      r?.abort();
+    } catch {}
+  }
+
+  function fechar() {
+    vez += 1;
+    clearInterval(espera);
+    desligar();
+    synth?.cancel();
+    dispatchEvent(new CustomEvent('passo:voz', { detail: false }));
+    caixa?.remove();
+    caixa = null;
+  }
+
+  // Fala e só então segue: o microfone nunca ouve a própria pergunta.
+  function falar(texto, depois) {
+    const minha = vez;
+    let feito = false;
+    const fim = () => {
+      if (feito) return;
+      feito = true;
+      clearTimeout(seguro);
+      dispatchEvent(new CustomEvent('passo:voz', { detail: false }));
+      setTimeout(() => {
+        if (minha === vez) depois?.();
+      }, 300);
+    };
+    // Alguns navegadores não avisam o fim da fala.
+    const seguro = setTimeout(fim, 3000 + texto.length * 120);
+    if (!synth) return fim();
+    const u = new SpeechSynthesisUtterance(texto);
+    u.lang = 'pt-BR';
+    u.onend = u.onerror = fim;
+    dispatchEvent(new CustomEvent('passo:voz', { detail: true }));
+    synth.speak(u);
+  }
+
+  function mostrar(texto, { aberto = false, tentar = null } = {}) {
+    if (!caixa) return;
+    $('conversaTxt').textContent = texto;
+    $('conversaMic').textContent = aberto
+      ? 'Microfone aberto. O navegador pode enviar o áudio ao Google ou à Apple.'
+      : '';
+    $('conversaResp').hidden = !tentar;
+    $('conversaResp').onclick = tentar;
+  }
+
+  function criarCaixa(dentro) {
+    caixa?.remove();
+    caixa = document.createElement(dentro ? 'div' : 'dialog');
+    caixa.id = 'conversa';
+    caixa.innerHTML =
+      '<div class="in" style="display:grid;gap:10px;justify-items:start">' +
+      '<p id="conversaTxt" role="status" style="font-weight:700"></p>' +
+      '<p id="conversaMic" class="small dim"></p>' +
+      '<button type="button" class="ghost" id="conversaResp" hidden>Responder falando</button>' +
+      '<button type="button" class="link" id="conversaSair">Fechar conversa</button></div>';
+    if (dentro) dentro.append(caixa);
+    else {
+      caixa.style.cssText =
+        'padding:24px;place-content:center;background:var(--bg);color:var(--ink)';
+      caixa.addEventListener('cancel', fechar);
+      document.body.append(caixa);
+      caixa.showModal();
+    }
+    $('conversaSair').onclick = fechar;
+  }
+
+  // Abre o microfone para uma resposta. Sem resposta, fecha e deixa o botão.
+  function ouvir(pergunta, entender, responder) {
+    desligar();
+    const minha = vez;
+    const tentar = () => ouvir(pergunta, entender, responder);
+    const parar = () => {
+      desligar();
+      mostrar(pergunta, { tentar });
+    };
+    const r = new Rec();
+    r.lang = 'pt-BR';
+    r.continuous = true;
+    r.interimResults = false;
+    r.onresult = e => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (rec !== r || !e.results[i].isFinal) continue;
+        const frase = e.results[i][0].transcript;
+        const achado = entender(frase);
+        desligar();
+        responder(achado);
+        return;
+      }
+    };
+    r.onaudiostart = () => {
+      if (rec !== r) return;
+      clearTimeout(prazo);
+      prazo = setTimeout(parar, ESPERA);
+    };
+    r.onerror = e => {
+      if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
+      desligar();
+      window.Microfone?.explicar(e.error, texto => {
+        if (minha === vez) mostrar(`${pergunta} ${texto}`, { tentar });
+      });
+    };
+    r.onend = () => {
+      if (rec !== r) return;
+      // O navegador encerrou sozinho: religa enquanto o prazo não acabou.
+      setTimeout(() => {
+        if (rec !== r) return;
+        try {
+          r.start();
+        } catch {
+          parar();
+        }
+      }, 300);
+    };
+    rec = r;
+    mostrar(pergunta, { aberto: true });
+    prazo = setTimeout(parar, ESPERA);
+    try {
+      r.start();
+    } catch {
+      parar();
+    }
+  }
+
+  function perguntar(chave, entender, responder, repetir, tentativa = 0) {
+    const texto = FALAS[tentativa ? repetir : chave];
+    mostrar(texto);
+    falar(texto, () => {
+      ouvir(texto, entender, achado => {
+        if (achado) responder(achado);
+        else if (!tentativa) perguntar(chave, entender, responder, repetir, 1);
+        else mostrar('Não entendi. Use os botões da tela.');
+      });
+    });
+  }
+
+  function dieta(antes = '') {
+    criarCaixa();
+    const seguir = () => {
+      perguntar(
+        'dieta',
+        entenderDieta,
+        achado => {
+          salvarDieta(achado === 'gostou');
+          mostrar(FALAS[achado]);
+          falar(FALAS[achado], () => setTimeout(fechar, 2500));
+        },
+        'repetirDieta',
+      );
+    };
+    if (!antes) return seguir();
+    mostrar(antes);
+    falar(antes, seguir);
+  }
+
+  function salvarDieta(gostou) {
+    try {
+      const date = today();
+      save('gosto-' + date, { type: 'gosto', date, gostou, at: Date.now() });
+    } catch {}
+  }
+
+  // Espera a frase final (e a fanfarra) acabar antes de perguntar.
+  function depoisDaFraseFinal(seguir) {
+    const minha = vez;
+    const inicio = Date.now();
+    espera = setInterval(() => {
+      if (minha !== vez) return;
+      const passou = Date.now() - inicio;
+      const falando = window.Voz?.falando || synth?.speaking;
+      if (passou < 2500 || (falando && passou < 12000)) return;
+      clearInterval(espera);
+      seguir();
+    }, 250);
+  }
+
+  /* Chamado pela tela "Como foi?", logo depois do treino guiado. */
+  function iniciar() {
+    const usouVoz = window.Voz?.ligada || window.Comecar?.usado;
+    if (window.Comecar) window.Comecar.usado = false;
+    if (!Rec || !usouVoz) return;
+    fechar();
+    const dlg = $('dlg');
+    const tela = dlg.querySelector('#play .in');
+    if (!tela) return;
+    let resposta = '';
+    let pulou = false;
+
+    // Toque num botão da tela: o microfone fecha, e a conversa segue para a dieta.
+    const toque = e => {
+      if (e.target.closest('#quit')) pulou = true;
+      else if (!e.target.closest('[data-fb], #dorOk')) return;
+      vez += 1;
+      clearInterval(espera);
+      desligar();
+      synth?.cancel();
+    };
+    dlg.addEventListener('click', toque, true);
+
+    const terminou = () => {
+      if (dlg.open) return;
+      dlg.removeEventListener('close', terminou);
+      dlg.removeEventListener('click', toque, true);
+      const antes = resposta;
+      fechar();
+      // O aviso de fechamento do treino cala a voz: fala só depois dele.
+      const minha = vez;
+      if (!pulou) {
+        setTimeout(() => {
+          if (minha === vez) dieta(antes);
+        }, 400);
+      }
+    };
+    dlg.addEventListener('close', terminou);
+
+    criarCaixa(tela);
+    depoisDaFraseFinal(() => {
+      perguntar(
+        'treino',
+        entenderTreino,
+        achado => {
+          const botao = dlg.querySelector(`[data-fb="${achado}"]`);
+          if (!botao) return;
+          if (achado === 'dor') {
+            botao.click();
+            criarCaixa(dlg.querySelector('#play .in'));
+            mostrar(FALAS.dor);
+            falar(FALAS.dor);
+            return;
+          }
+          botao.click();
+          resposta = FALAS[achado];
+        },
+        'repetir',
+      );
+    });
+  }
+
+  addEventListener('visibilitychange', () => {
+    if (document.hidden && rec) {
+      desligar();
+      mostrar('Microfone fechado.');
+    }
+  });
+  addEventListener('hashchange', () => {
+    if (caixa) fechar();
+  });
+
+  window.Conversa = { iniciar, fechar, entenderTreino, entenderDieta, FALAS };
+})();
