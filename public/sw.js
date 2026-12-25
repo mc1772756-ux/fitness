@@ -74,6 +74,7 @@ const FILES = [
   'app/referencias.js',
   'historia.js',
   'foco.js',
+  'inteligente.js',
   'objetivos/corrida.js',
   'objetivos/forca.js',
   'objetivos/posparto.js',
