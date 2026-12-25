@@ -699,15 +699,12 @@ const poupar = dt =>
       teto = !noPlano ? 9 : pl.semana <= 4 ? 2 : pl.semana <= 6 ? pl.semana - 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),
       k = st >= 3 ? (up ? st - 3 : 2) : st;
+    const cheio = Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo());
+    /* semana leve ou volta depois de parar: vale o maior corte, sem somar os dois */
+    const corte = Math.max(noPlano && pl.leve ? 1 : 0, window.Pausa?.corte(cheio, dt) || 0);
     return {
       ...d,
-      sets: Math.max(
-        1,
-        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
-          /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
-          ((noPlano && pl.leve) || window.Pausa?.alivia(dt) ? 1 : 0) -
-          (poupar(dt) ? 1 : 0),
-      ),
+      sets: Math.max(1, cheio - corte - (poupar(dt) ? 1 : 0)),
       reps: d.reps + 2 * k,
       sec: d.sec + 5 * k,
       st,
