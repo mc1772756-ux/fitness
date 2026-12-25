@@ -45,7 +45,10 @@
   const MAL = 'tontura|tonto|tonta|passando mal|falta de ar|dor no peito';
 
   function entenderTreino(texto) {
-    const t = norm(texto).replace(/ (sem|nenhuma|nao senti|nao tive) (dor|tontura)(?= )/g, '');
+    const t = norm(texto).replace(
+      / (sem|nenhuma|nao senti|nao tive|nao tenho|nao sinto|nao estou com) (dor|tontura)(?= )/g,
+      '',
+    );
     if (tem(t, `dor|doeu|doendo|machuquei|machucou|${MAL}`)) return 'dor';
     const nao = tem(t, 'nao|nada|nem');
     if (tem(t, 'dificil|pesado|puxado|cansativo|sofrido|ruim')) return nao ? 'bom' : 'dificil';

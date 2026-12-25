@@ -120,14 +120,14 @@
     w: 15,
     hipo: 1,
     risco: 1,
-    txt: 'Até 30 minutos antes da refeição. A fonte diz: se pular a refeição, pule esta dose.',
+    txt: 'Até 30 minutos antes da refeição. Se for pular a refeição, pergunte antes ao médico o que fazer.',
   });
   r('Nateglinida', 'a699057', {
     q: 'antes',
     w: 15,
     hipo: 1,
     risco: 1,
-    txt: 'Até 30 minutos antes da refeição. A fonte diz: se pular a refeição, pule esta dose.',
+    txt: 'Até 30 minutos antes da refeição. Se for pular a refeição, pergunte antes ao médico o que fazer.',
   });
   r('Dapagliflozina|forxiga', 'a614015', {
     txt: tanto + 'Avise se estiver comendo menos ou em dieta com pouco carboidrato.',
@@ -141,7 +141,7 @@
   r('Pioglitazona', 'a699016', { txt: tanto });
   r('Acarbose', 'a696015', {
     q: 'com',
-    txt: 'Com a primeira garfada. A fonte diz: se pular a refeição, pule esta dose.',
+    txt: 'Com a primeira garfada. Se for pular a refeição, pergunte antes ao médico o que fazer.',
   });
   r('Semaglutida em comprimido|rybelsus|semaglutida oral', 'a619057', {
     q: 'jejum',
