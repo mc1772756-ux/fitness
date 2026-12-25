@@ -63,6 +63,14 @@ $('f').innerHTML =
       ]),
     ) +
       fs(
+        'Fora do treino, como é o seu dia? (opcional)',
+        chips('trab', 'radio', [
+          ['sentado', 'Mais sentado'],
+          ['pe', 'Em pé ou andando'],
+          ['pesado', 'Trabalho pesado'],
+        ]),
+      ) +
+      fs(
         'E antes?',
         chips('hist', 'radio', [
           ['nunca', 'Sempre fui sedentário'],
@@ -279,6 +287,7 @@ function readF() {
   /* a data do prazo só muda quando o prazo muda */
   o.prazoIni = !o.prazo ? '' : (o.prazo == base().prazo && base().prazoIni) || today();
   o.manual = base().manual;
+  o.ajuste = base().ajuste;
   o.fora = base().fora;
   o.depois = base().depois;
   if (base().prioridade) o.prioridade = base().prioridade;

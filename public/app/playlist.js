@@ -116,6 +116,8 @@ function renderEx() {
       : d.k == 'caminhada'
         ? `${M} minutos em ritmo firme, às ${p.hora} ou quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
+  const gasto = gastoTreino(p, d.k, d.k == 'descanso' ? 0 : M);
+  if (gasto) $('exSub').textContent += ` Gasto estimado: perto de ${gasto} kcal.`;
   $('exBtns').innerHTML =
     botoesDoDia(p, d, { done, fut, isT }) +
     (prof?.idade || !loaded ? '' : '<a class="link" href="#perfil">Ajustar para mim</a>');
