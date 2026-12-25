@@ -18,7 +18,7 @@ const Dupla = {
     '<button class="ghost" id="dupla" aria-expanded="false">Treinar em dupla</button>' +
     '<div id="duplaOp" hidden><label>Nome de quem treina junto' +
     '<input id="duplaNome" maxlength="20" autocomplete="off"></label>' +
-    '<p class="small dim">O treino segue o seu perfil e só as suas séries são anotadas. ' +
+    '<p class="small dim" style="margin:8px 0">O treino segue o seu perfil e só as suas séries são anotadas. ' +
     'A outra pessoa respeita os próprios limites e para se sentir dor.</p>' +
     '<button class="ghost" id="duplaIr">Começar em dupla</button></div>',
   ligar(comecar) {
