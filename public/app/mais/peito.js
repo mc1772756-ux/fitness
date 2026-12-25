@@ -118,7 +118,7 @@ novo(
 );
 novo(
   'supinoum',
-  { nivel: 2, musc: 'pba', eq: ['halteres', 'banco'], evitar: ['ombro', 'gest'] },
+  { nivel: 2, musc: 'pba', eq: ['halteres', 'banco'], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Supino com um braço',
     m: 'Peito e braços',
@@ -145,7 +145,7 @@ novo(
 );
 novo(
   'supinofechado',
-  { nivel: 2, musc: 'bp', eq: ['halteres', 'banco'], evitar: ['ombro', 'gest'] },
+  { nivel: 2, musc: 'bp', eq: ['halteres', 'banco'], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Supino com pesos juntos',
     m: 'Parte de trás dos braços e peito',
@@ -175,7 +175,7 @@ novo(
 );
 novo(
   'supinochaoum',
-  { nivel: 2, musc: 'pb', eq: ['halteres'], evitar: ['ombro', 'gest'] },
+  { nivel: 2, musc: 'pb', eq: ['halteres'], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Supino no chão com um braço',
     m: 'Peito e braços',
