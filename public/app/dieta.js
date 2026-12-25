@@ -89,23 +89,9 @@ function renderDiet() {
   $('goalNote').textContent = G.why || '';
   window.Proteina?.render(G, T.p);
   const C = pf().care;
-  careBox('careF', C.F, C, 'Cuidados na sua alimentação');
+  careBox('careF', C.F, 'Cuidados na sua alimentação');
   $('nut').hidden = hide;
-  const calc = !hide && G.p && pf().meta != 'eu',
-    L2 = (n, d) => `<a href="https://doi.org/${d}">${n}</a>`;
-  $('nutSrc').hidden = !calc;
-  $('nutSrc').innerHTML = calc
-    ? `São estimativas, não uma prescrição. Fontes: ` +
-      (`` +
-        [
-          G.kcal && L2('gasto de energia, Mifflin-St Jeor', '10.1093/ajcn/51.2.241'),
-          L2('proteína e musculação', '10.1136/bjsports-2017-097608'),
-          pf().care.m.glp1 && L2('semaglutida e similares', '10.1002/oby.24336'),
-        ]
-          .filter(Boolean)
-          .join('; ') +
-        `.`)
-    : '';
+  $('nutSrc').hidden = !(!hide && G.p && pf().meta != 'eu');
   $('nut').innerHTML = [
     ['Calorias', 'kcal', 'kcal'],
     ['Proteína', 'p', 'g'],

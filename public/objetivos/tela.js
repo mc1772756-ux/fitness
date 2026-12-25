@@ -21,10 +21,6 @@
   }
 
   const lista = itens => `<ul>${itens.map(x => `<li>${x}</li>`).join('')}</ul>`;
-  const fontes = p =>
-    '<p class="small dim">Fontes: ' +
-    p.fontes.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join('; ') +
-    '.</p>';
   const botao = (a, texto, classe = 'ghost') =>
     `<button type="button" class="${classe}" data-a="${a}">${texto}</button>`;
   const caixinha = (nome, texto) =>
@@ -92,7 +88,7 @@
       `${topo}<div class="note"><h3>Pare e procure ajuda se tiver</h3>${lista(p.sinais)}</div>` +
       `<form data-form novalidate>${campos}<p role="alert" class="tip">${aviso}</p>` +
       `<div class="row"><button class="btn">Começar o plano</button>` +
-      `${botao('fechar', 'Voltar', 'link')}</div></form>${fontes(p)}`
+      `${botao('fechar', 'Voltar', 'link')}</div></form>`
     );
   }
 
@@ -141,7 +137,7 @@
     h +=
       `<div class="note"><h3>Pare se tiver</h3>${lista(p.sinais)}` +
       '<p>Dor no peito, falta de ar ou desmaio: ligue 192.</p></div>' +
-      `<details><summary>Cuidados e dicas</summary>${lista(cuidados)}${fontes(p)}</details>`;
+      `<details><summary>Cuidados e dicas</summary>${lista(cuidados)}</details>`;
     if (fazendo === 'fim') return h + pergunta(p, s);
     if (fazendo === 'sim') {
       return (

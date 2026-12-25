@@ -1235,20 +1235,16 @@ const T = {
     A.ok(vistos.size >= 12, 'poucos exercícios testados: ' + vistos.size);
     console.log('  exercícios comparados: ' + vistos.size);
   },
-  'pressão alta e DM1: a caixa #careT mostra links para doi.org': async () => {
-    for (const doe of ['has', 'dm1']) {
-      const p = await abrir({ prof: saude([doe]) });
-      try {
-        const links = await ev(p, () =>
-          [...document.querySelectorAll('#careT a')]
-            .map(a => a.href)
-            .filter(h => h.startsWith('https://doi.org/')),
-        );
-        A.ok(links.length > 0, doe + ': nenhum link doi.org em #careT');
-        sem(p);
-      } finally {
-        await p.context().close();
-      }
+  'fontes dos cuidados ficam no Perfil, não nas outras abas': async () => {
+    const p = await abrir({ prof: saude(['has']), aba: 'perfil' });
+    try {
+      const conta = sel => p.$$eval(sel + ' a[href*="doi.org"]', l => l.length);
+      A.ok((await conta('#refS')) > 20, 'sem fontes no Perfil');
+      for (const s of ['#exercicio', '#dieta', '#agenda'])
+        A.equal(await conta(s), 0, 'link de fonte em ' + s);
+      sem(p);
+    } finally {
+      await p.context().close();
     }
   },
 

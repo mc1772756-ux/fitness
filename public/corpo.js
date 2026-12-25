@@ -8,8 +8,6 @@
    Aviso de risco: cintura a partir da metade da altura:
       Browning 2010, https://doi.org/10.1017/S0954422410000144 */
 (() => {
-  const link = doi => `<a href="https://doi.org/${doi}">fonte</a>`;
-
   const rfm = (altura, cintura, mulher) => 64 - (20 * altura) / cintura + (mulher ? 12 : 0);
 
   function cunBae(idade, imc, mulher) {
@@ -66,14 +64,8 @@
 
   const ORIGEM = {
     bio: 'pela sua bioimpedância',
-    cintura:
-      'estimativa por cintura, altura e sexo, que pode errar em vários pontos (' +
-      link('10.1038/s41598-018-29362-1') +
-      ')',
-    imc:
-      'estimativa por IMC, idade e sexo, que pode errar em vários pontos (' +
-      link('10.2337/dc11-1334') +
-      ')',
+    cintura: 'estimativa por cintura, altura e sexo, que pode errar em vários pontos',
+    imc: 'estimativa por IMC, idade e sexo, que pode errar em vários pontos',
   };
 
   function texto(p) {
@@ -84,16 +76,16 @@
       if (r.alta) {
         partes.push(
           'A gordura está na faixa alta: a força protege o músculo ' +
-            `e a caminhada ajuda a reduzir gordura (${link('10.1111/obr.13273')}).`,
+            'e a caminhada ajuda a reduzir gordura.',
         );
       }
     }
     if (risco(p)) {
       partes.push(
         'Sua cintura chega à metade da altura ou passa disso: sinal de risco ' +
-          `maior para o coração e para diabetes (${link('10.1017/S0954422410000144')}). ` +
-          'Exercício e alimentação ajudam a reduzir a cintura ' +
-          `(${link('10.1038/s41574-019-0310-7')}); vale conversar com um profissional.`,
+          'maior para o coração e para diabetes. ' +
+          'Exercício e alimentação ajudam a reduzir a cintura; ' +
+          'vale conversar com um profissional.',
       );
     }
     return partes.join(' ');

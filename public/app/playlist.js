@@ -197,7 +197,6 @@ function renderEx() {
             '. Se a dor continuar, procure um profissional.',
         ]
       : p.care.T,
-    p.care,
     'Cuidados no seu treino',
   );
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
@@ -324,11 +323,7 @@ function renderEx() {
       .map(x => DN[x]),
     eqW =
       p.local == 'casa' ? p.eqcasa : p.local == 'academia' ? p.eqacad : [...p.eqcasa, ...p.eqacad];
-  window.Porque?.mostrar(
-    $('porque'),
-    p,
-    [...new Set([...p.care.srcT, ...p.care.srcF])].map(k => SRC[k]),
-  );
+  window.Porque?.mostrar($('porque'), p);
   $('facts').innerHTML = [
     ['Força', `${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],
     [
