@@ -462,6 +462,8 @@ rodar({
       'remada',
       'panturrilha',
       'prancha',
+      'rosca',
+      'elevacaolateral',
     ]);
   }),
   'T05 pular o último exercício: o registro traz só os anteriores': t({}, async p => {
@@ -477,6 +479,8 @@ rodar({
       'joelhos',
       'remada',
       'panturrilha',
+      'rosca',
+      'elevacaolateral',
     ]);
   }),
   'T06 Voltar depois de pular: volta ao passo anterior e o pulado não reaparece': t({}, async p => {
@@ -494,6 +498,8 @@ rodar({
       'remada',
       'panturrilha',
       'prancha',
+      'rosca',
+      'elevacaolateral',
     ]);
   }),
   'T07 pular dois de três no treino de 15 min: registra só o que sobrou e foi feito': t(

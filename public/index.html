@@ -19,6 +19,9 @@
     <link rel="stylesheet" href="design/cenario.css" />
     <link rel="stylesheet" href="design/telas.css" />
     <link rel="stylesheet" href="design/busca.css" />
+    <link rel="stylesheet" href="design/noite.css" />
+    <link rel="stylesheet" href="design/sol.css" />
+    <link rel="stylesheet" href="design/sono-suave.css" />
     <link rel="stylesheet" href="evolucao/linha.css" />
   </head>
   <body>
@@ -165,6 +168,20 @@
           </div>
           <div class="nut" id="nut"></div>
           <p class="small dim" id="nutSrc" hidden>São estimativas, não uma prescrição.</p>
+          <div id="gasto" hidden>
+            <p class="small dim" id="gastoConta"></p>
+            <p class="small" id="gastoDica">
+              <a href="#perfil">Diga no Perfil como é o seu trabalho</a> para a meta contar os
+              seus treinos.
+            </p>
+            <div class="note" id="ajuste" hidden>
+              <p id="ajusteTexto"></p>
+              <div class="row">
+                <button class="btn" type="button" id="ajusteSim">Ajustar a meta</button>
+                <button class="link" type="button" id="ajusteNao">Agora não</button>
+              </div>
+            </div>
+          </div>
         </section>
         <div class="cols">
           <section>
@@ -465,6 +482,7 @@
     <script src="sono.js"></script>
     <script src="ajuda.js"></script>
     <script src="duracao.js"></script>
+    <script src="energia.js"></script>
     <script src="faixas/lista.js"></script>
     <script src="faixas.js"></script>
     <script src="banda.js"></script>
@@ -479,6 +497,7 @@
     <script src="musculos.js"></script>
     <script src="porque.js"></script>
     <script src="foco.js"></script>
+<script src="inteligente.js"></script>
     <script src="objetivos/corrida.js"></script>
     <script src="objetivos/forca.js"></script>
     <script src="objetivos/posparto.js"></script>
@@ -548,6 +567,7 @@
     <script src="pratos/cozido.js"></script>
     <script src="pratos/montagem.js"></script>
     <script src="pratos/abrir.js"></script>
+    <script src="app/energia.js"></script>
     <script src="app/dieta.js"></script>
     <script src="app/foto.js"></script>
     <script src="tabela/dados.js"></script>

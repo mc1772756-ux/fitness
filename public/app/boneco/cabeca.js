@@ -3,7 +3,10 @@ const Cabeca = (() => {
   const { suave, f1 } = Forma;
   const forma = (tela, pts, cor, extra = '') =>
     `<path d="${suave(pts.map(tela))}" fill="${cor}" ${extra}/>`;
-  const traco = (cor, w) => `stroke="${cor}" stroke-width="${w}" stroke-linejoin="round"`;
+  const traco = (cor, w) =>
+    `stroke="${cor}" stroke-width="${w}" stroke-opacity=".6" stroke-linejoin="round"`;
+  /* olhos, sobrancelhas e boca sempre escuros, também no fundo de noite */
+  const TRACOS = '#2a1d18';
   const PELO = 'var(--cabelo,#2a2422)';
 
   /* cab(sobe, frente, z) dá o ponto 3D; olha > 0 quando o rosto está para a câmera */
@@ -44,7 +47,7 @@ const Cabeca = (() => {
     ];
     const deFrente = W < 0.5;
     const corpoCab = deFrente ? largo.map(([s, z]) => lado(s, 0, z)) : pontos;
-    por(d, forma(tela, corpoCab, B, traco(K, 1)));
+    por(d, forma(tela, corpoCab, B, traco(K, 0.55)));
     /* orelha */
     for (const z of [6, -6]) {
       if (z * co <= 1 && !deFrente) continue;
@@ -68,7 +71,7 @@ const Cabeca = (() => {
           tela,
           o.map(([s, zz], i) => cab(s, fr[i], zz)),
           B,
-          traco(K, 0.6),
+          traco(K, 0.35),
         ),
       );
     }
@@ -82,13 +85,13 @@ const Cabeca = (() => {
           b = tela(cab(s + 0.2, fr + ate, z * 1.45));
         return (
           `<path d="M${f1(a[0])} ${f1(a[1])}L${f1(b[0])} ${f1(b[1])}" ` +
-          `stroke="${K}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`
+          `stroke="${TRACOS}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`
         );
       };
       por(
         d + 0.1,
-        `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r=".85" fill="${K}"/>` +
-          risco(2.6, -0.2, -0.2, mas ? 0.8 : 0.55),
+        `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r=".8" fill="${TRACOS}"/>` +
+          risco(2.6, -0.2, -0.2, mas ? 0.6 : 0.45),
       );
     }
     if (olha > -0.3) {
@@ -99,7 +102,7 @@ const Cabeca = (() => {
       por(
         d + 0.1,
         `<path d="M${f1(a[0])} ${f1(a[1])}Q${f1(m[0])} ${f1(m[1])} ` +
-          `${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${K}" stroke-width=".7" ` +
+          `${f1(b[0])} ${f1(b[1])}" fill="none" stroke="${TRACOS}" stroke-width=".6" ` +
           'stroke-linecap="round"/>',
       );
     }
@@ -108,7 +111,7 @@ const Cabeca = (() => {
 
   function cabelo({ por, tela, cab, olha, d, mas, deFrente, W }) {
     const K = 'var(--k)',
-      borda = traco(K, 0.8);
+      borda = traco(K, 0.45);
     const costas = olha < -0.3;
     if (deFrente) {
       const topo = costas
@@ -214,7 +217,7 @@ const Cabeca = (() => {
       p(0.6, -3),
       p(-0.6, -1.8),
     ];
-    por(d, plano(pts, 'var(--pele)', 0.9));
+    por(d, plano(pts, 'var(--pele)', 0.4));
   }
 
   /* tênis: c = tornozelo, bico = ponta do pé */
@@ -234,7 +237,7 @@ const Cabeca = (() => {
         [-3.4, 4.6],
         [-3.9, 2],
       ].map(([x, y]) => [o[0] + x, o[1] + y]);
-      por(d, plano(frente, 'var(--tenis,#232a36)', 1));
+      por(d, plano(frente, 'var(--tenis,#232a36)', 0.55));
       return;
     }
     const ux = dx / l,
@@ -258,7 +261,7 @@ const Cabeca = (() => {
       p(-3.4, 0.8),
     ];
     const sola = [p(-3.2, 2.4), p(2, 2.6), p(9.8, 2.2), p(9.2, 4.2), p(2, 4.8), p(-2.8, 4.4)];
-    por(d, plano(cano, 'var(--tenis,#232a36)', 1) + plano(sola, '#f3f4f6', 0.8));
+    por(d, plano(cano, 'var(--tenis,#232a36)', 0.55) + plano(sola, '#f3f4f6', 0.4));
   }
   return { cabeca, mao, tenis };
 })();

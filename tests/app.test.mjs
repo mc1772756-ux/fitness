@@ -103,6 +103,10 @@ test('o momento segue a hora, com treino em primeiro lugar', () => {
   const o = { treino: h('18:30') };
   for (const [t, m] of [
     ['06:00', 'sono'],
+    ['06:29', 'sono'],
+    ['06:30', 'nascer'],
+    ['07:29', 'nascer'],
+    ['07:30', 'manha'],
     ['08:00', 'manha'],
     ['15:00', 'tarde'],
     ['17:30', 'treino'],
@@ -112,6 +116,9 @@ test('o momento segue a hora, com treino em primeiro lugar', () => {
     ['02:00', 'sono'],
   ])
     assert.equal(momento(h(t), o), m, t);
+  assert.equal(momento(h('17:29')), 'tarde');
+  assert.equal(momento(h('17:30')), 'por');
+  assert.equal(momento(h('18:29')), 'por');
   assert.equal(momento(h('18:30')), 'noite');
   assert.equal(momento(h('05:45'), { treino: h('06:00') }), 'treino');
 });
@@ -121,6 +128,22 @@ test('quem dorme de dia tem cores frias de dia', () => {
   assert.equal(momento(h('11:00'), o), 'sono');
   assert.equal(momento(h('16:00'), o), 'manha');
   assert.equal(momento(h('07:30'), o), 'sono');
+});
+
+test('nascer e pôr do sol com horários fora do comum', () => {
+  const tarde = { cafe: h('11:30'), almoco: h('14:00'), jantar: h('20:00') };
+  assert.equal(momento(h('11:00'), tarde), 'nascer');
+  assert.equal(momento(h('12:30'), tarde), 'manha');
+  /* jantar cedo: o pôr do sol nunca entra na manhã */
+  const cedo = { almoco: h('12:30'), jantar: h('13:45') };
+  assert.equal(momento(h('12:00'), cedo), 'manha');
+  assert.equal(momento(h('12:40'), cedo), 'por');
+  assert.equal(momento(h('12:45'), cedo), 'noite');
+  /* quem dorme de dia: o nascer segue o café da pessoa */
+  const dia = { dorme: h('08:00'), cafe: h('15:00'), almoco: h('19:00'), jantar: h('01:00') };
+  assert.equal(momento(h('15:00'), dia), 'nascer');
+  assert.equal(momento(h('23:30'), dia), 'por');
+  assert.equal(momento(h('07:30'), dia), 'sono');
 });
 
 test('em qualquer minuto do dia o texto tem contraste para ler', () => {

@@ -97,15 +97,15 @@ def couro(sexo, pos, olho, reg):
     """Onde nasce o cabelo, com a borda suave."""
     zs = [-1.2, -.2, .35, .75, 1.2, 2.2]
     baixo = -.62 if sexo == 'male' else -.75
-    linha = np.array([baixo, -.4, .06, .40, .50, .52]) + olho
+    linha = np.array([baixo, -.55, -.24, .16, .46, .52]) + olho
     x = np.abs(pos[:, 0])
     testa = np.clip((pos[:, 2] - .7) / .4, 0, 1)
-    forma = .07 * np.exp(-((x - .42) / .14) ** 2) - .22 * np.clip((x - .5) / .2, 0, 1)
+    forma = .07 * np.exp(-((x - .42) / .14) ** 2) - .3 * np.clip((x - .5) / .2, 0, 1)
     forma += .018 * np.sin(x * 34) - .04 * np.exp(-(x / .2) ** 2)
     limite = np.interp(pos[:, 2], zs, linha) + forma * testa
     topo = (pos[:, 1] > limite) & (reg['cabeca'] > .45)
-    orelha = (np.abs(pos[:, 0]) > .66) & (pos[:, 1] < olho + .24)
-    return topo & ~(orelha & (pos[:, 2] < .75))
+    orelha = (np.abs(pos[:, 0]) > .7) & (pos[:, 1] < olho + .2)
+    return topo & ~(orelha & (pos[:, 2] > -.3) & (pos[:, 2] < .5))
 
 
 def rosto(pos, nor, olhos, boca, reg, r):

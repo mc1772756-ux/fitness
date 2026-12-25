@@ -468,12 +468,12 @@ rodar({
           A.equal((await cores(p)).m, m, 'quarta ' + h),
         );
       await com('2026-12-27T18:00', { aba: 'exercicio' }, async p =>
-        A.equal((await cores(p)).m, 'tarde', 'domingo é descanso'),
+        A.equal((await cores(p)).m, 'por', 'domingo é descanso'),
       );
       await com(
         '2026-12-23T18:00',
         { aba: 'exercicio', docs: { 'treino-2026-12-23': treino('2026-12-23', '18:40') } },
-        async p => A.equal((await cores(p)).m, 'tarde', 'treino já concluído'),
+        async p => A.equal((await cores(p)).m, 'por', 'treino já concluído'),
       );
     },
   '21 treino às 06:00: 05:00 a 07:30 é treino, antes é sono, depois é manhã': async () => {

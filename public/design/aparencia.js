@@ -8,7 +8,7 @@
     ['alto', 'Alto contraste'],
   ];
   const PELES = [
-    ['', 'Branco (padrão)'],
+    ['', 'Natural (padrão)'],
     ['#f6d3bd', 'Clara'],
     ['#e3ac86', 'Média clara'],
     ['#c0825a', 'Média'],

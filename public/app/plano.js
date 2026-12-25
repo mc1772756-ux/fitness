@@ -176,9 +176,13 @@ function session(v, d = sel) {
           ];
   }
   const meu = manualDe(v, p);
+  /* ganhar músculo: divide por dias ou acrescenta braços e ombros */
+  const serveDia = x => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
+  if (!meu && window.Inteligente) a = window.Inteligente.dividir(a, v, cs, serveDia);
+  const dividiu = !!window.Inteligente?.dividido(p, cs, serveDia);
   if (meu) a = meu.map(x => x.id).filter(x => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
-  if (cs && !p.care.d.gest && v == 'B' && !meu) {
+  if (cs && !p.care.d.gest && v == 'B' && !meu && !dividiu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
@@ -219,9 +223,15 @@ function session(v, d = sel) {
           NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
-  const meus = !meu && pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
-  const lista = ajustarRotina(meus, p, cs);
-  if (meu || !window.Foco) return lista;
+  /* na divisão superior e inferior as pernas já descansam entre um dia e outro */
+  const poupa = !meu && !dividiu && pernasDescansam(d);
+  const meus = poupa ? pouparPernas(out, cs, l) : out;
+  const rotina = ajustarRotina(meus, p, cs);
+  if (meu) return rotina;
+  const serveVar = x =>
+    EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
+  const lista = window.Inteligente?.ajustar(rotina, serveVar, today()) || rotina;
+  if (!window.Foco) return lista;
   /* área em foco: entra um exercício que a pessoa possa fazer com o que tem */
   const cabeNoFoco = x =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
@@ -231,7 +241,8 @@ function session(v, d = sel) {
 function ajustarRotina(lista, p, cs) {
   const r = lista.filter(x => !p.fora.includes(x));
   for (const x of p.depois) {
-    if (EX[x] && !r.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x)) r.push(x);
+    if (EX[x] && !r.includes(x) && !p.fora.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x))
+      r.push(x);
   }
   return r.length ? r : ['alongar'];
 }
@@ -388,18 +399,23 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
 /* Momento do dia, em minutos: o treino vem primeiro, depois o sono */
 const PAL = {
   manha: '#ffc21a',
-  tarde: '#00bd96',
+  tarde: '#8ccff5',
+  nascer: '#f7b6a6',
+  por: '#9c2f62',
   treino: '#ff4a1c',
-  noite: '#5546d2',
-  sono: '#164a70',
+  noite: '#2c3166',
+  sono: '#172544',
 };
 function momento(t, { treino = null, cafe = 420, almoco = 750, jantar = 1170, dorme = 1380 } = {}) {
   const dentro = (a, b) => (((t - a) % 1440) + 1440) % 1440 < (((b - a) % 1440) + 1440) % 1440;
   t = ((t % 1440) + 1440) % 1440;
   if (treino != null && dentro(treino - 60, treino + 90)) return 'treino';
+  /* nascer do sol: meia hora antes e depois do café */
+  if (dentro(cafe - 30, cafe + 30)) return 'nascer';
   if (dentro(dorme - 60, cafe)) return 'sono';
   if (dentro(cafe, almoco)) return 'manha';
-  if (dentro(almoco, jantar - 60)) return 'tarde';
+  /* pôr do sol: a última hora da tarde, antes da noite */
+  if (dentro(almoco, jantar - 60)) return dentro(jantar - 120, jantar - 60) ? 'por' : 'tarde';
   return 'noite';
 }
 const oklab = h => {
@@ -641,7 +657,9 @@ function pintar() {
     c = treinando || corFixa != 'hora' ? PAL[m] : corDe(t, o),
     e = document.documentElement,
     P = '#0d0f14',
-    f = contraste(c, P) >= contraste(c, '#ffffff') ? P : '#ffffff',
+    /* na hora do sono o branco puro vira um tom quente e suave (design/sono-suave.css) */
+    claro = m == 'sono' ? '#dcd4c2' : '#ffffff',
+    f = contraste(c, P) >= contraste(c, claro) ? P : claro,
     set = (k, v) => e.style.setProperty(k, v);
   set('--field', c);
   set('--fon', f);
