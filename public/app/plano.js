@@ -25,7 +25,8 @@ function weekPlan() {
     w = free.filter(d => d !== rest),
     goal =
       (p.nivel == 'ini' ? metaIniciante() : [100, 150, 200][L[p.nivel]]) +
-      (window.Musculos?.minutosExtra(p) || 0),
+      (window.Musculos?.minutosExtra(p) || 0) +
+      (window.Foco?.minutos(p) || 0),
     min = w.length
       ? p.pend
         ? 15
@@ -219,7 +220,12 @@ function session(v, d = sel) {
       ) || 'alongar',
     );
   const meus = !meu && pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
-  return ajustarRotina(meus, p, cs);
+  const lista = ajustarRotina(meus, p, cs);
+  if (meu || !window.Foco) return lista;
+  /* área em foco: entra um exercício que a pessoa possa fazer com o que tem */
+  const cabeNoFoco = x =>
+    EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
+  return window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL);
 }
 /* Tira o que a pessoa não quer e inclui o que ficou para este treino */
 function ajustarRotina(lista, p, cs) {
@@ -322,7 +328,7 @@ const dose = () => {
     sets: h ? Math.min(3, l + 2) : Math.min(p.care.d.gest ? 3 : 4, [2, 3, 4][l]),
     reps: [10, 12, 12][l],
     sec: h ? 20 : [20, 30, 45][l],
-    rest: h ? 90 : [60, 60, 75][l],
+    rest: (h ? 90 : [60, 60, 75][l]) + (window.Foco?.descanso(p) || 0),
   };
 };
 /* @evolucao: função pura, testada em tests/.
@@ -670,20 +676,26 @@ const poupar = dt =>
       c = pf().care,
       max = c.d.has || c.d.cardio || c.d.gest ? 3 : 5,
       pl = plano(),
-      teto = !pl || pl.fim ? 9 : pl.leve ? Math.max(1, d.sets - 1) : pl.semana <= 4 ? 2 : 9,
+      noPlano = pl && !pl.fim,
+      /* depois das 4 semanas de adaptação o teto sobe 1 série por semana, sem saltar de 2 para 4 */
+      teto = !noPlano ? 9 : pl.semana <= 4 ? 2 : pl.semana <= 6 ? pl.semana - 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),
       k = st >= 3 ? (up ? st - 3 : 2) : st;
     return {
       ...d,
       sets: Math.max(
         1,
-        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id)) - (poupar(dt) ? 1 : 0),
+        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
+          /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
+          (noPlano && pl.leve ? 1 : 0) -
+          (poupar(dt) ? 1 : 0),
       ),
       reps: d.reps + 2 * k,
       sec: d.sec + 5 * k,
       st,
     };
   };
+const extraRitmo = () => window.Foco?.series(pf()) || 0;
 /* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
 const atrasado = id =>
   [...(HL[id] || '')].some(g => pf().prioridade?.includes(g)) && !pf().care.d.gest ? 1 : 0;

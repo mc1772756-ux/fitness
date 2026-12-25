@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'regras', 'relogio']) {
+for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'barriga', 'regras', 'relogio']) {
   await import(`../public/objetivos/${f}.js`);
 }
 const R = globalThis.ObjRegras;
@@ -15,10 +15,10 @@ const perfil = (x = {}, care = {}) => ({
 });
 const hoje = '2026-12-24';
 
-test('há cinco planos, cada um com fontes https e sinais de alerta', () => {
+test('há seis planos, cada um com fontes https e sinais de alerta', () => {
   assert.deepEqual(
     P.map(p => p.id),
-    ['corrida', 'barra', 'futebol', 'posparto', 'lesao'],
+    ['corrida', 'barra', 'futebol', 'posparto', 'lesao', 'barriga'],
   );
   for (const p of P) {
     assert.ok(p.sinais.length && p.sessoes.length, p.id);
@@ -44,10 +44,10 @@ test('pós-parto é recusado sem sexo informado ou com perfil sem resposta', () 
   assert.ok(R.impede(p, perfil({ pend: true })));
 });
 
-test('5 km: 27 sessões com a duração total do NHS', () => {
+test('5 km: 36 sessões; as 27 primeiras têm a duração do NHS', () => {
   const p = R.achar('corrida');
   const min = p.sessoes.map(s => s.blocos.reduce((t, b) => t + b[1], 0) / 60);
-  assert.equal(min.length, 27);
+  assert.equal(min.length, 36);
   assert.deepEqual(
     [0, 3, 6, 9, 12, 13, 14, 15, 16, 17, 18, 21, 24].map(i => min[i]),
     [28.5, 29, 25, 31.5, 31, 31, 30, 34, 33, 35, 35, 38, 40],
@@ -103,7 +103,7 @@ test('descanso entre sessões e fim do plano', () => {
   assert.equal(R.atual(p, { passo: 1, ult: hoje }, hoje).falta, 2);
   assert.equal(R.atual(p, { passo: 1, ult: '2026-12-23' }, hoje).falta, 1);
   assert.equal(R.atual(p, { passo: 1, ult: '2026-12-22' }, hoje).falta, 0);
-  assert.ok(R.atual(p, { passo: 27 }, hoje).fim);
+  assert.ok(R.atual(p, { passo: 36 }, hoje).fim);
 });
 
 test('pós-parto não passa de fase antes das semanas', () => {
@@ -139,4 +139,45 @@ test('depois de um alerta, qualquer plano novo exige liberação', () => {
   const c = R.achar('corrida');
   assert.ok(R.iniciar(c, perfil(), {}, hoje, true).erro);
   assert.ok(R.iniciar(c, perfil(), { lib: 'on' }, hoje, true).estado);
+});
+
+test('programas de 12 semanas: 36 sessões e um teste no fim de cada fase', () => {
+  const onde = id => R.achar(id).sessoes.flatMap((s, i) => (s.testes ? [i] : []));
+  for (const id of ['corrida', 'barra', 'barriga']) {
+    const p = R.achar(id);
+    assert.equal(p.sessoes.length, 36, id);
+    assert.match(p.sessoes[0].titulo, /^Semana 1 de 12/);
+    assert.match(p.sessoes[35].titulo, /^Semana 12 de 12/);
+  }
+  assert.deepEqual(onde('corrida'), [11, 23, 35]);
+  assert.deepEqual(onde('barra'), [5, 11, 17, 23, 29, 35]);
+  assert.deepEqual(onde('barriga'), [0, 11, 23, 35]);
+});
+
+test('teste: aceita vírgula, ignora vazio e recusa valor fora da faixa', () => {
+  const s = R.achar('corrida').sessoes[35];
+  const ok = R.anotar({ passo: 35 }, s, { t5k: '38,5', km: '' }, hoje);
+  assert.deepEqual(
+    ok.estado.testes.map(t => [t.id, t.v]),
+    [['t5k', 38.5]],
+  );
+  assert.ok(R.anotar({ passo: 35 }, s, { t5k: '5' }, hoje).erro);
+  assert.ok(R.anotar({ passo: 35 }, s, { km: 'abc' }, hoje).erro);
+});
+
+test('barriga: recusa menor, abaixo do peso, transtorno alimentar e perfil vazio', () => {
+  const p = R.achar('barriga');
+  const corpo = { peso: '80', altura: '175' };
+  assert.equal(R.impede(p, perfil(corpo)), '');
+  assert.ok(R.impede(p, perfil({ ...corpo, idade: '17' })));
+  assert.ok(R.impede(p, perfil({ peso: '50', altura: '175' })));
+  assert.ok(R.impede(p, perfil(corpo, { d: { ta: 1 } })));
+  assert.ok(R.impede(p, perfil({ ...corpo, pend: true })));
+});
+
+test('barriga pede liberação para quem tem risco no exercício', () => {
+  const p = R.achar('barriga');
+  const risco = perfil({ peso: '80', altura: '175' }, { d: { dm2: 1 } });
+  assert.ok(R.iniciar(p, risco, {}, hoje).erro);
+  assert.ok(R.iniciar(p, risco, { lib: 'on' }, hoje).estado);
 });

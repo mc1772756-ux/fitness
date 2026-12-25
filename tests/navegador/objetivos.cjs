@@ -30,7 +30,7 @@ rodar({
       },
     };
     const p = await abrir({ prof: { sexo: 'm', doe: ['gest'] }, docs });
-    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 4);
+    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
     assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
     assert.doesNotMatch(await p.textContent('#exercicio'), /gravidez|amamenta/i);
     await p.ir('perfil');
@@ -63,7 +63,7 @@ rodar({
     for (const prof of [null, { sexo: '' }, { sexo: 'f', idade: '' }, { pendente: '1' }]) {
       const p = await abrir({ prof });
       if (await p.locator('#bv[open]').count()) await p.click('#bvDepois');
-      assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 4);
+      assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
       assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
       semErros(p);
       await p.context().close();
@@ -103,9 +103,9 @@ rodar({
     assert.deepEqual((await p.dados()).prof.doe, ['gest']);
     semErros(p);
   },
-  'mostra os cinco planos sem erros nem rolagem lateral': async () => {
+  'mostra os seis planos sem erros nem rolagem lateral': async () => {
     const p = await abrir({ largura: 320, prof: { sexo: 'f' } });
-    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
+    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 6);
     await semSobra(p);
     semErros(p);
   },
@@ -214,6 +214,33 @@ rodar({
     await p.click('#objS button:has-text("Primeira corrida")');
     assert.match(await p.textContent('#objS'), /liberação do médico/);
     assert.equal(await p.locator('#objS form').count(), 0);
+    semErros(p);
+  },
+  'barriga: anota o ponto de partida, mostra o histórico e recusa número errado': async () => {
+    const p = await abrir({ largura: 320 });
+    await comecar(p, 'Reduzir a barriga');
+    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Terminei")');
+    await p.fill('#objS [data-teste=cintura]', '9');
+    await p.click('#objS button:has-text("Deu certo")');
+    assert.match(await p.textContent('#objS [data-testes] [role=alert]'), /40 a 200/);
+    assert.equal((await obj(p)).planos.barriga.passo, 0);
+    await p.fill('#objS [data-teste=cintura]', '92,5');
+    await p.fill('#objS [data-teste=prancha]', '20');
+    await p.click('#objS button:has-text("Deu certo")');
+    const e = (await obj(p)).planos.barriga;
+    assert.deepEqual(
+      e.testes.map(t => t.v),
+      [92.5, 20],
+    );
+    assert.equal(e.passo, 1);
+    assert.match(await p.textContent('#objS'), /Seus testes.*92,5 cm/s);
+    await semSobra(p);
+    await p.click('#objS button:has-text("Recomeçar do zero")');
+    await p.click('#objS button:has-text("Toque de novo")');
+    await p.click('#objS form button:has-text("Começar o plano")');
+    assert.equal((await obj(p)).planos.barriga.passo, 0);
+    assert.equal((await obj(p)).planos.barriga.testes.length, 2);
     semErros(p);
   },
   'trocar de plano guarda o progresso; recomeçar pede dois toques': async () => {
