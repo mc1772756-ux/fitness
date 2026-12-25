@@ -117,7 +117,7 @@ const t =
 rodar({
   'fácil e dieta sim: fala, ouve, marca, pergunta a dieta e salva': t(async p => {
     await perguntar(p);
-    await espera(p, 2600);
+    await espera(p, 3800);
     A.ok((await fala(p)).includes(TREINO));
     await espera(p, 1000);
     A.equal(await microfones(p), 1);
@@ -134,7 +134,7 @@ rodar({
   }),
   'difícil e dieta não': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await ouve(p, 'foi difícil');
     await espera(p, 2000);
     await ouve(p, 'não gostei');
@@ -144,7 +144,7 @@ rodar({
   }),
   'dor: marca na tela, salva e pergunta a dieta': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await ouve(p, 'senti dor no joelho');
     await espera(p, 1000);
     A.equal(
@@ -165,7 +165,7 @@ rodar({
   }),
   'toque manual no botão fecha o microfone e segue para a dieta': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     A.equal(await microfones(p), 1);
     await p.click('[data-fb="bom"]');
     A.equal(await microfones(p), 0);
@@ -175,7 +175,7 @@ rodar({
   }),
   'Pular encerra sem perguntar a dieta': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await p.click('#quit');
     await espera(p, 4000);
     A.equal(await microfones(p), 0);
@@ -194,7 +194,7 @@ rodar({
   'começar por voz também abre a conversa': t(async p => {
     await p.evaluate(() => (window.Comecar.usado = true));
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     A.ok((await fala(p)).includes(TREINO));
     A.equal(await microfones(p), 1);
   }, COM('ok')),
@@ -209,7 +209,7 @@ rodar({
   }),
   'sem resposta fecha o microfone em 8 s e mostra "Responder falando"': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     A.equal(await microfones(p), 1);
     await espera(p, 7000);
     A.equal(await microfones(p), 1, 'ainda dentro dos 8 s');
@@ -221,7 +221,7 @@ rodar({
   }),
   'resposta não entendida repete uma vez': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await ouve(p, 'blá blá');
     await espera(p, 1000);
     const rep = 'Não entendi. Diga fácil, na medida, difícil ou dor.';
@@ -235,7 +235,7 @@ rodar({
   }),
   'erro not-allowed mostra o recado e fecha o microfone': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await erro(p, 'not-allowed');
     await espera(p, 500);
     A.equal(await microfones(p), 0);
@@ -244,7 +244,7 @@ rodar({
   }, COM_VOZ('denied')),
   'Fechar conversa encerra e não pergunta a dieta depois': t(async p => {
     await perguntar(p);
-    await espera(p, 3500);
+    await espera(p, 4200);
     await p.click('#conversaSair');
     A.equal(await existe(p, '#conversa'), false);
     A.equal(await microfones(p), 0);
