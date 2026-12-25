@@ -58,6 +58,7 @@ const Tabela = {
       `<div id="tabSalva" hidden><label>Refeição<select id="tabQual">${refeicoes}</select></label>` +
       `<button class="btn" id="tabSalvar">Salvar refeição</button></div>` +
       `<p class="dim small">Valores aproximados.</p>`;
+    window.FalaTela?.montar(box);
     $('tabQual').value = guess();
     $('tabBusca').oninput = e => this.mostrar(e.target.value);
     $('tabSalvar').onclick = () => this.salvar();
@@ -151,3 +152,4 @@ const Tabela = {
   },
 };
 $('abreTabela').onclick = () => Tabela.abrir();
+$('abreFala').onclick = () => window.FalaTela?.abrir();
