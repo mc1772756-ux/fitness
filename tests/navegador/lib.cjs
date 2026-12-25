@@ -65,6 +65,8 @@ async function abrir({
     if (!sessionStorage.roteiro) {
       sessionStorage.roteiro = 1;
       localStorage.setItem('passo-prato-roteiro', '0');
+      // a voz gravada tem teste próprio; os outros conferem a voz do celular
+      localStorage.setItem('passo-prato-gravadas', '0');
     }
   });
   const p = await c.newPage();

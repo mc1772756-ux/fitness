@@ -192,6 +192,7 @@
 
   function calar() {
     vez++;
+    window.Falas?.calar(true);
     if (!fontes.length) return;
     for (const f of fontes) {
       f.onended = null;
@@ -236,7 +237,12 @@
   // comeco: '_primeiro' ou '_ultima'. Sem ele, "A seguir: <nome>".
   async function falar(ctx, id, comeco) {
     calar();
-    if (calado(ctx) || !TRECHOS[id]) return;
+    if (calado(ctx) || !id) return;
+    // voz nova, quando o grupo do treino estiver gravado
+    const antes = vez;
+    const nova = await window.Falas?.tocar('treino', [comeco || '_proximo', id], { doAviso: true });
+    if (nova !== false && nova !== undefined) return;
+    if (antes !== vez || !TRECHOS[id]) return;
     const partes =
       comeco && NOMES[comeco] && NOMES[id]
         ? [

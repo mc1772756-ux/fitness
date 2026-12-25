@@ -15,6 +15,8 @@ const FILES = [
   'lembretes.js',
   'voz.js',
   'conversa.js',
+  'falas.js',
+  'frase-fim.js',
   'roteiro.js',
   'microfone.js',
   'comecar.js',

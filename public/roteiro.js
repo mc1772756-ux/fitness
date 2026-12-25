@@ -49,10 +49,33 @@
     synth.speak(u);
   }
 
+  // Partes gravadas do anúncio: "Hoje tem", exercício, séries, repetições ou segundos.
+  function partes(itens) {
+    const ids = ['_hoje'];
+    for (const x of itens) {
+      ids.push(x.id, `_series${x.sets}`, `_n${x.sec || x.reps}`);
+      if (x.sec) ids.push('_segundos');
+      if (x.lado) ids.push('_lado');
+    }
+    ids.push('_bomtreino');
+    return ids;
+  }
+
+  function anunciar(itens, depois) {
+    const minha = vez;
+    if (!window.Falas) return falar(frase(itens), depois);
+    Falas.tocar('treino', partes(itens)).then(tocou => {
+      if (minha !== vez) return;
+      if (tocou === false) falar(frase(itens), depois);
+      else if (tocou) depois();
+    });
+  }
+
   function cancelar() {
     vez += 1;
     clearTimeout(espera);
     synth?.cancel();
+    window.Falas?.calar();
     evento(false);
   }
 
@@ -71,7 +94,7 @@
     }
   }
 
-  /* itens: [{nome, sets, reps, sec, lado}]. musica toca a música leve e diz se tocou;
+  /* itens: [{id, nome, sets, reps, sec, lado}]. musica toca a música leve e diz se tocou;
      parar cala a música; seguir começa o treino. */
   function comecar({ el, itens, somLigado, musica, parar, seguir }) {
     if (!synth || !somLigado || !ativo() || !itens.length) return seguir();
@@ -100,7 +123,7 @@
       } catch {}
       ir();
     };
-    falar(frase(itens), () => {
+    anunciar(itens, () => {
       const minha = vez;
       if (!musica()) return ir();
       espera = setTimeout(() => {

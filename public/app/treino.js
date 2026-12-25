@@ -11,6 +11,42 @@ const treinar = (id, meta, aoConcluir, aoFechar) =>
     aoFechar,
   });
 let iv;
+/* A frase de fim gravada; sem ela, o aviso ou o treinador de sempre. Roda antes de salvar
+   o treino, para "anteriores" não contar o de hoje. */
+function frasePeloFim(dt, curto, ids) {
+  const reserva = () => {
+    window.Voz?.fim();
+    window.Aviso?.fim(somLig ? AC : null);
+  };
+  if (!window.Falas?.ligado() || !somLig) return reserva();
+  const anteriores = Object.values(docs)
+    .filter(v => v.type == 'treino' && v.date < dt)
+    .map(v => v.date);
+  /* os dois dias de força anteriores do plano foram feitos */
+  const plano = weekPlan().o;
+  const passados = [];
+  for (let n = 1; n <= 14 && passados.length < 2; n++) {
+    const d = new Date(Date.parse(dt) - n * 864e5);
+    if (plano[d.getUTCDay()]?.k == 'forca') passados.push(d.toISOString().slice(0, 10));
+  }
+  const id = FraseFim.escolher({
+    data: dt,
+    hora: new Date().getHours(),
+    anteriores,
+    recorde: ids.some(x => {
+      const h = cargas(x);
+      const hoje = h.filter(c => c.date == dt).map(c => c.kg);
+      const antes = h.filter(c => c.date < dt).map(c => c.kg);
+      return hoje.length && antes.length && Math.max(...hoje) > Math.max(...antes);
+    }),
+    dormiuMal: !!window.Sono?.leve(docs, dt),
+    seguidos: passados.length == 2 && passados.every(d => anteriores.includes(d)),
+    curto: !!curto,
+  });
+  window.Voz?.parar();
+  /* a pausa deixa a fanfarra do fim acabar */
+  Falas.tocar('fim', [id], { espera: 1.2 }).then(tocou => tocou === false && reserva());
+}
 /* Instrução da série leve: metade do esforço, para preparar o movimento */
 function textoLeve(s, q) {
   const quanto = s.sec ? `${s.sec} segundos` : `${Math.ceil(q.reps / 2)} repetições`;
@@ -22,6 +58,8 @@ function play(ids, dt, curto) {
   treinando = true;
   pintar();
   iniciarSeries();
+  window.Falas?.carregar('fim');
+  window.Falas?.carregar('conversa');
   /* o tempo do treino conta a partir do primeiro passo, depois do anúncio */
   let t0 = Date.now();
   const E = evo(),
@@ -72,8 +110,7 @@ function play(ids, dt, curto) {
         ? show()
         : (close(),
           feitos.size
-            ? (window.Voz?.fim(),
-              window.Aviso?.fim(somLig ? AC : null),
+            ? (frasePeloFim(dt, curto, [...feitos]),
               finish(
                 dt,
                 'forca',
@@ -448,6 +485,7 @@ function play(ids, dt, curto) {
       itens: ids.map(id => {
         const q = D(id);
         return {
+          id,
           nome: EX[id].n,
           sets: q.sets,
           reps: q.reps,

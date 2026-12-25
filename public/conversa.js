@@ -77,13 +77,28 @@
     clearInterval(espera);
     desligar();
     synth?.cancel();
+    window.Falas?.calar();
     dispatchEvent(new CustomEvent('passo:voz', { detail: false }));
     caixa?.remove();
     caixa = null;
   }
 
-  // Fala e só então segue: o microfone nunca ouve a própria pergunta.
+  // Usa a voz gravada; sem ela, a voz do celular.
   function falar(texto, depois) {
+    const minha = vez;
+    const chave = Object.keys(FALAS).find(k => FALAS[k] === texto);
+    if (!window.Falas || !chave) return falarCelular(texto, depois);
+    Falas.tocar('conversa', [chave]).then(tocou => {
+      if (minha !== vez) return;
+      if (tocou === false) return falarCelular(texto, depois);
+      setTimeout(() => {
+        if (minha === vez) depois?.();
+      }, 300);
+    });
+  }
+
+  // Fala e só então segue: o microfone nunca ouve a própria pergunta.
+  function falarCelular(texto, depois) {
     const minha = vez;
     let feito = false;
     const fim = () => {
@@ -288,6 +303,7 @@
       clearInterval(espera);
       desligar();
       synth?.cancel();
+      window.Falas?.calar();
     };
     dlg.addEventListener('click', toque, true);
 
