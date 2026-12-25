@@ -102,8 +102,9 @@ function renderEx() {
         .replace('na domingo', 'no domingo')
         .replace('na sábado', 'no sábado')
     : pre + { forca: 'força, treino ' + d.v, caminhada: 'caminhada', descanso: 'descanso' }[d.k];
-  $('exSub').textContent =
-    d.k == 'forca'
+  $('exSub').textContent = done
+    ? 'Já está registrado.' + (isT ? ' Bom descanso.' : '')
+    : d.k == 'forca'
       ? `Cerca de ${M} minutos às ${p.hora}, com ${ids.length} exercícios` +
         (`` +
           (p.lim.length

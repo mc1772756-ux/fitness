@@ -114,6 +114,19 @@ const casos = {
       );
       quadro.forEach((v, i) => A.ok(Math.abs(v - tela[i]) <= 4, `${quadro} != ${tela}`));
     }),
+  'dia já feito não repete o convite para treinar': () =>
+    com({}, async p => {
+      await p.click('#mark');
+      await p.click('[data-fb="bom"]');
+      A.equal(await p.textContent('#exSub'), 'Já está registrado. Bom descanso.');
+    }),
+  'a barra do Android no app instalado é da cor da barra de abas': () =>
+    com({}, async p => {
+      const cor = await p.evaluate(
+        async () => (await (await fetch('manifest.webmanifest')).json()).theme_color,
+      );
+      A.equal(cor, '#0d0f14');
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);
