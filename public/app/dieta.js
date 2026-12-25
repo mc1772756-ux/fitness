@@ -493,8 +493,11 @@ const opts = (i, usados) => {
     )
     .sort((a, b) => b.sc - a.sc);
   if (!L0.length) return L0;
-  const top = L0.filter(o => o.sc >= L0[0].sc - 1),
-    k = day % top.length;
+  /* roda entre os melhores para o mesmo prato não se repetir todo dia: quando só um ou dois se
+     destacam, entram os seguintes que ficam perto na pontuação (a marca de saúde vale 6 e pesa mais) */
+  let top = L0.filter(o => o.sc >= L0[0].sc - 1);
+  if (top.length < 4) top = L0.filter(o => o.sc >= L0[0].sc - 4).slice(0, 4);
+  const k = day % top.length;
   return [...top.slice(k), ...top.slice(0, k), ...L0.slice(top.length)];
 };
 /* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível
