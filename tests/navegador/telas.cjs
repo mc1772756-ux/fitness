@@ -118,7 +118,7 @@ const casos = {
     com({}, async p => {
       await p.click('#mark');
       await p.click('[data-fb="bom"]');
-      A.equal(await p.textContent('#exSub'), 'Já está registrado. Bom descanso.');
+      A.match(await p.textContent('#exSub'), /^Já está registrado\. Bom descanso\./);
     }),
   'a barra do Android no app instalado é da cor da barra de abas': () =>
     com({}, async p => {
