@@ -705,7 +705,7 @@ const poupar = dt =>
         1,
         Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
           /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
-          (noPlano && pl.leve ? 1 : 0) -
+          ((noPlano && pl.leve) || window.Pausa?.alivia(dt) ? 1 : 0) -
           (poupar(dt) ? 1 : 0),
       ),
       reps: d.reps + 2 * k,
