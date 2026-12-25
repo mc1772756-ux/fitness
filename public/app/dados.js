@@ -61,6 +61,8 @@ const DEF = {
   hlan: '16:00',
   hjan: '19:30',
   hdorme: '23:00',
+  hacorda: '',
+  planoSono: null,
   gasto: 'medio',
   estilo: 'comum',
   nivel: 'ini',

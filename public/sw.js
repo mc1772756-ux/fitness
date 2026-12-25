@@ -43,6 +43,8 @@ const FILES = [
   'tutorial.js',
   'ajuda.js',
   'sono.js',
+  'sono-analise.js',
+  'sono-sons.js',
   'pratos/base.js',
   'pratos/graos.js',
   'pratos/proteinas.js',

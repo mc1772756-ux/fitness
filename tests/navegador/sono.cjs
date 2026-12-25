@@ -48,7 +48,7 @@ rodar({
     assert.match(await p.locator('#snSemana').innerText(), /Média de 8,0 horas/);
     await p.fill('#snAc', '06:00');
     await p.locator('#snAc').blur();
-    assert.match(await p.locator('#snHora').innerText(), /Deite até 22:45/);
+    assert.match(await p.locator('#snHora').innerText(), /deite até 22:45/i);
     await p.click('#snHoje [data-como="mal"]');
     assert.equal((await p.dados()).docs['sono-' + HOJE].h, 8);
     assert.deepEqual(p.erros, []);
@@ -117,5 +117,136 @@ rodar({
       '',
     );
     assert.equal(await p.locator('input#sono').inputValue(), '6');
+  },
+  'horários da noite calculam as horas e entram no histórico': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.fill('#snDeitou', '01:30');
+    await p.fill('#snLevantou', '07:00');
+    const r = (await p.dados()).docs['sono-' + HOJE];
+    assert.deepEqual([r.deitou, r.levantou, r.h], ['01:30', '07:00', 5]);
+    assert.match(await p.locator('#snSemana').innerText(), /01:30 às 07:00/);
+    assert.deepEqual(p.erros, []);
+  },
+  'o que teve ontem marca e desmarca': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.click('[data-fator="cafe"]');
+    await p.click('[data-fator="tela"]');
+    await p.click('[data-fator="cafe"]');
+    assert.deepEqual((await p.dados()).docs['sono-' + HOJE].fatores, ['tela']);
+  },
+  'horário de acordar fica salvo no perfil e muda o café': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.fill('#snDm', '22:00');
+    await p.fill('#snAc', '05:30');
+    await p.reload();
+    await p.waitForTimeout(250);
+    assert.equal(await p.locator('#snAc').inputValue(), '05:30');
+    assert.equal((await p.dados()).prof.hdorme, '22:00');
+    assert.match(await p.locator('#snConta').innerText(), /Último café: 13:12/);
+    await p.ir('perfil');
+    assert.equal(await p.locator('#hacorda').inputValue(), '05:30');
+  },
+  'plano de 2 semanas liga, mostra o dia e para': async () => {
+    const p = await abrir({ aba: 'dormir', prof: { hdorme: '01:00', hacorda: '09:00' } });
+    await p.click('[data-plano="ligar"]');
+    assert.match(await p.locator('#snPlanoErro').innerText(), /dois horários/);
+    await p.fill('#snMetaD', '23:00');
+    await p.fill('#snMetaA', '07:00');
+    await p.click('[data-plano="ligar"]');
+    assert.match(await p.locator('#snPlano').innerText(), /Dia 1 de 14[\s\S]*00:45[\s\S]*08:45/);
+    assert.match(await p.locator('#snConta').innerText(), /deita às 00:45/);
+    await p.click('[data-plano="parar"]');
+    assert.equal((await p.dados()).prof.planoSono, null);
+    assert.deepEqual(p.erros, []);
+  },
+  'dicas e médico começam recolhidos': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    for (const id of ['#snDicas', '#snMedico']) {
+      assert.equal(await p.locator(id + ' ul').isVisible(), false);
+      await p.click(id + ' summary');
+      assert.equal(await p.locator(id + ' ul').isVisible(), true);
+    }
+  },
+  'som de fundo toca, troca e desliga sozinho no tempo': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.selectOption('#snTempo', '15');
+    await p.click('[data-som="chuva"]');
+    assert.match(await p.locator('#snSomEstado').innerText(), /Chuva tocando.*15 min/);
+    await p.click('[data-som="mar"]');
+    assert.equal(await p.locator('[data-som="chuva"]').getAttribute('aria-pressed'), 'false');
+    await p.clock.fastForward('16:00');
+    assert.equal(await p.locator('[data-som="mar"]').getAttribute('aria-pressed'), 'false');
+    assert.equal(await p.evaluate(() => document.getElementById('snAudio').paused), true);
+    assert.deepEqual(p.erros, []);
+  },
+  'cochilo avisa quando está tarde e conta o tempo': async () => {
+    const cedo = await abrir({ aba: 'dormir', agora: '2026-12-23T13:00' });
+    assert.doesNotMatch(await cedo.locator('#snCocAviso').innerText(), /tarde para cochilar/);
+    const p = await abrir({ aba: 'dormir', agora: '2026-12-23T17:00' });
+    assert.match(await p.locator('#snCocAviso').innerText(), /tarde para cochilar/);
+    await p.click('#snCocIr');
+    await p.evaluate(() => {
+      const a = document.getElementById('snCocAudio');
+      a.currentTime = 600;
+    });
+    await p.waitForFunction(() => document.getElementById('snCocRelogio').textContent <= '10:00');
+    await p.click('#snCocIr');
+    assert.equal(await p.locator('#snCocRelogio').innerText(), '20:00');
+    assert.deepEqual(p.erros, []);
+  },
+  'gráfico de sono e treino aparece com 3 treinos avaliados': async () => {
+    const docs = {};
+    for (const [d, como, fb] of [
+      ['18', 'bem', 'bom'],
+      ['20', 'bem', 'facil'],
+      ['22', 'mal', 'dificil'],
+    ]) {
+      const date = '2026-12-' + d;
+      docs['sono-' + date] = { type: 'sono', date, como, at: 1 };
+      docs['treino-' + date] = { type: 'treino', date, kind: 'forca', min: 30, ids: [], fb, at: 1 };
+    }
+    const p = await abrir({ aba: 'dormir', docs });
+    assert.match(await p.locator('#snTreino').innerText(), /2 de 2 treinos foram bem/);
+    assert.equal(await p.locator('#snTreino .bar').count(), 2);
+    assert.deepEqual(p.erros, []);
+  },
+  'salvar o perfil não apaga o plano de 2 semanas': async () => {
+    const plano = { ini: HOJE, de: ['23:00', '07:00'], para: ['22:00', '06:00'] };
+    const p = await abrir({ aba: 'perfil', prof: { planoSono: plano } });
+    await p.evaluate(() => document.getElementById('f').requestSubmit());
+    await p.waitForTimeout(100);
+    assert.deepEqual((await p.dados()).prof.planoSono, plano);
+  },
+  'apagar os horários tira as horas calculadas': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.fill('#snDeitou', '01:30');
+    await p.fill('#snLevantou', '07:00');
+    await p.fill('#snLevantou', '');
+    assert.equal((await p.dados()).docs['sono-' + HOJE].h, undefined);
+  },
+  'plano concluído pode virar o horário de costume': async () => {
+    const planoSono = { ini: '2026-12-01', de: ['23:30', '07:30'], para: ['23:00', '07:00'] };
+    const p = await abrir({ aba: 'dormir', prof: { planoSono } });
+    await p.click('[data-plano="usar"]');
+    const prof = (await p.dados()).prof;
+    assert.deepEqual([prof.hdorme, prof.hacorda, prof.planoSono], ['23:00', '07:00', null]);
+  },
+  'cochilo e som de fundo não tocam juntos': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.click('[data-som="chuva"]');
+    await p.click('#snCocIr');
+    assert.equal(await p.locator('[data-som="chuva"]').getAttribute('aria-pressed'), 'false');
+    await p.click('[data-som="mar"]');
+    assert.match(await p.locator('#snCocIr').innerText(), /Começar/);
+    assert.deepEqual(p.erros, []);
+  },
+  'dados antigos ou estranhos de fator e plano não quebram': async () => {
+    const p = await abrir({
+      aba: 'dormir',
+      docs: noite({ como: 'mal', fatores: 3 }),
+      prof: { planoSono: { ini: 'x', de: ['23:00', '07:00'], para: ['22:00', '06:00'] } },
+    });
+    assert.doesNotMatch(await p.locator('#dormir').innerText(), /NaN|undefined/);
+    assert.deepEqual(p.erros, []);
   },
 });

@@ -108,7 +108,7 @@
     const FAIXA = { idade: [12, 110], peso: [25, 350], altura: [100, 230] };
     for (const [k, [a, b]] of Object.entries(FAIXA))
       if (o[k] && !(+o[k] >= a && +o[k] <= b)) delete o[k];
-    for (const k of ['hcafe', 'halm', 'hlan', 'hjan', 'hdorme', 'hora'])
+    for (const k of ['hcafe', 'halm', 'hlan', 'hjan', 'hdorme', 'hacorda', 'hora'])
       if (o[k] && !/^([01]\d|2[0-3]):[0-5]\d$/.test(o[k])) delete o[k];
     if (o.orc && !(+o.orc >= 0)) delete o.orc;
     if (o.meta == 'eu' && !(+o.mkcal >= (o.sexo == 'm' ? 1500 : 1200) && +o.mkcal <= 6000))

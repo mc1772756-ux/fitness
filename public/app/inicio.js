@@ -31,7 +31,15 @@ function render() {
     semPeso: pf().nums == 'nao',
     nomes: id => EX[id]?.n || id,
   });
-  window.Sono?.pintar({ docs, hoje: today(), prof: base(), save, ready });
+  window.Sono?.pintar({
+    docs,
+    hoje: today(),
+    prof: base(),
+    save,
+    ready,
+    temPerfil: !!prof,
+    perfil: campos => save('perfil', { ...(prof || {}), ...campos }),
+  });
   window.BoasVindas?.talvez({
     loaded,
     prof,
