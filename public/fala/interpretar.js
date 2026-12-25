@@ -159,7 +159,8 @@ const Fala = (() => {
       if (!util || /^(nao|sem|nunca)\b/.test(t)) continue;
       const x = item(util);
       if (x) itens.push(x);
-      else if (!new RegExp(`^(\\d+|${UNIDADE}| )*$`).test(util)) naoAchei.push(t);
+      // sobra só número e medida? (apagar em vez de casar tudo evita travar em texto longo)
+      else if (util.replace(new RegExp(`${UNIDADE}|\\d+| `, 'g'), '')) naoAchei.push(t);
     }
     return { itens, naoAchei };
   }
