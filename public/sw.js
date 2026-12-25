@@ -119,6 +119,7 @@ const FILES = [
   'design/telas.js',
   'design/fim.js',
   'design/recolhe.js',
+  'design/recolhe-abas.js',
   'design/compacto.css',
   'design/perfil-vazio.js',
   'design/busca.css',

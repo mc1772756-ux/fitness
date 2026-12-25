@@ -68,3 +68,39 @@
 #fala .row > button {
   flex: 1 1 0;
 }
+/* blocos do Sono e dos remédios: só o título até tocar */
+section.recolhe > h2 {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+  font-size: 22px;
+}
+section.recolhe > h2::before {
+  content: '▸';
+}
+section.recolhe.aberta > h2::before {
+  content: '▾';
+}
+section.recolhe > h2::after {
+  content: attr(data-resumo);
+  font:
+    600 14px/1.3 system-ui,
+    sans-serif;
+  margin-left: auto;
+}
+/* !important: alguns blocos têm display no próprio elemento */
+section.recolhe:not(.aberta) > :not(h2, #remConflitos) {
+  display: none !important;
+}
+#dormir section.recolhe,
+#remSec.recolhe {
+  padding-block: 4px;
+}
+#snHoje.dobravel:not(.aberta) > label,
+#snHoje.dobravel:not(.aberta) ~ :is(.two, p.small, #snFatores) {
+  display: none !important;
+}

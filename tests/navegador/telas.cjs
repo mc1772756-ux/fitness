@@ -272,6 +272,41 @@ const casos = {
       A.match(t, /Ovo cozido/);
       A.ok(!t.includes('de galinha'), t);
     }),
+  'blocos do sono abrem com um toque no título': () =>
+    com({ aba: 'dormir' }, async p => {
+      A.equal(await ver(p, '#snCocIr'), false);
+      A.equal(await ver(p, '#snH'), false);
+      A.equal(await ver(p, '#snHoje [data-como="bem"]'), true);
+      await p.click('#dormir h2:has-text("Cochilo")');
+      A.equal(await ver(p, '#snCocIr'), true);
+      await p.click('#snMais');
+      A.equal(await ver(p, '#snH'), true);
+      await p.click('#snHoje [data-como="bem"]');
+      A.equal(await ver(p, '#snH'), true);
+      A.equal(await p.locator('#snMais').count(), 1);
+    }),
+  'remédios recolhidos mostram o conflito e a quantidade': () =>
+    com(
+      {
+        aba: 'dieta',
+        docs: {
+          remedios: {
+            type: 'remedios',
+            lista: [
+              { n: 'Puran T4', h: '06:50', r: '' },
+              { n: 'Cálcio', h: '08:00', r: '' },
+            ],
+          },
+        },
+      },
+      async p => {
+        A.equal(await ver(p, '#remForm'), false);
+        A.equal(await ver(p, '#remConflitos .tip'), true);
+        A.equal(await p.locator('#remSec h2').getAttribute('data-resumo'), '2 cadastrados');
+        await p.click('#remSec h2');
+        A.equal(await ver(p, '#remForm'), true);
+      },
+    ),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);
