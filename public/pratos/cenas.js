@@ -49,6 +49,28 @@
     asse: (s, r) => u.forno() + `<g transform="scale(.8)">${itens(s, r)}</g>`,
     lave: (s, r) => u.peneira() + itens(s, r),
     monte: (s, r) => louca(84) + centro() + itens(s, r),
+    forma: (s, r) =>
+      apoiado('<rect x="-94" y="-70" width="188" height="140" rx="26" fill="#aeb6c0"/>') +
+      '<rect x="-82" y="-58" width="164" height="116" rx="18" fill="#8d96a2"/>' +
+      itens(s, r),
+    /* sanduíche aberto: o pão embaixo e o recheio em cima */
+    pao: (s, r) => {
+      const pao = s.dentro.find(k => k === 'pao' || k === 'paof');
+      const base = pao === 'pao' ? em(0, 0, peca.fatia(r), 1.7) : em(0, 4, peca.paof(r), 2.3);
+      const resto = s.dentro.filter(k => k !== pao);
+      const cima = resto.map((k, i) => {
+        const x = (i - (resto.length - 1) / 2) * 36;
+        return em(x, 8 + (i % 2) * 14, peca[k](r), resto.length > 2 ? 0.8 : 1.05);
+      });
+      return louca(84) + comida(base + cima.join(''));
+    },
+    /* aviso de segurança: triângulo de atenção ao lado do ingrediente */
+    aviso: (s, r) =>
+      louca(84) +
+      centro() +
+      comida(em(-24, 10, peca[s.dentro[0]](r), 1.5)) +
+      '<path d="M38-44L72 18H4Z" fill="#ffcc19" stroke="#3a2a1a" stroke-width="3"/>' +
+      '<path d="M38-22v18M38 6v2" stroke="#3a2a1a" stroke-width="6" stroke-linecap="round"/>',
     geladeira: (s, r) =>
       apoiado('<rect x="-92" y="-78" width="184" height="156" rx="18" fill="#dcecf5"/>') +
       louca(62) +
