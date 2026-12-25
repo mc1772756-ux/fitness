@@ -288,7 +288,9 @@ function finish(dt, k, m, ids, ritmo, curto) {
     save('perfil', { ...(prof || {}), depois: fila.filter(x => !ids.includes(x)) });
   }
   som('fim');
-  if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), 900);
+  /* o tema espera o "Treino concluído" da voz gravada */
+  const falando = somLig && AC && !window.Voz?.ligada;
+  if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), falando ? 4000 : 900);
   pergunta(dt, doc);
 }
 /* Resposta depois do treino: é o que faz o plano evoluir */
