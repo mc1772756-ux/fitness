@@ -1,0 +1,58 @@
+/* ---------- Gasto do dia e correção pelo peso (contas em ../energia.js) ---------- */
+/* minutos de um dia do plano */
+const minPlano = (x, wd) => (x.k == 'forca' ? mins(x.v, wd) : x.k == 'caminhada' ? x.min : 0);
+const gastoTreino = (p, k, min) =>
+  p.nums == 'nao' || !+p.peso || !min || k == 'descanso'
+    ? 0
+    : Energia.kcal(Energia.met(k, p), +p.peso, min);
+const gastoSemana = p =>
+  Object.entries(weekPlan().o).reduce((s, [wd, x]) => s + gastoTreino(p, x.k, minPlano(x, +wd)), 0);
+/* Quem tem uma destas travas não recebe correção automática da meta */
+const podeAjustar = p =>
+  p.meta != 'eu' &&
+  p.nums != 'nao' &&
+  +p.idade >= 18 &&
+  imc(p) >= 18.5 &&
+  !p.care.noGoal &&
+  !p.care.noWater &&
+  !p.care.noDef &&
+  !p.care.m.glp1;
+function renderGasto(G) {
+  const caixa = $('gasto');
+  caixa.hidden = !G.gasto || !G.kcal;
+  if (caixa.hidden) return;
+  const p = pf(),
+    g = G.gasto,
+    rotina = g.total - g.repouso - g.treino;
+  $('gastoConta').textContent =
+    `Corpo parado: ${R(g.repouso)} kcal. Dia a dia: ${R(rotina)} kcal.` +
+    (g.trabalho ? ` Treinos e caminhadas, na média: ${R(g.treino)} kcal.` : '');
+  $('gastoDica').hidden = g.trabalho;
+  const novo =
+    podeAjustar(p) &&
+    Energia.propor({
+      docs,
+      hoje: today(),
+      ajuste: p.ajuste,
+      obj: p.obj,
+      f: g.f,
+      meta: G.kcal,
+      piso: g.piso,
+    });
+  $('ajuste').hidden = !novo;
+  if (!novo) return;
+  const kg = Math.abs((novo.ritmo / 100) * p.peso).toLocaleString('pt-BR', {
+    maximumFractionDigits: 1,
+  });
+  $('ajusteTexto').textContent =
+    `Pelas suas pesagens, o peso está ` +
+    (Math.abs(novo.ritmo) < 0.1
+      ? 'parado'
+      : `${novo.ritmo < 0 ? 'caindo' : 'subindo'} cerca de ${kg} kg por semana`) +
+    `. Sugerimos ${novo.passo < 0 ? 'tirar' : 'somar'} ${Math.abs(novo.passo)} kcal por dia.`;
+  const gravar = valor => {
+    if (ready()) save('perfil', { ...base(), ajuste: { obj: p.obj, date: today(), kcal: valor } });
+  };
+  $('ajusteSim').onclick = () => gravar(novo.kcal);
+  $('ajusteNao').onclick = () => gravar(Energia.atual(p.ajuste, p.obj));
+}

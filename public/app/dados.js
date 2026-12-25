@@ -64,6 +64,10 @@ const DEF = {
   gasto: 'medio',
   estilo: 'comum',
   nivel: 'ini',
+  /* como é o dia fora do treino: '', sentado, pe ou pesado */
+  trab: '',
+  /* correção da meta pelo peso: { obj, date, kcal } */
+  ajuste: null,
   dias: [1, 3, 5],
   hora: '18:30',
   lim: [],
