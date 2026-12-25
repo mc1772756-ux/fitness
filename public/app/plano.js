@@ -383,6 +383,8 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
 const PAL = {
   manha: '#ffc21a',
   tarde: '#00bd96',
+  nascer: '#f7b6a6',
+  por: '#9c2f62',
   treino: '#ff4a1c',
   noite: '#2c3166',
   sono: '#172544',
@@ -391,9 +393,12 @@ function momento(t, { treino = null, cafe = 420, almoco = 750, jantar = 1170, do
   const dentro = (a, b) => (((t - a) % 1440) + 1440) % 1440 < (((b - a) % 1440) + 1440) % 1440;
   t = ((t % 1440) + 1440) % 1440;
   if (treino != null && dentro(treino - 60, treino + 90)) return 'treino';
+  /* nascer do sol: meia hora antes e depois do café */
+  if (dentro(cafe - 30, cafe + 30)) return 'nascer';
   if (dentro(dorme - 60, cafe)) return 'sono';
   if (dentro(cafe, almoco)) return 'manha';
-  if (dentro(almoco, jantar - 60)) return 'tarde';
+  /* pôr do sol: a última hora da tarde, antes da noite */
+  if (dentro(almoco, jantar - 60)) return dentro(jantar - 120, jantar - 60) ? 'por' : 'tarde';
   return 'noite';
 }
 const oklab = h => {

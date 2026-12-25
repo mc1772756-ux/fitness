@@ -199,6 +199,27 @@ const casos = {
       });
       A.equal(f, 'none');
     }),
+  'nascer e pôr do sol têm o sol atrás do boneco': async () => {
+    for (const [hora, momento, arquivo] of [
+      ['07:00', 'nascer', 'sol-nascer.svg'],
+      ['18:00', 'por', 'sol-por.svg'],
+    ])
+      // treino de hoje já feito: a cor de treino não passa na frente
+      await com(
+        {
+          agora: `2026-12-23T${hora}`,
+          docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
+        },
+        async p => {
+          const v = await p.evaluate(() => [
+            document.documentElement.dataset.momento,
+            getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+          ]);
+          A.equal(v[0], momento);
+          A.ok(v[1].includes(arquivo), v[1]);
+        },
+      );
+  },
   'de manhã não há estrelas': () =>
     com({ agora: '2026-12-23T09:00' }, async p => {
       const fig = await p.evaluate(
