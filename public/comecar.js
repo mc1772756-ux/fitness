@@ -102,6 +102,7 @@
     fechar();
     if (!botao || mudou) return;
     window.Voz?.semMic();
+    window.Comecar.usado = true;
     botao.click();
     // Quem tem checagem de saúde responde antes, na tela.
     falar($('pc') && $('dlg').open ? 'Antes, responda as perguntas na tela.' : 'Começando.');

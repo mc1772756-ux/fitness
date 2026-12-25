@@ -14,6 +14,7 @@ const FILES = [
   'fontes/archivo-latin-ext.woff2',
   'lembretes.js',
   'voz.js',
+  'conversa.js',
   'microfone.js',
   'comecar.js',
   'repetir.js',

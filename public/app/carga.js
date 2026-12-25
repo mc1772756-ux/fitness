@@ -349,4 +349,5 @@ function pergunta(dt, doc) {
     );
   };
   if (!$('dlg').open) $('dlg').showModal();
+  window.Conversa?.iniciar();
 }
