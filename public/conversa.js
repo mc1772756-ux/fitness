@@ -1,6 +1,6 @@
 /* Conversa no fim do treino: pergunta como foi e se a pessoa gostou da dieta de hoje.
    Fala, abre o microfone, ouve, responde e fecha o microfone.
-   Só acontece para quem usou a voz (treinador ligado ou "começar por voz").
+   Vale para quem começa pelo botão ou pela voz. Quem desliga o anúncio não é perguntado.
    Os botões da tela continuam valendo o tempo todo. */
 (() => {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -244,18 +244,29 @@
     espera = setInterval(() => {
       if (minha !== vez) return;
       const passou = Date.now() - inicio;
-      const falando = window.Voz?.falando || synth?.speaking;
-      if (passou < 2500 || (falando && passou < 12000)) return;
+      const falando = window.Voz?.falando || synth?.speaking || gravada;
+      if (passou < 3500 || (falando && passou < 12000)) return;
       clearInterval(espera);
       seguir();
     }, 250);
   }
 
+  // A frase final gravada avisa por este evento quando começa e quando termina.
+  let gravada = false;
+  addEventListener('passo:voz', e => {
+    gravada = !!e.detail;
+  });
+
+  const quer = () => {
+    if (window.Voz?.ligada || window.Comecar?.usado) return true;
+    return somLig && !!window.Roteiro?.ativo();
+  };
+
   /* Chamado pela tela "Como foi?", logo depois do treino guiado. */
   function iniciar() {
-    const usouVoz = window.Voz?.ligada || window.Comecar?.usado;
+    const querSaber = quer();
     if (window.Comecar) window.Comecar.usado = false;
-    if (!Rec || !usouVoz) return;
+    if (!Rec || !querSaber) return;
     // Sem cancelar a voz: a frase final ("Treino concluído") ainda está sendo falada.
     vez += 1;
     clearInterval(espera);

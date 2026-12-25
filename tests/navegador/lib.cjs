@@ -60,6 +60,13 @@ async function abrir({
     // o service worker buscaria os arquivos por fora das rotas do teste
     serviceWorkers: 'block',
   });
+  // o anúncio antes do treino tem teste próprio (roteiro.cjs)
+  await c.addInitScript(() => {
+    if (!sessionStorage.roteiro) {
+      sessionStorage.roteiro = 1;
+      localStorage.setItem('passo-prato-roteiro', '0');
+    }
+  });
   const p = await c.newPage();
   p.setDefaultTimeout(4000);
   p.erros = [];

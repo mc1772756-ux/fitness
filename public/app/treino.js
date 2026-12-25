@@ -22,13 +22,14 @@ function play(ids, dt, curto) {
   treinando = true;
   pintar();
   iniciarSeries();
+  /* o tempo do treino conta a partir do primeiro passo, depois do anúncio */
+  let t0 = Date.now();
   const E = evo(),
     D = id => {
       const q = doseDe(id, E, dt);
       if (!curto) return q;
       return { ...q, sets: Math.min(curto.sets || 2, q.sets), rest: curto.rest ?? q.rest };
     },
-    t0 = Date.now(),
     steps = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }],
     feitos = new Set();
   ids.forEach((id, n) => {
@@ -266,11 +267,21 @@ function play(ids, dt, curto) {
     window.Aviso?.passo({
       linha: $('nx').parentNode,
       ctx: somLig ? AC : null,
-      id: s.rest || s.leve ? n.id : null,
-      comeco: s.leve ? '_primeiro' : s.rest && n.s == q.sets && q.sets > 1 ? '_ultima' : null,
+      id: s.rest || s.leve || (s.s == 1 && steps[i - 1]?.warm) ? n.id : null,
+      comeco:
+        s.leve || steps[i - 1]?.warm
+          ? '_primeiro'
+          : s.rest && n.s == q.sets && q.sets > 1
+            ? '_ultima'
+            : null,
       pausado: () => pausado,
     });
-    cronometrar(s, e, () => pausado, v => (pausado = v));
+    cronometrar(
+      s,
+      e,
+      () => pausado,
+      v => (pausado = v),
+    );
   }
   /* preparo, relógio e troca de lado do passo na tela */
   function cronometrar(s, e, estaPausado, pausar) {
@@ -424,7 +435,36 @@ function play(ids, dt, curto) {
   } catch {}
   window.Extra?.acordar(true);
   $('dlg').showModal();
-  show();
+  anunciar();
+  /* fala os exercícios do dia e toca uma música leve antes do primeiro passo */
+  function anunciar() {
+    const seguir = () => {
+      t0 = Date.now();
+      show();
+    };
+    if (!window.Roteiro) return seguir();
+    Roteiro.comecar({
+      el: $('play'),
+      itens: ids.map(id => {
+        const q = D(id);
+        return {
+          nome: EX[id].n,
+          sets: q.sets,
+          reps: q.reps,
+          sec: EX[id].time ? q.sec : 0,
+          lado: !!EX[id].side,
+        };
+      }),
+      somLigado: somLig,
+      musica: () => {
+        if (!rockLig) return false;
+        tocar('alongar', { calmo: true, dia: dt, voltas: {} });
+        return true;
+      },
+      parar,
+      seguir,
+    });
+  }
 }
 $('dlg').addEventListener('close', () => {
   if ($('dlg').open) return;
