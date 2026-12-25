@@ -8,7 +8,7 @@ const Corpo = (() => {
 
   const caminho = (d, cor, extra = '') => (d ? `<path d="${d}" fill="${cor}" ${extra}/>` : '');
   const contornado = (d, cor) =>
-    caminho(d, cor, `stroke="${K}" stroke-width="1.3" stroke-linejoin="round"`);
+    caminho(d, cor, `stroke="${K}" stroke-width=".7" stroke-opacity=".6" stroke-linejoin="round"`);
 
   /* cor base, sombra de um lado e brilho do outro */
   function volume(t, cor, longe, cap) {
@@ -53,7 +53,10 @@ const Corpo = (() => {
     const v3 = (q, z) => [q[0], q[1], z];
     const longe = z => z * co < -3.5;
     const QU = mas ? 5.6 : 6.4,
-      OM = mas ? 12 : 10;
+      OM = mas ? 13 : 11;
+    /* cabeça maior e mais perto dos ombros: proporção de gente */
+    const CAB = 1.18,
+      PESCOCO = 0.81;
 
     /* pernas */
     for (const { l, z, pe, abreJ, abreP } of o.pernas) {
@@ -123,7 +126,8 @@ const Corpo = (() => {
     E?.peito({ por, t: tronco, d });
 
     /* pescoço e cabeça */
-    const meio = [0, 1].map(i => lerp(S[i], hd[i], 0.75));
+    const nuca = [0, 1].map(i => lerp(S[i], hd[i], PESCOCO));
+    const meio = [0, 1].map(i => lerp(S[i], nuca[i], 0.75));
     const pesc = Forma.tubo(
       cam,
       v3(S, 0),
@@ -144,7 +148,11 @@ const Corpo = (() => {
     por(d + 0.02, volume(pesc, B));
     const cu = Math.cos(o.ang),
       su = Math.sin(o.ang);
-    const cab = (sobe, fr, z = 0) => [hd[0] + cu * sobe - su * fr, hd[1] + su * sobe + cu * fr, z];
+    const cab = (sobe, fr, z = 0) => [
+      nuca[0] + (cu * sobe - su * fr) * CAB,
+      nuca[1] + (su * sobe + cu * fr) * CAB,
+      z * CAB,
+    ];
     Cabeca.cabeca({
       por,
       tela,
@@ -152,7 +160,7 @@ const Corpo = (() => {
       olha: -su * se,
       co,
       mas,
-      d: Math.max(tela(v3(hd, 0))[2], d) + 0.6,
+      d: Math.max(tela(v3(nuca, 0))[2], d) + 0.6,
     });
 
     E?.cabeca({
@@ -161,7 +169,7 @@ const Corpo = (() => {
       cab,
       olha: -su * se,
       co,
-      d: Math.max(tela(v3(hd, 0))[2], d) + 0.6,
+      d: Math.max(tela(v3(nuca, 0))[2], d) + 0.6,
     });
 
     /* braços */
