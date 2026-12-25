@@ -443,6 +443,8 @@ const opts = (i, usados) => {
     veto = vetados(bad);
   /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
+  /* remédio perto desta refeição tira alguns alimentos dela */
+  const semRemedio = window.Remedios?.analise(p, false).sem[i];
   const ja = new Set();
   for (let j = 0; j < i; j++)
     (usados ? usados[j] : pickOf(j)[2])?.f?.forEach(k =>
@@ -494,6 +496,12 @@ const opts = (i, usados) => {
         !bad.some(b => semAcento(o.x[0]).includes(semAcento(b).replace(/s$/, ''))),
     )
     .sort((a, b) => b.sc - a.sc);
+  if (semRemedio) {
+    const L1 = L0.filter(
+      o => !o.f.some(k => semRemedio.comidas.includes(k)) && !semRemedio.nome.test(o.x[0]),
+    );
+    if (L1.length) L0.splice(0, L0.length, ...L1);
+  }
   if (!L0.length) return L0;
   /* roda entre os melhores para o mesmo prato não se repetir todo dia: quando só um ou dois se
      destacam, entram os seguintes que ficam perto na pontuação (a marca de saúde vale 6 e pesa mais) */
@@ -557,7 +565,14 @@ function planoDia(dia) {
 const vezes = f => f.toLocaleString('pt-BR');
 const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
   CON = ['', 'Bem comum', 'Conhecido', 'Menos comum'];
+/* o dia de hoje: pulando refeição com risco de hipoglicemia, as outras não crescem */
+const planoHoje = () =>
+  window.Remedios?.travado(pf())
+    ? { f: 1, extras: [] }
+    : planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
 const pickOf = i => {
+  if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
+    return [null, 0, null];
   const a = opts(i),
     o = a.length && a[menuPick[i] % a.length];
   return [o && o.x, a.length, o];
@@ -565,6 +580,7 @@ const pickOf = i => {
 function renderMenu() {
   const p = pf(),
     c = p.care;
+  window.Remedios?.render(p);
   $('menuSec').hidden = $('semSec').hidden = !!c.d.renal;
   if (c.d.renal) return;
   const why = [
@@ -584,10 +600,25 @@ function renderMenu() {
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
       : '') +
     (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
-  const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
+  const hoje = planoHoje(),
+    rem = window.Remedios?.analise(p, true);
   $('menu').innerHTML = MENU.map(([n], i) => {
+    if (window.Remedios && !Remedios.faz(p, i)) return '';
+    if (window.Remedios?.puladas().includes(i))
+      return (
+        `<article><h3>${n}</h3><p class="dim">Você não vai comer esta hoje.</p>` +
+        `<button class="link" data-volta="${i}">Desfazer</button></article>`
+      );
     const [x, k, o] = pickOf(i);
-    return `<article><h3>${n}</h3>${
+    const avisos =
+      pulando === i
+        ? `<div class="tip" role="alert">${Remedios.riscos(p, i)
+            .map(t => `<p>${esc(t)}</p>`)
+            .join('')}<div class="row"><button class="ghost" data-pula="${i}">Pular mesmo ` +
+          `assim</button><button class="link" data-fica="${i}">Cancelar</button></div></div>`
+        : '';
+    const notas = (rem?.notas[i] || []).map(t => `<p class="tip small">${esc(t)}</p>`).join('');
+    return `<article><h3>${n}</h3>${notas}${
       x
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
@@ -607,10 +638,16 @@ function renderMenu() {
               : ''
           }<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
-          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>`
+          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
+          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
   }).join('');
+  if (window.Remedios?.travado(p))
+    $('menu').insertAdjacentHTML(
+      'beforeend',
+      '<p class="tip">Como há risco de hipoglicemia, as outras porções não aumentaram.</p>',
+    );
   $('reforco').innerHTML = hoje.extras.length
     ? `<h3>Reforço para chegar à meta</h3>` +
       `${hoje.extras
@@ -655,6 +692,7 @@ function semana() {
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
+      if (window.Remedios && !Remedios.faz(p, i)) return dia.push(null);
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
       const nota = o =>
@@ -722,7 +760,7 @@ function semana() {
       conta(m.alt);
       dias[m.d][m.i] = m.alt;
     }
-  return { dias, planos: dias.map(planoDia), total: total(), orc };
+  return { dias, planos: dias.map((d, n) => (n ? planoDia(d) : planoHoje())), total: total(), orc };
 }
 /* gramas cozidos / CRU = gramas para comprar */
 const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, macarrao: 2.2 },
@@ -782,7 +820,7 @@ let semSig = '',
 function renderSemana() {
   const p = pf();
   if (p.care.d.renal) return;
-  const sig = JSON.stringify([prof, menuPick, today()]);
+  const sig = JSON.stringify([prof, menuPick, today(), docs.remedios, docs['pula-' + today()]]);
   if (sig != semSig) {
     semSig = sig;
     semMemo = semana();
@@ -805,13 +843,14 @@ function renderSemana() {
         `<details data-d="${n}"${abertos.includes(String(n)) ? ' open' : ''}>` +
         `<summary><b>${nome[0].toUpperCase() + nome.slice(1)}</b></summary>` +
         `<ul>${d
-          .map(
-            (o, i) =>
-              `<li><b>` +
-              MENU[i][0] +
-              `:</b> ` +
-              (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
-              `</li>`,
+          .map((o, i) =>
+            window.Remedios && !Remedios.faz(p, i)
+              ? ''
+              : `<li><b>` +
+                MENU[i][0] +
+                `:</b> ` +
+                (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
+                `</li>`,
           )
           .join('')}` +
         `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
@@ -839,6 +878,14 @@ $('copiaLista').onclick = async () => {
     toast('Selecione e copie a lista.');
   }
 };
+/* quem tem risco ao ficar sem comer lê o aviso e confirma */
+let pulando = null;
+function pularClique(b, i) {
+  const pede = b.dataset.pular !== undefined && Remedios.riscos(pf(), i).length;
+  pulando = pede ? i : null;
+  if (pede || b.dataset.fica !== undefined) return renderMenu();
+  Remedios.pular(i, b.dataset.volta === undefined);
+}
 $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -848,16 +895,18 @@ $('menu').onclick = e => {
     $('menu').querySelector(`[data-swap="${b.dataset.swap}"]`)?.focus();
     return;
   }
+  const alvo = b.dataset.pular ?? b.dataset.pula ?? b.dataset.volta ?? b.dataset.fica;
+  if (alvo !== undefined) return pularClique(b, +alvo);
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x] = pickOf(i),
-    q = planoDia(MENU.map((_, j) => pickOf(j)[2] || null)).f;
+    q = planoHoje().f;
   addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q }]);
 };
 $('reforco').onclick = e => {
   const n = e.target.closest('[data-extra]')?.dataset.extra;
   if (n === undefined || !ready()) return;
-  const x = planoDia(MENU.map((_, j) => pickOf(j)[2] || null)).extras[+n].x;
+  const x = planoHoje().extras[+n].x;
   addMeal('Reforço', [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
 };
 function addMeal(name, items) {

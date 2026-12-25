@@ -44,6 +44,8 @@ const DEF = {
   doe: [],
   outra: '',
   rem: [],
+  semrem: [],
+  refeicoes: ['0', '1', '2', '3'],
   outrem: '',
   gi: [],
   lib: '',
