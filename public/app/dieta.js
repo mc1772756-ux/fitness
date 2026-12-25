@@ -520,11 +520,11 @@ function planoDia(dia) {
   let k = base * o.f,
     pr = protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
-  /* passado o teto de proteína, só entra lanche quase sem proteína, como fruta */
+  /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
   const cabe = x =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= G.kcal * 1.1 &&
-    pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0)) &&
+    (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
