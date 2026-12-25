@@ -24,7 +24,10 @@
   const tanto = 'Pode ser com ou sem comida. ';
 
   /* pressão e coração */
-  r('Losartana', 'a695008', { txt: tanto + sal });
+  r('Losartana', 'a695008', {
+    txt: tanto + 'O NHS pede para evitar suco de toranja. ' + sal,
+    f2: 'https://www.nhs.uk/medicines/losartan/how-and-when-to-take-losartan/',
+  });
   r('Valsartana', 'a697015', { txt: tanto + sal });
   r('Enalapril', 'a686022', { txt: tanto + sal });
   r('Captopril', 'a682823', { q: 'antes', w: 60, txt: 'Em jejum, 1 hora antes de comer. ' + sal });
@@ -32,7 +35,9 @@
   r('Hidroclorotiazida|hctz', 'a682571', {
     txt: 'Siga o que o médico disse sobre sal e potássio.',
   });
-  r('Furosemida', 'a682858', { txt: 'Siga o que o médico disse sobre sal e potássio.' });
+  r('Furosemida', 'https://www.nhs.uk/medicines/furosemide/how-and-when-to-take-furosemide/', {
+    txt: tanto + 'Evite álcool e siga o que o médico disse sobre líquidos.',
+  });
   r('Espironolactona', 'a682627', {
     txt: 'Pergunte quanto pode de banana, laranja e outros ricos em potássio. ' + sal,
   });
@@ -44,7 +49,9 @@
   });
   r('Carvedilol', 'a697042', { q: 'com', txt: 'Tome com comida.' });
   r('Digoxina', 'a682301', { risco: 1, txt: 'Siga o médico sobre sal e potássio.' });
-  r('Sinvastatina', 'a692030', { txt: pomelo + ' ' + alcool });
+  r('Sinvastatina', 'https://www.nhs.uk/medicines/simvastatin/how-and-when-to-take-simvastatin/', {
+    txt: tanto + 'Geralmente à noite. Evite suco de toranja.',
+  });
   r('Atorvastatina', 'a600045', { txt: tanto + pomelo });
   r('Rosuvastatina', 'a603033', {
     txt: tanto + 'Antiácido de alumínio ou magnésio, só 2 horas depois.',
@@ -63,7 +70,11 @@
       'dieta sem avisar o médico. ' +
       pomelo,
   });
-  r('Rivaroxabana|xarelto', 'a611049', { risco: 1, txt: normal });
+  r(
+    'Rivaroxabana|xarelto',
+    'https://www.medicinesresources.nhs.uk/en/Medicines-Awareness/Safety-Alerts/Safety-alerts/Rivaroxaban-Xarelto-reminder-that-15-mg-and-20-mg-tablets-should-be-taken-with-food-/',
+    { q: 'com', risco: 1, txt: 'Os comprimidos de 15 e 20 mg devem ser tomados com comida.' },
+  );
   r('Apixabana|eliquis', 'a613032', { risco: 1, txt: normal });
 
   /* diabetes e peso */
@@ -136,9 +147,11 @@
     so: 30,
     txt: 'Ao acordar, em jejum, com até 120 ml de água. Espere 30 minutos para comer.',
   });
-  r('Semaglutida (caneta)|semaglutida|ozempic|wegovy', null, {
-    txt: 'Não conferi a regra da caneta: siga a bula.',
-  });
+  r(
+    'Semaglutida (caneta)|semaglutida|ozempic|wegovy',
+    'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=adec4fd2-6858-4c99-91d4-531f5f2a2d79',
+    { txt: 'Uma vez por semana, a qualquer hora, com ou sem comida.' },
+  );
   r('Liraglutida|saxenda|victoza', 'a611003', { txt: tanto });
   r('Tirzepatida|mounjaro', 'a622044', { txt: tanto });
   r('Orlistate|orlistat|xenical', 'a601244', {
@@ -149,7 +162,11 @@
   });
 
   /* estômago, tireoide, ossos e sangue */
-  r('Omeprazol', 'a693050', { txt: 'A fonte não dá regra de comida: siga a receita.' });
+  r('Omeprazol', 'https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=b43f6b44-9de3-4efb-a467-487aee28f6a0', {
+    q: 'antes',
+    w: 0,
+    txt: 'A bula dos EUA manda tomar antes de comer; o NHS aceita com ou sem comida.',
+  });
   r('Pantoprazol', 'a601246', { txt: 'O comprimido pode ser com ou sem comida.' });
   r('Levotiroxina|puran|euthyrox|synthroid', 'a682461', {
     q: 'jejum',
@@ -190,7 +207,9 @@
   /* dor, inflamação e infecção */
   r('Ibuprofeno', 'a682159', { q: 'com', txt: 'Com comida ou leite, se incomodar o estômago.' });
   r('Naproxeno', 'a681029', { q: 'com', txt: 'Com comida ou leite evita enjoo.' });
-  r('Diclofenaco', 'a689002', { txt: normal });
+  r('Diclofenaco', 'a689002', {
+    txt: 'Depende da apresentação: a cápsula é de estômago vazio. Siga a sua receita.',
+  });
   r('Prednisona', 'a601102', {
     q: 'com',
     txt: 'Tome com comida. O médico pode pedir pouco sal e mais cálcio e potássio.',
