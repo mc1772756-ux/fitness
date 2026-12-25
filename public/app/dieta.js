@@ -68,10 +68,14 @@ function goals() {
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
   const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
-    ajuste = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    /* aos 65+ nenhum corte guardado vale */
+    ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
     kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
     pr = glp ? piso : Math.round((ref * (p.obj == 'saude' ? 1.2 : 1.6)) / 5) * 5;
-  if (ajuste) why += `. Inclui ${ajuste > 0 ? '+' : '−'}${Math.abs(ajuste)} kcal pelo seu peso`;
+  /* se o mínimo de calorias anulou o ajuste, não dizer que ele está incluído */
+  if (ajuste && tdee * f + ajuste >= minimo)
+    why += `. Inclui ${ajuste > 0 ? '+' : '−'}${Math.abs(ajuste)} kcal pelo seu peso`;
   const gasto = {
     repouso: Math.round(bmr),
     total: Math.round(tdee),

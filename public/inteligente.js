@@ -43,6 +43,11 @@
   function dividir(lista, v, cs, serve) {
     const p = pf();
     if (!hipertrofia(p)) return lista;
+    /* com 70 anos ou mais, ou IMC 40 ou mais, nada de nível difícil (como nas trocas) */
+    if (+p.idade >= 70 || imc(p) >= 40) {
+      const antes = serve;
+      serve = id => antes(id) && PESO_NIVEL(id) <= 2;
+    }
     if (dividido(p)) {
       const nova = (v == 'A' ? superior(p, cs) : inferior(p, cs)).filter(serve);
       return nova.length >= 3 ? nova : lista;
