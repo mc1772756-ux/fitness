@@ -532,11 +532,11 @@ function planoDia(dia) {
   let k = base * o.f,
     pr = protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
-  /* passado o teto de proteína, só entra lanche quase sem proteína, como fruta */
+  /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
   const cabe = x =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= G.kcal * 1.1 &&
-    (x.x[2] <= 5 || pr + x.x[2] <= G.p * teto()) &&
+    (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
@@ -631,26 +631,64 @@ const custoX = x =>
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 const custo = o => custoX(o.x) * fatorRegiao();
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
-   e varia os pratos. */
+   e varia o preparo usando, sempre que dá, os mesmos ingredientes. */
 function semana() {
   const p = pf(),
     c = p.care,
     uso = {},
     dias = [MENU.map((_, i) => pickOf(i)[2] || null)],
     pools = [];
-  const conta = o => o && (uso[o.x[0]] = (uso[o.x[0]] || 0) + 1);
+  /* os pratos reaproveitam o que já vai ser comprado: cada ingrediente novo tira pontos */
+  const comprados = new Set(),
+    ingredientes = o => o.f.map(k => k.replace('ovof', 'ovo')),
+    novos = o => ingredientes(o).filter(k => !comprados.has(k)).length,
+    conta = o => {
+      if (!o) return;
+      uso[o.x[0]] = (uso[o.x[0]] || 0) + 1;
+      ingredientes(o).forEach(k => comprados.add(k));
+    };
   dias[0].forEach(conta);
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
-      const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+      const nota = o =>
+        o.sc - 2 * novos(o) - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
       const o = P.length ? P.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : null;
       conta(o);
       dia.push(o);
     });
     dias.push(dia);
+  }
+  /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
+  const limite = goals().p * teto();
+  const proteina = d => {
+    const { f, extras } = planoDia(d);
+    return d.reduce((s, o) => s + (o ? o.x[2] * f : 0), 0) + extras.reduce((s, o) => s + o.x[2], 0);
+  };
+  for (let d = 1; limite && d < 7; d++) {
+    const dia = dias[d];
+    for (let n = 0; n < 8 && proteina(dia) > limite; n++) {
+      const usados = new Set(dia.map(o => o?.x[0]));
+      const porProteina = dia
+        .map((o, i) => i)
+        .filter(i => dia[i])
+        .sort((a, b) => dia[b].x[2] - dia[a].x[2]);
+      let trocou = false;
+      for (const i of porProteina) {
+        const menos = pools[d][i].filter(o => o.x[2] < dia[i].x[2] - 3 && !usados.has(o.x[0]));
+        if (!menos.length) continue;
+        const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+        const nova = menos.reduce((a, b) => (nota(b) > nota(a) ? b : a));
+        uso[dia[i].x[0]]--;
+        conta(nova);
+        dia[i] = nova;
+        trocou = true;
+        break;
+      }
+      if (!trocou) break;
+    }
   }
   const diaCusto = d => {
       const { f, extras } = planoDia(d);
