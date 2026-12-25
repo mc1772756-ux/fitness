@@ -22,7 +22,11 @@ const fs = require('fs');
 const vm = require('vm');
 const app = process.argv[1] + '/public/app/';
 const arquivos = ['figuras.js', 'novos/registro.js', 'novos/pernas.js',
-                  'novos/bracos.js', 'novos/tronco.js'];
+                  'novos/bracos.js', 'novos/tronco.js',
+                  'mais/base.js', 'mais/pernas.js', 'mais/tronco.js', 'mais/chao.js',
+                  'mais/cardio.js', 'mais/agachar.js', 'mais/passadas.js', 'mais/quadril.js',
+                  'mais/panturrilha.js', 'mais/peito.js', 'mais/ombros.js', 'mais/bracos.js',
+                  'mais/costas.js', 'mais/abdomen.js', 'mais/ritmo.js', 'mais/mobilidade.js'];
 const codigo = arquivos.map((a) => fs.readFileSync(app + a, 'utf8')).join(';');
 const fim = ';JSON.stringify(Object.fromEntries(Object.entries(EX).map(([k, v]) => [k, v.n])))';
 // figuras.js também liga eventos da tela: aqui eles viram um objeto que aceita tudo

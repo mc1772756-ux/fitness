@@ -281,7 +281,7 @@ function renderEx() {
           `na figura mostra onde trabalha. Arraste ou toque na figura para ` +
           `girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b ` +
           `class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ` +
-          `${e.l}</p>${
+          `${e.l}</p>${e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : ''}${
             d.k == 'forca' && !p.care.block && window.Treinador?.suporta(id)
               ? `<div class="row"><button class="ghost" data-cam="${id}">Contar com ` +
                 `a câmera</button></div>`
