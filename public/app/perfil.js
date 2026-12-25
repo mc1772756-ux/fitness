@@ -117,6 +117,7 @@ $('f').innerHTML =
           ['hlan', 'Lanche'],
           ['hjan', 'Jantar'],
           ['hdorme', 'Dormir'],
+          ['hacorda', 'Acordar'],
         ]
           .map(([i, l]) => `<label>${l}<input type="time" id="${i}" name="${i}"></label>`)
           .join('')}</div>`,
@@ -287,6 +288,7 @@ function readF() {
   /* a data do prazo só muda quando o prazo muda */
   o.prazoIni = !o.prazo ? '' : (o.prazo == base().prazo && base().prazoIni) || today();
   o.manual = base().manual;
+  o.planoSono = base().planoSono;
   o.ajuste = base().ajuste;
   o.fora = base().fora;
   o.depois = base().depois;
