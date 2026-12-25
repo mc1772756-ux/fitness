@@ -77,6 +77,12 @@
         num(v.a) &&
         (v.b === undefined || num(v.b))
       );
+    if (v.type === 'remedios')
+      return (
+        Array.isArray(v.lista) &&
+        v.lista.every(x => objeto(x) && typeof x.n === 'string' && /^\d\d:\d\d$/.test(x.h))
+      );
+    if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
     if (v.type === 'carga')
       return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
