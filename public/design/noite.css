@@ -1,0 +1,18 @@
+/* Céu de estrelas à noite e na hora do sono. Fica parado, atrás do boneco e na faixa
+   acima dos títulos: nunca passa por cima de texto ou botão. */
+html:is([data-momento='noite'], [data-momento='sono']) main > .field:first-child {
+  position: relative;
+  isolation: isolate;
+}
+html:is([data-momento='noite'], [data-momento='sono']) main > .field:first-child::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 62px;
+  z-index: -1;
+  pointer-events: none;
+  background: url(estrelas.svg) top center repeat-x;
+}
+html:is([data-momento='noite'], [data-momento='sono']) #heroFig {
+  background: url(estrelas.svg) center no-repeat;
+}

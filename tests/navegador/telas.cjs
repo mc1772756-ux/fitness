@@ -127,6 +127,37 @@ const casos = {
       );
       A.equal(cor, '#0d0f14');
     }),
+  'à noite há estrelas paradas, fora da área do texto': () =>
+    com(
+      {
+        agora: '2026-12-23T21:11',
+        docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
+      },
+      async p => {
+        const v = await p.evaluate(() => {
+          const campo = document.querySelector('#exercicio .field');
+          const antes = getComputedStyle(campo, '::before');
+          return {
+            momento: document.documentElement.dataset.momento,
+            faixa: parseFloat(antes.height),
+            titulo: document.querySelector('#exTitle').getBoundingClientRect().top,
+            fig: getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+            animado: antes.animationName,
+          };
+        });
+        A.equal(v.momento, 'noite');
+        A.ok(v.fig.includes('estrelas.svg'));
+        A.ok(v.faixa < v.titulo, `${v.faixa} x ${v.titulo}`);
+        A.equal(v.animado, 'none');
+      },
+    ),
+  'de manhã não há estrelas': () =>
+    com({ agora: '2026-12-23T09:00' }, async p => {
+      const fig = await p.evaluate(
+        () => getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+      );
+      A.equal(fig, 'none');
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

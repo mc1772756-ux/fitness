@@ -384,7 +384,7 @@ const PAL = {
   manha: '#ffc21a',
   tarde: '#00bd96',
   treino: '#ff4a1c',
-  noite: '#5546d2',
+  noite: '#2c3166',
   sono: '#164a70',
 };
 function momento(t, { treino = null, cafe = 420, almoco = 750, jantar = 1170, dorme = 1380 } = {}) {

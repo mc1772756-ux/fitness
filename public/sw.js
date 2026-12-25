@@ -88,6 +88,8 @@ const FILES = [
   'design/cenario.css',
   'design/cenario.js',
   'design/telas.css',
+  'design/noite.css',
+  'design/estrelas.svg',
   'design/telas.js',
   'design/fim.js',
   'design/perfil-vazio.js',
