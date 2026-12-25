@@ -28,7 +28,6 @@ function volumeSemana() {
   }
   return { total, estimado };
 }
-const fonte = (url, nome) => `<a href="${url}" target="_blank" rel="noopener">${nome}</a>`;
 function renderVolume() {
   const b = $('volume');
   b.closest('section').hidden = modoSimples();
@@ -46,8 +45,7 @@ function renderVolume() {
   let dica = 'Começando, poucas séries já dão resultado. Aumente sem pressa.';
   if (pf().nivel != 'ini') {
     dica =
-      'Para ganhar músculo, 10 ou mais séries por semana em cada um costumam render mais ' +
-      `(${fonte('https://doi.org/10.1080/02640414.2016.1210197', 'Schoenfeld e outros, 2017')}).` +
+      'Para ganhar músculo, 10 ou mais séries por semana em cada um costumam render mais.' +
       (poucos.length ? ` Abaixo disso nesta semana: ${poucos.join(', ')}.` : '');
   }
   b.innerHTML =

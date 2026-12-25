@@ -1,6 +1,6 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-311c71f959';
+const CACHE = 'passo-prato-9bd84bbdbe';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -18,6 +18,8 @@ const FILES = [
   'comecar.js',
   'repetir.js',
   'receitas.js',
+  'receitas-mais.js',
+  'regioes-mais.js',
   'tabela/dados.js',
   'tabela/tela.js',
   'despensa.js',
@@ -40,6 +42,7 @@ const FILES = [
   'pratos/proteinas.js',
   'pratos/vegetais.js',
   'pratos/outros.js',
+  'pratos/estados.js',
   'pratos/mesa.js',
   'pratos/cozido.js',
   'pratos/montagem.js',
@@ -68,11 +71,14 @@ const FILES = [
   'corpo.js',
   'musculos.js',
   'porque.js',
+  'app/referencias.js',
   'historia.js',
+  'foco.js',
   'objetivos/corrida.js',
   'objetivos/forca.js',
   'objetivos/posparto.js',
   'objetivos/lesao.js',
+  'objetivos/barriga.js',
   'objetivos/regras.js',
   'objetivos/relogio.js',
   'objetivos/tela.js',
@@ -136,6 +142,22 @@ const FILES = [
   'app/novos/pernas.js',
   'app/novos/bracos.js',
   'app/novos/tronco.js',
+  'app/mais/base.js',
+  'app/mais/pernas.js',
+  'app/mais/tronco.js',
+  'app/mais/chao.js',
+  'app/mais/cardio.js',
+  'app/mais/agachar.js',
+  'app/mais/passadas.js',
+  'app/mais/quadril.js',
+  'app/mais/panturrilha.js',
+  'app/mais/peito.js',
+  'app/mais/ombros.js',
+  'app/mais/bracos.js',
+  'app/mais/costas.js',
+  'app/mais/abdomen.js',
+  'app/mais/ritmo.js',
+  'app/mais/mobilidade.js',
   'app/sons.js',
   'app/dados.js',
   'app/saude.js',

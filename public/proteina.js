@@ -3,7 +3,6 @@ const Proteina = (() => {
   const ANIMAL = ['frango', 'peixe', 'carne', 'moida', 'sardinha'];
   const DERIVADOS = ['ovo', 'queijo', 'iogurte', 'leite'];
   const LACTOSE = ['queijo', 'iogurte', 'leite'];
-  const ISSN = 'https://doi.org/10.1186/s12970-017-0177-8';
 
   /* [base fixa, o que aumenta até a meta]; cada par é [alimento, porções] */
   const REFEICOES = [
@@ -136,7 +135,7 @@ const Proteina = (() => {
     const ref = Math.min(peso, 25 * altura ** 2);
     return (
       `<p class="dim small">Quem treina força pode chegar a 2,0 g/kg, cerca de ` +
-      `${Math.round((ref * 2) / 5) * 5} g por dia (<a href="${ISSN}">ISSN</a>).</p>`
+      `${Math.round((ref * 2) / 5) * 5} g por dia.</p>`
     );
   }
 

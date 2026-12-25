@@ -229,14 +229,9 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `dormir por conta própria. A insônia que dura meses tem tratamento, ` +
       `e só mudar hábitos costuma não bastar.</p></div></section>
 <section ` +
-      `class="small dim"><p>Orientação geral, sem diagnóstico. Fontes:</p>` +
-      `<ul>${FONTES.map(
-        ([n, d]) =>
-          `<li><a href="https://doi.org/${d}" target="_blank" rel="noopener">` + `${n}</a></li>`,
-      ).join('')}</ul>` +
-      `</section></div>`;
+      `class="small dim"><p>Orientação geral, sem diagnóstico.</p></section></div>`;
     window.Extra?.dormir(aba.querySelector('#snSom'));
   }
 
-  globalThis.Sono = { pintar, leve, ruim };
+  globalThis.Sono = { pintar, leve, ruim, FONTES };
 })();

@@ -198,7 +198,6 @@ function renderEx() {
             '. Se a dor continuar, procure um profissional.',
         ]
       : p.care.T,
-    p.care,
     'Cuidados no seu treino',
   );
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
@@ -282,7 +281,7 @@ function renderEx() {
           `na figura mostra onde trabalha. Arraste ou toque na figura para ` +
           `girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b ` +
           `class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ` +
-          `${e.l}</p>${
+          `${e.l}</p>${e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : ''}${
             d.k == 'forca' && !p.care.block && window.Treinador?.suporta(id)
               ? `<div class="row"><button class="ghost" data-cam="${id}">Contar com ` +
                 `a câmera</button></div>`
@@ -325,11 +324,7 @@ function renderEx() {
       .map(x => DN[x]),
     eqW =
       p.local == 'casa' ? p.eqcasa : p.local == 'academia' ? p.eqacad : [...p.eqcasa, ...p.eqacad];
-  window.Porque?.mostrar(
-    $('porque'),
-    p,
-    [...new Set([...p.care.srcT, ...p.care.srcF])].map(k => SRC[k]),
-  );
+  window.Porque?.mostrar($('porque'), p);
   $('facts').innerHTML = [
     ['Força', `${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],
     [

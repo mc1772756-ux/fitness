@@ -103,18 +103,12 @@ $('week').onclick = e => {
     renderEx();
   }
 };
-function careBox(id, list, c, title) {
-  const b = $(id),
-    S = list === c.T ? c.srcT : c.srcF;
+function careBox(id, list, title) {
+  const b = $(id);
   b.hidden = !list.length;
   b.innerHTML =
-    `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul><p ` +
-    `class="small dim">Não mude dose nem horário de remédio por causa do ` +
-    (`app. ` +
-      (S.length
-        ? 'Fontes: ' + S.map(k => `<a href="${SRC[k][1]}">${SRC[k][0]}</a>`).join('; ') + '.'
-        : '') +
-      `</p>`);
+    `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` +
+    `<p class="small dim">Não mude dose nem horário de remédio por causa do app.</p>`;
 }
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
 function precheck(ids, dt, curto, depois) {

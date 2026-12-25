@@ -57,8 +57,7 @@ const Tabela = {
       `<div id="tabPrato"></div>` +
       `<div id="tabSalva" hidden><label>Refeição<select id="tabQual">${refeicoes}</select></label>` +
       `<button class="btn" id="tabSalvar">Salvar refeição</button></div>` +
-      `<p class="dim small">Valores aproximados. Fontes: tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011), ` +
-      `e medidas caseiras do IBGE (POF 2008-2009).</p>`;
+      `<p class="dim small">Valores aproximados.</p>`;
     $('tabQual').value = guess();
     $('tabBusca').oninput = e => this.mostrar(e.target.value);
     $('tabSalvar').onclick = () => this.salvar();

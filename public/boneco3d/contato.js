@@ -181,7 +181,7 @@ B3D.contato = (() => {
       }
       if (NO_ALTO.includes(art.e.prop)) return;
     }
-    if (id == 'bicicleta' || art.e.prop == 'press') return;
+    if (id == 'bicicleta' || art.e.prop == 'press' || art.e.alto) return;
     const joelho = (art.p.pin || art.e.pin)[0] == 'k';
     const pts = pele(c, k, joelho ? [...k.g.solto, ...k.g.mao_l, ...k.g.mao_r] : k.g.tudo);
     const y = baixo(pts);

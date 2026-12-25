@@ -379,9 +379,13 @@ rodar({
     async p => {
       await p.click('[data-wd="1"]');
       await p.click('details[data-ex="cadeira"] summary');
-      A.equal(
-        await p.locator('details[data-ex="cadeira"] button[data-para]').count(),
-        0,
+      const ids = await p
+        .locator('details[data-ex="cadeira"] button[data-para]')
+        .evaluateAll(l => l.map(b => b.dataset.para));
+      /* panturrilha sentado não usa o joelho e pode ser oferecida */
+      A.deepEqual(
+        ids.filter(id => id != 'pantsentado'),
+        [],
         'ofereceu troca proibida',
       );
     },
