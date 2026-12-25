@@ -179,9 +179,10 @@ function session(v, d = sel) {
   /* ganhar músculo: divide por dias ou acrescenta braços e ombros */
   const serveDia = x => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
   if (!meu && window.Inteligente) a = window.Inteligente.dividir(a, v, cs, serveDia);
+  const dividiu = !!window.Inteligente?.dividido(p, cs, serveDia);
   if (meu) a = meu.map(x => x.id).filter(x => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
-  if (cs && !p.care.d.gest && v == 'B' && !meu && !window.Inteligente?.dividido(p)) {
+  if (cs && !p.care.d.gest && v == 'B' && !meu && !dividiu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
@@ -223,7 +224,7 @@ function session(v, d = sel) {
       ) || 'alongar',
     );
   /* na divisão superior e inferior as pernas já descansam entre um dia e outro */
-  const poupa = !meu && !window.Inteligente?.dividido(p) && pernasDescansam(d);
+  const poupa = !meu && !dividiu && pernasDescansam(d);
   const meus = poupa ? pouparPernas(out, cs, l) : out;
   const rotina = ajustarRotina(meus, p, cs);
   if (meu) return rotina;
@@ -240,7 +241,8 @@ function session(v, d = sel) {
 function ajustarRotina(lista, p, cs) {
   const r = lista.filter(x => !p.fora.includes(x));
   for (const x of p.depois) {
-    if (EX[x] && !r.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x)) r.push(x);
+    if (EX[x] && !r.includes(x) && !p.fora.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x))
+      r.push(x);
   }
   return r.length ? r : ['alongar'];
 }

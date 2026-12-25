@@ -33,7 +33,9 @@
   /* uma música por exercício, na ordem do treino, com aquecimento e alongamento */
   function doTreino() {
     const { v, dt } = treino();
-    const ids = ['marcha', ...session(v, dt), 'alongar'];
+    /* session() recebe o dia da semana (0 a 6), não a data */
+    const wd = new Date(dt + 'T12:00Z').getUTCDay();
+    const ids = ['marcha', ...session(v, wd), 'alongar'];
     const dia = today();
     return ids.flatMap(id => {
       const m = Banda.faixaDe(id, dia);

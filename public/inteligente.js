@@ -23,7 +23,7 @@
   const hipertrofia = p => !p.pend && p.obj == 'musculo' && p.nivel != 'ini' && !p.care.d.gest;
 
   /* Superior e inferior: só com 4 ou mais dias de força. */
-  const dividido = p => hipertrofia(p) && p.dias.length >= 4;
+  const podeDividir = p => hipertrofia(p) && p.dias.length >= 4;
 
   function superior(p, cs) {
     const peito = cs ? 'supino' : 'flexao';
@@ -39,13 +39,16 @@
       : ['goblet', 'terra', 'afundo', 'panturrilha', nucleo];
   }
 
+  /* Só divide se os dois dias ficam com pelo menos 3 exercícios possíveis. */
+  const dividido = (p, cs, serve) =>
+    podeDividir(p) && [superior, inferior].every(f => f(p, cs).filter(serve).length >= 3);
+
   /* Lista base do dia para ganhar músculo. */
   function dividir(lista, v, cs, serve) {
     const p = pf();
     if (!hipertrofia(p)) return lista;
-    if (dividido(p)) {
-      const nova = (v == 'A' ? superior(p, cs) : inferior(p, cs)).filter(serve);
-      return nova.length >= 3 ? nova : lista;
+    if (dividido(p, cs, serve)) {
+      return (v == 'A' ? superior(p, cs) : inferior(p, cs)).filter(serve);
     }
     const direto = v == 'A' ? ['rosca', 'elevacaolateral'] : ['triceps', 'elevacaolateral'];
     const r = [...lista];
@@ -55,14 +58,28 @@
     return r;
   }
 
-  /* Ciclo de 4 semanas (8 para quem evolui devagar), contado do primeiro treino. */
-  function ciclo(p, hoje) {
+  /* Datas de força desde a última pausa de 21 dias ou mais (a mesma que zera a evolução). */
+  function sequencia(hoje) {
     const datas = treinosFeitos()
-      .filter(t => t.kind == 'forca' || t.ids)
+      .filter(t => t.kind == 'forca')
       .map(t => t.date)
       .sort();
-    if (!datas.length) return 0;
-    const semanas = Math.floor((Date.parse(hoje) - Date.parse(datas[0])) / 6048e5);
+    let depois = hoje;
+    let i = datas.length;
+    while (i > 0 && Date.parse(depois) - Date.parse(datas[i - 1]) < 21 * 864e5) {
+      depois = datas[--i];
+    }
+    return datas.slice(i);
+  }
+
+  /* Ciclo de 4 semanas (8 para quem evolui devagar). Parado no plano de 12 semanas,
+     para a dose de uma semana continuar comparável com a da anterior. */
+  function ciclo(p, hoje) {
+    const pl = plano();
+    const datas = sequencia(hoje);
+    if ((pl && !pl.fim) || !datas.length) return 0;
+    /* de segunda a segunda: o treino não muda no meio da semana */
+    const semanas = Math.round((Date.parse(segD(hoje)) - Date.parse(segD(datas[0]))) / 6048e5);
     return Math.max(0, Math.floor(semanas / (lento(p) ? 8 : 4)));
   }
 
@@ -105,11 +122,13 @@
     if (p.pend || p.care.d.gest) return lista;
     let r = lista;
     if (pesado(p)) {
+      /* o que a própria pessoa escolheu trocar fica como está */
+      const dela = new Set(Object.values(p.troca || {}));
       r = r.map(id => {
         const t = APOIO[id];
-        return t && serve(t) ? t : id;
+        return t && !dela.has(id) && serve(t) ? t : id;
       });
-      r = [...new Set(r)].filter(id => !INFO[id]?.evitar.includes('impacto'));
+      r = [...new Set(r)].filter(id => dela.has(id) || !INFO[id]?.evitar.includes('impacto'));
     }
     return girar(r, p, ciclo(p, hoje), serve);
   }
