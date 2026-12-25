@@ -26,6 +26,7 @@
   let prazo = 0;
   let espera = 0;
   let caixa = null;
+  let saiu = false; // "Fechar conversa": não segue para a dieta
 
   const $ = id => document.getElementById(id);
 
@@ -132,7 +133,10 @@
       document.body.append(caixa);
       caixa.showModal();
     }
-    $('conversaSair').onclick = fechar;
+    $('conversaSair').onclick = () => {
+      saiu = true;
+      fechar();
+    };
   }
 
   // Abre o microfone para uma resposta. Sem resposta, fecha e deixa o botão.
@@ -158,8 +162,11 @@
         return;
       }
     };
+    // O prazo começa no primeiro áudio; religar o microfone não estende a espera.
+    let abriu = false;
     r.onaudiostart = () => {
-      if (rec !== r) return;
+      if (rec !== r || abriu) return;
+      abriu = true;
       clearTimeout(prazo);
       prazo = setTimeout(parar, ESPERA);
     };
@@ -249,7 +256,13 @@
     const usouVoz = window.Voz?.ligada || window.Comecar?.usado;
     if (window.Comecar) window.Comecar.usado = false;
     if (!Rec || !usouVoz) return;
-    fechar();
+    // Sem cancelar a voz: a frase final ("Treino concluído") ainda está sendo falada.
+    vez += 1;
+    clearInterval(espera);
+    desligar();
+    caixa?.remove();
+    caixa = null;
+    saiu = false;
     const dlg = $('dlg');
     const tela = dlg.querySelector('#play .in');
     if (!tela) return;
@@ -275,7 +288,7 @@
       fechar();
       // O aviso de fechamento do treino cala a voz: fala só depois dele.
       const minha = vez;
-      if (!pulou) {
+      if (!pulou && !saiu) {
         setTimeout(() => {
           if (minha === vez) dieta(antes);
         }, 400);
@@ -314,6 +327,10 @@
   });
   addEventListener('hashchange', () => {
     if (caixa) fechar();
+  });
+  // A voz vale só para o treino em que foi usada: fechar o treino zera o aviso.
+  document.getElementById('dlg')?.addEventListener('close', () => {
+    if (window.Comecar) window.Comecar.usado = false;
   });
 
   window.Conversa = { iniciar, fechar, entenderTreino, entenderDieta, FALAS };
