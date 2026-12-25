@@ -16,3 +16,10 @@ html:is([data-momento='noite'], [data-momento='sono']) main > .field:first-child
 html:is([data-momento='noite'], [data-momento='sono']) #heroFig {
   background: url(estrelas.svg) center no-repeat;
 }
+/* Na hora do sono o azul escurece (app/plano.js) e aparecem os brilhos */
+html[data-momento='sono'] main > .field:first-child::before {
+  background-image: url(estrelas-sono.svg);
+}
+html[data-momento='sono'] #heroFig {
+  background-image: url(estrelas-sono.svg);
+}

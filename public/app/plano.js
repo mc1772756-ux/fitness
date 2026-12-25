@@ -385,7 +385,7 @@ const PAL = {
   tarde: '#00bd96',
   treino: '#ff4a1c',
   noite: '#2c3166',
-  sono: '#164a70',
+  sono: '#172544',
 };
 function momento(t, { treino = null, cafe = 420, almoco = 750, jantar = 1170, dorme = 1380 } = {}) {
   const dentro = (a, b) => (((t - a) % 1440) + 1440) % 1440 < (((b - a) % 1440) + 1440) % 1440;
@@ -635,7 +635,9 @@ function pintar() {
     c = treinando || corFixa != 'hora' ? PAL[m] : corDe(t, o),
     e = document.documentElement,
     P = '#0d0f14',
-    f = contraste(c, P) >= contraste(c, '#ffffff') ? P : '#ffffff',
+    /* na hora do sono o branco puro vira um tom quente e suave (design/sono-suave.css) */
+    claro = m == 'sono' ? '#dcd4c2' : '#ffffff',
+    f = contraste(c, P) >= contraste(c, claro) ? P : claro,
     set = (k, v) => e.style.setProperty(k, v);
   set('--field', c);
   set('--fon', f);

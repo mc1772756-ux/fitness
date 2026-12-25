@@ -151,6 +151,54 @@ const casos = {
         A.equal(v.animado, 'none');
       },
     ),
+  'na hora do sono o céu é o azul-noite, com brilhos': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const v = await p.evaluate(() => [
+        document.documentElement.dataset.momento,
+        document.documentElement.style.getPropertyValue('--field'),
+        getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+      ]);
+      A.deepEqual(v.slice(0, 2), ['sono', '#172544']);
+      A.ok(v[2].includes('estrelas-sono.svg'));
+    }),
+  'na hora do sono as cores ficam suaves e sem luzes de festa': () =>
+    com({ agora: '2026-12-23T23:30', aba: 'agenda' }, async p => {
+      const v = await p.evaluate(() => {
+        const e = document.documentElement;
+        const campo = document.querySelector('#agenda .field');
+        const lum = c => {
+          const [r, g, b] = c.match(/\d+/g).map(n => {
+            const x = n / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const razao = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const corpo = getComputedStyle(document.body);
+        const topo = getComputedStyle(campo);
+        return {
+          letra: e.style.getPropertyValue('--fon'),
+          filtro: getComputedStyle(document.querySelector('#agenda > .wrap')).filter,
+          luzes: topo.backgroundImage,
+          fundo: lum(corpo.backgroundColor),
+          texto: razao(lum(corpo.color), lum(corpo.backgroundColor)),
+          topo: razao(lum(topo.color), lum(topo.backgroundColor)),
+        };
+      });
+      A.equal(v.letra, '#dcd4c2');
+      A.equal(v.filtro, 'saturate(0.45)');
+      A.equal(v.luzes, 'none');
+      A.ok(v.fundo < 0.05, `fundo ${v.fundo}`);
+      A.ok(v.texto >= 4.5 && v.topo >= 4.5, `${v.texto} ${v.topo}`);
+    }),
+  'alto contraste não é apagado na hora do sono': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const f = await p.evaluate(() => {
+        document.documentElement.toggleAttribute('data-contraste', true);
+        return getComputedStyle(document.querySelector('#exercicio > .wrap')).filter;
+      });
+      A.equal(f, 'none');
+    }),
   'de manhã não há estrelas': () =>
     com({ agora: '2026-12-23T09:00' }, async p => {
       const fig = await p.evaluate(
