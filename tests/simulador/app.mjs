@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(regioes|regioes-mais|porcoes|receitas|receitas-mais|repetir|corpo|sono|sono-analise|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;
+  /^(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|repetir|corpo|sono|sono-analise|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -88,7 +88,7 @@ export function carregar(caminho) {
   const ponte = `
   let __form; readF = () => __form;
   globalThis.__app = {
-    DEF, EX, MENU, FOOD,
+    DEF, EX, MENU, FOOD, Variar,
     estado(p, d) { prof = p; docs = d; },
     enviarPerfil(o) { __form = o; prof = null; loaded = true; $('fErr').textContent = ''; F.onsubmit({ preventDefault() {} }); return { salvo: prof, erro: $('fErr').textContent }; },
     ver(dia) { sel = dia; lugar = null; const p = pf(), W = weekPlan(), d = W.o[dia];
@@ -112,6 +112,8 @@ export function carregar(caminho) {
     checagem: (s, d, g) => judge(s, d, g) || (typeof aten == 'function' ? aten(s, d, g) : ''), // aviso que pede um segundo toque também conta
     evolucao: () => evo(),
     compras: (dias, planos) => compras(dias, planos),
+    semana: () => semana(),
+    escolha: i => pickOf(i)[2],
     viz: (i, k, ids) => viz(i, k, ids),
   };`;
   vm.runInContext(script + ponte, ctx, { filename: 'index.js' });
