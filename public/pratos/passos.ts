@@ -99,6 +99,9 @@
   const citados = (t: any, ing: any) => {
     if (/\btudo\b/.test(t)) return ing;
     const achados = ing.filter((k: any) => NOMES[k]?.test(t));
+    /* o purê é a mandioca ou a abóbora já amassada */
+    if (/purê/.test(t))
+      achados.push(...ing.filter((k: any) => /mandioca|abobora/.test(k) && !achados.includes(k)));
     if (t.includes('legumes')) achados.push(...ing.filter((k: any) => LEGUMES.includes(k)));
     return achados;
   };
@@ -112,22 +115,22 @@
     [/geladeira|véspera/, 'geladeira'],
     [/^hidrate/, 'hidrate'],
     /* "bata com a água do cozimento" é no liquidificador, não na panela */
-    [/^bata com\b.*água/, 'liquidificador'],
+    [/^bata (?!os? ovo).*água/, 'liquidificador'],
     [/pressão/, 'pressao'],
     [/semitamp/, 'semitampada'],
     [/tampe|tampad/, 'tampada'],
     [/vapor/, 'vapor'],
     [/finalize/, 'finalize'],
-    [/(^| )água|ferva/, 'agua'],
+    [/(^| )água/, 'agua'],
     [/forno|\basse\b|gratine|^unte/, 'asse'],
     [/\bforma\b|forminhas|assadeira/, 'forma'],
     [/grelhe|toste|\bsele\b/, 'grelhe'],
     [/^(lave|escorra|coe|seque)\b/, 'lave'],
     [/^(fatie|pique|desfie|corte|descasque|tire|rale|passe)\b/, 'fatie'],
-    [/frigideira|salteie|^mexa|^frite|omelete|tapioca|doure os dois/, 'frigideira'],
+    [/\bchapa\b|frigideira|salteie|^mexa|^frite|omelete|tapioca|doure os dois/, 'frigideira'],
     [/^tempere.*doure/, 'doure'],
     [/refogue|doure/, 'refogue'],
-    [/cozinhe|aqueça/, 'cozinhe'],
+    [/cozinhe|aqueça|ferva|ao fogo/, 'cozinhe'],
     [/^tempere/, 'tempere'],
     [/amasse|esfarele/, 'amasse'],
     [/^bata os|bata a massa|bata ricota/, 'bata'],
@@ -203,6 +206,7 @@
         'a',
       );
     /* "a sardinha com o tomate picado": quem está picado é só o tomate */
+    if (/^fatie a maçã/.test(t)) marcar(['maca'], 'p');
     for (const trecho of t.split(/,| (?:e|com) (?=o |a |os |as )/)) {
       if (/picad|em cubos|ralad/.test(trecho)) marcar(citados(trecho, ing), 'p');
       if (/amassad/.test(trecho)) marcar(citados(trecho, ing), 'a');
@@ -290,7 +294,9 @@
 
   /* o prato pronto, com os cortes feitos e os temperos que a legenda cita */
   const servir = (nome: any, todos: string, t: any, s: any, r: any) => {
-    const lista = comOvos(todos.split(' '), s, nome, true).map((k: any) =>
+    /* o frango que a receita desfiou não volta inteiro na hora de servir */
+    const ing = todos.split(' ').map(k => (s.desfiado && k === 'frango' ? 'desfiado' : k));
+    const lista = comOvos(ing, s, nome, true).map((k: any) =>
       s.estado[k] && k !== s.bolo ? P.estado(k, s.estado[k]) : k,
     );
     /* no preparo, o prato pronto é mais um passo */
@@ -401,7 +407,11 @@
       const naTigela = BATE_OVO.test(t) && ['bata', 'liquidificador'].includes(cena);
       /* banana fatiada segue em rodelas nos passos seguintes */
       s.fatiou ||= /^fatie a banana/.test(t);
-      const itens = preparado(mostra, s.fatiou ? `${como} rodelas` : como);
+      const vistos = preparado(mostra, s.fatiou ? `${como} rodelas` : como);
+      /* milho cozido é a espiga, como no prato pronto */
+      const itens = /milho cozido/i.test(nome)
+        ? vistos.map((k: string) => (k === 'milho' ? 'espiga' : k))
+        : vistos;
       const visivel = {
         ...s,
         dentro: modelados(naTigela ? itens : comOvos(itens, s, nome, /^refogue/.test(t)), s),
