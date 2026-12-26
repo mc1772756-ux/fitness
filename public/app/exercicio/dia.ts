@@ -29,7 +29,7 @@ function diaDoTreino(): DiaEx {
   const E = evo();
   let M = 10;
   const ids = forca ? session(d.v!) : [d.k == 'caminhada' ? 'caminhada' : 'alongar'];
-  if (forca) M = mins(d.v, sel, dt);
+  if (forca) M = mins(d.v!, sel, dt);
   else if (d.k == 'caminhada') M = caminhada()! + Resposta.minutosExtras(dt);
   return {
     p,

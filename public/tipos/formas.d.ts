@@ -1170,3 +1170,124 @@ interface UtensiliosPreparo {
   /** potinhos do que o texto cita; de = primeiro canto livre */
   temperos: (texto: string, r: Sorteio, de?: number) => string;
 }
+
+/** Pose lida campo a campo, para misturar duas poses. */
+type PoseSolta = Record<string, number | (number | string)[]>;
+/** Ferramentas de aparelhos() (app/figuras.ts), no desenho e no 3D. */
+interface FerramentasAparelho extends FerramentasDesenho {
+  tela: CameraDesenho['tela'];
+  se: number;
+  por: PorDesenho;
+  l1: Ponto2D[];
+  maos: Ponto3D[];
+  /** ponto entre a e b; u vai de 0 a 1 */
+  m3: (a: Ponto3D, b: Ponto3D, u: number) => Ponto3D;
+  PR: string;
+}
+/** Bolas que formam o contorno: [centro, raio]. */
+type BolaDesenho = [Ponto3D, number?];
+/** Desenho que o dedo está girando. */
+interface GiroDoDedo {
+  el: Element;
+  x: number;
+  y: number;
+  g: number;
+  mexeu: boolean;
+}
+
+/** Triângulos dos aparelhos em 3D e como somar mais. */
+interface Cenario3D {
+  pos: number[];
+  nor: number[];
+  cor: number[];
+  tubo: (a: Ponto3D, b: Ponto3D, raio: number, k: number, lados?: number) => void;
+  placa: (pts: Ponto3D[], esp: number, k: number) => void;
+}
+/** Corpo 3D já na placa de vídeo. */
+interface CorpoCarregado {
+  vao: WebGLVertexArrayObject;
+  n: number;
+  olhos: number[][];
+  cores: WebGLTexture;
+  relevo: WebGLTexture;
+  esqueleto: Esqueleto3D;
+  enfeites: EnfeitesCorpo;
+  contato: PeleContato;
+}
+type NomeSolto = 'pos' | 'nor' | 'uv';
+interface SoltosCarregados {
+  vao: WebGLVertexArrayObject;
+  bufs: Record<NomeSolto, WebGLBuffer>;
+}
+/** O que o 3D precisa para achar o enquadramento de um exercício. */
+interface PedidoJusta {
+  sexo: string;
+  id: string;
+  giro: number;
+  caixa: Caixa;
+}
+/** Um quadro do boneco 3D. */
+interface PedidoQuadro extends PedidoJusta {
+  art: ArtDesenho;
+  w: number;
+  h: number;
+  colchao?: number[];
+  cores: Record<string, number[]>;
+  musculos: string;
+  usando: Record<string, Roupa>;
+  rgb: CorRgb;
+}
+interface Visor3D {
+  tela: HTMLCanvasElement;
+  corpos: Record<string, CorpoCarregado>;
+  soltar: () => void;
+  carregar: (sexo: string) => Promise<void>;
+  desenhar: (o: PedidoQuadro) => boolean;
+  justa: (o: PedidoJusta, instantes: ArtDesenho[]) => Enquadre;
+}
+
+/** Cor em luminosidade e dois eixos, de oklab(). */
+type CorLab = number[];
+/** Minutos do dia em que cada cor começa; treino fica vazio sem treino hoje. */
+interface HorasDoDia {
+  treino: number | null;
+  cafe: number;
+  almoco: number;
+  jantar: number;
+  dorme: number;
+}
+interface OpcoesCarga {
+  dor?: boolean;
+  lento?: boolean;
+  segurar?: boolean;
+  agora?: number;
+}
+interface OpcoesEvoluir {
+  lento?: boolean;
+  hoje: string;
+  /** quando a pessoa zerou cada exercício */
+  zera?: Record<string, number>;
+}
+interface PedidoPlano12 {
+  ini: string;
+  hoje: string;
+  treinos: Registro[];
+  porSemana: number;
+}
+
+/** Convite do Android para instalar o site (beforeinstallprompt). */
+interface ConviteInstalar extends Event {
+  prompt: () => Promise<unknown>;
+  userChoice: Promise<{ outcome: string }>;
+}
+/** O que escolhe a frase do fim do treino. */
+interface FimDoTreino {
+  /** dia do treino, AAAA-MM-DD */
+  data: string;
+  hora: number;
+  anteriores: string[];
+  recorde: boolean;
+  dormiuMal: boolean;
+  seguidos: boolean;
+  curto: boolean;
+}

@@ -7,8 +7,8 @@ interface ModAviso {
 }
 
 interface ModAvisoBaixar {
-  perguntar: any;
-  semEspaco: (mb: any) => void;
+  perguntar: (mb: number) => Promise<unknown>;
+  semEspaco: (mb: number) => void;
 }
 
 interface ModBackup {
@@ -67,8 +67,8 @@ interface ModBoasVindas {
 }
 
 interface ModBoneco3D {
-  pintar: (el: any, id: any, t: any, giro: any) => boolean;
-  usar: (sim: any) => void;
+  pintar: (el: Element, id: string, t: number, giro: number) => boolean;
+  usar: (sim: boolean) => void;
   ligado: () => boolean;
   repintar: () => void;
   estado: () => string;
@@ -611,7 +611,7 @@ interface ModRoteiros {
   pintar: () => void;
   doTreino: () => {
     chave: string;
-    id: any;
+    id: string;
     versao: number;
     nome: string | undefined;
     calmo: boolean;
@@ -787,16 +787,16 @@ interface ModB3D {
   Esqueleto: new (ossos: Osso3D[]) => Esqueleto3D;
   cenario: {
     fazer: (
-      art: any,
-      maos: any,
+      art: ArtDesenho,
+      maos: Pegada3D[],
       colchao?: number[],
       giro?: number,
     ) => {
-      pos: any;
-      nor: any;
-      cor: any;
-      tubo: (a: any, b: any, raio: number, k: number, lados?: number) => void;
-      placa: (pts: any, esp: number, k: number) => void;
+      pos: number[];
+      nor: number[];
+      cor: number[];
+      tubo: (a: Ponto3D, b: Ponto3D, raio: number, k: number, lados?: number) => void;
+      placa: (pts: Ponto3D[], esp: number, k: number) => void;
     };
   };
   contato: {
@@ -848,7 +848,7 @@ interface ModB3D {
   };
   VERTICE: string;
   PIXEL: string;
-  Visor: any;
+  Visor: new () => Visor3D;
 }
 
 interface ModCorpo {

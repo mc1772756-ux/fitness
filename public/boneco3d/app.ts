@@ -138,21 +138,21 @@ window.Boneco3D = (() => {
       const o = { sexo: sexo(), id, giro, caixa };
       justas.set(
         chave,
-        visor.justa(
+        visor!.justa(
           o,
           vezes.map(t => articular(id, t)),
         ),
       );
       if (justas.size > 200) justas.delete(justas.keys().next().value!);
     }
-    return justas.get(chave);
+    return justas.get(chave)!;
   }
 
   /* desenha no dobro do tamanho (se o aparelho aguentar): ao reduzir, as bordas ficam lisas.
      false: pose com número quebrado, e quem chamou deixa o desenho 2D */
   function quadro(id: string, t: number, giro: number, w: number, h: number, caixa: Caixa) {
     const x = Math.min(nivel ? 1 : 2, 1800 / Math.max(w, h));
-    return visor.desenhar({
+    return visor!.desenhar({
       sexo: sexo(),
       art: articular(id, t),
       id,
@@ -208,7 +208,7 @@ window.Boneco3D = (() => {
     const ctx = tela.getContext('2d');
     ctx!.clearRect(0, 0, w, h);
     ctx!.imageSmoothingQuality = 'high';
-    ctx!.drawImage(visor.tela, 0, 0, w, h);
+    ctx!.drawImage(visor!.tela, 0, 0, w, h);
     const custo = performance.now() - inicio;
     tela.dataset.pose = pose;
     tela.dataset.ate = inicio + custo * 3;
@@ -239,7 +239,7 @@ window.Boneco3D = (() => {
       const w = 220,
         h = Math.round((w * alt) / larg);
       if (!quadro(id, t, giro, w, h, caixa)) return false;
-      url = visor.tela.toDataURL();
+      url = visor!.tela.toDataURL();
       fotos.set(chave, url!);
       if (fotos.size > 80) fotos.delete(fotos.keys().next().value!);
     }

@@ -1,11 +1,19 @@
 /* Boneco 3D: carrega os arquivos e desenha numa tela escondida. */
+type Dados3D = Float32Array<ArrayBuffer> | Uint8Array<ArrayBuffer>;
+type Lugar3D = WebGLUniformLocation | null;
+type PedidoPose = Pick<PedidoQuadro, 'art' | 'id' | 'sexo'>;
+/* lista de números que lê um pedaço do arquivo */
+interface Pedaco3D<T> {
+  new (bin: ArrayBuffer, ini: number, tam: number): T;
+  BYTES_PER_ELEMENT: number;
+}
 B3D.Visor = class {
-  declare tela: any;
-  declare gl: any;
-  declare prog: any;
-  declare mats: any;
-  declare corpos: any;
-  declare soltos: any;
+  declare tela: HTMLCanvasElement;
+  declare gl: WebGL2RenderingContext;
+  declare prog: WebGLProgram;
+  declare mats: Float32Array<ArrayBuffer>;
+  declare corpos: Record<string, CorpoCarregado>;
+  declare soltos: SoltosCarregados;
   constructor() {
     this.tela = document.createElement('canvas');
     const gl = this.tela.getContext('webgl2', {
@@ -32,20 +40,27 @@ B3D.Visor = class {
     for (const [tipo, fonte] of [
       [gl.VERTEX_SHADER, B3D.VERTICE],
       [gl.FRAGMENT_SHADER, B3D.PIXEL],
-    ]) {
+    ] as [number, string][]) {
       const s = gl.createShader(tipo);
-      gl.shaderSource(s, fonte);
-      gl.compileShader(s);
-      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
-      gl.attachShader(prog, s);
+      gl.shaderSource(s!, fonte);
+      gl.compileShader(s!);
+      if (!gl.getShaderParameter(s!, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s!)!);
+      gl.attachShader(prog, s!);
     }
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog)!);
     gl.useProgram(prog);
     return prog;
   }
 
-  atributo(nome: string, dados: any, n: number, tipo: any, norm = false, uso?: any) {
+  atributo(
+    nome: string,
+    dados: Dados3D | null,
+    n: number,
+    tipo: number,
+    norm = false,
+    uso?: number,
+  ) {
     const gl = this.gl;
     const loc = gl.getAttribLocation(this.prog, nome);
     const buf = gl.createBuffer();
@@ -56,12 +71,12 @@ B3D.Visor = class {
     return buf;
   }
 
-  normais(pos: any, idx: any) {
-    const { V }: any = B3D;
-    const chave = [],
-      soma = new Map(),
+  normais(pos: Float32Array, idx: Uint16Array) {
+    const { V } = B3D;
+    const chave: string[] = [],
+      soma = new Map<string, number[]>(),
       n = new Float32Array(pos.length);
-    const p = (i: any) => [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]];
+    const p = (i: number) => [pos[3 * i], pos[3 * i + 1], pos[3 * i + 2]];
     for (let i = 0; i < pos.length / 3; i++) chave.push(p(i).join());
     for (let t = 0; t < idx.length; t += 3) {
       const [a, b, c] = [idx[t], idx[t + 1], idx[t + 2]];
@@ -72,7 +87,7 @@ B3D.Visor = class {
     return n;
   }
 
-  async textura(url: string, filtro: any) {
+  async textura(url: string, filtro: number) {
     const gl = this.gl;
     const img = new Image();
     img.src = url;
@@ -97,7 +112,7 @@ B3D.Visor = class {
       return ext == '.json' ? r.json() : r.arrayBuffer();
     };
     const [info, bin] = await Promise.all([baixar('.json'), baixar('.bin')]);
-    const parte = (nome: string, Tipo: any) => {
+    const parte = <T>(nome: string, Tipo: Pedaco3D<T>) => {
       const [ini, tam] = info.mapa[nome];
       return new Tipo(bin, ini, tam / Tipo.BYTES_PER_ELEMENT);
     };
@@ -126,7 +141,7 @@ B3D.Visor = class {
       esqueleto: new B3D.Esqueleto(info.ossos),
       enfeites: B3D.enfeites.preparar(info.ossos, pos, info.olhos[0][1]),
       contato: B3D.contato.preparar(
-        info.ossos.map((o: any) => o.n),
+        info.ossos.map((o: Osso3D) => o.n),
         {
           pos,
           osso: parte('osso', Uint8Array),
@@ -151,7 +166,7 @@ B3D.Visor = class {
     return { vao, bufs };
   }
 
-  soltosDesenhar(pos: any, nor: any, uv: any, peca: number, matriz: number) {
+  soltosDesenhar(pos: number[], nor: number[], uv: number[], peca: number, matriz: number) {
     const gl = this.gl;
     const { vao, bufs } = this.soltos;
     gl.bindVertexArray(vao);
@@ -159,7 +174,7 @@ B3D.Visor = class {
       ['pos', pos],
       ['nor', nor],
       ['uv', uv],
-    ]) {
+    ] as [NomeSolto, number[]][]) {
       gl.bindBuffer(gl.ARRAY_BUFFER, bufs[nome]);
       gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(dados), gl.DYNAMIC_DRAW);
     }
@@ -171,13 +186,13 @@ B3D.Visor = class {
   }
 
   /* põe o esqueleto na pose do instante, já encostado no chão e nos aparelhos */
-  posar(p: any, o: any) {
+  posar(p: CorpoCarregado, o: PedidoPose) {
     B3D.mov.posar(p.esqueleto, o.art, o.id, o.sexo == 'm');
     return B3D.contato.ajustar(p.esqueleto, p.contato, o.art, o.id, o.sexo == 'm');
   }
 
   /* o: {sexo, art, id, w, h, giro, caixa:[x, y, larg, alt] do desenho, cores, musculos} */
-  desenhar(o: any) {
+  desenhar(o: PedidoQuadro) {
     const gl = this.gl,
       p = this.corpos[o.sexo],
       u = (n: string) => gl.getUniformLocation(this.prog, n);
@@ -223,7 +238,7 @@ B3D.Visor = class {
   }
 
   /* o próprio corpo achatado no chão; o estêncil impede escurecer duas vezes */
-  sombra(p: any, liga: any) {
+  sombra(p: CorpoCarregado, liga: Lugar3D) {
     const gl = this.gl;
     gl.enable(gl.BLEND);
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -240,9 +255,9 @@ B3D.Visor = class {
 
   /* quadro justo no movimento inteiro, para o boneco aparecer maior sem pular.
      O colchonete ganha o tamanho do corpo e entra inteiro no quadro */
-  justa(o: any, instantes: any) {
+  justa(o: PedidoJusta, instantes: ArtDesenho[]) {
     const p = this.corpos[o.sexo],
-      { V, mov }: any = B3D,
+      { V, mov } = B3D,
       { dir, cima } = this.eixos(o.giro);
     const pts = [];
     let z0 = Infinity,
@@ -258,11 +273,10 @@ B3D.Visor = class {
       const prop = art.e.prop == 'mat' ? undefined : art.e.prop;
       const cena = B3D.cenario.fazer({ ...art, e: { ...art.e, prop } }, pegadas);
       /* aparelho longe do corpo (roldana, poste) pode sair do quadro */
-      const [de, ate]: any = limites(corpo);
+      const [de, ate] = limites(corpo);
       for (let i = 0; i < cena.pos.length; i += 3) {
         const q = cena.pos.slice(i, i + 3);
-        if (q.every((v: number, j: string | number) => v > de[j] - 1.5 && v < ate[j] + 1.5))
-          pts.push(q);
+        if (q.every((v: number, j: number) => v > de[j] - 1.5 && v < ate[j] + 1.5)) pts.push(q);
       }
     }
     const colchao = [z0 - 0.8, z1 + 0.8];
@@ -276,7 +290,7 @@ B3D.Visor = class {
   }
 
   eixos(giro: number) {
-    const { V }: any = B3D;
+    const { V } = B3D;
     const g = (giro * Math.PI) / 180,
       alto = 0.14;
     const olhar = [-Math.cos(g) * Math.cos(alto), Math.sin(alto), Math.sin(g) * Math.cos(alto)];
@@ -285,9 +299,9 @@ B3D.Visor = class {
   }
 
   /* câmera sem perspectiva, com o mesmo enquadramento do desenho */
-  camera(o: any, lugar: any, lugarOlhar: any) {
+  camera(o: PedidoQuadro, lugar: Lugar3D, lugarOlhar: Lugar3D) {
     const gl = this.gl,
-      { V, mov }: any = B3D;
+      { V, mov } = B3D;
     const { olhar, dir, cima } = this.eixos(o.giro);
     const [x, y, larg, altura] = o.caixa;
     /* quanto o desenho encolhe para caber no quadro */
@@ -313,7 +327,7 @@ B3D.Visor = class {
   }
 };
 
-const limites = (pts: any) =>
+const limites = (pts: Ponto3D[]) =>
   [Math.min, Math.max].map(f =>
     [0, 1, 2].map(j => pts.reduce((m: number, q: number[]) => f(m, q[j]), pts[0][j])),
   );

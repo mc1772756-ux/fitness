@@ -1,9 +1,9 @@
 /* ---------- Instalar no celular (só fora do claude.ai) ---------- */
-let ip: any = null,
+let ip: ConviteInstalar | null = null,
   instalado = false;
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
-  ip = e;
+  ip = e as ConviteInstalar;
   install();
 });
 addEventListener('appinstalled', () => {
@@ -32,7 +32,7 @@ function install() {
     (ip ? '<div><button class="btn" id="instGo">Instalar app</button></div>' : '');
   if (ip)
     $('instGo').onclick = async () => {
-      const e: any = ip;
+      const e = ip!;
       ip = null;
       e.prompt();
       await e.userChoice;

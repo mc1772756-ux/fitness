@@ -176,13 +176,13 @@ type Prato = [string, number, number, string, string, ...any[]];
 
 // Só existem em alguns navegadores.
 interface Navigator {
-  connection: any;
+  connection?: EventTarget & { type?: string; saveData?: boolean };
   deviceMemory: number;
   standalone: boolean;
-  audioSession: any;
+  audioSession?: { type: string };
 }
 
 interface Element {
-  content: any;
+  content: string;
   hash: string;
 }

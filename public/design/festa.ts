@@ -2,7 +2,7 @@
 (() => {
   const MARCOS = [1, 10, 25, 50, 100, 200, 365];
   const semanas = () => {
-    const dias = new Set(treinosFeitos().map(t => segD(t.date)));
+    const dias = new Set(treinosFeitos().map(t => segD(t.date!)));
     let maior = 0;
     for (const s of dias) {
       if (dias.has(somaD(s, -7))) continue;

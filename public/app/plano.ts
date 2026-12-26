@@ -3,17 +3,17 @@ const L: Record<string, number> = { ini: 0, int: 1, adv: 2 };
 /* Iniciante: começa em 100 min de caminhada e soma 10 por semana com treino, até 150.
    Quem fica 21 dias parado volta ao começo, como na força */
 function metaIniciante() {
-  const datas: any = Object.values(docs)
+  const datas = Object.values(docs)
     .filter(v => v.type == 'treino')
     .map(v => v.date)
     .sort();
   const atual = segD(today());
   const semanas = new Set();
-  let depois: any = today();
+  let depois: string = today();
   for (const data of datas.reverse()) {
-    if (Date.parse(depois) - Date.parse(data) >= 21 * 864e5) break;
-    if (data! < atual) semanas.add(segD(data));
-    depois = data;
+    if (Date.parse(depois) - Date.parse(data!) >= 21 * 864e5) break;
+    if (data! < atual) semanas.add(segD(data!));
+    depois = data!;
   }
   return Math.min(150, 100 + 10 * semanas.size);
 }
@@ -64,12 +64,12 @@ const PRECISA: Record<string, string[]> = {
   remadabaixa: ['remadacabo'],
   supino: ['halteres', 'banco'],
 };
-const PESO_NIVEL = (id: any) => NV[id] || 1,
+const PESO_NIVEL = (id: string) => NV[id] || 1,
   temEq = (id: string, cs: boolean) => {
     const t = cs ? pf().eqacad : pf().eqcasa,
       n = PRECISA[id] || (cs && EX[id].w ? ['halteres'] : []),
       /* exercícios extras dizem o que usam; em casa o peso pode ser improvisado */
-      extra = (INFO[id]?.eq || []).filter((x: any) => cs || x != 'halteres');
+      extra = (INFO[id]?.eq || []).filter((x: string) => cs || x != 'halteres');
     return [...n, ...extra].every(x => t.includes(x));
   };
 const SEM: Record<string, string[]> = {
@@ -85,7 +85,7 @@ const SEM: Record<string, string[]> = {
   desenvolvimento: ['perdigueiro', 'inseto'],
 };
 /* Dias seguidos de força: no 2º (e 4º) dia as pernas descansam e o foco vira tronco */
-const dePerna = (id: any) =>
+const dePerna = (id: string) =>
   /^(Pernas|Glúteos|Panturrilhas|Frente|Parte d[ea] [a-zçá ]*coxa)/.test(EX[id].m);
 function pernasDescansam(d: number) {
   const W = weekPlan();
@@ -99,8 +99,8 @@ function pernasDescansam(d: number) {
   return antes % 2 == 1;
 }
 /* Troca os exercícios de pernas por tronco e abdômen que a pessoa consegue fazer */
-function pouparPernas(lista: any, cs: boolean, l: number) {
-  const r = lista.filter((x: any) => !dePerna(x));
+function pouparPernas(lista: string[], cs: boolean, l: number) {
+  const r = lista.filter((x: string) => !dePerna(x));
   const tronco = [
     ['parede', 'joelhos', 'flexao'][l],
     cs ? 'remadabaixa' : 'remada',
@@ -118,7 +118,7 @@ function pouparPernas(lista: any, cs: boolean, l: number) {
   return r.length >= 3 ? r : lista;
 }
 function session(v: string, d = sel) {
-  const p: any = pf(),
+  const p = pf(),
     l = L[p.nivel],
     J = p.lim.includes('joelho'),
     C = p.lim.includes('coluna'),
@@ -177,18 +177,18 @@ function session(v: string, d = sel) {
   }
   const meu = manualDe(v, p);
   /* ganhar músculo: divide por dias ou acrescenta braços e ombros */
-  const serveDia = (x: any) => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
+  const serveDia = (x: string) => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
   if (!meu && window.Inteligente) a = window.Inteligente.dividir(a, v, cs, serveDia);
   const dividiu = !!window.Inteligente?.dividido(p, cs, serveDia);
-  if (meu) a = meu.map((x: any) => x.id).filter((x: any) => EX[x] && podeEx(x));
+  if (meu) a = meu.map(x => x.id).filter((x: string) => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
   if (cs && !p.care.d.gest && v == 'B' && !meu && !dividiu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
-  const serve = (x: any) => podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
+  const serve = (x: string) => podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
   a = a.map(x =>
-    temEq(x, cs) ? x : (SEM[x] || []).find((y: any) => serve(y) && !a.includes(y)) || '',
+    temEq(x, cs) ? x : (SEM[x] || []).find((y: string) => serve(y) && !a.includes(y)) || '',
   );
   a = a.filter(Boolean);
   a = [...new Set(a)];
@@ -208,7 +208,7 @@ function session(v: string, d = sel) {
     out = [];
   tirados = r.filter(doeu);
   const dia = dateOf(d);
-  const sai = (x: any) => doeu(x) || (!!window.Resposta && doeuHaPouco(x, dia));
+  const sai = (x: string) => doeu(x) || (!!window.Resposta && doeuHaPouco(x, dia));
   poupados = r.filter(x => sai(x) && !doeu(x));
   const fraco = window.Resposta?.forca(dia);
   for (let x of r) {
@@ -243,18 +243,18 @@ function session(v: string, d = sel) {
   const meus = poupa ? pouparPernas(out, cs, l) : out;
   const rotina = ajustarRotina(meus, p, cs);
   if (meu) return rotina;
-  const serveVar = (x: any) =>
+  const serveVar = (x: string) =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
   const lista = window.Inteligente?.ajustar(rotina, serveVar, today()) || rotina;
   if (!window.Foco) return lista;
   /* área em foco: entra um exercício que a pessoa possa fazer com o que tem */
-  const cabeNoFoco = (x: any) =>
+  const cabeNoFoco = (x: string) =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
   return window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL);
 }
 /* Tira o que a pessoa não quer e inclui o que ficou para este treino */
-function ajustarRotina(lista: any, p: Perfil, cs: boolean) {
-  const r = lista.filter((x: any) => !p.fora.includes(x));
+function ajustarRotina(lista: string[], p: Perfil, cs: boolean) {
+  const r = lista.filter((x: string) => !p.fora.includes(x));
   for (const x of p.depois) {
     if (EX[x] && !r.includes(x) && !p.fora.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x))
       r.push(x);
@@ -264,12 +264,12 @@ function ajustarRotina(lista: any, p: Perfil, cs: boolean) {
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados: string[] = [];
 let poupados: string[] = [];
-const doeu = (id: any) => {
+const doeu = (id: string) => {
   const de = Date.parse(today()) - 60 * 864e5;
   const dias = Object.values(docs)
     .filter(
-      (v: any) =>
-        Date.parse(v.date) >= de &&
+      v =>
+        Date.parse(v.date!) >= de &&
         ((v.type == 'treino' && v.fb == 'dor' && v.dor?.includes(id)) ||
           (v.type == 'dor' && v.id == id)),
     )
@@ -314,8 +314,8 @@ function podeEx(id: string) {
     ) && !vetado(id)
   );
 }
-const viz = (id: any, d: any, ids: any) => {
-  const q: any = FILA.find(f => f.includes(id));
+const viz = (id: string, d: number, ids: string[]) => {
+  const q = FILA.find(f => f.includes(id));
   const p = pf();
   /* "mais difícil" não vale para quem evolui devagar, nem passa do nível da pessoa */
   if (!q || p.pend || (d > 0 && (lento(p) || evo()[id]?.dor || cansou(id)))) return '';
@@ -333,9 +333,9 @@ const viz = (id: any, d: any, ids: any) => {
       return q[i];
   return '';
 };
-function trocar(de: any, para: string | number) {
+function trocar(de: string, para: string) {
   if (!ready()) return;
-  const t: Record<string, any> = { ...base().troca },
+  const t: Record<string, string> = { ...base().troca },
     b = Object.keys(t).find(k => t[k] == de) || de;
   if (b == para) delete t[b];
   else t[b] = para;
@@ -360,18 +360,18 @@ const dose = (): Dose => {
 };
 /* @evolucao: função pura, testada em tests/.
    Lê os treinos registrados e devolve o degrau (0 a 4) de cada exercício */
-function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: any) {
+function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: OpcoesEvoluir) {
   const R: Record<string, Grau> = {},
-    n = (d: any) =>
+    n = (d: string) =>
       Date.UTC(
-        ...((d.split('-') as any[]).map((x, i) => (i == 1 ? x - 1 : +x)) as [
+        ...(d.split('-').map((x, i) => (i == 1 ? (x as unknown as number) - 1 : +x)) as [
           number,
           number,
           number,
         ]),
       ) / 864e5,
     precisa = lento ? 4 : 2;
-  const parado = (e: any, ate: any) => {
+  const parado = (e: Grau, ate: string) => {
     const g = n(ate) - n(e.ult);
     if (g >= 21) {
       e.st = 0;
@@ -387,7 +387,7 @@ function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: any) {
     for (const id of t.ids || []) {
       if (zera[id] >= t.at!) continue;
       const e = (R[id] ??= { st: 0, f: 0, dor: false, ult: t.date! });
-      parado(e, t.date);
+      parado(e, t.date!);
       e.ult = t.date!;
       if (t.fb == 'dor') {
         e.al = false;
@@ -434,7 +434,13 @@ const PAL = {
 };
 function momento(
   t: number,
-  { treino = null, cafe = 420, almoco = 750, jantar = 1170, dorme = 1380 } = {},
+  {
+    treino = null,
+    cafe = 420,
+    almoco = 750,
+    jantar = 1170,
+    dorme = 1380,
+  }: Partial<HorasDoDia> = {},
 ) {
   const dentro = (a: number, b: number) =>
     (((t - a) % 1440) + 1440) % 1440 < (((b - a) % 1440) + 1440) % 1440;
@@ -462,7 +468,7 @@ const oklab = (h: string) => {
     0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   ];
 };
-const hexde = ([L, a, b]: any) => {
+const hexde = ([L, a, b]: CorLab) => {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3,
     m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3,
     s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
@@ -485,7 +491,7 @@ const hexde = ([L, a, b]: any) => {
   );
 };
 /* Mistura as cores de 20 minutos antes e depois, para a troca ser aos poucos */
-const corDe = (t: number, o: any) => {
+const corDe = (t: number, o: HorasDoDia) => {
   const c = Array.from({ length: 41 }, (_, k) => oklab(PAL[momento(t + k - 20, o)]));
   return hexde([0, 1, 2].map(i => c.reduce((s, x) => s + x[i], 0) / c.length));
 };
@@ -518,9 +524,9 @@ const somaD = (i: string, n: number) => {
     const [a, m, d] = i.split('-').map(Number);
     return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
   },
-  segD = (i: any) => somaD(i, -((new Date(i + 'T12:00Z').getUTCDay() + 6) % 7));
+  segD = (i: string) => somaD(i, -((new Date(i + 'T12:00Z').getUTCDay() + 6) % 7));
 /* Treino de força que passou sem registro nesta semana e o dia livre que pode recebê-lo (nunca dois no mesmo dia) */
-function remarcar(hoje: string | number, planoDe: any, feito: any) {
+function remarcar(hoje: string, planoDe: (d: string) => DiaPlano, feito: (d: string) => unknown) {
   const seg = segD(hoje),
     dias = [0, 1, 2, 3, 4, 5, 6].map(i => somaD(seg, i)),
     faltas = dias.filter(d => d < hoje && planoDe(d).k == 'forca' && !feito(d)),
@@ -544,8 +550,8 @@ function remarcar(hoje: string | number, planoDe: any, feito: any) {
   };
 }
 /* Próxima carga: só aumenta quando as repetições do plano saem completas */
-function sugerirCarga(hist: Registro[], alvo: number, opcoes = {}) {
-  const { dor = false, lento = false, segurar = false, agora }: any = opcoes;
+function sugerirCarga(hist: Registro[], alvo: number, opcoes: OpcoesCarga = {}) {
+  const { dor = false, lento = false, segurar = false, agora } = opcoes;
   const h = [...hist].sort((a, b) => a.at! - b.at!),
     u = h.at(-1);
   if (!u) return null;
@@ -602,15 +608,15 @@ function sugerirCarga(hist: Registro[], alvo: number, opcoes = {}) {
   };
 }
 /* Conta para a semana leve: dor, ou difícil no treino todo (não num exercício só, nem fôlego) */
-function semanaPuxada(t: any) {
+function semanaPuxada(t: Registro) {
   return t.fb == 'dor' || (t.fb == 'dificil' && !t.dif && t.falta != 'folego');
 }
 /* Plano de 12 semanas: a semana só avança com pelo menos metade dos treinos; cansaço ou dor deixam a semana leve */
-function plano12({ ini, hoje, treinos, porSemana }: any) {
+function plano12({ ini, hoje, treinos, porSemana }: PedidoPlano12) {
   const atual = segD(hoje),
     na = (x: string) => {
       const ate = somaD(x, 6); // uma vez só: com um ano de treinos, repetir pesa no celular
-      return treinos.filter((t: any) => t.kind == 'forca' && t.date >= x && t.date <= ate);
+      return treinos.filter(t => t.kind == 'forca' && t.date! >= x && t.date! <= ate);
     };
   let s = 1,
     rep = false;
@@ -668,17 +674,17 @@ const plano = () => {
       })
     : null;
 };
-const cargas = (id: any) =>
+const cargas = (id: string) =>
   Object.values(docs)
     .filter(v => v.type == 'carga' && v.id == id)
     .sort((a, b) => a.at! - b.at!);
-const comPeso = (id: any) => !!(EX[id].w || EX[id].cable || EX[id].prop == 'press');
-const virgula = (x: any) => String(x).replace('.', ',');
+const comPeso = (id: string) => !!(EX[id].w || EX[id].cable || EX[id].prop == 'press');
+const virgula = (x: string | number) => String(x).replace('.', ',');
 function pintar() {
   const p = pf(),
     d = new Date(),
     x = planOf(today()),
-    o: any = {
+    o: HorasDoDia = {
       treino: x.k != 'descanso' && !docs['treino-' + today()] ? emMin(p.hora) : null,
       cafe: emMin(p.hcafe || '07:00'),
       almoco: emMin(p.halm || '12:30'),
@@ -719,9 +725,9 @@ const evo = () => {
     { lento: lento(p), hoje: today(), zera: p.zera },
   );
 };
-const poupar = (dt: any) =>
+const poupar = (dt?: string) =>
     !!dt && (docs['treino-' + dt] ? !!docs['treino-' + dt].leve : !!window.Sono?.leve(docs, dt)),
-  doseDe = (id: string, E: Record<string, Grau> = evo(), dt?: any) => {
+  doseDe = (id: string, E: Record<string, Grau> = evo(), dt?: string) => {
     const d = doseManual(id),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,
@@ -740,7 +746,7 @@ const poupar = (dt: any) =>
     const dificil = E[id]?.al || window.Resposta?.forca(dia!) || longo ? 1 : 0;
     const corte = Math.max(
       noPlano && pl.leve ? 1 : 0,
-      window.Pausa?.corte(cheio, dt) || 0,
+      window.Pausa?.corte(cheio, dt!) || 0,
       dificil,
     );
     /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
@@ -757,12 +763,12 @@ const poupar = (dt: any) =>
   };
 const extraRitmo = () => window.Foco?.series(pf()) || 0;
 /* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
-const atrasado = (id: any) =>
+const atrasado = (id: string) =>
   [...(HL[id] || '')].some(g => pf().prioridade?.includes(g)) && !pf().care.d.gest ? 1 : 0;
-const dtx = (id: any, d: any) => `${d.sets} × ${EX[id].time ? d.sec + ' s' : d.reps}`;
-const mins = (v: any, d = sel, dt?: any) => {
+const dtx = (id: string, d: Dose) => `${d.sets} × ${EX[id].time ? d.sec + ' s' : d.reps}`;
+const mins = (v: string, d = sel, dt?: string) => {
   const E = evo(),
-    series = session(v, d).flatMap((id: any) => {
+    series = session(v, d).flatMap(id => {
       const q = doseDe(id, E, dt);
       return Array(q.sets).fill({ lado: !!EX[id].side, descanso: q.rest });
     });

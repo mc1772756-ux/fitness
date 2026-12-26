@@ -576,11 +576,11 @@ const EX: Record<string, Exercicio> = {
     l: 'Faça sentado.',
   },
 };
-const P = (p: any, a: number, l: number) => [
+const P = (p: Ponto2D, a: number, l: number) => [
   p[0] + l * Math.cos((a * Math.PI) / 180),
   p[1] + l * Math.sin((a * Math.PI) / 180),
 ];
-function ik(p: any, q: number[], l: number, sg: number) {
+function ik(p: Ponto2D, q: number[], l: number, sg: number) {
   let dx = q[0] - p[0],
     dy = q[1] - p[1],
     d = Math.hypot(dx, dy) || 1,
@@ -593,16 +593,16 @@ function ik(p: any, q: number[], l: number, sg: number) {
     [p[0] + ux * c, p[1] + uy * c],
   ];
 }
-function mix(A: any, B: any, t: number) {
-  const o: Record<string, any> = {};
+function mix(A: Pose, B: Pose, t: number): Pose {
+  const o: Record<string, unknown> = {};
   for (const k in A) {
-    const a = A[k],
-      b = B[k] ?? a;
+    const a = (A as unknown as PoseSolta)[k],
+      b = (B as unknown as PoseSolta)[k] ?? a;
     o[k] = Array.isArray(a)
-      ? a.map((v, i) => (typeof v == 'number' ? lerp(v, b[i], t) : v))
-      : lerp(a, b, t);
+      ? a.map((v, i) => (typeof v == 'number' ? lerp(v, (b as number[])[i], t) : v))
+      : lerp(a, b as number, t);
   }
-  return o;
+  return o as unknown as Pose;
 }
 /* 1 fácil, 2 médio, 3 difícil. As trocas seguem cada fila, do mais fácil para o mais difícil */
 const NV: Record<string, number> = {
@@ -669,11 +669,11 @@ const HL: Record<string, string> = {
   caminhada: 'tk',
 };
 /* caminhada, marcha e exercícios `liso`: curva contínua pelas poses, sem tranco em cada uma */
-function passada(k: any, i: number, t: number) {
+function passada(k: Pose[], i: number, t: number) {
   const n = k.length,
-    q = (j: any) => k[(i + j + n) % n],
-    o: any = mix(q(0), q(1), t);
-  const curva = (v: any) => {
+    q = (j: number) => k[(i + j + n) % n],
+    o = mix(q(0), q(1), t) as unknown as PoseSolta;
+  const curva = (v: (j: number) => number) => {
     const m1 = (v(1) - v(-1)) / 2,
       m2 = (v(2) - v(0)) / 2,
       t2 = t * t,
@@ -686,10 +686,12 @@ function passada(k: any, i: number, t: number) {
     );
   };
   for (const c in o) {
-    const em = (j: any) => q(j)[c] ?? q(0)[c] ?? o[c];
+    const em = (j: number) => q(j)[c as 't'] ?? q(0)[c as 't'] ?? (o[c] as number);
     if (typeof o[c] == 'number') o[c] = curva(em);
     else if (Array.isArray(o[c]))
-      o[c] = o[c].map((x, k) => (typeof x == 'number' ? curva((j: any) => em(j)[k]) : x));
+      o[c] = o[c].map((x, k) =>
+        typeof x == 'number' ? curva(j => (em(j) as unknown as number[])[k]) : x,
+      );
   }
   return o;
 }
@@ -751,12 +753,12 @@ const ABRE: Record<string, number[][]> = {
     [2, 2],
   ],
 };
-const casco = (p: any) => {
+const casco = (p: Ponto2D[]) => {
   p.sort((a: number[], b: number[]) => a[0] - b[0] || a[1] - b[1]);
   const v = (o: number[], a: number[], b: number[]) =>
       (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]),
-    meio = (l: any) => {
-      const h = [];
+    meio = (l: Ponto2D[]) => {
+      const h: Ponto2D[] = [];
       for (const q of l) {
         while (h.length > 1 && v(h[h.length - 2], h[h.length - 1], q) <= 0) h.pop();
         h.push(q);
@@ -774,7 +776,7 @@ const RODA = Array.from({ length: 14 }, (_, i) => [
    `liso` movimento contínuo, `volta` braço em círculo, `toca` os dois pés no chão, `apoia:
    'joelho'` peso no joelho */
 /* aparelhos de cada exercício: quem chama diz como desenhar barra, placa e banco */
-function aparelhos(e: Exercicio, f: any) {
+function aparelhos(e: Exercicio, f: FerramentasAparelho) {
   const { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR } = f;
   const pr = e.prop;
   if (pr == 'chair') {
@@ -859,8 +861,8 @@ function articular(id: string, time: number): ArtDesenho {
     fim = { ...fim };
     for (const c of ['a', 'b', 'a2', 'b2'] as const) fim[c]! -= 360;
   }
-  const p: any = mix(e.k[i], fim, t),
-    pin = p.pin || e.pin,
+  const p = mix(e.k[i], fim, t),
+    pin = (p.pin || e.pin)!,
     L = 28,
     T = 40;
   let H = [0, 0];
@@ -872,14 +874,15 @@ function articular(id: string, time: number): ArtDesenho {
         k: P(H, p.h || 0, L),
         f: P(P(H, p.h || 0, L), p.s || 0, L),
         sh: P(H, p.t, T),
-      } as Record<string, any>
+      } as Record<string, Ponto2D>
     )[pin[0]];
   H = [pin[1] - off[0], pin[2] - off[1]];
   const S = P(H, p.t, T),
     hd = P(S, p.hd ?? p.t, 17);
-  const leg = (h: any, s: any, f: any) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
-    arm = (a: any, b: any, h: any, c = cu) =>
-      h ? ik(S, h, 20, -1) : [P(S, a, 20 * c), P(P(S, a, 20 * c), b, 20 * (p.cb ?? c))];
+  const leg = (h?: number, s?: number, f?: number[]) =>
+      f ? ik(H, f, L, 1) : [P(H, h!, L), P(P(H, h!, L), s!, L)],
+    arm = (a?: number, b?: number, h?: number[], c = cu) =>
+      h ? ik(S, h, 20, -1) : [P(S, a!, 20 * c), P(P(S, a!, 20 * c), b!, 20 * (p.cb ?? c))];
   /* cu e cp2: braço ou perna "encurtados" no desenho porque abrem para o lado;
      cb: o mesmo, só no antebraço */
   const cu = p.cu ?? 1,
@@ -889,7 +892,7 @@ function articular(id: string, time: number): ArtDesenho {
     l2 =
       p.foot2 || e.foot2
         ? leg(p.h2, p.s2, p.foot2 || e.foot2)
-        : [P(H, p.h2, L * cp2), P(P(H, p.h2, L * cp2), p.s2, L * cp2)],
+        : [P(H, p.h2!, L * cp2), P(P(H, p.h2!, L * cp2), p.s2!, L * cp2)],
     a1 = arm(p.a, p.b, e.hand),
     a2 = arm(p.a2, p.b2, e.hand2, cu2);
   const ab = ABRE[id],
@@ -906,7 +909,7 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
     V = 'var(--musc)',
     B = 'var(--pele)',
     hl = HL[id] || '';
-  const { e, p, H, S, hd, l1, l2, a1, a2, A, lz2, az2 }: any = articular(id, time),
+  const { e, p, H, S, hd, l1, l2, a1, a2, A, lz2, az2 } = articular(id, time),
     T = 40;
   const QU = mas ? 5.6 : 6.4;
   /* câmera: levemente de cima, para o chão ter profundidade */
@@ -915,27 +918,27 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
     se = Math.sin(g),
     CX = 100,
     CHAO = 141.5,
-    tela = (q: any) => {
+    tela = (q: Ponto3D) => {
       const x = q[0] - CX,
         z = q[2] || 0,
         d = x * se + z * co;
       return [CX + x * co - z * se, q[1] + d * 0.16 * (q[3] ?? 1), d];
     };
-  const pecas: any = [],
-    f1 = (v: any) => v.toFixed(1),
-    caminho = (pts: any) => 'M' + pts.map((q: any) => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'Z';
-  const contorno = (bolas: any, enc = 1, dx = 0, dy = 0) => {
-    const pts = [];
+  const pecas: [number, string][] = [],
+    f1 = (v: number) => v.toFixed(1),
+    caminho = (pts: Ponto2D[]) => 'M' + pts.map(q => f1(q[0]) + ' ' + f1(q[1])).join('L') + 'Z';
+  const contorno = (bolas: BolaDesenho[], enc = 1, dx = 0, dy = 0) => {
+    const pts: Ponto2D[] = [];
     for (const [c, r] of bolas) {
       const q = tela(c);
-      for (const [a, b] of RODA) pts.push([q[0] + a * r * enc + dx, q[1] + b * r * enc + dy]);
+      for (const [a, b] of RODA) pts.push([q[0] + a * r! * enc + dx, q[1] + b * r! * enc + dy]);
     }
     return caminho(casco(pts));
   };
-  const prof = (bolas: any) => bolas.reduce((s: any, [c]: any) => s + tela(c)[2], 0) / bolas.length;
+  const prof = (bolas: BolaDesenho[]) => bolas.reduce((s, [c]) => s + tela(c)[2], 0) / bolas.length;
   const por = (d: number, svg: string) => pecas.push([d, svg]);
   /* corpo: músculos e roupa ficam em app/boneco/ */
-  const peso = (q: any, z: number) => {
+  const peso = (q: Ponto3D, z: number) => {
     const a = [q[0], q[1], z - 5.5],
       b = [q[0], q[1], z + 5.5],
       r = prof([[a], [b]]),
@@ -968,8 +971,8 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
     T,
     ang: ((p.hd ?? p.t) * Math.PI) / 180,
     pernas: [
-      { l: l1, z: QU, pe: p.fa, abreJ: A[2], abreP: A[3] },
-      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2] - lz2, abreP: -A[3] - 2 * lz2 },
+      { l: l1, z: QU, pe: p.fa!, abreJ: A[2], abreP: A[3] },
+      { l: l2, z: -QU, pe: p.fa2!, abreJ: -A[2] - lz2, abreP: -A[3] - 2 * lz2 },
     ],
     bracos: [
       { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: naMao(!e.hand) },
@@ -982,13 +985,13 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
     peso([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], (a[2] + b[2]) / 2);
   }
   /* aparelhos */
-  const m3 = (a: any, b: any, u: any) => [
+  const m3 = (a: Ponto3D, b: Ponto3D, u: number) => [
     lerp(a[0], b[0], u),
     lerp(a[1], b[1], u),
     lerp(a[2] || 0, b[2] || 0, u),
   ];
   const PR = '#8791a0',
-    barra = (a: any, b: any, w = 5, cor = PR) => {
+    barra = (a: Ponto3D, b: Ponto3D, w = 5, cor = PR) => {
       const u = tela(a),
         v = tela(b);
       por(
@@ -997,16 +1000,16 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
           `${cor}" stroke-width="${w}" stroke-linecap="round" fill="none"/>`,
       );
     },
-    par = (x1: any, y1: any, x2: any, y2: any, w: any, z = 13) => {
+    par = (x1: number, y1: number, x2: number, y2: number, w: number, z = 13) => {
       for (const s of [z, -z]) barra([x1, y1, s], [x2, y2, s], w);
     },
-    placa = (pts: any, cor: string, d: number, op = 1) =>
+    placa = (pts: Ponto3D[], cor: string, d?: number, op = 1) =>
       por(
-        d ?? pts.reduce((s: any, q: any) => s + tela(q)[2], 0) / pts.length,
+        d ?? pts.reduce((s, q) => s + tela(q)[2], 0) / pts.length,
         `<path d="${caminho(pts.map(tela))}" fill="${cor}" stroke="${K}" ` +
           `stroke-width="1.6" stroke-linejoin="round" opacity="${op}"/>`,
       ),
-    banco = (x1: any, x2: any, y: any, z = 12) =>
+    banco = (x1: number, x2: number, y: number, z = 12) =>
       placa(
         [
           [x1, y, z],
@@ -1029,8 +1032,8 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
     ];
   placa(chao, G, -1e3, pr == 'mat' ? 0.85 : 0.35);
   return pecas
-    .sort((a: any, b: any) => a[0] - b[0])
-    .map((q: any) => q[1])
+    .sort((a, b) => a[0] - b[0])
+    .map(q => q[1])
     .join('');
 }
 const mid = (id: string) => (id == 'caminhada' || id == 'marcha' ? 0 : 1500);
@@ -1048,12 +1051,12 @@ const setFig = (el: HTMLElement | Element, id: string) => {
 };
 let ultimo = 0;
 let figT0 = 0,
-  figPausa: any = null,
-  retomar: any = null;
+  figPausa: number | null = null,
+  retomar: (() => void) | null = null;
 /* desenho que alguém está vendo: fora de um "Ver como fazer" fechado, dentro da tela e, com uma
    janela aberta, dentro dela */
 function aVista(el: Element, janelas: Element[]) {
-  if (janelas.length && !janelas.some((j: any) => j.contains(el))) return false;
+  if (janelas.length && !janelas.some(j => j.contains(el))) return false;
   if (el.checkVisibility?.() === false) return false;
   const r = el.getBoundingClientRect();
   return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
@@ -1086,17 +1089,17 @@ function daVez(vis: Element[]) {
   rodizio = (rodizio + TETO_3D) % vis.length;
   return Array.from({ length: TETO_3D }, (_, i) => vis[(rodizio + i) % vis.length]);
 }
-const giroDe = (el: any) => +(el.dataset.giro ?? EX[el.dataset.fig]?.giro ?? GIRO),
-  pintaFig = (el: any) => {
+const giroDe = (el: Element) => +(el.dataset.giro ?? EX[el.dataset.fig]?.giro ?? GIRO),
+  pintaFig = (el: Element) => {
     const t = +el.dataset.t || 0;
     if (window.Boneco3D?.pintar(el, el.dataset.fig, t, giroDe(el))) return;
     el.innerHTML = draw(el.dataset.fig, t, giroDe(el));
   },
-  girar = (el: any, g: number) => {
+  girar = (el: Element, g: number) => {
     el.dataset.giro = ((Math.round(g) % 360) + 360) % 360;
     pintaFig(el);
   };
-const proxima = (el: any, g: number) => {
+const proxima = (el: Element, g: number) => {
   girar(
     el,
     (EX[el.dataset.fig].prop == 'mat' ? DEITADO : VISTAS).find(v => v > g) ?? (g == 0 ? GIRO : 0),
@@ -1107,8 +1110,9 @@ const proxima = (el: any, g: number) => {
   );
 };
 /* girar: arrastar de lado, tocar (próxima vista) ou setas. As miniaturas da lista não giram */
-let pega: any = null;
-const figDe = (e: any) => e.target.closest?.('svg[data-live][data-fig]');
+let pega: GiroDoDedo | null = null;
+const figDe = (e: Event): Element | null | undefined =>
+  e.target!.closest?.('svg[data-live][data-fig]');
 addEventListener('pointerdown', e => {
   const el = figDe(e);
   if (el && e.button == 0 && e.isPrimary)

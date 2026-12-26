@@ -15,8 +15,8 @@ const RIR = [
 const ultimaCarga = (id: string): SerieFeita | undefined => sessao!.peso[id] || cargas(id).at(-1);
 function painelSerie(s: Passo, q: Dose, depoisDe: Element | null) {
   if (!s.s || !depoisDe || CARDIO.includes(s.id!)) return;
-  const u = comPeso(s.id) ? ultimaCarga(s.id!) : null;
-  const campos = comPeso(s.id)
+  const u = comPeso(s.id!) ? ultimaCarga(s.id!) : null;
+  const campos = comPeso(s.id!)
     ? `<div class="two"><label>Peso (kg)<input id="sKg" inputmode="decimal" autocomplete="off" ` +
       `value="${u ? virgula(u.kg) : ''}"></label><label>Repetições<input id="sRp" ` +
       `inputmode="numeric" autocomplete="off" value="${u ? u.reps : q.reps}"></label></div>`

@@ -1,23 +1,23 @@
 /* ---------- Ajuste de cada exercício pelo que já foi anotado ---------- */
 /* Sem pergunta nova: usa a resposta do treino, as repetições que sobraram e as cargas.
    Sem registro, não muda nada. Os tamanhos dos ajustes (15 s, 2 repetições) são do app */
-function historico(id: string | number) {
+function historico(id: string) {
   return treinosFeitos()
     .filter(t => t.kind == 'forca' && t.ids?.includes(id))
     .sort((a, b) => a.date!.localeCompare(b.date!) || a.at! - b.at!);
 }
-const achouDificil = (t: Registro | undefined, id: string | number) =>
+const achouDificil = (t: Registro | undefined, id: string) =>
   !!t && pesou(t) && (!t.dif || t.dif.includes(id));
 const pesou = (t: Registro) => t.fb == 'dificil' && t.falta != 'folego';
 /* repetições caíram 3 ou mais da primeira para a última série, com o mesmo peso ou menos */
-function caiu(id: string | number) {
+function caiu(id: string) {
   const s = cargas(id).at(-1)?.series || [];
   if (s.length < 2) return false;
   const [a, z] = [s[0], s.at(-1)];
   return z.kg <= a.kg && a.reps - z.reps >= 3;
 }
 const Ajuste = {
-  de(id: string | number) {
+  de(id: string) {
     const r = {
       rest: 0,
       reps: 0,

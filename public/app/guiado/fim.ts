@@ -9,7 +9,7 @@ function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
   if (!window.Falas?.ligado() || !somLig) return reserva();
   const anteriores = Object.values(docs)
     .filter(v => v.type == 'treino' && v.date! < dt)
-    .map(v => v.date);
+    .map(v => v.date!);
   /* os dois dias de força anteriores do plano foram feitos */
   const plano = weekPlan().o;
   const passados = [];

@@ -1,16 +1,18 @@
 /* Aparelhos e pesos em 3D, a partir das mesmas medidas do desenho. */
 B3D.cenario = (() => {
-  const { V }: any = B3D;
+  const { V } = B3D;
   const METAL = 0,
     ESCURO = 1,
     PAREDE = 2,
     COLCHONETE = 3;
 
+  type Quatro = [Ponto3D, Ponto3D, Ponto3D, Ponto3D];
+
   function montar() {
-    const pos: any = [],
-      nor: any = [],
-      cor: any = [];
-    const tri = (a: any, b: any, c: any, k: number) => {
+    const pos: number[] = [],
+      nor: number[] = [],
+      cor: number[] = [];
+    const tri = (a: Ponto3D, b: Ponto3D, c: Ponto3D, k: number) => {
       const n = V.uni(V.cruz(V.sub(b, a), V.sub(c, a)));
       for (const p of [a, b, c]) {
         pos.push(...p);
@@ -18,17 +20,17 @@ B3D.cenario = (() => {
         cor.push(k, 0);
       }
     };
-    const quad: any = (a: any, b: any, c: any, d: any, k: number) => {
+    const quad = (a: Ponto3D, b: Ponto3D, c: Ponto3D, d: Ponto3D, k: number) => {
       tri(a, b, c, k);
       tri(a, c, d, k);
     };
 
     /* cilindro de a até b */
-    function tubo(a: any, b: any, raio: number, k: number, lados = 12) {
+    function tubo(a: Ponto3D, b: Ponto3D, raio: number, k: number, lados = 12) {
       const eixo = V.uni(V.sub(b, a));
       const u = V.uni(V.cruz(eixo, Math.abs(eixo[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]));
       const v = V.cruz(eixo, u);
-      const volta = (p: any, i: number) => {
+      const volta = (p: Ponto3D, i: number) => {
         const t = (2 * Math.PI * i) / lados;
         return V.soma(p, V.soma(V.vezes(u, raio * Math.cos(t)), V.vezes(v, raio * Math.sin(t))));
       };
@@ -40,12 +42,12 @@ B3D.cenario = (() => {
     }
 
     /* placa com espessura */
-    function placa(pts: any, esp: number, k: number) {
+    function placa(pts: Ponto3D[], esp: number, k: number) {
       const n = V.uni(V.cruz(V.sub(pts[1], pts[0]), V.sub(pts[2], pts[0])));
-      const cima = pts.map((p: any) => V.soma(p, V.vezes(n, esp / 2)));
-      const baixo = pts.map((p: any) => V.sub(p, V.vezes(n, esp / 2)));
-      quad(...cima, k);
-      quad(...baixo.slice().reverse(), k);
+      const cima = pts.map((p: Ponto3D) => V.soma(p, V.vezes(n, esp / 2)));
+      const baixo = pts.map((p: Ponto3D) => V.sub(p, V.vezes(n, esp / 2)));
+      quad(...(cima as Quatro), k);
+      quad(...(baixo.slice().reverse() as Quatro), k);
       for (let i = 0; i < 4; i++) {
         const j = (i + 1) % 4;
         quad(cima[i], baixo[i], baixo[j], cima[j], k);
@@ -56,29 +58,29 @@ B3D.cenario = (() => {
 
   /* `art` do desenho e as pegadas das mãos do boneco 3D já posado */
   /* um peso só: numa mão, ou 'meio' quando as duas seguram o mesmo */
-  const pesos = (maos: any, um: string) => {
+  const pesos = (maos: Pegada3D[], um?: string | number) => {
     if (!um) return maos;
     if (um != 'meio') return maos.slice(0, 1);
     const [a, b] = maos;
     return [{ ...a, centro: V.vezes(V.soma(a.centro, b.centro), 0.5) }];
   };
-  function fazer(art: any, maos: any, colchao = [-11, 11], giro = 0) {
+  function fazer(art: ArtDesenho, maos: Pegada3D[], colchao = [-11, 11], giro = 0) {
     const { e } = art;
     const m = montar();
     const { ponto, dePonto, S } = B3D.mov;
-    const em = (q: any) => ponto(q, q[2] || 0);
-    const meio = (a: number[], b: any, t: number) =>
+    const em = (q: Ponto3D) => ponto(q, q[2] || 0);
+    const meio = (a: Ponto3D, b: Ponto3D, t: number) =>
       [0, 1, 2].map(i => a[i] + ((b[i] || 0) - a[i]) * t);
-    const barra = (a: any, b: any, w = 5, c?: any) =>
+    const barra = (a: Ponto3D, b: Ponto3D, w = 5, c?: string) =>
       m.tubo(em(a), em(b), (w * S) / 2, c == 'var(--k)' ? ESCURO : METAL);
     /* câmera atrás da parede: só a moldura, para o boneco continuar à vista */
     const vazada = e.prop == 'wall' && Math.sin((giro * Math.PI) / 180) > 0.25;
-    const chapa = (pts: any, c: string) => {
+    const chapa = (pts: Ponto3D[], c: string) => {
       const q = pts.map(em);
-      if (vazada) q.forEach((a: any, i: number) => m.tubo(a, q[(i + 1) % q.length], 0.2, PAREDE));
+      if (vazada) q.forEach((a, i) => m.tubo(a, q[(i + 1) % q.length], 0.2, PAREDE));
       else m.placa(q, c == 'var(--longe)' ? 0.3 : 0.4, c == 'var(--longe)' ? PAREDE : METAL);
     };
-    const banco = (x1: any, x2: any, y: any, z = 12) =>
+    const banco = (x1: number, x2: number, y: number, z = 12) =>
       m.placa(
         [
           [x1, y, z],
@@ -89,7 +91,7 @@ B3D.cenario = (() => {
         0.55,
         ESCURO,
       );
-    const par = (x1: any, y1: any, x2: any, y2: any, w: any, z = 13) => {
+    const par = (x1: number, y1: number, x2: number, y2: number, w: number, z = 13) => {
       for (const s of [z, -z]) barra([x1, y1, s], [x2, y2, s], w);
     };
     aparelhos(e, {
@@ -99,11 +101,11 @@ B3D.cenario = (() => {
       banco,
       G: 'var(--longe)',
       K: 'var(--k)',
-      tela: (q: any) => [q[0], q[1], 0],
+      tela: (q: Ponto3D) => [q[0], q[1], 0],
       se: 0,
       por: () => {},
       l1: art.l1,
-      maos: maos.map((x: any) => dePonto(x.centro)),
+      maos: maos.map(x => dePonto(x.centro)),
       m3: meio,
       PR: 'metal',
     });

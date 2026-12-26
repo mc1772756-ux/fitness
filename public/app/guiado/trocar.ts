@@ -11,7 +11,7 @@ function trocarExercicio(g: Guiado) {
   }
   const de = g.steps[g.i].id!,
     usados = g.steps.map(t => t.id!),
-    op = [[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])]
+    op = ([[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])] as [number, string][])
       .map(([k, t]) => [viz(de, k, usados), t])
       .filter(([x]) => x && !((g.curto as OpcoesCurto | undefined)?.semPeso && comPeso(x)));
   outras(de, usados).forEach(x => op.push([x, 'Outra opção']));

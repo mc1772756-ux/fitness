@@ -111,7 +111,7 @@ function renderAg() {
       t?.h || p.hora,
       `<b>${KN[pl.k]}</b><br>${
         pl.k == 'forca'
-          ? `Cerca de ${mins(pl.v, wd, dSel)} minutos` +
+          ? `Cerca de ${mins(pl.v!, wd, dSel)} minutos` +
             `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}`
           : (poupar(dSel) ? Math.max(10, pl.min! - 10) : pl.min) + ' minutos em ritmo firme'
       }${quando ? `<br><span class="dim">${quando}</span>` : ''}`,
@@ -188,7 +188,7 @@ function renderAg() {
   if (pe.length > 1) {
     const df = pe[0].a - pe[pe.length - 1].a;
     li.push(
-      `<div class="item"><span>Peso desde ${br(pe[pe.length - 1].date)}</span>` +
+      `<div class="item"><span>Peso desde ${br(pe[pe.length - 1].date!)}</span>` +
         `<b>${df > 0 ? '+' : df < 0 ? '−' : ''}` +
         `${Math.abs(df).toFixed(1).replace('.', ',')} kg</b></div>`,
     );
@@ -279,7 +279,7 @@ $('mesA').onclick = () => mudaMes(-1);
 $('mesP').onclick = () => mudaMes(1);
 /* Mesma duração que a Agenda mostra para o dia (com sono ruim e ritmo medido) */
 const duracaoDo = (x: DiaPlano, wd: number, d: string) =>
-  x.k == 'forca' ? mins(x.v, wd, d) : poupar(d) ? Math.max(10, x.min! - 10) : x.min;
+  x.k == 'forca' ? mins(x.v!, wd, d) : poupar(d) ? Math.max(10, x.min! - 10) : x.min;
 /* Arquivo de calendário com o plano da semana, repetido toda semana */
 function calendario() {
   const p = pf(),

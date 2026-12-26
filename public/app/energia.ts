@@ -1,7 +1,7 @@
 /* ---------- Gasto do dia e correção pelo peso (contas em ../energia.js) ---------- */
 /* minutos de um dia do plano */
 const minPlano = (x: DiaPlano, wd: number) =>
-  x.k == 'forca' ? mins(x.v, wd) : x.k == 'caminhada' ? x.min : 0;
+  x.k == 'forca' ? mins(x.v!, wd) : x.k == 'caminhada' ? x.min : 0;
 const gastoTreino = (p: Perfil, k: string, min: number | undefined) =>
   p.nums == 'nao' || !+p.peso || !min || k == 'descanso'
     ? 0

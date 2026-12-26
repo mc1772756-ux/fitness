@@ -1,8 +1,8 @@
 /* ---------- Perfil ---------- */
-const chips = (name: string, type: string, opts: any) =>
+const chips = (name: string, type: string, opts: (string | number)[][]) =>
     `<div class="chips">${opts
       .map(
-        ([v, t]: any) =>
+        ([v, t]) =>
           `<label><input type="${type}" name="${name}" id="${name}-${v}" ` +
           `value="${v}"><span>${t}</span></label>`,
       )
@@ -264,7 +264,7 @@ $('f').innerHTML =
     `flex:none"><span id="okT"></span></label></div><p class="tip" ` +
     `id="fErr" role="alert" hidden></p><div class="row"><button ` +
     `class="btn" type="submit">Salvar meu plano</button></div>`);
-let fp: Record<string, any> = {};
+let fp: Record<string, number> = {};
 const drawFp = () => {
   $('fpref').innerHTML = Object.entries(FOOD)
     .filter(([k]) => !['azeite', 'whey', 'ovof', 'cerveja'].includes(k))
@@ -277,8 +277,8 @@ const drawFp = () => {
     )
     .join('');
 };
-$('fpref').onclick = (e: any) => {
-  const k = e.target.closest('button')?.dataset.k;
+$('fpref').onclick = e => {
+  const k = e.target!.closest('button')?.dataset.k;
   if (!k) return;
   fp[k] = fp[k] > 0 ? -1 : fp[k] < 0 ? 0 : 1;
   if (!fp[k]) delete fp[k];
@@ -286,7 +286,7 @@ $('fpref').onclick = (e: any) => {
   drawFp();
   $('fpref').querySelector(`[data-k="${k}"]`)!.focus();
 };
-const F: any = $('f'),
+const F = $('f') as HTMLFormElement,
   MULTI = [
     'dias',
     'lim',
@@ -349,7 +349,7 @@ function fillF(p: Perfil) {
     }
   vis(p);
 }
-function vis(q: any) {
+function vis(q: Perfil) {
   const p = { ...q, doe: doencas(q) },
     c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
@@ -370,20 +370,20 @@ function vis(q: any) {
       : 'neste aparelho. Quem usa este aparelho desbloqueado pode vê-los.') +
     ' Posso apagar quando quiser.';
 }
-const sens = (p: any) =>
+const sens = (p: Perfil) =>
   p.doe.length || p.rem.length || p.outra || p.outrem || p.lesao || p.lim.length;
 F.oninput = () => {
   dirty = true;
-  vis(readF());
+  vis(readF() as Perfil);
 };
-F.onchange = (e: any) => {
+F.onchange = (e: Event) => {
   /* a liberação médica antiga não vale para uma condição nova */
-  const t = e.target;
+  const t = e.target!;
   if (t.name == 'doe' && t.checked && ['cardio', 'dm1', 'renal', 'gest'].includes(t.value))
     for (const r of F.querySelectorAll('[name="lib"]')) r.checked = false;
   if (t.name != 'sexo') return;
   if (prof && loaded) {
-    const np = { ...prof, sexo: e.target.value },
+    const np = { ...prof, sexo: e.target!.value },
       m = np.sexo == 'm' ? 1500 : 1200;
     let sobe = np.meta == 'eu' && +np.mkcal < m;
     if (sobe) {
@@ -398,9 +398,9 @@ F.onchange = (e: any) => {
     );
   } else render();
 };
-F.onsubmit = (e: any) => {
+F.onsubmit = e => {
   e.preventDefault();
-  const o: any = readF(),
+  const o = readF() as Perfil,
     no = (m: string, id: string | string | number) => {
       $('fErr').textContent = m;
       $('fErr').hidden = false;
@@ -482,22 +482,20 @@ const MK: Record<string, string[]> = {
   mv = (v: Registro) =>
     (v.b ? v.a + ' por ' + v.b : String(v.a).replace('.', ',')) + ' ' + MK[v.k][1],
   /* o ano só aparece quando não é o atual */
-  br = (d: any) => {
+  br = (d: string) => {
     const [a, m, dia] = d.split('-');
     return a == today().slice(0, 4) ? `${dia}/${m}` : `${dia}/${m}/${a}`;
   };
 /* Pressão e glicemia só aparecem para quem o perfil indica ou já tem registro. */
-const PEDE_MEDIDA: Record<string, any> = {
+const PEDE_MEDIDA: Record<string, { doe: string[]; rem: string[] }> = {
   pa: { doe: ['has', 'cardio', 'renal', 'gest', 'dm1', 'dm2'], rem: ['antih', 'betab', 'diur'] },
   gli: { doe: ['predm', 'dm1', 'dm2'], rem: ['insulina', 'sulf', 'metf', 'sglt2'] },
 };
-function pedeMedida(k: string | number) {
+function pedeMedida(k: string) {
   const r = PEDE_MEDIDA[k];
   if (!r) return true;
   const { d, m } = pf().care;
-  return (
-    r.doe.some((x: any) => d[x]) || r.rem.some((x: any) => m[x]) || meds().some(([, v]) => v.k == k)
-  );
+  return r.doe.some(x => d[x]) || r.rem.some(x => m[x]) || meds().some(([, v]) => v.k == k);
 }
 /* Refaz a lista só quando muda (esconder <option> não funciona no iPhone). */
 function opcoesMedida() {
@@ -520,7 +518,7 @@ function renderMed() {
     .map(
       ([id, v]) =>
         `<div class="item"><div><b>${MK[v.k]?.[0]}</b> <span class="dim">` +
-        `${br(v.date)}</span><br>${esc(mv(v))}</div><button class="x" ` +
+        `${br(v.date!)}</span><br>${esc(mv(v))}</div><button class="x" ` +
         `data-md="${esc(id)}" aria-label="Remover medida">×</button></div>`,
     )
     .join('');
@@ -598,8 +596,8 @@ function valorAnterior(v: Registro) {
   if (outra && outra.at! > v.at!) return undefined;
   return v.antes ?? (outra && String(outra.a));
 }
-$('mList').onclick = (e: any) => {
-  const id = e.target.closest('[data-md]')?.dataset.md;
+$('mList').onclick = e => {
+  const id = e.target!.closest('[data-md]')?.dataset.md;
   if (!id || !ready()) return;
   const v = docs[id];
   save(id, null);
@@ -612,9 +610,9 @@ $('mList').onclick = (e: any) => {
 };
 function report() {
   const p = base(),
-    lb = (n: string, v: any) =>
+    lb = (n: string, v: string[]) =>
       v
-        .map((x: any) => $(n + '-' + x)?.nextElementSibling!.textContent)
+        .map(x => $(n + '-' + x)?.nextElementSibling!.textContent)
         .filter(Boolean)
         .join(', ') || 'não informado',
     tr = Object.values(docs).filter(v => v.type == 'treino').length;
@@ -629,7 +627,7 @@ function report() {
     'Medidas recentes:',
     ...meds()
       .slice(0, 20)
-      .map(([, v]) => `${br(v.date)} ${MK[v.k][0]}: ${mv(v)}`),
+      .map(([, v]) => `${br(v.date!)} ${MK[v.k][0]}: ${mv(v)}`),
   ].join('\n');
 }
 $('copyR').onclick = async () => {
@@ -644,7 +642,7 @@ $('copyR').onclick = async () => {
     toast('Selecione e copie o texto do resumo.');
   }
 };
-let wt0: any;
+let wt0: ReturnType<typeof setTimeout> | undefined;
 $('wipe').onclick = () => {
   const b = $('wipe');
   if (!b.dataset.go) {
