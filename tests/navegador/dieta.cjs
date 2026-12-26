@@ -374,7 +374,8 @@ rodar({
       await p.fill('#scanTxt', 'frango e um pouco de arroz');
       await p.click('#scanGo');
       await p.waitForSelector('#scanSave:not([disabled])');
-      A.ok((await p.textContent('#scan')).includes('190 kcal'));
+      // 159 kcal por 100 g na TACO; a IA tinha dito 190
+      A.ok((await p.textContent('#scan')).includes('191 kcal'));
     }),
   'virada do dia zera os totais e as refeicoes de hoje': () =>
     com({ agora: '2026-12-23T23:50' }, async p => {

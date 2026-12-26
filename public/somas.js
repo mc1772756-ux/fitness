@@ -198,7 +198,7 @@ self.SOMAS = {
   'app/editar.js': '78fc7eaa0258d811',
   'app/motivo.js': 'd0f7c593de37ff78',
   'app/dieta.js': '35917cf50822089a',
-  'app/foto.js': 'a59c58237aef5520',
+  'app/foto.js': '6b4e5d1da20e5044',
   'app/instalar.js': 'c271ea1c22437244',
   'app/perfil.js': 'e023e938f0fdbde8',
   'app/agenda.js': '6dcdf32e95a408a0',

@@ -100,8 +100,7 @@ function renderScan() {
                       ' g de proteína') +
                   `</span>`) +
                 (x.costume
-                  ? `<br><span class="dim small">Ajustado pelas suas correções. ` +
-                    `A IA viu ${R(x.ia)} g.</span>`
+                  ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia)} g)</span>`
                   : '') +
                 (x.gr
                   ? `<label class="gramas">Gramas<input type="number" inputmode="numeric" ` +
