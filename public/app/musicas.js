@@ -117,7 +117,7 @@
     if (atual !== pedido) return;
     if (!abriu) {
       parar();
-      toast('Não consegui carregar os instrumentos. Tente com internet.');
+      toast('Não consegui carregar os instrumentos. Ligue a internet e toque de novo.');
       return;
     }
     let t = ac.currentTime + 0.1;

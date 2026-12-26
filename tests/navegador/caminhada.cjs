@@ -25,7 +25,7 @@ rodar({
   'começar caminhada: tempo, aviso e registro no fim': () =>
     teste({ agora: terca }, async p => {
       A.equal(await p.textContent('#caminhar'), 'Começar caminhada');
-      A.equal(await p.textContent('#mark'), 'Registrar caminhada');
+      A.equal(await p.textContent('#mark'), 'Anotar caminhada');
       await p.click('#caminhar');
       A.match(await p.textContent('#camFala'), /Comece devagar.*192/);
       const min = +(await p.textContent('#play h2')).match(/\d+/)[0];
@@ -52,7 +52,7 @@ rodar({
     }),
   'resumo de domingo sugere menos dias e aplica': () =>
     teste({ agora: domingo, docs: semana('bom', ['2026-12-21']) }, async p => {
-      A.match(await p.textContent('#resumo'), /1 de .* sessões, 30 minutos/);
+      A.match(await p.textContent('#resumo'), /1 de .* treinos, 30 minutos/);
       await p.click('#rsOk');
       const d = await p.dados();
       A.equal(d.prof.dias.length, 2);

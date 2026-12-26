@@ -34,6 +34,30 @@
   const numero = (nome, rotulo) =>
     `<label>${rotulo}<input name="${nome}" inputmode="decimal" autocomplete="off"></label>`;
 
+  /* Tela 3: uma pergunta. Só quem responde "Sim" vê as listas, recolhidas. */
+  const lista = (nome, titulo) =>
+    `<details class="ajuda"><summary>${titulo}</summary>${opcoes(nome, 'checkbox')}</details>`;
+  const caixa = (nome, tipo, valor, texto) =>
+    `<label><input type="${tipo}" name="${nome}" value="${valor}"><span>${texto}</span></label>`;
+  const pergunta = sexo =>
+    sexo === 'm'
+      ? 'Tem alguma doença, usa remédio ou sente dor?'
+      : 'Tem alguma doença, usa remédio, sente dor, está grávida ou amamentando?';
+  const telaSaude = () =>
+    `<section data-p="2" hidden><h2>Sua saúde</h2>` +
+    `<fieldset><legend id="bvPergunta">${pergunta()}</legend><div class="chips">` +
+    `${caixa('tem', 'radio', 'nao', 'Não')}${caixa('tem', 'radio', 'sim', 'Sim')}</div></fieldset>` +
+    `<div id="bvListas" hidden><p class="small dim">Abra só o que precisar.</p>` +
+    `${lista('doe', 'Condições')}${lista('rem', 'Remédios')}${lista('lim', 'Dor ou limitação')}` +
+    `<div class="chips">` +
+    caixa(
+      'ok',
+      'checkbox',
+      '1',
+      'Concordo em guardar meus dados de saúde para adaptar o app. Posso apagar quando quiser.',
+    ) +
+    `</div></div></section>`;
+
   function montar() {
     dlg = document.createElement('dialog');
     dlg.id = 'bv';
@@ -52,16 +76,8 @@
 <section data-p="1" hidden><h2>Seu treino</h2>` +
       `${grupo('Quanto você se exercita hoje?', opcoes('nivel', 'radio'))}` +
       `${grupo('Onde você treina?', opcoes('local', 'radio'))}</section>` +
+      telaSaude() +
       `
-<section data-p="2" hidden><h2>Sua saúde</h2><p>Marque o que se ` +
-      `aplica a você.</p>${grupo('Condições', opcoes('doe', 'checkbox'))}` +
-      `${grupo('Remédios', opcoes('rem', 'checkbox'))}` +
-      `${grupo('Dor ou limitação', opcoes('lim', 'checkbox'))}<div ` +
-      `class="chips"><label><input type="checkbox" name="nada"><span>Nada ` +
-      `disso se aplica a mim</span></label></div><div class="chips"><label>` +
-      `<input type="checkbox" name="ok"><span>Concordo em guardar meus ` +
-      `dados de saúde para adaptar o app. Posso apagar quando ` +
-      `quiser.</span></label></div></section>
 <p class="tip" id="bvErro" ` +
       `role="alert" hidden></p>
 <div class="row"><button class="btn" ` +
@@ -90,7 +106,7 @@
       marcar();
       ctx.salvar({ ...parcial(), pendente: '1' });
     });
-    // "Nada disso" e as outras opções se excluem.
+    // "Não" desmarca tudo; "Sim" abre as listas.
     f.addEventListener('change', e => {
       // Gravidez e amamentação somem (e desmarcam) quando a pessoa escolhe Masculino.
       if (e.target.name === 'sexo') {
@@ -98,12 +114,16 @@
         const homem = e.target.value === 'm';
         g.closest('label').hidden = homem;
         if (homem) g.checked = false;
+        q('#bvPergunta').textContent = pergunta(e.target.value);
       }
-      if (e.target.name === 'nada' && e.target.checked)
+      if (e.target.name !== 'tem') return;
+      const sim = e.target.value === 'sim';
+      q('#bvListas').hidden = !sim;
+      if (!sim)
         f.querySelectorAll('[name=doe],[name=rem],[name=lim]').forEach(i => {
           i.checked = false;
         });
-      else if (['doe', 'rem', 'lim'].includes(e.target.name)) f.elements.nada.checked = false;
+      erro('');
     });
   }
 
@@ -175,12 +195,13 @@
     const d = new FormData(q('form'));
     const saude = { doe: d.getAll('doe'), rem: d.getAll('rem'), lim: d.getAll('lim') };
     const marcou = saude.doe.length || saude.rem.length || saude.lim.length;
-    if (!marcou && !d.get('nada'))
-      return erro('Marque o que se aplica ou "Nada disso se aplica a mim".');
+    const tem = d.get('tem');
+    if (!tem) return erro('Responda Sim ou Não.');
+    if (tem === 'sim' && !marcou) return erro('Marque o que se aplica ou escolha Não.');
     if (marcou && !d.get('ok'))
       return erro('Para usar os dados de saúde, marque a autorização acima.');
     marcar();
-    const semrem = d.get('nada') ? ['1'] : [];
+    const semrem = tem === 'nao' ? ['1'] : [];
     ctx.salvar({ ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' });
     dlg.close();
   }

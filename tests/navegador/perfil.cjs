@@ -432,7 +432,7 @@ const T = {
       A.match(await txt(p, 'mMsg'), /Use um valor entre 25 e 350/);
       await p.fill('#ma', '81,2');
       await p.click('#mAdd');
-      A.equal(await txt(p, 'mMsg'), 'Medida registrada.');
+      A.equal(await txt(p, 'mMsg'), 'Medida anotada.');
       A.match(await txt(p, 'mList'), /81,2 kg/);
       A.equal((await p.dados()).prof.peso, '81.2');
       sem(p);

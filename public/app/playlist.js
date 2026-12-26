@@ -81,7 +81,7 @@ function botoesDoDia(p, d, { done, fut, isT }) {
   const guiada = d.k == 'caminhada' && isT && !p.care.block;
   return (
     (guiada ? '<button class="btn" id="caminhar">Começar caminhada</button>' : '') +
-    `<button class="${guiada ? 'ghost' : 'btn'}" id="mark">Registrar caminhada</button>`
+    `<button class="${guiada ? 'ghost' : 'btn'}" id="mark">Anotar caminhada</button>`
   );
 }
 function renderEx() {
@@ -116,7 +116,7 @@ function renderEx() {
   const atraso = isT && !done ? avisoHora(p) : '';
   const quando = atraso ? '' : ` às ${p.hora}`;
   $('exSub').textContent = done
-    ? 'Já está registrado.' + (isT ? ' Bom descanso.' : '')
+    ? 'Já está anotado.' + (isT ? ' Bom descanso.' : '')
     : d.k == 'forca'
       ? `Cerca de ${M} minutos${quando}, com ${ids.length} exercícios` +
         (`` +
@@ -261,7 +261,7 @@ function renderEx() {
   if (f) $('week').querySelector(`[data-wd="${f}"]`)?.focus();
   $('weekSum').textContent =
     `${[0, 1, 2, 3, 4, 5, 6].filter(w => docs['treino-' + dateOf(w)]).length} de ` +
-    `${W.n} sessões feitas${seguidas() > 1 ? ` · ${seguidas()} semanas seguidas` : ''}`;
+    `${W.n} treinos feitos${seguidas() > 1 ? ` · ${seguidas()} semanas seguidas` : ''}`;
   $('listTitle').textContent =
     d.k == 'forca'
       ? 'Exercícios do treino ' + d.v

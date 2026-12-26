@@ -112,7 +112,7 @@ rodar({
   '5 km: começa, roda o cronômetro, termina e exige descanso': async () => {
     const p = await abrir();
     await comecar(p, 'Primeira corrida');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     assert.match(await p.textContent('#objS [data-relogio]'), /Aquecimento.*5:00/s);
     await p.clock.fastForward(301000);
     await p.clock.runFor(500);
@@ -127,7 +127,7 @@ rodar({
   '5 km: cronômetro chega ao fim e pergunta como foi': async () => {
     const p = await abrir();
     await comecar(p, 'Primeira corrida');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     await p.clock.fastForward(29 * 60000);
     await p.clock.runFor(500);
     assert.equal(await p.locator('#objS button[data-a="fim:ok"]').count(), 1);
@@ -136,7 +136,7 @@ rodar({
   'sinal de alerta para o plano até marcar a liberação': async () => {
     const p = await abrir();
     await comecar(p, 'Primeira barra');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     await p.click('#objS button:has-text("Parei por um sinal")');
     assert.match(await p.textContent('#objS'), /Planos parados/);
     assert.equal(await p.locator('#objS button[data-a]').count(), 0);
@@ -182,7 +182,7 @@ rodar({
     await comecar(p, 'Fortalecimento');
     await p.check('#objS input[name=lib]');
     await p.click('#objS form button:has-text("Começar o plano")');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     await p.fill('#pcS', '190');
     await p.fill('#pcD', '110');
     await p.click('#pc button.btn');
@@ -219,7 +219,7 @@ rodar({
   'barriga: anota o ponto de partida, mostra o histórico e recusa número errado': async () => {
     const p = await abrir({ largura: 320 });
     await comecar(p, 'Reduzir a barriga');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     await p.click('#objS button:has-text("Terminei")');
     await p.fill('#objS [data-teste=cintura]', '9');
     await p.click('#objS button:has-text("Deu certo")');
@@ -246,7 +246,7 @@ rodar({
   'trocar de plano guarda o progresso; recomeçar pede dois toques': async () => {
     const p = await abrir();
     await comecar(p, 'Primeira corrida');
-    await p.click('#objS button:has-text("Começar sessão")');
+    await p.click('#objS button:has-text("Começar treino do plano")');
     await p.click('#objS button:has-text("Terminei")');
     await p.click('#objS button:has-text("Deu certo")');
     await p.click('#objS button:has-text("Trocar de plano")');

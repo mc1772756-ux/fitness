@@ -48,7 +48,7 @@
       { t: `Completar ${META} treinos na semana`, ok: l.length >= META, xp: 20 },
       // treino com dor conta como treino, mas não dá bônus
       {
-        t: 'Contar como foi um treino (vale qualquer resposta)',
+        t: 'Contar como foi um treino',
         ok: l.some(t => t.fb && t.fb != 'dor'),
         xp: 5,
       },

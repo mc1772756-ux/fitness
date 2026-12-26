@@ -282,7 +282,8 @@
       passos.hidden = false;
       if (!(await Banda.carregar(c))) {
         c.close?.();
-        passos.textContent = 'Não consegui carregar os instrumentos.';
+        passos.textContent =
+          'Não consegui carregar os instrumentos. Ligue a internet e tente de novo.';
         botao.disabled = false;
         return;
       }

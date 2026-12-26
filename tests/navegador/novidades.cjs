@@ -154,25 +154,25 @@ rodar({
   'S01 semanas seguidas: três semanas seguidas, incluindo a atual, aparecem no resumo': t(
     { docs: { ...treino('2026-12-07'), ...treino('2026-12-14'), ...treino('2026-12-21') } },
     async p => {
-      A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas · 3 semanas seguidas');
+      A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos · 3 semanas seguidas');
     },
   ),
   'S02 semanas seguidas: uma semana sem treino quebra a sequência': t(
     { docs: { ...treino('2026-12-07'), ...treino('2026-12-21') } },
     async p => {
-      A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+      A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
     },
   ),
   'S03 semanas seguidas: uma semana só não mostra o sufixo': t(
     { docs: treino('2026-12-21') },
     async p => {
-      A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+      A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
     },
   ),
   'S04 semanas seguidas: duas semanas (passada e atual) mostram 2': t(
     { docs: { ...treino('2026-12-14'), ...treino('2026-12-21') } },
     async p => {
-      A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas · 2 semanas seguidas');
+      A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos · 2 semanas seguidas');
     },
   ),
 
@@ -534,7 +534,7 @@ rodar({
         await p.click('#nx');
       }
       A.equal(await dlgAberto(p), false, 'o treino não fechou');
-      A.match(await q(p, '#toast'), /Nenhuma série feita, então o treino não foi registrado/);
+      A.match(await q(p, '#toast'), /Nenhuma série feita, então o treino não foi anotado/);
       A.equal(
         (await p.dados()).docs['treino-2026-12-21'],
         undefined,

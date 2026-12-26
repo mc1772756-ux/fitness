@@ -278,7 +278,7 @@ rodar({
   '09 dia sem registro não inventa nada': () =>
     com('2026-12-23T10:00', { aba: 'agenda' }, async p => {
       await p.click('#cal button[data-d="2026-12-10"]');
-      A.ok((await txt(p, '#dia')).includes('Nada registrado neste dia.'));
+      A.ok((await txt(p, '#dia')).includes('Nada anotado neste dia.'));
     }),
   '10 nomes de refeição com HTML são escapados (agenda e dieta)': () => {
     const docs = {
@@ -348,7 +348,7 @@ rodar({
       { aba: 'agenda', docs: { 'treino-2026-12-21': treino('2026-12-21', '18:40') } },
       async p => {
         A.ok(
-          (await txt(p, '#agSub')).includes('1 sessão registrada. Continue marcando'),
+          (await txt(p, '#agSub')).includes('1 treino anotado. Continue marcando'),
           await txt(p, '#agSub'),
         );
       },
