@@ -492,7 +492,8 @@
 
     // Toque num botão da tela: o microfone fecha, e a conversa segue para a dieta.
     const toque = e => {
-      if (e.target.closest('#quit')) pulou = true;
+      // depois do alerta de saúde também não se pergunta da dieta
+      if (e.target.closest('#quit, #mal, #malOk')) pulou = true;
       else if (!e.target.closest('[data-fb], #dorOk')) return;
       vez += 1;
       clearInterval(espera);
@@ -525,7 +526,9 @@
         entenderTreino,
         achado => {
           if (achado === 'alerta') return alertar();
-          if (window.Resposta && (achado === 'dificil' || achado === 'dor')) {
+          // como na tela: difícil num treino de um exercício só não precisa de "qual parte"
+          const varios = window.Resposta?.exercicios(dt).length > 1;
+          if (window.Resposta && (achado === 'dor' || (achado === 'dificil' && varios))) {
             return qualParte(achado, dt, frase => {
               resposta = frase;
               dlg.close();

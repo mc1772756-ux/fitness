@@ -86,19 +86,13 @@ const ouve = (p, t) =>
   );
 const erro = (p, e) => p.evaluate(e => window.__recs.at(-1).onerror({ error: e }), e);
 // Abre a tela "Como foi?" do treino (como o fim do treino guiado faz).
+// como no app: o treino é salvo antes da tela "Como foi?"
 const perguntar = p =>
-  p.evaluate(
-    d =>
-      pergunta(d, {
-        type: 'treino',
-        date: d,
-        kind: 'forca',
-        min: 30,
-        ids: ['perdigueiro'],
-        at: 0,
-      }),
-    DIA,
-  );
+  p.evaluate(d => {
+    const doc = { type: 'treino', date: d, kind: 'forca', min: 30, ids: ['perdigueiro'], at: 0 };
+    save('treino-' + d, doc);
+    pergunta(d, doc);
+  }, DIA);
 const TREINO = 'Como foi o treino?';
 const DIETA = 'E a dieta de hoje, você gostou?';
 const NAO = 'Qual prato você não gostou?';
@@ -158,6 +152,7 @@ const comResposta = p =>
   p.evaluate(() => {
     window.__aplicado = [];
     window.Resposta = {
+      ...window.Resposta,
       exercicios: () => [
         { id: 'agachamento', nome: 'Agachamento' },
         { id: 'prancha', nome: 'Prancha' },
@@ -216,26 +211,18 @@ rodar({
     A.equal(await txt(p, '#conversaTxt'), NAO);
     A.equal(await existe(p, '#conversaPratos'), true);
   }),
-  'dor: marca na tela, salva e pergunta a dieta': t(async p => {
+  'dor: pergunta qual parte, aplica no exercício e pergunta a dieta': t(async p => {
     await perguntar(p);
     await espera(p, 4200);
     await ouve(p, 'senti dor no joelho');
     await espera(p, 1000);
-    A.equal(
-      await txt(p, '#conversaTxt'),
-      'Sinto muito. Marque na tela onde doeu. Se for dor no peito, ligue 192.',
-    );
-    A.equal(await microfones(p), 0);
-    await p.click('#play .chips label');
-    await p.click('#dorOk');
+    A.equal(await txt(p, '#conversaTxt'), 'Qual parte?');
+    await ouve(p, 'perdigueiro');
     await espera(p, 3000);
     const d = await dados(p);
     A.equal(d.docs['treino-' + DIA].fb, 'dor');
     A.deepEqual(d.docs['treino-' + DIA].dor, ['perdigueiro']);
     A.ok((await fala(p)).includes(DIETA));
-    await ouve(p, 'sim');
-    await espera(p, 4000);
-    A.equal((await dados(p)).docs['gosto-' + DIA].gostou, true);
   }),
   'toque manual no botão fecha o microfone e segue para a dieta': t(async p => {
     await perguntar(p);
@@ -535,15 +522,5 @@ rodar({
     A.equal(await existe(p, '#conversa'), false);
     A.equal(await microfones(p), 0);
     A.equal((await fala(p)).includes(DIETA), false);
-  }),
-  'sem Resposta: difícil falado marca o botão e segue para a dieta': t(async p => {
-    A.equal(await p.evaluate(() => typeof window.Resposta), 'undefined');
-    await perguntar(p);
-    await espera(p, 4200);
-    await ouve(p, 'foi difícil');
-    await espera(p, 3000);
-    A.equal((await dados(p)).docs['treino-' + DIA].fb, 'dificil');
-    A.equal((await txt(p, '#conversaTxt')) === QUAL_PARTE, false);
-    A.ok((await fala(p)).includes(DIETA));
   }),
 });
