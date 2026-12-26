@@ -45,8 +45,8 @@ novo(
       par(66, 114, 66, 140, 5, 9);
     },
     k: [
-      { ...UP, pin: ['h', 92, 82], foot: [110, 134], foot2: [62, 108], fa2: 100 },
-      { ...UP, t: -80, pin: ['h', 90, 100], foot: [110, 134], foot2: [62, 108], fa2: 110 },
+      { ...UP, fa2: 178, pin: ['h', 92, 82], foot: [110, 134], foot2: [64, 109] },
+      { ...UP, t: -80, fa2: 178, pin: ['h', 90, 100], foot: [110, 134], foot2: [64, 109] },
     ],
     s: [
       'Fique de costas para uma cadeira firme, encostada na parede.',

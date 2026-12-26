@@ -112,14 +112,17 @@
     c.innerHTML = '<i></i><b>Puxe o ar</b>';
     play.querySelector('#pf').after(c);
     let t = 0;
-    const passo = () => {
+    const pintar = () => {
       const dentro = t % 10 < 4;
       c.classList.toggle('cheio-ar', dentro);
       c.querySelector('b').textContent = dentro ? 'Puxe o ar' : 'Solte devagar';
-      t += 1;
     };
-    requestAnimationFrame(passo);
-    respiro = setInterval(passo, 1000);
+    /* o primeiro quadro só dá a partida: sem contar como segundo, o ar entra por 4 s */
+    requestAnimationFrame(pintar);
+    respiro = setInterval(() => {
+      t += 1;
+      pintar();
+    }, 1000);
   }
   new MutationObserver(vestir).observe(play, { childList: true });
   dlg.addEventListener('close', () => {

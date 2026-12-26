@@ -68,8 +68,6 @@ function quadro({ c, k }, s, id, t, encaixar) {
 
 const ciclo = id => EX[id].ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500);
 
-/* achados ainda abertos (26/12): ficam anotados aqui até serem olhados; os outros falham */
-const PENDENTES = ['remadaalta: cotovelo', 'crianca: afunda', 'degraupeso: salto'];
 
 for (const s of ['m', 'f'])
   test(`boneco 3D ${s}: juntas no lado certo e sem saltos em todos os exercícios`, () => {
@@ -103,6 +101,5 @@ for (const s of ['m', 'f'])
       if (salto[1] > Math.max(1.3, salto[0] + 0.7))
         falhas.push(`${id}: salto ${salto[1].toFixed(2)} (sem encaixe ${salto[0].toFixed(2)})`);
     }
-    const novas = falhas.filter(f => !PENDENTES.some(p => f.startsWith(p)));
-    assert.deepEqual(novas, []);
+    assert.deepEqual(falhas, []);
   });

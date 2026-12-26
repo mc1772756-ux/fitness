@@ -64,7 +64,7 @@ novo(
     n: 'Flexão com os pés na cadeira',
     m: 'Peito e ombros',
     prop: 'mat',
-    pin: ['f', 46, 106],
+    pin: ['f', 46, 98],
     hand: [136, 135],
     hand2: [139, 135],
     abre: [
@@ -73,8 +73,8 @@ novo(
     ],
     apar: PZ.cadeiraPes,
     k: [
-      { t: -6, h: 174, s: 174, h2: 174, s2: 174, fa: 75, fa2: 75 },
-      { t: 7, h: 187, s: 187, h2: 187, s2: 187, fa: 75, fa2: 75 },
+      { t: -2, h: 178, s: 178, h2: 178, s2: 178, fa: 75, fa2: 75 },
+      { t: 10, h: 190, s: 190, h2: 190, s2: 190, fa: 75, fa2: 75 },
     ],
     s: [
       'Apoie a ponta dos pés numa cadeira firme.',
@@ -103,7 +103,7 @@ novo(
     ],
     k: [
       { t: 25, h: 124, s: 124, h2: 124, s2: 124, hd: 55, fa: 70, fa2: 70 },
-      { t: 36, h: 128, s: 128, h2: 128, s2: 128, hd: 70, fa: 70, fa2: 70 },
+      { t: 41, h: 130, s: 130, h2: 130, s2: 130, hd: 58, fa: 70, fa2: 70 },
     ],
     s: [
       'Mãos no chão e quadril para cima.',
@@ -185,6 +185,7 @@ novo(
     pin: ['sh', 76, 132],
     foot: [138, 134],
     foot2: [134, 134],
+    um: 1,
     k: [
       { t: 180, hd: 180, fa: 22, fa2: 22, a: -88, b: -90, a2: -5, b2: 0 },
       { t: 180, hd: 180, fa: 22, fa2: 22, a: 10, b: -90, a2: -5, b2: 0 },

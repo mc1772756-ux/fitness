@@ -38,14 +38,18 @@ novo(
     n: 'Subida no degrau',
     m: 'Pernas e glúteos',
     side: 1,
-    foot: [126, 120],
+    foot: [126, 114.5],
     apar: ({ banco, par }) => {
       banco(112, 156, 122);
       par(116, 122, 116, 140, 5, 9);
     },
+    ms: 750,
+    liso: 1,
     k: [
       { ...UP, t: -80, pin: ['h', 104, 88], foot2: [96, 134] },
-      { ...UP, pin: ['h', 122, 66], foot2: [120, 120] },
+      { ...UP, t: -80, fa2: 45, pin: ['h', 113, 73], foot2: [98, 106] },
+      { ...UP, pin: ['h', 122, 59], foot2: [120, 114.5] },
+      { ...UP, t: -80, fa2: 45, pin: ['h', 113, 73], foot2: [98, 106] },
     ],
     s: [
       'Fique de frente para um degrau firme e baixo.',
@@ -96,8 +100,8 @@ novo(
       par(48, 114, 48, 140, 5, 9);
     },
     k: [
-      { t: -142, hd: -130, a: 30, b: 10, a2: 34, b2: 10, fa: 10, fa2: 10 },
-      { t: 180, hd: -160, a: 8, b: 0, a2: 10, b2: 0, fa: 10, fa2: 10 },
+      { t: 218, hd: 230, a: 30, b: 10, a2: 34, b2: 10, fa: 10, fa2: 10 },
+      { t: 180, hd: 200, a: 8, b: 0, a2: 10, b2: 0, fa: 10, fa2: 10 },
     ],
     s: [
       'Apoie as costas na beira de um banco firme ou sofá.',

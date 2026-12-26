@@ -508,7 +508,7 @@ const EX = {
     m: 'Costas e braços',
     prop: 'low',
     cable: [176, 86],
-    pin: ['h', 72, 112],
+    pin: ['h', 67, 112],
     foot: [120, 112],
     foot2: [120, 115],
     k: [
@@ -667,24 +667,28 @@ const HL = {
   marcha: 't',
   caminhada: 'tk',
 };
-/* caminhada e marcha: curva contínua pelas poses, sem tranco em cada uma */
+/* caminhada, marcha e exercícios `liso`: curva contínua pelas poses, sem tranco em cada uma */
 function passada(k, i, t) {
   const n = k.length,
     q = j => k[(i + j + n) % n],
     o = mix(q(0), q(1), t);
-  for (const c in o) {
-    if (typeof o[c] != 'number') continue;
-    const v = j => q(j)[c] ?? q(0)[c] ?? o[c],
-      a = v(-1),
-      b = v(0),
-      d = v(1),
-      f = v(2),
-      m1 = (d - a) / 2,
-      m2 = (f - b) / 2,
+  const curva = v => {
+    const m1 = (v(1) - v(-1)) / 2,
+      m2 = (v(2) - v(0)) / 2,
       t2 = t * t,
       t3 = t2 * t;
-    o[c] =
-      (2 * t3 - 3 * t2 + 1) * b + (t3 - 2 * t2 + t) * m1 + (3 * t2 - 2 * t3) * d + (t3 - t2) * m2;
+    return (
+      (2 * t3 - 3 * t2 + 1) * v(0) +
+      (t3 - 2 * t2 + t) * m1 +
+      (3 * t2 - 2 * t3) * v(1) +
+      (t3 - t2) * m2
+    );
+  };
+  for (const c in o) {
+    const em = j => q(j)[c] ?? q(0)[c] ?? o[c];
+    if (typeof o[c] == 'number') o[c] = curva(em);
+    else if (Array.isArray(o[c]))
+      o[c] = o[c].map((x, k) => (typeof x == 'number' ? curva(j => em(j)[k]) : x));
   }
   return o;
 }
@@ -764,6 +768,8 @@ const RODA = Array.from({ length: 14 }, (_, i) => [
   Math.cos((i * Math.PI) / 7),
   Math.sin((i * Math.PI) / 7),
 ]);
+/* marcas de um exercício: `w` pesos nas mãos, `um` só na mão direita, `liso` movimento contínuo,
+   `volta` braço em círculo, `toca` os dois pés no chão, `apoia: 'joelho'` peso no joelho */
 /* aparelhos de cada exercício: quem chama diz como desenhar barra, placa e banco */
 function aparelhos(e, f) {
   const { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR } = f;
@@ -820,8 +826,8 @@ function aparelhos(e, f) {
   }
   if (e.cable) {
     const c = [...e.cable, 0],
-      m = m3(maos[0], maos[1], 0.5);
-    barra(maos[0], maos[1], 3, K);
+      m = m3(maos[0], maos[1], e.um ? 0 : 0.5);
+    if (!e.um) barra(maos[0], maos[1], 3, K);
     barra(m, c, 1.6, K);
     por(
       tela(c)[2],
@@ -838,14 +844,24 @@ function articular(id, time) {
     x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
     i = Math.floor(x);
   let t = x - i;
-  t = id == 'caminhada' || e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
-  t = t * t * (3 - 2 * t);
-  const p = mix(e.k[i], e.k[(i + 1) % n], t),
+  /* ritmo contínuo: quem anda não para em cada pose */
+  const liso = id == 'caminhada' || id == 'marcha' || e.liso;
+  if (!liso && !e.volta) {
+    t = e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
+    t = t * t * (3 - 2 * t);
+  }
+  let fim = e.k[(i + 1) % n];
+  /* círculo: a última pose segue adiante até a primeira, sem voltar para trás */
+  if (e.volta && i == n - 1) {
+    fim = { ...fim };
+    for (const c of ['a', 'b', 'a2', 'b2']) fim[c] -= 360;
+  }
+  const p = mix(e.k[i], fim, t),
     pin = p.pin || e.pin,
     L = 28,
     T = 40;
   let H = [0, 0];
-  if (id == 'caminhada' || id == 'marcha') Object.assign(p, passada(e.k, i, t));
+  if (liso) Object.assign(p, passada(e.k, i, t));
   const ft = p.foot || e.foot,
     off = {
       h: [0, 0],
@@ -857,8 +873,10 @@ function articular(id, time) {
   const S = P(H, p.t, T),
     hd = P(S, p.hd ?? p.t, 17);
   const leg = (h, s, f) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
-    arm = (a, b, h, c = cu) => (h ? ik(S, h, 20, -1) : [P(S, a, 20 * c), P(P(S, a, 20 * c), b, 20 * c)]);
-  /* cu e cp2: braço ou perna "encurtados" no desenho porque abrem para o lado */
+    arm = (a, b, h, c = cu) =>
+      h ? ik(S, h, 20, -1) : [P(S, a, 20 * c), P(P(S, a, 20 * c), b, 20 * (p.cb ?? c))];
+  /* cu e cp2: braço ou perna "encurtados" no desenho porque abrem para o lado;
+     cb: o mesmo, só no antebraço */
   const cu = p.cu ?? 1,
     cu2 = p.cu2 ?? cu,
     cp2 = p.cp2 ?? 1;
@@ -948,7 +966,7 @@ function draw(id, time, giro = EX[id].giro ?? GIRO) {
     ],
     bracos: [
       { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },
-      { a: a2, s: -1, abreC: A[0] + az2, abreM: A[1] + 2 * az2, peso: e.w && peso },
+      { a: a2, s: -1, abreC: A[0] + az2, abreM: A[1] + 2 * az2, peso: e.w && !e.um && peso },
     ],
   });
   /* aparelhos */
