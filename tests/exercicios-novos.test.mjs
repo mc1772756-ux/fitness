@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL(`../public/app/${f}`, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL(`../gerado/app/${f}`, import.meta.url), 'utf8');
 const codigo = [
   'boneco/forma',
   'boneco/musculos',

@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { nucleo } from './fonte.mjs';
 
-const codigo = readFileSync(new URL('../public/app/serie-tempo.js', import.meta.url), 'utf8');
+const codigo =
+  nucleo() + readFileSync(new URL('../gerado/app/serie-tempo.js', import.meta.url), 'utf8');
 
 function carregar() {
   const guardado = {};

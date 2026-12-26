@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/duracao.js';
+import '../gerado/plano/duracao.js';
 
 const { previsto, medir, fator, temMedida } = globalThis.Duracao;
 const series = Array.from({ length: 10 }, () => ({ lado: false, descanso: 60 }));

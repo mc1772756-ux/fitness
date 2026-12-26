@@ -3,10 +3,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 
-const ler = nome => readFileSync(new URL(`../public/app/${nome}.js`, import.meta.url), 'utf8');
+const ler = nome => readFileSync(new URL(`../gerado/app/${nome}.js`, import.meta.url), 'utf8');
 const nomes = ['forma', 'musculos', 'roupa', 'cabeca', 'corpo'].map(n => `boneco/${n}`);
 const extras = ['novos/registro', 'novos/pernas', 'novos/tronco', 'novos/bracos'].filter(n =>
-  existsSync(new URL(`../public/app/${n}.js`, import.meta.url)),
+  existsSync(new URL(`../gerado/app/${n}.js`, import.meta.url)),
 );
 const codigo = [...nomes, 'figuras', ...extras].map(ler).join('\n;\n');
 

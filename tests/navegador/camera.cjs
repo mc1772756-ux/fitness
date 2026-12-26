@@ -8,7 +8,7 @@ const A = require('assert'),
   os = require('os'),
   path = require('path'),
   url = require('url');
-const PUB = path.join(__dirname, '../../public');
+const PUB = path.join(__dirname, '../../gerado');
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',
@@ -114,6 +114,8 @@ async function app({
   for (const s of init) await p.addInitScript(s);
   await p.goto(url_);
   await p.waitForTimeout(250);
+  // a lista do dia vem recolhida
+  await p.evaluate(() => document.querySelector('#verLista')?.setAttribute('open', ''));
   return p;
 }
 

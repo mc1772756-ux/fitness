@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-const ler = caminho => readFileSync(new URL(`../public/${caminho}`, import.meta.url), 'utf8');
+const ler = caminho => readFileSync(new URL(`../gerado/${caminho}`, import.meta.url), 'utf8');
 const win = {};
 const contexto = vm.createContext({
   window: win,
@@ -32,10 +32,10 @@ for (const arq of [
 ]) {
   rodar(arq);
 }
-rodar('regioes.js');
-rodar('receitas.js');
-rodar('receitas-mais.js');
-rodar('regioes-mais.js');
+rodar('cardapio/regioes.js');
+rodar('cardapio/receitas.js');
+rodar('cardapio/receitas-mais.js');
+rodar('cardapio/regioes-mais.js');
 
 // FOOD e CP são lidos de app/dieta.js, para que as chaves das receitas sejam conferidas
 // contra a tabela do app. juntar() monta as receitas a partir deles.
@@ -45,7 +45,7 @@ const trecho = (inicio, fim) => {
   return dieta.slice(a, dieta.indexOf(fim, a) + fim.length);
 };
 const { FOOD, CP } = vm.runInContext(
-  `(() => { ${trecho('const FOOD = {', '\n};')}\n${trecho('const CP = Object', '\n);')}\n` +
+  `(() => { ${trecho('const FOOD', '\n};')}\n${trecho('const CP', '\n);')}\n` +
     'return { FOOD, CP }; })()',
   contexto,
 );

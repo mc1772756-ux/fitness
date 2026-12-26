@@ -3,7 +3,7 @@
 const playwright = require('playwright');
 const fs = require('fs'),
   path = require('path');
-const PUB = path.join(__dirname, '../public');
+const PUB = path.join(__dirname, '../gerado');
 const MOTOR = process.env.NAVEGADOR || 'chromium';
 const TIPOS = {
   '.html': 'text/html',

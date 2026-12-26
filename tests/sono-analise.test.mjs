@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-await import('../public/sono-analise.js');
+await import('../gerado/sono/sono-analise.js');
 const A = globalThis.SonoAnalise;
 const ruim = r => r.como === 'mal' || r.h < 6;
 const noite = (date, o) => ({ ['sono-' + date]: { type: 'sono', date, ...o } });

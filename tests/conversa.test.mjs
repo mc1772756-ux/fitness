@@ -3,11 +3,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = nome => readFileSync(new URL(`../public/${nome}`, import.meta.url), 'utf8');
+const ler = nome => readFileSync(new URL(`../gerado/${nome}`, import.meta.url), 'utf8');
 const win = {};
 const doc = { getElementById: () => null };
 const ambiente = ['window', 'document', 'addEventListener', 'dispatchEvent', 'CustomEvent'];
-new Function(...ambiente, ler('conversa.js'))(
+new Function(...ambiente, ler('voz/conversa.js'))(
   win,
   doc,
   () => {},

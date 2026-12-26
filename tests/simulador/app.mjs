@@ -1,13 +1,13 @@
 // Carrega o código real do index.html em Node, com uma tela de mentira e um relógio que o simulador controla.
-import { codigoDoApp } from '../fonte.mjs';
+import { codigoDoApp, nucleo } from '../fonte.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|repetir|corpo|sono|sono-analise|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;
+  /^(cardapio\/(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|repetir)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -84,7 +84,7 @@ export function carregar(caminho) {
     .map(m => m[1])
     .filter(n => EXTRAS.test(n))
     .map(n => readFileSync(join(dirname(index), n), 'utf8'));
-  const script = [...extras, codigoDoApp(index)].join('\n');
+  const script = [nucleo(), ...extras, codigoDoApp(index)].join('\n');
   const ponte = `
   let __form; readF = () => __form;
   globalThis.__app = {

@@ -6,7 +6,7 @@ const fs = require('fs'),
   A = require('assert');
 const { chromium } = require('playwright');
 const { rodar, BASE } = require('./lib.cjs');
-const PUB = path.join(__dirname, '../../public'),
+const PUB = path.join(__dirname, '../../gerado'),
   BASEURL = 'http://localhost:8199/';
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -83,7 +83,7 @@ async function celular({
     if (u.protocol === 'file:') return r.continue();
     if (u.origin !== BASEURL.slice(0, -1)) return r.abort();
     // a boas-vindas tem suite própria (boasvindas.cjs); aqui ela taparia a barra do celular
-    if (u.pathname === '/boasvindas.js')
+    if (u.pathname === '/chegada/boasvindas.js')
       return r.fulfill({ status: 200, body: '', contentType: 'text/javascript' });
     const f = path.join(PUB, u.pathname === '/' ? 'index.html' : u.pathname.slice(1));
     if (!f.startsWith(PUB) || !fs.existsSync(f) || fs.statSync(f).isDirectory())

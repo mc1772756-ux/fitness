@@ -6,6 +6,8 @@ parte=$1
 partes=${2:-6}
 falhou=0
 
+node tools/gerar.mjs || exit 1
+
 rodar() {
   echo "== $1"
   local saida

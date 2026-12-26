@@ -13,8 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .node-version
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps webkit
+      - run: node tools/gerar.mjs
       - name: Telas de celular e iPhone
         run: NAVEGADOR=webkit node tests/telas.cjs
       - name: Testes de navegador

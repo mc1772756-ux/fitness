@@ -35,4 +35,21 @@ rodar({
       await p.click('#wPlus');
       A.equal(await p.textContent('#waterTxt'), '1 copo de 250 ml, de uma meta de 11.');
     }),
+  'dados estragados: o app abre, salva, e o texto original continua no aparelho': () =>
+    com({}, async p => {
+      const ruim = '{"prof":{"peso":"80"},"docs":{"med-1":';
+      await p.evaluate(t => localStorage.setItem('passo-prato-v1', t), ruim);
+      await p.reload();
+      await p.waitForFunction(() => loaded);
+      await p.evaluate(() => save('agua-teste', { type: 'agua', date: today(), n: 1 }));
+      await p.reload();
+      await p.waitForFunction(() => loaded);
+      const r = await p.evaluate(() => ({
+        copias: Object.keys(localStorage)
+          .filter(k => k.startsWith('passo-estragado-'))
+          .map(k => localStorage[k]),
+        salvo: !!docs['agua-teste'],
+      }));
+      A.deepEqual(r, { copias: [ruim], salvo: true });
+    }),
 });

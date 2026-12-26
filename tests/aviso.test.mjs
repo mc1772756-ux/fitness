@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { carregar } from './simulador/app.mjs';
 
 const tabela = JSON.parse(
-  readFileSync(new URL('../public/vozes/voz-treino.json', import.meta.url), 'utf8'),
+  readFileSync(new URL('../gerado/vozes/voz-treino.json', import.meta.url), 'utf8'),
 );
 
 test('cada exercício tem fala gravada', () => {

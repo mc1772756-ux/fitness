@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { grupos, juntar } from '../tools/juntar.mjs';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../gerado/', import.meta.url));
 
 test('quem usa o próprio endereço não é juntado, e a ordem não muda', () => {
   const codigo = { a: '', b: '', c: 'document.currentScript.src', d: '' };

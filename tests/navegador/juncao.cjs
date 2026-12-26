@@ -637,7 +637,7 @@ const T = {
   },
 
   '(s) service worker: cache da câmera à parte, mantido na troca de versão': async () => {
-    const sw = require('fs').readFileSync(__dirname + '/../../public/sw.js', 'utf8');
+    const sw = require('fs').readFileSync(__dirname + '/../../gerado/sw.js', 'utf8');
     A.match(sw, /const CACHE = 'passo-prato-[0-9a-f]{10}';/);
     A.match(sw, /const CAMERA = 'passo-prato-camera-0\.10\.21';/);
     A.match(sw, /caches\.open\(CAMERA\)/);

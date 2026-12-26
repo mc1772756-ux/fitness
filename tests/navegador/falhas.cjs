@@ -55,7 +55,10 @@ rodar({
     await p.context().close();
   },
   'aviso de versão espera quem está digitando': async () => {
-    const fonte = require('fs').readFileSync(__dirname + '/../../public/versao.js', 'utf8');
+    const fonte = require('fs').readFileSync(
+      __dirname + '/../../gerado/aparelho/versao.js',
+      'utf8',
+    );
     A.match(fonte, /digitando\(\) \|\|/);
   },
   'boneco 3D com número quebrado cai no desenho': async () => {

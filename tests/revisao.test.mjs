@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL('../gerado/' + f, import.meta.url), 'utf8');
 
 test('"não como" entende lácteos, carne suína e aves', () => {
   const dieta = ler('app/dieta.js');
@@ -19,7 +19,7 @@ test('"não como" entende lácteos, carne suína e aves', () => {
 
 test('plano com impacto exige o Perfil respondido', async () => {
   for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'regras']) {
-    await import(`../public/objetivos/${f}.js`);
+    await import(`../gerado/objetivos/${f}.js`);
   }
   const R = globalThis.ObjRegras;
   const semResposta = { pend: true, idade: '', lim: [], care: { d: {}, m: {} } };

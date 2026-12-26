@@ -4,9 +4,9 @@ import assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ctx = vm.createContext({});
-vm.runInContext(readFileSync(new URL('../public/agua.js', import.meta.url), 'utf8'), ctx);
-const { somar, copos, mostrar } = ctx.Agua;
+const ctx = vm.createContext({ window: {} });
+vm.runInContext(readFileSync(new URL('../gerado/cardapio/agua.js', import.meta.url), 'utf8'), ctx);
+const { somar, copos, mostrar } = ctx.window.Agua;
 const igual = (a, b) => assert.deepStrictEqual(JSON.parse(JSON.stringify(a)), b);
 
 test('garrafa conta em copos de 250 ml', () => {

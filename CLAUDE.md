@@ -24,11 +24,14 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 ## Como o código funciona
 
-- Sem framework nem empacotador: scripts clássicos com escopo global.
+- Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
 - Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
-- Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.js`); preferências `passo-prato-*`.
-  Fotos de progresso em IndexedDB (`fotos.js`).
+- Dados: só por `nucleo/guardado.ts` (`Guardado.ler`, `gravar`, `lerJson`…), nunca
+  `localStorage` direto. Erro que o app contorna: `Erros.anotar('arquivo.função', e)`, sem
+  `catch {}` vazio (fica em `passo-erros`, só no aparelho).
+- Principal: `passo-prato-v1` (`app/dados.ts`); preferências `passo-prato-*`.
+  Fotos de progresso em IndexedDB (`aparelho/fotos.ts`).
 - Servidor: `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas) e
   `src/instrucoes.ts` (o pedido feito à IA). Mudou o pedido: medir antes (`medicao/README.md`).
 
@@ -36,34 +39,47 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 | Assunto | Arquivos |
 | --- | --- |
-| Início e navegação | `app/inicio.js`, `design/telas.js`, `design/abas.js` |
-| Plano da semana | `app/plano.js`, `inteligente.js`, `viagem.js`, `app/editar.js` |
-| Aba Exercício | `app/playlist.js` (`renderEx`) |
-| Treino guiado | `app/treino.js` (`play`), `app/serie*.js`, `app/carga.js`, `app/caminhada.js` |
-| Resposta ao treino | `app/resposta.js`, `app/ajuste.js`, `app/motivo.js`, `app/pausa.js` |
-| Exercícios | `app/figuras.js`, `app/novos/`, `app/mais/` |
+| Início e navegação | `app/inicio.ts`, `design/telas.ts`, `design/abas.ts`, `chegada/` |
+| Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
+| Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
+| Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
+| Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
+| Exercícios | `app/figuras.ts`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
-| Objetivos de 12 semanas | `objetivos/`, `foco.js` |
-| Dieta | `app/dieta.js`, `receitas*.js`, `regioes*.js`, `tabela/`, `despensa.js`, `proteina.js` |
-| Foto do prato | `app/foto.js` (tela), `foto/` (valores da TACO e costume da pessoa) |
-| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `repetir.js`, `prato.js` |
+| Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
+| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína…), `tabela/` |
+| Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
+| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
 | Desenhos de preparo | `pratos/` |
-| Saúde e remédios | `app/saude.js`, `remedios/`, `app/energia.js`, `energia.js`, `corpo.js` |
-| Perfil e relatório | `app/perfil.js`, `relatorio/`, `evolucao/`, `backup.js` |
-| Sono | `sono*.js` |
-| Voz | `voz.js`, `falas.js`, `vozes/`, `aviso*.js`, `conversa.js`, `comecar.js`, `roteiro.js` |
-| Músicas | `banda.js`, `musicas/`, `faixas*`, `passos/`, `app/musicas.js`, `app/rock.js` |
-| Modo jogo (opcional) | `jogo.js`, `historia.js`, `guarda-roupa.js` |
-| Offline e versão | `sw.js`, `app/baixar*.js`, `versao.js` |
+| Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
+| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
+| Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
+| Sono | `sono/` |
+| Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
+| Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |
+| Modo jogo (opcional) | `jogo/` |
+| Base comum | `nucleo/guardado.ts`, `nucleo/erros.ts` |
+| Offline e versão | `sw.js`, `app/baixar*.ts`, `aparelho/versao.ts` |
 | Segurança (CSP) | `_headers` |
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
 
+Tipos em `public/tipos/`: `dominio.d.ts` (Perfil, Registro, Exercício, Prato), `globais.d.ts`
+(o que um arquivo cria com `window.X` e os outros usam) e `tela.d.ts`. Arquivo que cria nome
+global novo: declarar em `globais.d.ts`.
+
 ## Cuidados ao mudar
 
 - Arquivo novo em `public/`: pôr a tag no `index.html` e o nome em `FILES` no `sw.js`.
-- Depois de mexer em `public/`: `npm run versao`.
+- O código do app é TypeScript, no modo rigoroso. Ficam em `.js` só `sw.js`, `tabela/dados.js`,
+  `faixas/lista.js` (gerados ou soltos) e bibliotecas. No `index.html` e no `sw.js` o nome é
+  sempre `.js`, o do arquivo gerado.
+- Só tipos que podem ser apagados (sem `enum` nem `namespace`). Troque `any` por um tipo de
+  verdade quando mexer no trecho.
+- `node tools/gerar.mjs` cria `gerado/` (fora do git): copia `public/`, tira os tipos e dá a
+  versão do cache. A Cloudflare publica essa pasta, com os scripts juntos (`--junto`).
+  Os testes também leem `gerado/`: gere de novo antes de rodar um teste sozinho.
 - CSP (`_headers`) só deixa carregar do próprio site. Recurso novo precisa ser local.
 - `tests/fonte.mjs` lista quais scripts os testes juntam; script novo fora de `app/` pode
   precisar entrar ali.
@@ -76,9 +92,8 @@ Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tool
 
 ```sh
 npm ci          # versões travadas no package-lock.json
-npm test        # lógica, sem internet (perto de 1 minuto)
-npm run tipos   # confere o TypeScript do worker
-npm run tipos:app   # só lista avisos no código do app
+npm test        # gera o app e testa a lógica, sem internet (perto de 1 minuto)
+npm run tipos   # confere os tipos do worker e dos .ts do app
 ```
 
 `npm test` e `npm run tipos` rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).

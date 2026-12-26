@@ -4,8 +4,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildPrompt, PORCOES } from '../src/instrucoes.ts';
 
-const ler = f => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
-const codigo = ['tabela/dados.js', 'foto/casar.js', 'foto/correcoes.js', 'foto/leitura.js']
+const ler = f => readFileSync(new URL('../gerado/' + f, import.meta.url), 'utf8');
+const codigo = [
+  'nucleo/erros.js',
+  'nucleo/guardado.js',
+  'tabela/dados.js',
+  'foto/casar.js',
+  'foto/correcoes.js',
+  'foto/leitura.js',
+]
   .map(ler)
   .join('\n');
 

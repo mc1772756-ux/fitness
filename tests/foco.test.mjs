@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-for (const f of ['objetivos/corrida', 'objetivos/forca', 'foco']) {
-  await import(`../public/${f}.js`);
+for (const f of ['objetivos/corrida', 'objetivos/forca', 'plano/foco']) {
+  await import(`../gerado/${f}.js`);
 }
 const F = globalThis.Foco;
 const P = Object.fromEntries(globalThis.ObjPlanos.map(p => [p.id, p]));

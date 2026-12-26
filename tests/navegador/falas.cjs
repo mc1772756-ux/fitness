@@ -105,7 +105,7 @@ async function vozTreino(p) {
     ...ids,
   ];
   for (const id of nomes) tabela[id] = [0, 0.5];
-  const mp3 = fs.readFileSync(path.join(__dirname, '../../public/vozes/voz-fim.mp3'));
+  const mp3 = fs.readFileSync(path.join(__dirname, '../../gerado/vozes/voz-fim.mp3'));
   await p.route('**/vozes/voz-treino.json', r =>
     r.fulfill({ contentType: 'application/json', body: JSON.stringify(tabela) }),
   );

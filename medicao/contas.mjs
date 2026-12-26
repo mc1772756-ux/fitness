@@ -1,7 +1,7 @@
 // Contas da medição: carrega as regras do app e compara as respostas com o que se sabe das fotos.
 import { readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL(`../gerado/${f}`, import.meta.url), 'utf8');
 
 // as mesmas regras que o app usa, sem nenhuma correção guardada
 export function regrasDoApp() {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../public/jogo.js');
+await import('../gerado/jogo/jogo.js');
 const { calc } = globalThis.Jogo;
 const dias = (...l) => Object.fromEntries(l.map(d => ['treino-' + d, { type: 'treino', date: d }]));
 

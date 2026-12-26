@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL(`../gerado/${f}`, import.meta.url), 'utf8');
 const guardados = [
   ...ler('sw.js')
     .match(/const FILES = \[([\s\S]*?)\];/)[1]
@@ -21,7 +21,7 @@ test('todo script e estilo da página é guardado para uso sem internet', () => 
 
 test('a lista não cita arquivo que não existe (senão a instalação falha inteira)', () => {
   const faltam = guardados.filter(
-    f => f !== './' && !existsSync(new URL(`../public/${f}`, import.meta.url)),
+    f => f !== './' && !existsSync(new URL(`../gerado/${f}`, import.meta.url)),
   );
   assert.deepEqual(faltam, []);
 });

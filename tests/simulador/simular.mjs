@@ -10,7 +10,7 @@ const PESSOAS = +(args.pessoas ?? 600),
   DIAS = +(args.dias ?? 180),
   SEMENTE = +(args.semente ?? 1);
 const app = carregar(
-  args.html ?? fileURLToPath(new URL('../../public/index.html', import.meta.url)),
+  args.html ?? fileURLToPath(new URL('../../gerado/index.html', import.meta.url)),
 );
 
 let s = SEMENTE >>> 0;

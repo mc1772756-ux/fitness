@@ -1,10 +1,8 @@
 // Junta os scripts e os estilos do index.html em poucos arquivos, para o app abrir mais rápido.
-// Roda só na publicação da Cloudflare (WORKERS_CI), antes de versao-sw.mjs; no repositório
-// os arquivos continuam separados. Para experimentar numa cópia: node tools/juntar.mjs <pasta>.
+// Quem chama é tools/gerar.mjs, na publicação; no repositório os arquivos continuam separados.
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, posix } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join, posix } from 'node:path';
 
 const SCRIPT = /[ \t]*<script src="([^"]+)"><\/script>\n/g;
 const ESTILO = /[ \t]*<link rel="stylesheet" href="([^"]+)" \/>\n/g;
@@ -76,11 +74,4 @@ function trocar(html, padrao, novo) {
     primeiro = false;
     return texto;
   });
-}
-
-if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const publico = join(dirname(fileURLToPath(import.meta.url)), '../public');
-  const pasta = process.argv[2] || (process.env.WORKERS_CI && publico);
-  if (pasta) console.log(juntar(pasta));
-  else console.log('Arquivos separados: só junta na publicação da Cloudflare.');
 }
