@@ -71,6 +71,7 @@ Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tool
 npm ci          # versões travadas no package-lock.json
 npm test        # lógica, sem internet (perto de 1 minuto)
 npm run tipos   # confere o TypeScript do worker
+npm run tipos:app   # só lista avisos no código do app
 ```
 
 Os dois rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).
