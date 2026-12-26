@@ -37,7 +37,8 @@ const Dupla = {
       { id, s, sec },
       { rest: 1, troca: 1, sec: 10 },
       { id, s, sec, par: 1 },
-      { rest: 1, sec: Math.max(15, descanso - 40) },
+      /* desconta a troca (10 s) e a série da outra pessoa; série curta desconta menos */
+      { rest: 1, sec: Math.max(15, descanso - 10 - Math.min(sec || 30, 30)) },
     ];
   },
 };
