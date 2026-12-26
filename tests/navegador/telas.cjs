@@ -307,6 +307,37 @@ const casos = {
         A.equal(await ver(p, '#remForm'), true);
       },
     ),
+  'horário que já passou não é repetido, e à noite pede leveza': () =>
+    com({ agora: '2026-12-23T22:25' }, async p => {
+      const t = await p.textContent('#exSub');
+      A.ok(!/minutos às/.test(t), t);
+      A.match(t, /passou e está perto de dormir/);
+    }),
+  'antes do horário o texto continua com a hora': () =>
+    com({ agora: '2026-12-23T10:00' }, async p => {
+      A.match(await p.textContent('#exSub'), /minutos às 18:30/);
+    }),
+  'no sono o boneco não perde a cor da pele': () =>
+    com({ agora: '2026-12-23T22:25' }, async p => {
+      const f = await p.$eval('#heroFig', e => getComputedStyle(e).filter);
+      A.match(f, /saturate\(0\.9\)/);
+    }),
+  'nome do exercício não parte palavra nem repete "segundos"': () =>
+    com({ largura: 360 }, async p => {
+      const h = await p.$eval('.ex summary h3', e => getComputedStyle(e).hyphens);
+      A.equal(h, 'manual');
+      const doses = await p.locator('.ex summary .dose').allTextContents();
+      A.ok(!doses.join().includes('segundos'), doses.join());
+    }),
+  'a lupa sai da frente ao descer e volta ao subir': () =>
+    com({}, async p => {
+      await p.evaluate(() => scrollTo(0, 600));
+      await p.waitForTimeout(150);
+      A.equal(await ver(p, '#lupa'), false);
+      await p.evaluate(() => scrollTo(0, 300));
+      await p.waitForTimeout(150);
+      A.equal(await ver(p, '#lupa'), true);
+    }),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

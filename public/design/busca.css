@@ -12,6 +12,10 @@
   border: 2px solid #fff;
   color: #fff;
 }
+/* ao descer a página a lupa sai da frente; volta ao subir */
+#lupa.sumida {
+  visibility: hidden;
+}
 #lupa svg {
   width: 22px;
   height: 22px;

@@ -1143,8 +1143,14 @@ html[data-simples] .chips span {
 /* nomes longos de exercício quebram em vez de cortar (letras grandes em telas estreitas) */
 .ex summary h3,
 .ex summary span {
-  overflow-wrap: anywhere;
-  hyphens: auto;
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+/* tela estreita: o número menor deixa o nome do exercício caber sem partir */
+@media (max-width: 420px) {
+  .ex summary .dose {
+    font-size: 24px;
+  }
 }
 
 /* setas de mês da agenda: alvo de toque de pelo menos 44px */
