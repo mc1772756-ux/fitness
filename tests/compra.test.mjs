@@ -107,6 +107,49 @@ test('restrição nova no meio da semana tira o alimento, mesmo comprado', () =>
   assert.ok(app.CompraTela.sairam(s.r).includes('ovo'));
 });
 
+test('restrição nova tira o alimento da lista e deixa o resto igual', () => {
+  const casos = [
+    [{ evitar: 'ovo' }, /^Ovos/],
+    [{ evitar: 'espinafre, legumes' }, /^(Espinafre|Legumes)/],
+    [{ evitar: 'azeite' }, /^Azeite/],
+    [{ dieta: ['v'] }, /frango|carne|peixe|atum|sardinha|porco/i],
+    [{ dieta: ['g'] }, /pão|macarrão|aveia/i],
+    [{ doe: ['gest'] }, /^(Atum|Queijo)/],
+  ];
+  for (const [mudou, ruim] of casos) {
+    const app = abrir();
+    app.virarSemana();
+    app.dia(2);
+    const linhas = r => Array.from(app.CompraTela.lista(r), l => Array.from(l).join(': '));
+    const antes = linhas(app.virarSemana().r);
+    assert.ok(
+      antes.some(l => ruim.test(l)),
+      `o teste precisa de ${ruim} na compra: ${antes}`,
+    );
+    app.perfil(mudou);
+    const depois = linhas(app.virarSemana().r);
+    assert.ok(!depois.some(l => ruim.test(l)), `${ruim}: ${depois}`);
+    assert.ok(
+      depois.every(l => antes.includes(l)),
+      'só tira, sem trocar nem somar',
+    );
+    assert.ok(depois.length > 5, 'a lista ficou vazia');
+  }
+});
+
+test('próxima compra já copiada também perde o que uma restrição nova proíbe', () => {
+  const app = abrir();
+  app.virarSemana();
+  app.dia(5);
+  const { r } = app.virarSemana();
+  app.Compra.gravar({ ...r, prox: { ...r.prox, copiada: true } });
+  app.perfil({ evitar: 'ovo' });
+  const nova = app.virarSemana().r;
+  assert.ok(nova.prox.itens.ovo, 'o teste precisa de ovo na compra copiada');
+  assert.ok(!app.CompraTela.lista(nova.prox).some(([n]) => n === 'Ovos'));
+  assert.doesNotMatch(app.CompraTela.bloco(nova), /Ovos/);
+});
+
 test('nos dois últimos dias sai a próxima compra, com poucos alimentos novos', () => {
   for (const perfil of PERFIS) {
     const app = abrir(perfil);

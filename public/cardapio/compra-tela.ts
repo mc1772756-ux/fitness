@@ -8,15 +8,25 @@ const CompraTela = {
     return k === 'ovo' ? 'Ovos' : FOOD[k][0];
   },
 
+  /* pratos que o perfil de hoje aceita, sem olhar a compra */
+  permitidos(): Prato[] {
+    return Compra.livre(() => MENU.flatMap((_, i) => opts(i, []).map(o => o.x)));
+  },
+
   /* ingredientes da compra que nenhum prato permitido usa mais */
-  sairam(r: CompraGuardada) {
-    const podem = new Set(['azeite']);
-    Compra.livre(() =>
-      MENU.forEach((_, i) =>
-        opts(i, []).forEach(o => Object.keys(Compra.usa(o.x)).forEach(k => podem.add(k))),
-      ),
-    );
+  sairam(r: CompraGuardada, pratos: Prato[] = CompraTela.permitidos()): string[] {
+    const podem = new Set(pratos.flatMap(x => Object.keys(Compra.usa(x))));
     return Object.keys(r.itens).filter(k => FOOD[k] && !podem.has(k));
+  },
+
+  /* A lista na tela e no "Copiar": a compra guardada, sem o que uma restrição nova proibiu. */
+  lista(r: CompraGuardada) {
+    const pratos = this.permitidos(),
+      sairam = this.sairam(r, pratos);
+    const itens = Object.entries(Compra.comprar(r)).filter(([k]) => !sairam.includes(k));
+    const usado = (nome: string) =>
+      FORA.some(([re, n]) => n === nome && pratos.some(x => re.test(x[0])));
+    return listar(Object.fromEntries(itens), r.fora.filter(usado));
   },
 
   avisos(s: SemanaCardapio & { r: CompraGuardada | null }) {
@@ -24,17 +34,20 @@ const CompraTela = {
     const fora = this.sairam(s.r!);
     const falta = [...new Set(s.dias.flat().flatMap(o => o?.falta || []))];
     return (
-      (fora.length ? `<p class="tip small">Saiu do seu cardápio: ${nomes(fora)}.</p>` : '') +
+      (fora.length ? `<p class="tip small">Saiu do cardápio e da lista: ${nomes(fora)}.</p>` : '') +
       (falta.length ? `<p class="tip small">Falta comprar: ${nomes(falta)}.</p>` : '')
     );
   },
 
-  mudancas(m: MudancasCompra) {
+  mudancas(m: MudancasCompra, r: CompraGuardada) {
+    const sairam = this.sairam(r);
     const peso = (k: string, g: number) => medida(k, g).replace(/ \(cru.*\)$/, '');
     const item = ([k, g, antes]: LinhaCompra) =>
       this.nome(k) + (g ? ` ${peso(k, g)}` : '') + (antes ? ` (eram ${peso(k, antes)})` : '');
-    const linha = (titulo: string, L: LinhaCompra[]) =>
-      L.length ? `<li><b>${titulo}:</b> ${esc(L.map(item).join(', '))}</li>` : '';
+    const linha = (titulo: string, todos: LinhaCompra[]) => {
+      const L = todos.filter(([k]) => !sairam.includes(k));
+      return L.length ? `<li><b>${titulo}:</b> ${esc(L.map(item).join(', '))}</li>` : '';
+    };
     const linhas =
       linha('Novos', m.novos) +
       linha('Compre mais', m.mais) +
@@ -47,10 +60,10 @@ const CompraTela = {
   bloco(r: CompraGuardada | null) {
     if (r?.prox) {
       const { de, ate, mudou, custo } = r.prox;
-      const lista = listar(Compra.comprar(r.prox), r.prox.fora);
+      const lista = this.lista(r.prox);
       return (
         `<details open><summary><b>Próxima compra, de ${this.data(de)} a ${this.data(ate)}` +
-        `</b></summary>${this.mudancas(mudou!)}` +
+        `</b></summary>${this.mudancas(mudou!, r.prox)}` +
         `<p class="dim small">Custo estimado: R$ ${R(custo)}.</p>` +
         `<details><summary>Lista completa</summary><ul>` +
         lista.map(([n, t]) => `<li>${esc(n)}: ${t}</li>`).join('') +
@@ -58,7 +71,7 @@ const CompraTela = {
       );
     }
     if (!r?.mudou) return '';
-    return `<details><summary>O que mudou nesta compra</summary>${this.mudancas(r.mudou)}</details>`;
+    return `<details><summary>O que mudou nesta compra</summary>${this.mudancas(r.mudou, r)}</details>`;
   },
 };
 window.CompraTela = CompraTela;

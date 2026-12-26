@@ -984,7 +984,7 @@ function renderSemana() {
       );
     })
     .join('');
-  const L = r ? listar(Compra.comprar(r), r.fora) : compras(dias, planos);
+  const L = r ? CompraTela.lista(r) : compras(dias, planos);
   $('compraAviso').innerHTML = r ? CompraTela.avisos(semMemo!) : '';
   $('proxCompra').innerHTML = CompraTela.bloco(r);
   $('refazLista').hidden = !Compra.ativa();
@@ -1022,7 +1022,7 @@ $('proxCompra').onclick = (e: MouseEvent) => {
     r = compra?.prox;
   if (!r || !e.target!.closest('[data-prox]')) return;
   Compra.gravar({ ...compra, prox: { ...r, copiada: true } });
-  copiarTexto(textoLista('Próxima compra (7 dias)', listar(Compra.comprar(r), r.fora)));
+  copiarTexto(textoLista('Próxima compra (7 dias)', CompraTela.lista(r)));
 };
 /* refazer troca a lista guardada: pede um segundo toque */
 $('refazLista').onclick = () => {
