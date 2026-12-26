@@ -24,6 +24,12 @@ const preencher = async (p, idade = '35', peso = '80', altura = '175') => {
   await p.fill('#bv input[name=altura]', altura);
 };
 const avancar = p => p.click('#bvOk');
+// "Sim" mostra as listas; cada uma abre ao toque
+const marcarSaude = async (p, sel) => {
+  await marcar(p, 'input[name=tem][value=sim]');
+  await p.click('#bv summary:has-text("Condições")');
+  await marcar(p, sel);
+};
 // o evento close salva de forma assíncrona; a flag só é gravada nesse evento
 const esperaFechar = p =>
   p.waitForFunction(
@@ -113,9 +119,32 @@ const T = {
       await avancar(p);
       A.equal(await passo(p), 2);
       await avancar(p);
+      A.match(await txt(p, 'bvErro'), /Responda Sim ou Não/);
+      await marcar(p, 'input[name=tem][value=sim]');
+      await avancar(p);
       A.match(await txt(p, 'bvErro'), /Marque o que se aplica/);
       A.equal(await aberta(p), true);
       A.equal((await p.dados()).prof, null, 'nada foi salvo');
+      sem(p);
+    } finally {
+      await p.context().close();
+    }
+  },
+
+  '"Não" desmarca o que estava marcado e a pergunta cita gravidez só para mulher': async () => {
+    const p = await bv();
+    try {
+      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await marcar(p, 'input[name=sexo][value=f]');
+      await preencher(p);
+      await avancar(p);
+      await avancar(p);
+      A.match(await txt(p, 'bvPergunta'), /grávida ou amamentando/);
+      await marcarSaude(p, 'input[name=doe][value=gest]');
+      await marcar(p, 'input[name=tem][value=nao]');
+      await avancar(p);
+      await esperaFechar(p);
+      A.deepEqual((await p.dados()).prof.doe, []);
       sem(p);
     } finally {
       await p.context().close();
@@ -129,7 +158,7 @@ const T = {
       await preencher(p);
       await avancar(p);
       await avancar(p);
-      await marcar(p, 'input[name=doe][value=has]');
+      await marcarSaude(p, 'input[name=doe][value=has]');
       await avancar(p);
       A.match(await txt(p, 'bvErro'), /marque a autorização/);
       A.equal(await aberta(p), true);
@@ -147,7 +176,7 @@ const T = {
       await preencher(p);
       await avancar(p);
       await avancar(p);
-      await marcar(p, 'input[name=nada]');
+      await marcar(p, 'input[name=tem][value=nao]');
       await avancar(p);
       await esperaFechar(p);
       const d = await p.dados();
@@ -173,7 +202,7 @@ const T = {
       await preencher(p);
       await avancar(p);
       await avancar(p);
-      await marcar(p, 'input[name=doe][value=has]');
+      await marcarSaude(p, 'input[name=doe][value=has]');
       await marcar(p, 'input[name=ok]');
       await avancar(p);
       await esperaFechar(p);
@@ -252,7 +281,7 @@ const T = {
       await preencher(p);
       await avancar(p);
       await avancar(p);
-      await marcar(p, 'input[name=doe][value=has]');
+      await marcarSaude(p, 'input[name=doe][value=has]');
       await p.keyboard.press('Escape');
       await esperaFechar(p);
       const d = await p.dados();

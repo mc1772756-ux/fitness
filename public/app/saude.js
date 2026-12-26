@@ -211,7 +211,7 @@ function save(id, val) {
   else delete docs[id];
   render();
   if (!col) {
-    if (!local()) toast('Não foi possível salvar neste navegador.');
+    if (!local()) toast('Não consegui salvar. Libere espaço no celular ou saia da aba anônima.');
     return;
   }
   queue[id] = { val };

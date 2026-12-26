@@ -490,7 +490,7 @@ async function donate(blob, it, orig) {
     if (!q.ok) throw 0;
     toast('Refeição salva e foto doada. Obrigado!');
   } catch {
-    toast('Refeição salva, mas não consegui confirmar a doação da foto.');
+    toast('A refeição foi salva. Só a doação da foto não foi confirmada.');
   }
   renderMed();
 }

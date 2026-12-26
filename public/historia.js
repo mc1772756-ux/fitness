@@ -178,7 +178,7 @@
     if (som !== meu) return;
     if (!ok) {
       parar();
-      avisar('Não consegui carregar a música agora.');
+      avisar('Não consegui carregar a música. Ligue a internet e tente de novo.');
       return;
     }
     const saida = ac.createGain();

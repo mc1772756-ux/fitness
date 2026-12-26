@@ -166,7 +166,7 @@
       ]);
       msg('Foto guardada só neste aparelho.');
     } catch {
-      msg('Não consegui guardar a foto. O navegador pode estar sem espaço ou em aba anônima.');
+      msg('Não consegui guardar a foto. Libere espaço no celular ou saia da aba anônima.');
     }
   }
 
@@ -215,7 +215,7 @@
       apagarId = null;
       apagar(id).then(
         () => msg('Foto apagada.'),
-        () => msg('Não consegui apagar a foto.'),
+        () => msg('Não consegui apagar a foto. Feche o app, abra e tente de novo.'),
       );
     };
     // "Apagar todos os meus dados" leva as fotos junto, no segundo toque.

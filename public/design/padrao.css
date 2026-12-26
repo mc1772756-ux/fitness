@@ -111,3 +111,12 @@ nav a {
     margin-right: 3px;
   }
 }
+
+/* cadastro: listas de saúde recolhidas */
+#bvListas {
+  display: grid;
+  gap: 8px;
+}
+#bvListas summary {
+  cursor: pointer;
+}

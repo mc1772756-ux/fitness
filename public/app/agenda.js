@@ -386,7 +386,7 @@ function importar(p, d) {
   } else if (!local()) {
     desfazer();
     render();
-    return 'Não há espaço neste navegador para os dados. Nada foi alterado.';
+    return 'Falta espaço para os dados. Nada mudou. Libere espaço no celular e tente de novo.';
   }
   dirty = false;
   render();
