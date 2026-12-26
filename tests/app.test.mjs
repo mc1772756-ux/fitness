@@ -54,14 +54,23 @@ test('treino na medida zera a sequência', () => {
   );
 });
 
-test('dois difíceis descem um degrau, nunca abaixo de zero', () => {
+test('difícil desce um degrau já no próximo, nunca abaixo de zero', () => {
   const sobe = [
     ['2026-01-01', 'facil'],
     ['2026-01-02', 'facil'],
   ];
-  assert.equal(degrau(treinos(...sobe, ['2026-01-03', 'dificil'])), 1);
-  assert.equal(degrau(treinos(...sobe, ['2026-01-03', 'dificil'], ['2026-01-05', 'dificil'])), 0);
-  assert.equal(degrau(treinos(['2026-01-03', 'dificil'], ['2026-01-05', 'dificil'])), 0);
+  assert.equal(degrau(treinos(...sobe, ['2026-01-03', 'dificil'])), 0);
+  const r = evoluir(treinos(['2026-01-03', 'dificil']), { hoje: '2026-01-03' });
+  assert.deepEqual([r.agachamento.st, r.agachamento.al], [0, true]);
+});
+
+test('difícil em um exercício alivia só ele; falta de fôlego não muda a dificuldade', () => {
+  const ids = ['agachamento', 'ponte'];
+  const um = [{ date: '2026-01-05', fb: 'dificil', dif: ['ponte'], ids, at: 1 }];
+  const r = evoluir(um, { hoje: '2026-01-05' });
+  assert.deepEqual([r.ponte.al, !!r.agachamento.al], [true, false]);
+  const ar = [{ date: '2026-01-05', fb: 'dificil', falta: 'folego', ids, at: 1 }];
+  assert.ok(!evoluir(ar, { hoje: '2026-01-05' }).ponte.al);
 });
 
 test('dor desce dois degraus só no exercício que doeu', () => {

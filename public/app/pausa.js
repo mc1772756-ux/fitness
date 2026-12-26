@@ -27,7 +27,7 @@ function leveDe(dt) {
   if ((pl && !pl.fim) || docs['semleve-' + semana]) return null;
   const antes = forcaAntes(semana);
   const na = ini => antes.filter(t => t.date >= ini && t.date <= somaD(ini, 6));
-  const ruins = na(somaD(semana, -7)).filter(t => t.fb == 'dificil' || t.fb == 'dor');
+  const ruins = na(somaD(semana, -7)).filter(semanaPuxada);
   if (ruins.length >= 2) return { motivo: 'A semana passada foi puxada.' };
   let seguidas = 0;
   while (na(somaD(semana, -7 * (seguidas + 1))).length) seguidas++;

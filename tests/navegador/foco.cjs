@@ -8,7 +8,7 @@ const abrirAjuste = p =>
   p.evaluate(() => document.querySelectorAll('#f details').forEach(d => (d.open = true)));
 const kcal = p => p.evaluate(() => goals().kcal);
 const lista = p =>
-  p.evaluate(() => [...document.querySelectorAll('#exList details')].map(x => x.dataset.ex));
+  p.evaluate(() => [...document.querySelectorAll('#exList details[data-ex]')].map(x => x.dataset.ex));
 const ativo = id => ({ objetivo: { type: 'objetivo', ativo: id, planos: { [id]: { passo: 0 } } } });
 const salvar = p => p.click('#f button:not([type=button])');
 

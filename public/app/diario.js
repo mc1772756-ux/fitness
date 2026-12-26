@@ -14,7 +14,8 @@ function sugestaoDe(id, E) {
   if (v?.peso) {
     const kg = Math.max(0.5, Math.round(cargas(id).at(-1).kg * v.peso * 2) / 2);
     const txt = `Volta depois de parar: use perto de ${virgula(kg)} kg.`;
-    g = { kg: Math.min(g.kg, kg), acao: 'baixar', txt };
+    /* se outra regra (dor, pesado demais) já pede menos, vale a dela */
+    if (kg < g.kg) g = { kg, acao: 'baixar', txt };
   }
   if (!g || !pf().care.d.gest || g.acao == 'baixar') return g;
   const txt = 'Na gravidez, não busque recorde: fique numa carga confortável.';
