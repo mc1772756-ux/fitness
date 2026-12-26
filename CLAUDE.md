@@ -1,0 +1,92 @@
+# Passo e Prato
+
+App de exercício e dieta em português. Sem login, sem custo, dados só no aparelho.
+Site instalável (Android e iPhone), publicado na Cloudflare.
+
+## Regras
+
+- **Não publicar na `main` sem o dono mandar** (push na main publica sozinho).
+  Cada ordem vale só para o que foi pedido. Antes: revisão com Haiku em outra conversa.
+- Tudo grátis. Nada de opção paga.
+- Voz: só OmniVoice (grátis). Nada no ElevenLabs.
+- Designs retráteis e compactos; arte simples, poucos elementos. Mostrar telas antes de publicar.
+- Explicar em português, curto e direto.
+- Linhas curtas (até 100; o teste aceita 120), uma instrução por linha, um assunto por arquivo.
+- Função nova: testes 3 vezes seguidas sem erro.
+- Saúde: nunca sugerir dose ou mudança de remédio. Doenças, remédios e medidas não saem do
+  aparelho nem vão para a IA. Regra nova precisa de fonte científica (mostrada só no Perfil).
+- Modelos: `/model opus plan` para planejar; Haiku para testes e correções.
+
+## Como o código funciona
+
+- Sem framework nem empacotador: scripts clássicos com escopo global.
+  **A ordem das tags `<script>` em `public/index.html` importa.**
+- Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
+- Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.js`); preferências `passo-prato-*`.
+  Fotos de progresso em IndexedDB (`fotos.js`).
+- Servidor: só `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas).
+
+## Onde fica cada assunto (dentro de `public/`)
+
+| Assunto | Arquivos |
+| --- | --- |
+| Início e navegação | `app/inicio.js`, `design/telas.js`, `design/abas.js` |
+| Plano da semana | `app/plano.js`, `inteligente.js`, `viagem.js`, `app/editar.js` |
+| Aba Exercício | `app/playlist.js` (`renderEx`) |
+| Treino guiado | `app/treino.js` (`play`), `app/serie*.js`, `app/carga.js`, `app/caminhada.js` |
+| Resposta ao treino | `app/resposta.js`, `app/ajuste.js`, `app/motivo.js`, `app/pausa.js` |
+| Exercícios | `app/figuras.js`, `app/novos/`, `app/mais/` |
+| Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
+| Câmera que conta | `camera/` |
+| Objetivos de 12 semanas | `objetivos/`, `foco.js` |
+| Dieta | `app/dieta.js`, `receitas*.js`, `regioes*.js`, `tabela/`, `despensa.js`, `proteina.js` |
+| Outros registros de comida | `app/foto.js`, `fala/`, `fora/`, `codigo/`, `repetir.js`, `prato.js` |
+| Desenhos de preparo | `pratos/` |
+| Saúde e remédios | `app/saude.js`, `remedios/`, `app/energia.js`, `energia.js`, `corpo.js` |
+| Perfil e relatório | `app/perfil.js`, `relatorio/`, `evolucao/`, `backup.js` |
+| Sono | `sono*.js` |
+| Voz | `voz.js`, `falas.js`, `vozes/`, `aviso*.js`, `conversa.js`, `comecar.js`, `roteiro.js` |
+| Músicas | `banda.js`, `musicas/`, `faixas*`, `passos/`, `app/musicas.js`, `app/rock.js` |
+| Modo jogo (opcional) | `jogo.js`, `historia.js`, `guarda-roupa.js` |
+| Offline e versão | `sw.js`, `versao.js` |
+| Segurança (CSP) | `_headers` |
+
+Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
+
+## Cuidados ao mudar
+
+- Arquivo novo em `public/`: pôr a tag no `index.html` e o nome em `FILES` no `sw.js`.
+- Depois de mexer em `public/`: `npm run versao`.
+- CSP (`_headers`) só deixa carregar do próprio site. Recurso novo precisa ser local.
+- `tests/fonte.mjs` lista quais scripts os testes juntam; script novo fora de `app/` pode
+  precisar entrar ali.
+- Exercício novo ou renomeado: regravar a voz e conferir a pose 3D em vários quadros.
+- `public/tabela/dados.js` é gerado (`tools/tabela.py`); não editar à mão.
+- `npm run formatar` mexe também no zxing (`public/codigo/vendor-*`) e em arquivos que você
+  não tocou: formate só os seus (`npx prettier --write <arquivo>`).
+
+## Testar
+
+```sh
+npm install
+npm test        # lógica, sem internet (perto de 1 minuto)
+npm run tipos   # confere o TypeScript do worker
+```
+
+Os dois rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).
+
+Telas (precisam do Playwright; não rodam no envio):
+
+```sh
+NODE_PATH=$(npm root -g) node tests/telas.cjs
+NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
+```
+
+- A bateria de `tests/navegador/` leva uns 9 minutos com 4 em paralelo.
+- `estalos.cjs` (som) roda sozinho.
+- iPhone: workflow `iphone.yml`, à mão, grátis (a câmera não roda lá).
+
+## Publicar
+
+Só com ordem do dono: push na `main`, depois conferir o build na Cloudflare.
+Voltar atrás: publicar de novo o commit anterior, também com ordem.
