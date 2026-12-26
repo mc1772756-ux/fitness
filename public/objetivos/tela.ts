@@ -172,6 +172,8 @@
     if (motivo) meio = `<p class="tip">${motivo}</p>`;
     else if (a.fim) {
       meio = '<p><b>Plano concluído. Parabéns!</b></p>';
+    } else if (R().faltaLiberar(p, e, ctx.p)) {
+      meio = pedirLiberacao();
     } else {
       const pior = p.parto ? 'a dor, o inchaço ou o sangramento' : 'a dor ou o inchaço';
       meio =
@@ -183,6 +185,14 @@
     }
     return dobra(p.nome, meio + historico(e) + rodape);
   }
+
+  // Doença que apareceu depois do começo: o plano espera a liberação.
+  const pedirLiberacao = () =>
+    '<div class="note"><p>Pelo que você informou agora, este plano precisa de liberação ' +
+    'antes de continuar.</p></div><form data-lib novalidate>' +
+    caixinha('lib', 'Um profissional de saúde me examinou e me liberou.') +
+    `<p role="alert" class="tip">${aviso}</p>` +
+    '<button class="ghost">Continuar o plano</button></form>';
 
   function parado() {
     return (
@@ -325,6 +335,10 @@
         );
         if (ctx.ready()) ctx.save('objetivo', { ...d, alerta: false, planos });
       }
+    } else if (f!.matches('[data-lib]')) {
+      aviso = v.lib ? '' : 'Marque a liberação para continuar.';
+      const p = R().achar(d.ativo);
+      if (v.lib && p) gravar(p.id, p.id, R().liberar(d.planos[p.id], ctx.p));
     } else {
       const p = R().achar(escolhido);
       const r = R().iniciar(p!, ctx.p, v, ctx.hoje, d.alerta);

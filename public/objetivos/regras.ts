@@ -58,6 +58,21 @@
     (p.lim || []).some((x: string) => plano.cuidaCom.includes(x)) ||
     (!!plano.impacto && riscoImpacto(p));
 
+  // Doenças e remédios que pedem avaliação antes de corrida e saltos.
+  function riscos(p: Perfil) {
+    const d = p.care?.d || {},
+      m = p.care?.m || {};
+    const lista = ['has', 'cardio', 'dm1', 'dm2'].filter(x => d[x]);
+    return m.betab ? [...lista, 'betab'] : lista;
+  }
+
+  // Surgiu doença depois de começar um plano com impacto, e não há liberação para ela.
+  const faltaLiberar = (plano: PlanoObjetivo, e: EstadoPrograma, p: Perfil) =>
+    !!plano.impacto && riscos(p).some(x => !e.liberado?.includes(x));
+
+  // Guarda para quais condições o profissional liberou.
+  const liberar = (e: EstadoPrograma, p: Perfil) => ({ ...e, liberado: riscos(p) });
+
   // Confere o formulário de início. Devolve o estado novo ou a mensagem de erro.
   function iniciar(
     plano: PlanoObjetivo,
@@ -90,7 +105,7 @@
       if (!plano.regioes.some(([id]) => id === form.regiao)) return erro('Escolha o local.');
       e.regiao = form.regiao as string;
     }
-    return { estado: e };
+    return { estado: form.lib ? liberar(e, p) : e };
   }
 
   // A sessão de hoje. trava = semanas que faltam para a próxima fase.
@@ -160,6 +175,8 @@
     semanasDoParto,
     impede,
     precisaLiberar,
+    faltaLiberar,
+    liberar,
     iniciar,
     atual,
     registrar,

@@ -181,3 +181,22 @@ test('barriga pede liberação para quem tem risco no exercício', () => {
   assert.ok(R.iniciar(p, risco, {}, hoje).erro);
   assert.ok(R.iniciar(p, risco, { lib: 'on' }, hoje).estado);
 });
+
+test('doença que surge depois do começo pede liberação nos planos com impacto', () => {
+  const sao = perfil();
+  const doente = perfil({}, { d: { has: 1 } });
+  for (const id of ['corrida', 'futebol', 'barriga']) {
+    const plano = R.achar(id);
+    assert.equal(R.faltaLiberar(plano, { passo: 3 }, sao), false, id);
+    assert.equal(R.faltaLiberar(plano, { passo: 3 }, doente), true, id);
+    assert.equal(R.faltaLiberar(plano, R.liberar({ passo: 3 }, doente), doente), false, id);
+  }
+  assert.equal(R.faltaLiberar(R.achar('barra'), { passo: 3 }, doente), false);
+});
+
+test('a liberação vale só para as condições que existiam quando foi dada', () => {
+  const plano = R.achar('corrida');
+  const e = R.liberar({ passo: 3 }, perfil({}, { d: { has: 1 } }));
+  assert.equal(R.faltaLiberar(plano, e, perfil({}, { d: { has: 1, dm2: 1 } })), true);
+  assert.equal(R.faltaLiberar(plano, e, perfil({}, { d: { has: 1 }, m: { betab: 1 } })), true);
+});

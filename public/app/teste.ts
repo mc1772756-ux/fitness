@@ -84,13 +84,18 @@ function abrirTeste() {
       `autocomplete="off"></label>${relogio}`
     );
   });
+  /* pressão e coração: a diretriz de hipertensão vai só até o cansaço moderado */
+  const c = pf().care;
+  const parar =
+    c.d.has || c.d.cardio
+      ? 'pare quando começar a cansar ou o movimento ficar mais lento'
+      : 'pare quando ficar difícil manter a forma ou falar';
   $('play').innerHTML =
     '<div class="row" style="justify-content:flex-end">' +
     '<button class="link" id="quit">Sair</button></div>' +
     '<form class="in" id="tsF" novalidate style="align-content:center;justify-items:stretch">' +
-    '<h2>Teste do mês</h2><p>Aqueça antes. Faça com boa técnica e pare quando ficar difícil ' +
-    'manter a forma ou falar. Não prenda a respiração. Com dor, pare; com dor no peito, ' +
-    'ligue 192.</p>' +
+    `<h2>Teste do mês</h2><p>Aqueça antes. Faça com boa técnica e ${parar}. ` +
+    'Não prenda a respiração. Com dor, pare; com dor no peito, ligue 192.</p>' +
     campos.join('') +
     '<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="tsDor" ' +
     'style="width:24px;height:24px;flex:none">Senti dor durante o teste</label>' +
