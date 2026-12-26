@@ -101,11 +101,62 @@ const perguntar = p =>
   );
 const TREINO = 'Como foi o treino?';
 const DIETA = 'E a dieta de hoje, você gostou?';
+const NAO = 'Qual prato você não gostou?';
+const SEM_TROCA = 'Anotado. Esse não muda o seu cardápio.';
+const RENAL = { doe: ['renal'], ok: ['1'] };
+// Uma refeição de hoje com um prato que não está no cardápio
+const COMIDO = {
+  'ref-1': {
+    type: 'meal',
+    date: DIA,
+    at: 1,
+    name: 'Almoço',
+    items: [{ n: 'Sopa de abóbora', kcal: 100, p: 3, q: 1 }],
+  },
+};
+const pratos = p => p.evaluate(() => Prato.candidatos());
+const botoesPrato = p =>
+  p.evaluate(() =>
+    [...document.querySelectorAll('#conversaPratos button')].map(b => b.textContent),
+  );
+// O cardápio só é desenhado ao abrir a aba Dieta; desenha aqui para ler o estado atual.
+const cardapio = p =>
+  p.evaluate(() => {
+    renderMenu();
+    return [...document.querySelectorAll('#menu article > p')].map(x => x.textContent);
+  });
+const recusas = async p =>
+  Object.values((await dados(p)).docs)
+    .filter(v => v.type == 'recusa')
+    .map(v => v.n);
+// Um prato que só as suas palavras identificam
+const unico = p =>
+  p.evaluate(() => {
+    const L = Prato.candidatos();
+    return L.find(n => Prato.reconhecer(n, L).length === 1) ?? null;
+  });
+// Uma palavra que serve a mais de um prato
+const ambigua = p =>
+  p.evaluate(() => {
+    const L = Prato.candidatos();
+    for (const n of L)
+      for (const w of n.split(' ')) if (Prato.reconhecer(w, L).length > 1) return w;
+    return null;
+  });
+// Treino fácil e "não gostei" na dieta: chega à pergunta do prato.
+const naoGostou = async p => {
+  await perguntar(p);
+  await espera(p, 4200);
+  await ouve(p, 'foi fácil');
+  await espera(p, 2000);
+  await ouve(p, 'não gostei');
+  await espera(p, 1200);
+};
 
 const t =
-  (fn, claude = COM_VOZ()) =>
+  (fn, claude = COM_VOZ(), extra = {}) =>
   async () => {
-    const p = await abrir({ claude, aba: 'exercicio' });
+    const p = await abrir({ claude, aba: 'exercicio', ...extra });
     try {
       await fn(p);
       A.deepEqual(p.erros, [], 'erros JS: ' + p.erros.join(' | '));
@@ -132,7 +183,7 @@ rodar({
     A.equal(await existe(p, '#conversa'), false, 'conversa fecha no fim');
     A.equal(await microfones(p), 0);
   }),
-  'difícil e dieta não': t(async p => {
+  'difícil e dieta não: salva e pergunta qual prato': t(async p => {
     await perguntar(p);
     await espera(p, 4200);
     await ouve(p, 'foi difícil');
@@ -141,6 +192,8 @@ rodar({
     await espera(p, 4000);
     A.equal((await dados(p)).docs['treino-' + DIA].fb, 'dificil');
     A.equal((await dados(p)).docs['gosto-' + DIA].gostou, false);
+    A.equal(await txt(p, '#conversaTxt'), NAO);
+    A.equal(await existe(p, '#conversaPratos'), true);
   }),
   'dor: marca na tela, salva e pergunta a dieta': t(async p => {
     await perguntar(p);
@@ -252,5 +305,138 @@ rodar({
     await espera(p, 4000);
     A.equal((await fala(p)).includes(DIETA), false);
     A.equal(await existe(p, '#conversa'), false);
+  }),
+  'não gostou: pergunta o prato e mostra os pratos como botões': t(async p => {
+    await naoGostou(p);
+    A.equal(await txt(p, '#conversaTxt'), NAO);
+    A.deepEqual(await botoesPrato(p), [...(await pratos(p)), 'Nenhum']);
+    A.equal(await microfones(p), 1, 'abre o microfone para ouvir o nome');
+  }),
+  'fala um nome: troca o prato e desfaz': t(async p => {
+    await naoGostou(p);
+    const nome = await unico(p);
+    A.ok(nome, 'sem prato único no cardápio');
+    const antes = await cardapio(p);
+    await ouve(p, nome);
+    await espera(p, 800);
+    A.ok((await txt(p, '#conversaTxt')).startsWith(`Saiu: ${nome}. Entrou: `));
+    A.deepEqual(await recusas(p), [nome]);
+    A.equal(await microfones(p), 0);
+    A.equal(await existe(p, '#conversaDesfazer'), true);
+    const depois = await cardapio(p);
+    A.equal(depois.includes(nome), false, 'o prato saiu do cardápio');
+    A.equal(depois.length, antes.length);
+    await p.click('#conversaDesfazer');
+    await espera(p, 800);
+    A.deepEqual(await recusas(p), []);
+    A.equal((await cardapio(p)).includes(nome), true, 'o prato volta');
+    A.equal(await existe(p, '#conversaDesfazer'), false);
+    await espera(p, 3000);
+    A.equal(await existe(p, '#conversa'), false);
+  }),
+  'fala ambígua: mostra só os pratos que combinam, sem trocar': t(async p => {
+    await naoGostou(p);
+    const w = await ambigua(p);
+    A.ok(w, 'sem palavra em dois pratos');
+    const n = await p.evaluate(w => Prato.reconhecer(w, Prato.candidatos()).length, w);
+    await ouve(p, w);
+    await espera(p, 800);
+    A.equal(await txt(p, '#conversaTxt'), 'Toque no prato na tela.');
+    A.equal((await botoesPrato(p)).length, n + 1);
+    A.deepEqual(await recusas(p), []);
+    A.equal(await microfones(p), 0);
+  }),
+  'fala que não combina com nenhum prato: mostra todos os botões': t(async p => {
+    await naoGostou(p);
+    await ouve(p, 'xyzzy');
+    await espera(p, 800);
+    A.equal(await txt(p, '#conversaTxt'), 'Toque no prato na tela.');
+    A.deepEqual(await botoesPrato(p), [...(await pratos(p)), 'Nenhum']);
+    A.deepEqual(await recusas(p), []);
+  }),
+  'toque em botão troca o prato e desfaz': t(async p => {
+    await naoGostou(p);
+    const nome = (await pratos(p))[0];
+    await p.click(`#conversaPratos button:text-is("${nome}")`);
+    await espera(p, 800);
+    A.ok((await txt(p, '#conversaTxt')).startsWith(`Saiu: ${nome}. Entrou: `));
+    A.deepEqual(await recusas(p), [nome]);
+    A.equal(await microfones(p), 0);
+    await p.click('#conversaDesfazer');
+    await espera(p, 800);
+    A.deepEqual(await recusas(p), []);
+  }),
+  'toque no prato enquanto ainda fala não reabre o microfone': t(async p => {
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi fácil');
+    await espera(p, 2000);
+    await ouve(p, 'não gostei');
+    const nome = (await pratos(p))[0];
+    await p.click(`#conversaPratos button:text-is("${nome}")`);
+    await espera(p, 3000);
+    A.equal(await microfones(p), 0, 'o microfone não volta');
+    A.ok((await txt(p, '#conversaTxt')).startsWith(`Saiu: ${nome}. Entrou: `));
+  }),
+  '"nenhum" por voz não mexe em nada e fecha': t(async p => {
+    await naoGostou(p);
+    const antes = await cardapio(p);
+    await ouve(p, 'nenhum');
+    await espera(p, 800);
+    A.equal(await txt(p, '#conversaTxt'), 'Certo, não mexi em nada.');
+    A.deepEqual(await recusas(p), []);
+    A.deepEqual(await cardapio(p), antes);
+    A.equal(await microfones(p), 0);
+    await espera(p, 3000);
+    A.equal(await existe(p, '#conversa'), false);
+  }),
+  '"Nenhum" no botão não mexe em nada': t(async p => {
+    await naoGostou(p);
+    const antes = await cardapio(p);
+    await p.click('#conversaPratos button:text-is("Nenhum")');
+    await espera(p, 800);
+    A.deepEqual(await recusas(p), []);
+    A.deepEqual(await cardapio(p), antes);
+  }),
+  'prato fora do cardápio só é anotado': t(
+    async p => {
+      await naoGostou(p);
+      A.deepEqual(await botoesPrato(p), [...(await pratos(p)), 'Nenhum']);
+      const antes = await cardapio(p);
+      await p.click('#conversaPratos button:text-is("Sopa de abóbora")');
+      await espera(p, 800);
+      A.equal(await txt(p, '#conversaTxt'), SEM_TROCA);
+      A.deepEqual(await recusas(p), []);
+      A.deepEqual(await cardapio(p), antes);
+    },
+    COM_VOZ(),
+    { docs: COMIDO },
+  ),
+  'doença renal: não troca nada e não mostra o cardápio': t(
+    async p => {
+      await naoGostou(p);
+      A.deepEqual(await botoesPrato(p), ['Sopa de abóbora', 'Nenhum']);
+      await p.click('#conversaPratos button:text-is("Sopa de abóbora")');
+      await espera(p, 800);
+      A.equal(await txt(p, '#conversaTxt'), SEM_TROCA);
+      A.deepEqual(await recusas(p), []);
+    },
+    COM_VOZ(),
+    { prof: RENAL, docs: COMIDO },
+  ),
+  'troca só o prato recusado; as outras refeições ficam': t(async p => {
+    await naoGostou(p);
+    const nome = await unico(p);
+    A.ok(nome, 'sem prato único no cardápio');
+    const antes = await cardapio(p);
+    await ouve(p, nome);
+    await espera(p, 800);
+    const depois = await cardapio(p);
+    A.equal(depois.length, antes.length);
+    for (let i = 0; i < antes.length; i++) {
+      if (antes[i] !== nome) A.equal(depois[i], antes[i], 'refeição ' + i + ' mudou');
+    }
+    A.ok(antes.includes(nome));
+    A.equal(depois.includes(nome), false);
   }),
 });
