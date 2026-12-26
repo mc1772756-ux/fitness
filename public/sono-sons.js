@@ -63,9 +63,13 @@
   // 20 minutos de silêncio e, no fim, o alarme: toca mesmo com a tela bloqueada
   function alarme(taxa = 8000) {
     const x = new Float32Array((COCHILO + 20) * taxa);
+    const dura = taxa / 2;
+    const rampa = taxa / 100; // 10 ms: sem isso cada bipe estala
     for (let s = 0; s < 20; s++)
-      for (let i = 0; i < taxa / 2; i++)
-        x[(COCHILO + s) * taxa + i] = Math.sin((2 * Math.PI * 660 * i) / taxa) * 0.5;
+      for (let i = 0; i < dura; i++) {
+        const borda = Math.min(1, i / rampa, (dura - i) / rampa);
+        x[(COCHILO + s) * taxa + i] = Math.sin((2 * Math.PI * 660 * i) / taxa) * 0.5 * borda;
+      }
     return wav(x, taxa, 8);
   }
 

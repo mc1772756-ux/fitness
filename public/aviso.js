@@ -209,7 +209,7 @@
       const f = ctx.createBufferSource();
       const g = ctx.createGain();
       f.buffer = bufs[arquivo];
-      g.gain.value = 1.3;
+      g.gain.value = window.Falas?.volume() ?? 1;
       f.connect(g).connect(ctx.destination);
       f.start(quando, trecho[0], trecho[1]);
       quando += trecho[1] + 0.15;

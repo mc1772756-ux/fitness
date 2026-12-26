@@ -164,6 +164,7 @@
     if (!synth) return fim();
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = 'pt-BR';
+    u.volume = window.Extra?.vol('voz') ?? 1;
     u.onend = u.onerror = fim;
     dispatchEvent(new CustomEvent('passo:voz', { detail: true }));
     synth.speak(u);
