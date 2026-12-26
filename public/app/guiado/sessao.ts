@@ -85,7 +85,7 @@ function montarPassos(ids: string[], dose: Guiado['dose'], curto: Curto, par: st
     }
   });
   steps.pop();
-  steps.push({ id: 'alongar', cool: 1, sec: curto ? (curto as OpcoesCurto).alongar || 60 : 180 });
+  steps.push(...passosAlongar(curto ? (curto as OpcoesCurto).alongar || 60 : 180));
   return steps;
 }
 /* mede o ritmo só no treino completo: o curto tem outro aquecimento.
