@@ -99,6 +99,10 @@ function renderScan() {
                       R(x.p * x.q) +
                       ' g de proteína') +
                   `</span>`) +
+                (x.costume
+                  ? `<br><span class="dim small">Ajustado pelas suas correções. ` +
+                    `A IA viu ${R(x.ia)} g.</span>`
+                  : '') +
                 (x.gr
                   ? `<label class="gramas">Gramas<input type="number" inputmode="numeric" ` +
                     `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
@@ -257,6 +261,7 @@ function renderScan() {
       if (!ready()) return;
       const it = s.items.map(({ n, gr, kcal, p, q }) => ({ n, gr: gr || 0, kcal, p, q })),
         m = MENU[s.meal][0];
+      if (s.blob && s.est !== false) Leitura.aprender(s.items);
       if (s.doa && s.blob) donate(s.blob, it, s.orig);
       clearScan();
       renderScan();
@@ -389,19 +394,12 @@ Respond` +
     }
     const r = await sample.json(ask, o, s);
     if (scan !== s) return;
-    const N = (v, m) => clamp(Number(v) || 0, 0, m),
-      it = (Array.isArray(r?.itens) ? r.itens : []).slice(0, 20).map(x => ({
-        n: String(x?.nome || 'Alimento').slice(0, 80),
-        gr: N(x?.gramas, 3000),
-        kcal: N(x?.kcal, 5000),
-        p: N(x?.proteina, 500),
-        q: 1,
-      }));
+    const it = Leitura.itens(r, !!s.blob);
     if (!r?.comida || !it.length)
       s.err = 'Não identifiquei comida. Tente uma foto de cima, com boa luz, ou descreva o prato.';
     else {
       s.items = it;
-      s.orig = it.map(({ n, gr }) => ({ n, gr }));
+      s.orig = it.map(({ n, ia }) => ({ n, gr: ia }));
       s.dica = String(r.dica || '').slice(0, 300);
     }
   } catch (e) {

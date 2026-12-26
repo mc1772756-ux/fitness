@@ -1,6 +1,6 @@
 // Gerado por tools/versao-sw.mjs. Não editar: rode `npm run versao`.
 self.SOMAS = {
-  './': '6fdf850b896adae5',
+  './': '8454720319d4044c',
   'estilo.css': '26293f7e0f1e999c',
   'fontes/archivo-latin.woff2': 'e3a28eade21a900c',
   'fontes/archivo-latin-ext.woff2': '5717f37059660ca5',
@@ -23,6 +23,9 @@ self.SOMAS = {
   'regioes-mais.js': '0f1ed3af7f9a12b6',
   'tabela/dados.js': '3af8ca112f3d74df',
   'tabela/tela.js': 'ce7a4a5d30fb5bb1',
+  'foto/casar.js': 'a832620ecc687a49',
+  'foto/correcoes.js': '8bc7f2f474e6c038',
+  'foto/leitura.js': '51fce732bb991e04',
   'fala/interpretar.js': '6a0c736082107bf0',
   'fala/tela.js': '7194ef58d7acae35',
   'fora/dados.js': 'da4f01647b3b8d04',
@@ -195,7 +198,7 @@ self.SOMAS = {
   'app/editar.js': '78fc7eaa0258d811',
   'app/motivo.js': 'd0f7c593de37ff78',
   'app/dieta.js': '35917cf50822089a',
-  'app/foto.js': '189f77247463b364',
+  'app/foto.js': '36402d49bf6d9a8b',
   'app/instalar.js': 'c271ea1c22437244',
   'app/perfil.js': 'e023e938f0fdbde8',
   'app/agenda.js': '6dcdf32e95a408a0',
