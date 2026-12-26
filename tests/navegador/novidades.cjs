@@ -380,7 +380,7 @@ rodar({
       await p.fill('#pcS', '165');
       await p.fill('#pcD', '100');
       await p.click('#pc .btn');
-      A.match(await q(p, '#pcM'), /Não treine com a pressão acima de 160 por 105/);
+      A.match(await q(p, '#pcM'), /Não treine com a pressão acima de 160 por 100/);
       A.equal(await p.locator('#pc').count(), 1, 'saiu da checagem');
       await p.fill('#pcS', '120');
       await p.fill('#pcD', '80');
