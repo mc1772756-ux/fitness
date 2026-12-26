@@ -376,11 +376,24 @@ F.oninput = () => {
   dirty = true;
   vis(readF() as Perfil);
 };
+/* "Não uso nenhum remédio" e um remédio marcado ou escrito não ficam juntos */
+function semRemedio(t: HTMLInputElement) {
+  const nao = F.querySelector<HTMLInputElement>('[name="semrem"]')!,
+    outro = F.querySelector<HTMLInputElement>('[name="outrem"]')!;
+  if (t == nao && nao.checked) {
+    for (const r of F.querySelectorAll<HTMLInputElement>('[name="rem"]')) r.checked = false;
+    outro.value = '';
+  } else if ((t.name == 'rem' && t.checked) || (t == outro && outro.value.trim()))
+    nao.checked = false;
+  else return;
+  vis(readF() as Perfil);
+}
 F.onchange = (e: Event) => {
   /* a liberação médica antiga não vale para uma condição nova */
   const t = e.target!;
   if (t.name == 'doe' && t.checked && ['cardio', 'dm1', 'renal', 'gest'].includes(t.value))
     for (const r of F.querySelectorAll('[name="lib"]')) r.checked = false;
+  semRemedio(t as HTMLInputElement);
   if (t.name != 'sexo') return;
   if (prof && loaded) {
     const np = { ...prof, sexo: e.target!.value },

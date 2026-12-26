@@ -37,6 +37,19 @@ rodar({
     com({ prof: { semrem: ['1'] } }, async p => {
       A.equal(await p.isVisible('#remSec'), false);
     }),
+  '"nenhum" escrito em Outros remédios também esconde o cadastro': () =>
+    com({ prof: { semrem: ['1'], outrem: 'Nenhum.' } }, async p => {
+      A.equal(await p.isVisible('#remSec'), false);
+    }),
+  'no perfil, "não uso" desmarca os remédios, e marcar um desfaz o "não uso"': () =>
+    com({ aba: 'perfil', prof: { rem: ['metf'], outrem: 'levotiroxina', ok: ['1'] } }, async p => {
+      await p.$$eval('#f details', l => l.forEach(d => (d.open = true)));
+      await p.check('#f [name=semrem]');
+      A.equal(await p.locator('#f [name=rem]:checked').count(), 0);
+      A.equal(await p.inputValue('#f [name=outrem]'), '');
+      await p.check('#f [name=rem][value=metf]');
+      A.equal(await p.isChecked('#f [name=semrem]'), false);
+    }),
   'marcou um remédio no perfil: o cadastro aparece mesmo com "não uso"': () =>
     com({ prof: { semrem: ['1'], rem: ['metf'] } }, async p => {
       A.equal(await p.isVisible('#remSec'), true);
