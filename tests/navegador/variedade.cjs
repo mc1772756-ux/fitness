@@ -26,6 +26,17 @@ rodar({
     A.equal(n, 1);
     await p.context().close();
   },
+  'ver outro dia e voltar não troca a música': async () => {
+    const p = await abrir();
+    const [antes, depois] = await p.evaluate(() => {
+      const hoje = () => Banda.faixaDe('agachamento', '2026-12-28').nome;
+      const a = hoje();
+      Banda.faixaDe('agachamento', '2026-12-30');
+      return [a, hoje()];
+    });
+    A.equal(depois, antes);
+    await p.context().close();
+  },
   'a caminhada seguinte começa na faixa seguinte': async () => {
     const p = await abrir();
     await p.waitForFunction(() => Gravadas.tem('caminhada'));

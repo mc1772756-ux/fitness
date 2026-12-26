@@ -50,14 +50,19 @@
     caixa.append(l);
   }
 
-  /* Conta os dias em que tocou: pela data, segunda e quarta repetiam a mesma música */
+  /* Conta os dias em que tocou: pela data, segunda e quarta repetiam a mesma música.
+     Cada data guarda o seu número: ver outro dia e voltar não troca a música */
+  const DATAS = 30;
   function rodada(dia: number) {
-    if (cfg.dia !== dia) {
-      cfg.dia = dia;
+    const dias = (cfg.dias ??= {}) as Record<number, number>;
+    if (!dias[dia]) {
       cfg.rodada = (Number(cfg.rodada) || 0) + 1;
+      dias[dia] = Number(cfg.rodada);
+      /* chaves numéricas saem em ordem: apaga as datas mais antigas */
+      for (const velha of Object.keys(dias).slice(0, -DATAS)) delete dias[Number(velha)];
       guardar();
     }
-    return Number(cfg.rodada);
+    return dias[dia] ?? Number(cfg.rodada);
   }
 
   /* Entre as músicas do exercício: tira as puladas e prefere as curtidas */
