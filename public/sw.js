@@ -1,11 +1,29 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-90d0385199';
+const CACHE = 'passo-prato-3258d07c5c';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
 // Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
 const DADOS = 'passo-prato-3d-c59ccea690';
+// Vozes e instrumentos: guardados à parte, com a soma do arquivo no endereço (SOMAS, em somas.js).
+// Só baixam de novo quando mudam. Quem os adianta é o app/baixar.js.
+const SONS_CACHE = 'passo-prato-sons';
+const SONS = [
+  'banda.mp3',
+  'banda-eletronica.mp3',
+  'banda-pop.mp3',
+  'avisos.mp3',
+  'avisos-nomes.mp3',
+  'vozes/voz-treino.json',
+  'vozes/voz-treino.mp3',
+  'vozes/voz-fim.json',
+  'vozes/voz-fim.mp3',
+  'vozes/voz-conversa.json',
+  'vozes/voz-conversa.mp3',
+];
+// Soma de cada arquivo, feita por tools/versao-sw.mjs
+importScripts('somas.js');
 const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',
@@ -47,8 +65,6 @@ const FILES = [
   'viagem.js',
   'aviso-nomes.js',
   'aviso.js',
-  'avisos.mp3',
-  'avisos-nomes.mp3',
   'app/serie-tempo.js',
   'jogo.js',
   'guarda-roupa.js',
@@ -81,14 +97,11 @@ const FILES = [
   'banda.js',
   'generos.js',
   'musica-extra.js',
-  'banda.mp3',
   'musicas/pernas.js',
   'musicas/bracos.js',
   'musicas/core.js',
   'musicas/eletronica.js',
   'musicas/pop.js',
-  'banda-eletronica.mp3',
-  'banda-pop.mp3',
   'corpo.js',
   'musculos.js',
   'porque.js',
@@ -219,6 +232,8 @@ const FILES = [
 
 // Faixas gravadas, baixadas aos poucos por app/baixar.js
 const AUDIO = 'passo-prato-audio';
+// caches que não somem quando sai uma versão nova
+const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE];
 
 // O iPhone pede o áudio em pedaços: do que está guardado, devolve só o pedaço pedido
 async function pedaco(pedido, salvo) {
@@ -250,26 +265,98 @@ async function guardarDados() {
   }
 }
 
-self.addEventListener('install', e => {
-  e.waitUntil(
-    caches
-      .open(CACHE)
-      // 'reload' pula o cache do navegador: a cópia nova vem toda da mesma publicação
-      .then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))
-      .then(guardarDados)
-      .then(() => self.skipWaiting()),
+const endereco = f => new URL(f, self.location.href).href;
+const enderecoSom = f => `${endereco(f)}?v=${SOMAS[f]}`;
+
+// true se a cópia é idêntica ao arquivo desta publicação
+async function igual(res, soma) {
+  const conta = await crypto.subtle.digest('SHA-256', await res.arrayBuffer());
+  const hex = [...new Uint8Array(conta)].map(b => b.toString(16).padStart(2, '0')).join('');
+  return !!soma && hex.startsWith(soma);
+}
+
+// procura nas versões anteriores uma cópia que ainda serve
+async function copiaAntiga(f, antigos) {
+  for (const cache of antigos) {
+    const salvo = await cache.match(endereco(f));
+    if (salvo && (await igual(salvo.clone(), SOMAS[f]))) return salvo;
+  }
+  return null;
+}
+
+async function guardarApp(antigos) {
+  const novo = await caches.open(CACHE);
+  await Promise.all(
+    FILES.map(async f => {
+      const salvo = await copiaAntiga(f, antigos);
+      if (salvo) return novo.put(endereco(f), salvo);
+      // 'no-cache' confere com o servidor: a cópia nova vem toda da mesma publicação
+      return novo.add(new Request(endereco(f), { cache: 'no-cache' }));
+    }),
   );
-});
+}
+
+// aproveita os sons que versões antigas guardavam junto com o app
+async function guardarSons(antigos) {
+  const sons = await caches.open(SONS_CACHE);
+  for (const f of SONS) {
+    if (await sons.match(enderecoSom(f))) continue;
+    const salvo = await copiaAntiga(f, antigos);
+    if (salvo) await sons.put(enderecoSom(f), salvo);
+  }
+}
+
+async function instalar() {
+  const nomes = (await caches.keys()).filter(k => k !== CACHE && !FIXOS.includes(k));
+  const antigos = await Promise.all(nomes.map(k => caches.open(k)));
+  await guardarApp(antigos);
+  await guardarSons(antigos).catch(() => {});
+  await guardarDados();
+  await self.skipWaiting();
+}
+
+// tira os sons que mudaram ou saíram da lista
+async function limparSons() {
+  const atuais = new Set(SONS.map(enderecoSom));
+  const sons = await caches.open(SONS_CACHE);
+  for (const pedido of await sons.keys()) if (!atuais.has(pedido.url)) await sons.delete(pedido);
+}
+
+// um som pedido duas vezes ao mesmo tempo baixa uma vez só
+const baixando = new Map();
+function baixarSom(url) {
+  if (!baixando.has(url)) {
+    const pedido = (async () => {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res.status === 200)
+        await caches
+          .open(SONS_CACHE)
+          .then(c => c.put(url, res.clone()))
+          .catch(() => {}); // sem espaço: toca mesmo assim
+      return res;
+    })().finally(() => baixando.delete(url));
+    baixando.set(url, pedido);
+  }
+  return baixando.get(url).then(res => res.clone());
+}
+
+async function som(pedido, f) {
+  const url = enderecoSom(f);
+  const salvo = await (await caches.open(SONS_CACHE)).match(url);
+  const res = salvo || (await baixarSom(url));
+  return res.ok ? pedaco(pedido, res) : res;
+}
+
+self.addEventListener('install', e => e.waitUntil(instalar()));
 
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches
       .keys()
       .then(keys =>
-        Promise.all(
-          keys.filter(k => ![CACHE, CAMERA, AUDIO, DADOS].includes(k)).map(k => caches.delete(k)),
-        ),
+        Promise.all(keys.filter(k => k !== CACHE && !FIXOS.includes(k)).map(k => caches.delete(k))),
       )
+      .then(limparSons)
       .then(() => self.clients.claim()),
   );
 });
@@ -282,8 +369,8 @@ self.addEventListener('fetch', e => {
     url.pathname.startsWith('/api/')
   )
     return;
-  // Os arquivos do treinador são grandes e a versão está no nome da pasta: baixa uma vez só.
-  if (url.pathname.includes('/camera/vendor-')) {
+  // Câmera e leitor de código: grandes e com a versão no nome da pasta, baixam uma vez só.
+  if (/\/(camera|codigo)\/vendor-/.test(url.pathname)) {
     e.respondWith(
       caches.open(CAMERA).then(async c => {
         const salvo = await c.match(e.request);
@@ -303,6 +390,11 @@ self.addEventListener('fetch', e => {
         return salvo ? pedaco(e.request, salvo) : fetch(e.request);
       }),
     );
+    return;
+  }
+  const f = SONS.find(x => endereco(x) === url.origin + url.pathname);
+  if (f) {
+    e.respondWith(som(e.request, f));
     return;
   }
   e.respondWith(responder(e));

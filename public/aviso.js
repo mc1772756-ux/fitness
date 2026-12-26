@@ -290,7 +290,8 @@
     };
     pintar();
     linha.append(b);
-    if (ctx && ligado) carregar(ctx);
+    // a voz nova tem todos os exercícios: a antiga só abre se ela faltar (ocupa muita memória)
+    if (ctx && ligado && !window.Falas?.ligado()) carregar(ctx);
     falar(ctx, id, comeco);
   }
 

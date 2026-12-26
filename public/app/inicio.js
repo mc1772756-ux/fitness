@@ -86,12 +86,19 @@ function useLocal() {
   loaded = true;
   render();
 }
+/* espera a página carregar, para a cópia do aparelho não disputar a internet com a abertura */
+function guardarNoAparelho() {
+  if (!('serviceWorker' in navigator)) return;
+  const registrar = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  if (document.readyState == 'complete') registrar();
+  else addEventListener('load', registrar);
+}
 async function boot() {
   if (!window.claude?.use) {
     if (location.protocol.startsWith('http')) {
       sample = webSample;
       sampleState = 'ok';
-      if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+      guardarNoAparelho();
       navigator.storage?.persist?.();
       install();
       barra();

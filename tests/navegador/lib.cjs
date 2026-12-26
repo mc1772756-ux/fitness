@@ -36,6 +36,8 @@ const CABECALHOS = Object.fromEntries(
     .filter(l => l.startsWith('  '))
     .map(l => [l.slice(2, l.indexOf(':')), l.slice(l.indexOf(':') + 2)]),
 );
+// PASTA=<cópia juntada por tools/juntar.mjs> testa a versão que vai ao ar
+const PUBLICO = process.env.PASTA || __dirname + '/../../public';
 let b;
 // abrir({prof, docs, agora:'2026-12-23T10:00', aba, largura}) -> page (perfil BASE por padrão; prof:null = pessoa nova)
 async function abrir({
@@ -101,7 +103,7 @@ async function abrir({
       // serve qualquer arquivo de public/, como o site de verdade
       const u = new URL(r.request().url());
       const rel = u.pathname === '/' ? 'index.html' : decodeURIComponent(u.pathname.slice(1));
-      const arq = require('path').join(__dirname, '../../public', rel);
+      const arq = require('path').join(PUBLICO, rel);
       const tipo = TIPOS[require('path').extname(arq)];
       if (!require('fs').existsSync(arq)) return r.fulfill({ status: 404, body: '' });
       return r.fulfill({

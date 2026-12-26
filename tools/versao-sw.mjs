@@ -7,8 +7,21 @@ import { fileURLToPath } from 'node:url';
 
 const pasta = resolve(process.argv[2] || fileURLToPath(new URL('../public', import.meta.url)));
 const sw = readFileSync(`${pasta}/sw.js`, 'utf8');
-const bloco = sw.match(/const FILES = \[([\s\S]*?)\];/)[1];
-const arquivos = [...bloco.matchAll(/'([^']+)'/g)].map(m => m[1]);
+const lista = nome => {
+  const bloco = sw.match(new RegExp(`const ${nome} = \\[([\\s\\S]*?)\\];`))[1];
+  return [...bloco.matchAll(/'([^']+)'/g)].map(m => m[1]);
+};
+const arquivos = lista('FILES');
+const sons = lista('SONS');
+const ler = f => readFileSync(`${pasta}/${f === './' ? 'index.html' : f}`);
+const resumo = dado => createHash('sha256').update(dado).digest('hex').slice(0, 16);
+
+// soma de cada arquivo: o celular só baixa os que mudaram
+const linhas = [...arquivos, ...sons].map(f => `  '${f}': '${resumo(ler(f))}',\n`);
+const somas =
+  '// Gerado por tools/versao-sw.mjs. Não editar: rode `npm run versao`.\n' +
+  `self.SOMAS = {\n${linhas.join('')}};\n`;
+writeFileSync(`${pasta}/somas.js`, somas);
 
 // as malhas do 3D têm cache próprio: o nome só muda quando elas mudam
 const malhas = createHash('sha256');
@@ -19,7 +32,7 @@ const comDados = sw.replace(/const DADOS = .*;/, `const DADOS = '${dados}';`);
 
 // o próprio sw.js entra na conta, sem a linha do nome
 const soma = createHash('sha256').update(comDados.replace(/const CACHE = .*;/, ''));
-for (const f of arquivos) soma.update(readFileSync(`${pasta}/${f === './' ? 'index.html' : f}`));
+soma.update(somas);
 
 const nome = `passo-prato-${soma.digest('hex').slice(0, 10)}`;
 const novo = comDados.replace(/const CACHE = .*;/, `const CACHE = '${nome}';`);

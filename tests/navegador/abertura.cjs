@@ -9,8 +9,12 @@ const { chromium, rodar } = { ...require('playwright'), ...require('./lib.cjs') 
 
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'app-'));
-fs.cpSync(path.join(__dirname, '../../public'), pasta, { recursive: true });
+const origem = process.env.PASTA || path.join(__dirname, '../../public');
+fs.cpSync(origem, pasta, { recursive: true });
 const ferramenta = path.join(__dirname, '../../tools/versao-sw.mjs');
+
+// um script que fica separado também na cópia juntada (tools/juntar.mjs)
+const SOLTO = 'camera/treinador.js';
 
 let pedidos = [];
 let fora = false;
@@ -68,7 +72,8 @@ rodar({
   },
   'cópia apagada pelo aparelho é baixada e guardada de novo': async () => {
     await pagina.evaluate(async () => {
-      for (const n of await caches.keys()) await (await caches.open(n)).delete('./app/base.js');
+      for (const n of await caches.keys())
+        await (await caches.open(n)).delete('./camera/treinador.js');
     });
     await pagina.reload();
     fora = true;
@@ -80,7 +85,7 @@ rodar({
     const malha = 'boneco3d/dados/m.json';
     // como a versão antiga guardava: no cache geral
     await pagina.evaluate(async m => (await caches.open('passo-prato-v15')).add(m), malha);
-    fs.appendFileSync(path.join(pasta, 'app/base.js'), '\n// outra versão\n');
+    fs.appendFileSync(path.join(pasta, SOLTO), '\n// outra versão\n');
     await publicar();
     fora = true;
     const ok = await pagina.evaluate(async m => (await fetch(m)).ok, malha);
@@ -88,11 +93,37 @@ rodar({
     assert.ok(ok);
   },
   'publicação nova chega na abertura seguinte': async () => {
-    fs.appendFileSync(path.join(pasta, 'app/inicio.js'), '\nwindow.NOVA = 1;\n');
+    fs.appendFileSync(path.join(pasta, SOLTO), '\nwindow.NOVA = 1;\n');
     await publicar();
     await pagina.waitForSelector('#versaoNova', { state: 'attached' });
     await pagina.reload();
     assert.equal(await pagina.evaluate(() => window.NOVA), 1);
+  },
+  'atualizar baixa só o arquivo que mudou': async () => {
+    fs.appendFileSync(path.join(pasta, SOLTO), '\n// mais uma\n');
+    // espera a página terminar os pedidos dela (boneco, fontes)
+    await pagina.waitForLoadState('networkidle');
+    pedidos = [];
+    await publicar();
+    const baixados = pedidos.filter(p => /\.(js|css)$/.test(p) && !/^\/(sw|somas)\.js$/.test(p));
+    assert.deepEqual(baixados, ['/' + SOLTO]);
+  },
+  'som baixado uma vez fica guardado depois de atualizar': async () => {
+    const pedir = () => pagina.evaluate(async () => (await (await fetch('banda.mp3')).blob()).size);
+    const tamanho = fs.statSync(path.join(pasta, 'banda.mp3')).size;
+    assert.equal(await pedir(), tamanho);
+    fs.appendFileSync(path.join(pasta, SOLTO), '\n// terceira\n');
+    await publicar();
+    fora = true;
+    assert.equal(await pedir(), tamanho);
+    fora = false;
+  },
+  'som que mudou é baixado de novo': async () => {
+    fs.appendFileSync(path.join(pasta, 'banda.mp3'), Buffer.alloc(100));
+    await publicar();
+    const tamanho = fs.statSync(path.join(pasta, 'banda.mp3')).size;
+    const veio = await pagina.evaluate(async () => (await (await fetch('banda.mp3')).blob()).size);
+    assert.equal(veio, tamanho);
     await navegador.close();
     servidor.close();
     fs.rmSync(pasta, { recursive: true, force: true });

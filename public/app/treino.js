@@ -58,8 +58,6 @@ function play(ids, dt, curto) {
   treinando = true;
   pintar();
   iniciarSeries();
-  window.Falas?.carregar('fim');
-  window.Falas?.carregar('conversa');
   /* o tempo do treino conta a partir do primeiro passo, depois do anúncio */
   let t0 = Date.now();
   const E = evo(),
@@ -178,7 +176,14 @@ function play(ids, dt, curto) {
       });
       if (s.rest) figPausa = 0;
     }; /* no descanso a figura fica parada */
+  /* as vozes do fim ocupam memória: abrem só perto dele */
+  function prepararFim() {
+    if (i < steps.length - 3) return;
+    window.Falas?.carregar('fim');
+    window.Falas?.carregar('conversa');
+  }
   function show() {
+    prepararFim();
     window.Treinador?.fechar();
     clearInterval(iv);
     inicioSerie = Infinity;
