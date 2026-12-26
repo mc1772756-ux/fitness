@@ -47,6 +47,8 @@ const Proteina = (() => {
     if (p.dieta.includes('e')) DERIVADOS.forEach(k => fora.add(k));
     if (p.dieta.includes('l')) LACTOSE.forEach(k => fora.add(k));
     if (p.care.d.gest) fora.add('queijo');
+    /* o que a pessoa marcou como "não como" no Perfil */
+    for (const [k, v] of Object.entries(p.food || {})) if (v < 0) fora.add(k);
     return k => !fora.has(k);
   }
 

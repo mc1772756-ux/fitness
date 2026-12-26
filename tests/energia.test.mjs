@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 await import('../public/energia.js');
-const { kcal, fator, propor, ritmo, pesagens } = globalThis.Energia;
+const { kcal, fator, propor, ritmo, pesagens, atual } = globalThis.Energia;
 
 const HOJE = '2026-12-25';
 const antes = n => new Date(Date.parse(HOJE) - n * 864e5).toISOString().slice(0, 10);
@@ -46,4 +46,14 @@ test('não desce do mínimo, não passa de 300 e espera 3 semanas', () => {
   assert.equal(propor({ ...base, docs: d, ajuste: cheio }), null);
   const recente = { obj: 'emagrecer', date: antes(10), kcal: -100 };
   assert.equal(propor({ ...base, docs: d, ajuste: recente }), null);
+});
+
+test('o corte de quem perdia peso não continua quando a meta vira manutenção', () => {
+  const corte = { obj: 'emagrecer', fase: 'perder', date: antes(30), kcal: -300 };
+  assert.equal(atual(corte, 'emagrecer', 0.85), -300);
+  assert.equal(atual(corte, 'emagrecer', 1), 0);
+  // ajustes salvos antes desta regra não têm a fase
+  assert.equal(atual({ obj: 'emagrecer', kcal: -200 }, 'emagrecer', 0.8), -200);
+  assert.equal(atual({ obj: 'emagrecer', kcal: -200 }, 'emagrecer', 1), 0);
+  assert.equal(atual({ obj: 'saude', kcal: 100 }, 'saude', 1), 100);
 });

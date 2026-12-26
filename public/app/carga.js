@@ -260,7 +260,8 @@ function judge(S, D, G) {
     );
   return '';
 }
-const logMed = (k, a, b) => {
+/* antes: valor do Perfil que esta medida substituiu, para poder desfazer */
+const logMed = (k, a, b, antes) => {
   if (ready())
     save('med-' + Date.now() + '-' + k, {
       type: 'med',
@@ -269,6 +270,7 @@ const logMed = (k, a, b) => {
       k,
       a,
       ...(b ? { b } : {}),
+      ...(antes === undefined ? {} : { antes }),
     });
 };
 function finish(dt, k, m, ids, ritmo, curto) {
