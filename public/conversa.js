@@ -53,8 +53,13 @@
   const tem = (t, palavras) => new RegExp(` (${palavras}) `).test(t);
   const MAL =
     'tontura|tonto|tonta|passando mal|passei mal|falta de ar|dor no peito|desmaiei|enjoo|nausea';
-  const SEM_DOR =
-    / (sem|nenhuma|nenhum|nao (senti|tive|tenho|estou com|to com|deu)) (dor|tontura|enjoo)(?= )/g;
+  const NEGA_SENTIR =
+    'nao( (senti|sinto|tive|tenho|estou com|to com|deu))?( (nenhuma|nenhum))?';
+  const DOR_MAL = 'dor|tontura|enjoo|falta de ar|passei mal';
+  const SEM_DOR = new RegExp(
+    ` (sem|nenhuma|nenhum|nada de|zero|${NEGA_SENTIR}) (${DOR_MAL})(?= )`,
+    'g',
+  );
   const ENCERRAR = 'encerrar|encerra|fechar|fecha|tchau|parar|para com isso|chega|sair|cancelar';
 
   /* "Nada mal" e "não foi ruim" são elogios, apesar do "não" e do "mal". */
@@ -79,11 +84,15 @@
     'maravilhosa|maravilhoso|excelente|perfeito|perfeita|isso|aprovado|aprovada|da hora|' +
     'joia|beleza|bacana|de boa|pode crer|ok';
 
-  function entenderTreino(texto) {
-    const t = norm(texto)
+  // Tira as negações de dor e de falta de ar: "não tive falta de ar" não é alerta.
+  const limpar = texto =>
+    norm(texto)
       .replace(SEM_DOR, '')
-      .replace(/ (nao|nada) (doeu|doendo)(?= )/g, '')
+      .replace(/ (nao|nada) (doeu|doendo|doi)( nada)?(?= )/g, '')
       .replace(/ sem (dor )?nenhuma(?= )/g, '');
+
+  function entenderTreino(texto) {
+    const t = limpar(texto);
     if (tem(t, MAL)) return 'alerta';
     if (tem(t, 'dor|doeu|doendo|doi|machuquei|machucou|machucado|fisgada|lesionei')) return 'dor';
     if (tem(t, ELOGIO)) return 'bom';
@@ -98,6 +107,7 @@
 
   function entenderDieta(texto) {
     const t = norm(texto);
+    if (tem(t, 'nao sei|sei la|nao lembro')) return null;
     if (tem(t, ELOGIO)) return 'gostou';
     if (tem(t, NAO)) return 'naoGostou';
     return tem(t, SIM) ? 'gostou' : null;
@@ -353,7 +363,7 @@
       ]);
       falar(FALAS.folegoForca, () => {
         const entender = texto => {
-          const t = norm(texto);
+          const t = limpar(texto);
           if (tem(t, MAL)) return 'alerta';
           if (tem(t, 'folego|ar|cardio|cansaco|respiracao|coracao|condicionamento'))
             return 'folego';
@@ -372,7 +382,7 @@
     mostrarBotoes();
     falar(FALAS.qualParte, () => {
       const entender = texto => {
-        const t = norm(texto);
+        const t = limpar(texto);
         if (tem(t, MAL)) return { alerta: true };
         if (tem(t, 'tudo|todos|todas|geral|inteiro')) return { tudo: true };
         const nomes = Prato.reconhecer(

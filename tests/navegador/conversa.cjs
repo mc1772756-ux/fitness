@@ -153,6 +153,27 @@ const naoGostou = async p => {
   await espera(p, 1200);
 };
 
+// Resposta falso (o de verdade vem de outro branch): anota o que foi aplicado.
+const comResposta = p =>
+  p.evaluate(() => {
+    window.__aplicado = [];
+    window.Resposta = {
+      exercicios: () => [
+        { id: 'agachamento', nome: 'Agachamento' },
+        { id: 'prancha', nome: 'Prancha' },
+      ],
+      aplicar: (dt, r) => {
+        window.__aplicado.push(r);
+        return 'Anotado. Teste.';
+      },
+    };
+  });
+const aplicado = p => p.evaluate(() => window.__aplicado.slice());
+const ALERTA =
+  'Pare e descanse. Se a dor no peito, a tontura ou a falta de ar não passar, ligue 192.';
+const QUAL_PARTE = 'Qual parte?';
+const FOLEGO = 'Faltou fôlego ou força?';
+
 const t =
   (fn, claude = COM_VOZ(), extra = {}) =>
   async () => {
@@ -438,5 +459,91 @@ rodar({
     }
     A.ok(antes.includes(nome));
     A.equal(depois.includes(nome), false);
+  }),
+  'Resposta: difícil falado e exercício falado aplica só nele e vai à dieta': t(async p => {
+    await comResposta(p);
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi difícil');
+    await espera(p, 1500);
+    A.equal(await txt(p, '#conversaTxt'), QUAL_PARTE);
+    await ouve(p, 'agachamento');
+    await espera(p, 1500);
+    A.deepEqual(await aplicado(p), [{ fb: 'dificil', ids: ['agachamento'] }]);
+    A.equal(await dlgAberto(p), false);
+    await espera(p, 4000);
+    A.ok((await fala(p)).includes(DIETA));
+  }, COM_VOZ()),
+  'Resposta: difícil, "tudo" e fôlego aplica sem exercício': t(async p => {
+    await comResposta(p);
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi difícil');
+    await espera(p, 1500);
+    await ouve(p, 'tudo');
+    await espera(p, 1500);
+    A.equal(await txt(p, '#conversaTxt'), FOLEGO);
+    await ouve(p, 'faltou fôlego');
+    await espera(p, 1500);
+    A.deepEqual(await aplicado(p), [{ fb: 'dificil', ids: [], falta: 'folego' }]);
+  }, COM_VOZ()),
+  'Resposta: dor e toque no exercício aplica só nele': t(async p => {
+    await comResposta(p);
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'senti dor no joelho');
+    await espera(p, 1500);
+    A.equal(await txt(p, '#conversaTxt'), QUAL_PARTE);
+    await p.click('#conversaPratos button:text-is("Prancha")');
+    await espera(p, 1500);
+    A.deepEqual(await aplicado(p), [{ fb: 'dor', ids: ['prancha'] }]);
+    A.equal(await dlgAberto(p), false);
+  }, COM_VOZ()),
+  'Resposta: alerta no treino não chama aplicar': t(async p => {
+    await comResposta(p);
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'tive tontura');
+    await espera(p, 1500);
+    A.equal(await txt(p, '#conversaTxt'), ALERTA);
+    A.deepEqual(await aplicado(p), []);
+  }, COM_VOZ()),
+  'Resposta: alerta em "Qual parte?" não chama aplicar': t(async p => {
+    await comResposta(p);
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi difícil');
+    await espera(p, 1500);
+    await ouve(p, 'estou com falta de ar');
+    await espera(p, 1500);
+    A.equal(await txt(p, '#conversaTxt'), ALERTA);
+    A.deepEqual(await aplicado(p), []);
+  }, COM_VOZ()),
+  '"não tive falta de ar" não é alerta': t(async p => {
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'não tive falta de ar, foi fácil');
+    await espera(p, 2000);
+    A.equal(await dlgAberto(p), false);
+    A.equal((await dados(p)).docs['treino-' + DIA].fb, 'facil');
+  }),
+  '"tchau" fecha a conversa e não pergunta a dieta': t(async p => {
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'tchau');
+    await espera(p, 4000);
+    A.equal(await existe(p, '#conversa'), false);
+    A.equal(await microfones(p), 0);
+    A.equal((await fala(p)).includes(DIETA), false);
+  }),
+  'sem Resposta: difícil falado marca o botão e segue para a dieta': t(async p => {
+    A.equal(await p.evaluate(() => typeof window.Resposta), 'undefined');
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi difícil');
+    await espera(p, 3000);
+    A.equal((await dados(p)).docs['treino-' + DIA].fb, 'dificil');
+    A.equal((await txt(p, '#conversaTxt')) === QUAL_PARTE, false);
+    A.ok((await fala(p)).includes(DIETA));
   }),
 });
