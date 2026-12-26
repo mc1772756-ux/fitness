@@ -548,6 +548,8 @@ interface ItemRefeicao {
   p: number;
   /** quantas porções */
   q?: number;
+  /** copos de água, quando é bebida */
+  agua?: number;
 }
 /** Alimento da TACO (tabela/dados.js): nome, kcal e proteína em 100 g, e as medidas em gramas. */
 type AlimentoTaco = [string, number, number, [string, number][]];
@@ -1056,6 +1058,24 @@ interface PedidoRepetir {
 interface PlanoDoDia {
   f: number;
   extras: PratoPontuado[];
+}
+interface RegrasBebida {
+  dieta: string[];
+  evitar: string;
+  gosto: Record<string, number>;
+  dm: boolean;
+  /** alimentos que o remédio tira desta refeição */
+  vetados: string[];
+}
+interface PedidoDesconto {
+  /** o prato de cada refeição de hoje */
+  pratos: (PratoPontuado | null)[];
+  f: number;
+  bebidas: { kcal: number; at: number }[];
+  /** refeições do cardápio já anotadas */
+  feitas: { i: number; at: number }[];
+  /** quanto ainda cabe na meta antes de precisar descontar */
+  sobra: number;
 }
 interface SemanaCardapio {
   dias: DiaCardapio[];

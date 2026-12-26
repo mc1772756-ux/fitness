@@ -8,6 +8,8 @@ declare var ZXing: any;
 
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;
+declare var Desconto: ModDesconto;
+declare var BebidaMenu: ModBebidaMenu;
 declare var Aviso: ModAviso;
 declare var AvisoBaixar: ModAvisoBaixar;
 declare var Backup: ModBackup;

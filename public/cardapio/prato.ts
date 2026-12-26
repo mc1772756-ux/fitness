@@ -31,13 +31,15 @@
   const doCardapio = (nome: string) =>
     MENU.findIndex(([, lista]) => lista.some(x => x[0] === nome));
 
-  const sugeridos = () => MENU.map((_, i) => pickOf(i)[0]?.[0]).filter(Boolean);
+  const sugeridos = () => MENU.map((_, i) => pickOf(i)[0]?.[0]).filter(Boolean) as string[];
 
   /* os pratos de hoje: o que foi registrado e o que o cardápio sugere */
   function candidatos() {
     const comidos = mealsOf(today())
       .filter(([, m]) => !m.bebida)
-      .flatMap(([, m]) => m.items.map((x: ItemRefeicao) => x.n));
+      .flatMap(([, m]): ItemRefeicao[] => m.items)
+      .filter(x => !x.agua)
+      .map(x => x.n);
     const menu = pf().care.d.renal ? [] : sugeridos();
     return [...new Set([...comidos, ...menu])];
   }

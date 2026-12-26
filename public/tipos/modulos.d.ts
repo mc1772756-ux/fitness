@@ -17,6 +17,26 @@ interface ModBebidas {
   daFoto: (r: { bebida?: unknown; ml?: unknown } | null) => { i: number; ml: number } | null;
 }
 
+interface ModBebidaMenu {
+  ML: number;
+  podem: (regras: RegrasBebida) => string[];
+  escolher: (i: number, lista: string[], escolha: string | undefined, prato: string) => string;
+  da: (p: Perfil, i: number, o: PratoPontuado | null) => string | null;
+  item: (nome: string | null) => ItemRefeicao | null;
+  trocar: (p: Perfil, i: number, atual: string) => void;
+  compra: (nomes: (string | null)[]) => [string, string][];
+  escolhas: () => Record<number, string>;
+}
+
+interface ModDesconto {
+  calcular: (pedido: PedidoDesconto) => number[];
+  prato: (
+    x: Prato,
+    f: number,
+    m: number,
+  ) => { kcal: number; p: number; gramas: (ingrediente: string) => number };
+}
+
 interface ModAviso {
   passo: ({ linha, ctx, id, comeco, pausado }: PedidoAviso) => void;
   calar: () => void;

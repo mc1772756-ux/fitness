@@ -53,7 +53,7 @@ export const BEBIDAS = [
   'Leite integral',
   'Leite semidesnatado',
   'Leite desnatado',
-  'Leite de soja sem açúcar',
+  'Bebida de soja sem açúcar',
   'Leite achocolatado',
   'Iogurte de morango',
   'Refrigerante cola',

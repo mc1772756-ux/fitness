@@ -34,9 +34,9 @@ test('cerveja não conta como água', () => {
 test('água do dia soma os copos e as bebidas só daquele dia', () => {
   const docs = {
     'agua-2026-12-26': { type: 'agua', date: '2026-12-26', n: 2 },
-    a: { type: 'meal', date: '2026-12-26', agua: 1.3 },
-    b: { type: 'meal', date: '2026-12-25', agua: 1 },
-    c: { type: 'meal', date: '2026-12-26' },
+    a: { type: 'meal', date: '2026-12-26', items: [{ agua: 1.3 }] },
+    b: { type: 'meal', date: '2026-12-25', items: [{ agua: 1 }] },
+    c: { type: 'meal', date: '2026-12-26', items: [{}] },
   };
   assert.strictEqual(ctx.window.Agua.doDia(docs, '2026-12-26'), 3.3);
 });

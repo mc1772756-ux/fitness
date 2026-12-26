@@ -545,7 +545,7 @@ window.PORCOES?.aplicar(FOOD, MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
    das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
    entram só lanches pequenos, para comer ao longo do dia. */
-function planoDia(dia: DiaCardapio, casa?: Set<string>): PlanoDoDia {
+function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia {
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] as PratoPontuado[] };
@@ -554,8 +554,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>): PlanoDoDia {
   const soma = (n: 1 | 2, fixa: boolean) =>
     dia.reduce((s, x) => s + (x && !!x.fixa == fixa ? x.x[n] : 0), 0);
   const base = soma(1, false),
-    fixoK = soma(1, true),
-    fixoP = soma(2, true);
+    bebidas = dia.flatMap((x, i) => bebidaDe(i, x) ?? []),
+    fixoK = soma(1, true) + bebidas.reduce((s, b) => s + b.kcal, 0),
+    fixoP = soma(2, true) + bebidas.reduce((s, b) => s + b.p, 0);
   if (!base && !fixoK) return o;
   const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = soma(2, false);
@@ -580,7 +581,8 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>): PlanoDoDia {
     k + x.x[1] <= G.kcal * 1.1 &&
     (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
-  while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
+  /* as bebidas já dão parte da energia: reforço só por caloria fica de fora */
+  while (o.extras.length < 3 && (k + bebido < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
     if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);
@@ -607,7 +609,51 @@ const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
 const planoHoje = (): PlanoDoDia =>
   window.Remedios?.travado(pf())
     ? { f: 1, extras: [] as PratoPontuado[] }
-    : planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
+    : planoDia(
+        MENU.map((_, i) => pickOf(i)[2] || null),
+        undefined,
+        bebidasHoje().reduce((s, b) => s + b.kcal, 0),
+      );
+/* a bebida sugerida com o prato da refeição i */
+function bebidaDe(i: number, o: PratoPontuado | null): ItemRefeicao | null {
+  return window.BebidaMenu?.item(BebidaMenu.da(pf(), i, o)) ?? null;
+}
+const bebidasHoje = () =>
+  mealsOf(today())
+    .filter(([, m]) => m.bebida)
+    .map(([, m]) => ({ kcal: sum(m.items).kcal, at: m.at! }));
+/* Com insulina, semaglutida, doença do coração ou dos rins e peso baixo, nada encolhe. */
+function descontoHoje(f: number): number[] {
+  const p = pf(),
+    c = p.care,
+    G = goals(),
+    baixo = +p.peso / (+p.altura / 100) ** 2 < 18.5;
+  const nada = MENU.map(() => 1);
+  if (!window.Desconto || !G.kcal || p.nums == 'nao' || baixo) return nada;
+  if (c.noDef || c.m.glp1 || c.d.cardio || c.d.renal || window.Remedios?.travado(p)) return nada;
+  const pratos = MENU.map((_, i) => pickOf(i)[2] || null);
+  const planejado = pratos.reduce(
+    (s, o, i) => s + (o ? o.x[1] * (o.fixa ? 1 : f) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
+    0,
+  );
+  return Desconto.calcular({
+    pratos,
+    f,
+    bebidas: bebidasHoje(),
+    feitas: mealsOf(today()).flatMap(([, m]) => {
+      const i = MENU.findIndex(([n]) => n === m.name);
+      return i < 0 ? [] : [{ i, at: m.at! }];
+    }),
+    sobra: Math.max(0, G.kcal * 0.9 - planejado),
+  });
+}
+/* o prato de uma refeição de hoje, já com o desconto das bebidas */
+const porcaoHoje = (x: Prato, f: number, m: number) =>
+  window.Desconto?.prato(x, f, m) ?? {
+    kcal: x[1] * f,
+    p: x[2] * f,
+    gramas: (k: string) => x[5][k] * f,
+  };
 const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
   if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
     return [null, 0, null];
@@ -645,7 +691,8 @@ function renderMenu() {
     (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
   Compra.virar();
   const hoje = planoHoje(),
-    rem = window.Remedios?.analise(p, true);
+    rem = window.Remedios?.analise(p, true),
+    menos = descontoHoje(hoje.f);
   $('menu').innerHTML = MENU.map(([n], i) => {
     if (window.Remedios && !Remedios.faz(p, i)) return '';
     if (window.Remedios?.puladas().includes(i))
@@ -654,6 +701,7 @@ function renderMenu() {
         `<button class="link" data-volta="${i}">Desfazer</button></article>`
       );
     const [x, k, o] = pickOf(i);
+    const porcao = x && porcaoHoje(x, hoje.f, menos[i]);
     const avisos =
       pulando === i
         ? `<div class="tip" role="alert">${Remedios.riscos(p, i)
@@ -672,14 +720,23 @@ function renderMenu() {
         `<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
         `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}</article>`
       );
+    const nomeBebida = window.BebidaMenu?.da(p, i, o),
+      bebe = window.BebidaMenu?.item(nomeBebida ?? null),
+      linhaBebida = nomeBebida
+        ? `<div class="small bebida">Para beber: ${esc(nomeBebida.toLowerCase())}` +
+          `${bebe ? `, ${BebidaMenu.ML} ml` : ''}` +
+          `${bebe && p.nums != 'nao' ? ` (${R(bebe.kcal)} kcal, ${R(bebe.p)} g)` : ''} ` +
+          `<button class="link" data-bebe="${i}">Trocar bebida</button></div>`
+        : '';
     return `<article><h3>${n}</h3>${notas}${
       x
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
             p.nums == 'nao'
               ? ''
-              : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de ` +
-                `proteína${hoje.f != 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`
+              : `<span class="dim">${R(porcao!.kcal)} kcal, ${R(porcao!.p)} g de ` +
+                `proteína${hoje.f != 1 ? `, porção ${vezes(hoje.f)}×` : ''}` +
+                `${menos[i] < 1 ? ', menor pelas bebidas' : ''}</span>`
           }${
             o!.falta?.length
               ? `<p class="tip small">Falta comprar: ${o!.falta.map(CompraTela.nome).join(', ')}.</p>`
@@ -693,10 +750,10 @@ function renderMenu() {
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries<number>(
                   x[5],
                 )
-                  .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
+                  .map(([k]) => `${FOOD[k][0]} ${Math.round(porcao!.gramas(k) / 5) * 5} g`)
                   .join(', ')}.</p><p class="texto-preparo">${x[6]}</p></details>`
               : ''
-          }<div ` +
+          }${linhaBebida}<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
           `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
           `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}`
@@ -723,6 +780,13 @@ function renderMenu() {
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
+function bebidasDoDia(dia: DiaCardapio) {
+  const nomes = dia.flatMap((o, i) => {
+    const nome = bebidaDe(i, o) && BebidaMenu.da(pf(), i, o);
+    return nome ? [`${nome.toLowerCase()} (${MENU[i][0].toLowerCase()})`] : [];
+  });
+  return nomes.length ? `<li><b>Para beber:</b> ${esc(nomes.join(', '))}</li>` : '';
+}
 const custoX = (x: Prato) =>
   (x.slice(4, 5) as string[])[0]
     .split(' ')
@@ -931,7 +995,19 @@ function listar(gramas: Gramas, fora: string[]) {
 }
 function compras(dias: DiaCardapio[], planos: PlanoDoDia[]) {
   const { gramas, fora } = quantidades(dias, planos);
-  return listar(gramas, fora);
+  return [...listar(gramas, fora), ...bebidasDaSemana()];
+}
+/* 7 dias das bebidas sugeridas; não dependem do prato, para a lista fixada não mudar */
+function bebidasDaSemana(): string[][] {
+  if (!window.BebidaMenu) return [];
+  const p = pf(),
+    qualquer = { x: [''] } as unknown as PratoPontuado;
+  const nomes = DN.flatMap((_, dia) =>
+    MENU.map((_, i) =>
+      window.Remedios && !Remedios.faz(p, i, dia) ? null : BebidaMenu.da(p, i, qualquer),
+    ),
+  );
+  return BebidaMenu.compra(nomes);
 }
 const textoLista = (titulo: string, L: string[][]) =>
   titulo + '\n' + L.map(([n, t]) => `- ${n}: ${t}`).join('\n');
@@ -941,7 +1017,14 @@ let semSig = '',
 function renderSemana() {
   const p = pf();
   if (p.care.d.renal) return;
-  const sig = JSON.stringify([prof, menuPick, today(), docs.remedios, docs['pula-' + today()]]);
+  const sig = JSON.stringify([
+    prof,
+    menuPick,
+    today(),
+    docs.remedios,
+    docs['pula-' + today()],
+    window.BebidaMenu?.escolhas(),
+  ]);
   if (sig != semSig) {
     semSig = sig;
     semMemo = Compra.semana();
@@ -979,12 +1062,13 @@ function renderSemana() {
           )
           .join('')}` +
         `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
+        bebidasDoDia(d) +
         `${planos[n].f != 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
         `</details>`
       );
     })
     .join('');
-  const L = r ? CompraTela.lista(r) : compras(dias, planos);
+  const L = r ? [...CompraTela.lista(r), ...bebidasDaSemana()] : compras(dias, planos);
   $('compraAviso').innerHTML = r ? CompraTela.avisos(semMemo!) : '';
   $('proxCompra').innerHTML = CompraTela.bloco(r);
   $('refazLista').hidden = !Compra.ativa();
@@ -992,7 +1076,7 @@ function renderSemana() {
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
-    'Temperos como sal, alho e cheiro-verde não entram na conta.';
+    'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.';
   listaAtual = textoLista('Lista de compras (7 dias)', L);
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
@@ -1052,13 +1136,23 @@ $('menu').onclick = (e: MouseEvent) => {
     $('menu').querySelector(`[data-swap="${b.dataset.swap}"]`)?.focus();
     return;
   }
+  if (b.dataset.bebe) {
+    const i = +b.dataset.bebe;
+    BebidaMenu.trocar(pf(), i, BebidaMenu.da(pf(), i, pickOf(i)[2])!);
+    redesenharSemana();
+    $('menu').querySelector(`[data-bebe="${i}"]`)?.focus();
+    return;
+  }
   const alvo = b.dataset.pular ?? b.dataset.pula ?? b.dataset.volta ?? b.dataset.fica;
   if (alvo !== undefined) return pularClique(b, +alvo);
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x, , o] = pickOf(i),
-    q = o?.fixa ? 1 : planoHoje().f;
-  addMeal(MENU[i][0], [{ n: x![0], kcal: x![1], p: x![2], q }]);
+    q = o?.fixa ? 1 : planoHoje().f,
+    /* a fixa não muda; as outras levam o desconto das bebidas */
+    v = porcaoHoje(x!, q, o?.fixa ? 1 : descontoHoje(q)[i]);
+  const bebe = bebidaDe(i, o);
+  addMeal(MENU[i][0], [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])]);
 };
 $('reforco').onclick = (e: MouseEvent) => {
   const n = e.target!.closest('[data-extra]')?.dataset.extra;

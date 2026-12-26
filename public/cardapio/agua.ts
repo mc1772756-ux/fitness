@@ -14,7 +14,8 @@
   function doDia(docs: Record<string, Registro>, dia: string): number {
     const bebidas = Object.values(docs)
       .filter(v => v.type === 'meal' && v.date === dia)
-      .reduce((s, v) => s + (+v.agua || 0), 0);
+      .flatMap(v => v.items as ItemRefeicao[])
+      .reduce((s, x) => s + (+x.agua! || 0) * (x.q ?? 1), 0);
     return redondo((docs['agua-' + dia]?.n || 0) + bebidas);
   }
   window.Agua = {

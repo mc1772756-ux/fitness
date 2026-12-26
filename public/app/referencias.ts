@@ -68,6 +68,7 @@ const OUTRAS: [string, string[][]][] = [
         'Tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011)',
         'https://nepa.unicamp.br/publicacoes/tabela-taco-pdf/',
       ],
+      ['Calorias em bebida saciam menos, 2000', doi('10.1038/sj.ijo.0801229')],
       ['Bebidas fora da TACO: USDA FoodData Central', 'https://fdc.nal.usda.gov/'],
       [
         'Bebidas fora da TACO: CoFID, Reino Unido',
