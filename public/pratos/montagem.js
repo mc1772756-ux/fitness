@@ -38,8 +38,8 @@
       troca('banana', 'rodelas');
     if (/cafe com leite/.test(nome)) troca('leite', 'pingado');
     else if (/cafe/.test(nome)) f.push('cafe');
-    if (/pipoca/.test(nome)) f.unshift('pipoca');
-    if (/milho cozido/.test(nome)) f.unshift('espiga');
+    if (/pipoca/.test(nome) && !f.includes('pipoca')) f.unshift('pipoca');
+    if (/milho cozido/.test(nome)) f = ['espiga', ...f.filter(k => k !== 'milho')];
     if (/espinafre/.test(nome)) f.push('couve');
     if (/cebolad/.test(nome) && !f.includes('cebola')) f.push('cebola');
     if (/legumes/.test(nome) && !f.some(k => /cenoura|abobora|abobrinha|brocolis|vagem/.test(k)))

@@ -22,3 +22,18 @@ test('amendoim, milho e mandioca saem de todos os pratos', () => {
   assert.ok(!pratos('milho').some(o => /pipoca/i.test(o.x[0])));
   assert.deepEqual(usa('mandioca', 'mandioca', 'tapioca', 'farofa'), []);
 });
+
+test('as calorias dos pratos batem com os ingredientes', () => {
+  for (const [, pratos] of app.MENU)
+    for (const [nome, kcal, prot, , ing, gramas] of pratos) {
+      const de = j =>
+        ing.split(' ').reduce((s, k) => {
+          const f = app.FOOD[k];
+          const g = gramas ? gramas[k] : f[4] * (k == 'ovo' && /2 ovos/.test(nome) ? 2 : 1);
+          return s + (f[j] * g) / 100;
+        }, 0);
+      const folga = gramas ? 0.05 : 0.25;
+      assert.ok(Math.abs(kcal / de(1) - 1) <= folga, `${nome}: ${kcal} x ${Math.round(de(1))}`);
+      assert.ok(Math.abs(prot - de(2)) <= (gramas ? 1 : 6), `${nome}: proteína`);
+    }
+});

@@ -69,6 +69,7 @@
     salada: /salada|folhas/,
     beterraba: /beterraba/,
     milho: /milho/,
+    pipoca: /milho|pipoca/,
     ervilha: /ervilha/,
     maxixe: /maxixe/,
     quiabo: /quiabo/,

@@ -448,7 +448,6 @@ const opts = (i, usados) => {
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
       .map(s => s.trim())
       .filter(s => s.length > 2),
-    semMilho = bad.some(b => /^milho/.test(semAcento(b))),
     day = new Date().getDate(),
     veto = vetados(bad),
     fora = window.Prato?.recusados();
@@ -505,7 +504,6 @@ const opts = (i, usados) => {
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
-        !(semMilho && /pipoca/i.test(o.x[0])) &&
         !bad.some(b => semAcento(o.x[0]).includes(semAcento(b).replace(/s$/, ''))),
     )
     .sort((a, b) => b.sc - a.sc);
@@ -537,6 +535,7 @@ function saudaveis(L) {
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
 window.RECEITAS?.juntar(FOOD, CP, MENU);
+window.PORCOES?.aplicar(FOOD, MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
    das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
    entram só lanches pequenos, para comer ao longo do dia. */
@@ -665,7 +664,7 @@ function renderMenu() {
           `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
           `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
           `</span>${
-            x[5]
+            x[6]
               ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries(x[5])
                   .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
@@ -698,14 +697,12 @@ function renderMenu() {
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
-/* pratos sem gramas em que a porção leva 2 ovos */
-const DOIS_OVOS = /2 ovos|omelete/i;
 const custoX = x =>
   x
     .slice(4, 5)[0]
     .split(' ')
     .reduce((s, k) => s + CP[k][0] * (x[5] ? x[5][k] / FOOD[k][4] : 1), 0) *
-  (!x[5] && DOIS_OVOS.test(x[0]) ? 1.2 : 1);
+  (!x[5] && /2 ovos/.test(x[0]) ? 1.2 : 1);
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 /* a refeição fixa não entra no custo nem nas compras */
 const custo = o => (o.fixa ? 0 : custoX(o.x) * fatorRegiao());
@@ -819,8 +816,6 @@ const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, ma
   LIQ = ['leite'];
 const FORA = [
   [/café(?! sem)|café sem/i, 'Café'],
-  [/milho cozido/i, 'Milho verde (espigas)'],
-  [/pipoca/i, 'Milho de pipoca'],
   [/espinafre/i, 'Espinafre'],
   [/legumes/i, 'Legumes variados'],
   [/cebolad/i, 'Cebola'],
@@ -836,7 +831,7 @@ function compras(dias, planos) {
         const id = k == 'ovof' ? 'ovo' : k;
         q[id] =
           (q[id] || 0) +
-          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && DOIS_OVOS.test(o.x[0]) ? 2 : 1) * f;
+          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && /2 ovos/.test(o.x[0]) ? 2 : 1) * f;
       });
       FORA.forEach(([re, n]) => re.test(o.x[0]) && fora.add(n));
     });

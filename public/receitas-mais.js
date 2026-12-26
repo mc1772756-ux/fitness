@@ -314,7 +314,7 @@
         'e a cebola. Misture tudo com limão.',
       'Patê de atum com cenoura em palitos|atum:50 ricota:40 cenoura:80|Amasse o atum ' +
         'escorrido com a ricota. Corte a cenoura em palitos. Sirva os palitos com o patê.',
-      'Pipoca e castanha|milho:60 castanha:15|Aqueça o milho numa panela seca até dourar. ' +
+      'Pipoca e castanha|pipoca:30 castanha:15|Aqueça o milho numa panela seca até dourar. ' +
         'Misture a castanha e pouco sal.',
       'Milho verde com ricota|milho:100 ricota:40|Aqueça o milho. Misture a ricota ' +
         'esfarelada e orégano.',
