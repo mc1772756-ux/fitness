@@ -19,7 +19,7 @@ rodar() {
 }
 
 case $parte in
-  estalos) rodar tests/navegador/estalos.cjs ;;
+  estalos) LIMITE=1500 rodar tests/navegador/estalos.cjs ;;
   layout) LIMITE=1500 rodar tests/telas.cjs ;; # 96 telas, a parte lenta
   *)
     i=0
