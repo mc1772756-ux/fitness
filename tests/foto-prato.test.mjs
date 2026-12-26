@@ -11,6 +11,7 @@ const codigo = [
   'tabela/dados.js',
   'foto/casar.js',
   'foto/correcoes.js',
+  'foto/unidades.js',
   'foto/leitura.js',
 ]
   .map(ler)
@@ -147,9 +148,45 @@ test('guarda pouco, e dado estragado no aparelho é ignorado', () => {
 test('os pesos citados para a IA são os da tabela do app', () => {
   for (const { nome: n, medida, gramas } of PORCOES) {
     const achado = app.Casar.achar(n);
-    assert.ok(achado, n);
+    if (!achado) {
+      // prato montado (misto quente): o peso é o de app/foto/unidades
+      assert.equal(app.Unidades.achar(n)?.peso, gramas, n);
+      continue;
+    }
     const linha = app.TABELA.find(a => a[0] == achado[0]);
     assert.equal(linha[3].find(m => m[0] == medida)?.[1], gramas, `${n}, ${medida}`);
   }
   assert.match(buildPrompt({ temFoto: true }), /Arroz branco, 1 escumadeira: 85 g/);
+});
+
+const misto = (gramas, unidades) => ({
+  itens: [{ nome: 'Misto quente', gramas, unidades, kcal: 380, proteina: 12 }],
+});
+
+test('2 mistos quentes: peso, calorias e proteína contam as duas unidades', () => {
+  const [x] = app.Leitura.itens(misto(150, 2), true);
+  assert.deepEqual([x.n, x.un, x.gr, x.kcal, x.p], ['Misto quente', 2, 250, 646, 36.1]);
+});
+
+test('sem a contagem da IA, o misto vale ao menos uma unidade inteira', () => {
+  const [x] = app.Leitura.itens(misto(100), true);
+  assert.deepEqual([x.un, x.gr], [1, 125]);
+});
+
+test('unidades: vale para pão e ovo, respeita peso maior e não mexe em arroz', () => {
+  const um = (n, gramas, unidades) =>
+    app.Leitura.itens({ itens: [{ nome: n, gramas, unidades }] }, true)[0];
+  assert.equal(um('Pão francês', 50, 3).gr, 150);
+  assert.equal(um('Ovos fritos', 60, 2).gr, 100);
+  assert.equal(um('Pão de queijo', 160, 4).gr, 160);
+  assert.equal(um('Banana', 30, 0.5).gr, 38);
+  assert.deepEqual([um('Arroz', 100).gr, um('Arroz', 100).un], [100, undefined]);
+});
+
+test('fora da tabela, a contagem aparece mas os valores são os da IA', () => {
+  const [x] = app.Leitura.itens(
+    { itens: [{ nome: 'Esfirra', gramas: 160, unidades: 2, kcal: 400, proteina: 14 }] },
+    true,
+  );
+  assert.deepEqual([x.un, x.gr, x.kcal, x.p], [2, 160, 400, 14]);
 });

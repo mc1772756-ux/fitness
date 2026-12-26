@@ -4,7 +4,7 @@
     [50, 'Xícara de café, 50 ml'],
     [190, 'Copo americano, 190 ml'],
     [200, 'Xícara de chá, 200 ml'],
-    [250, 'Copo, 250 ml'],
+    [250, 'Copo ou garrafa, 250 ml'],
     [350, 'Lata, 350 ml'],
     [500, 'Garrafa, 500 ml'],
     [600, 'Garrafa, 600 ml'],

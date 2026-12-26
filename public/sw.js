@@ -52,6 +52,7 @@ const FILES = [
   'tabela/tela.js',
   'foto/casar.js',
   'foto/correcoes.js',
+  'foto/unidades.js',
   'foto/leitura.js',
   'fala/interpretar.js',
   'fala/tela.js',

@@ -73,7 +73,9 @@ $('scan').onclick = (e: Event) => {
     const i = +b.dataset.i,
       x = scan.items[i];
     /* os limites acompanham o que foi digitado em gramas */
-    x.q = clamp(x.q + 0.25 * b.dataset.q, Math.min(0.25, x.q), Math.max(4, x.q));
+    const passo = x.un ? 1 / x.un : 0.25,
+      maximo = x.un ? 20 / x.un : 4;
+    x.q = clamp(x.q + passo * b.dataset.q, Math.min(passo, x.q), Math.max(maximo, x.q));
     renderScan();
     $('scan').querySelector(`[data-i="${i}"][data-q="${b.dataset.q}"]`)?.focus();
   } else if (b.dataset.rm) {

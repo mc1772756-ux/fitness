@@ -9,12 +9,19 @@ const Leitura = (() => {
     mapa: ReturnType<typeof Correcoes.ler> | null,
   ): ItemDaFoto {
     const n = String(x?.nome || 'Alimento').slice(0, 80);
-    const ia = numero(x?.gramas, 3000);
-    const taco = ia ? window.Casar.achar(n) : null;
+    const lido = numero(x?.gramas, 3000);
+    const contado = window.Unidades.achar(n);
+    // meia unidade em meia unidade; sem contagem da IA, estima pelo peso
+    const un = contado
+      ? Math.round(2 * (numero(x?.unidades, 20) || Math.max(1, lido / contado.peso))) / 2 || 1
+      : numero(x?.unidades, 20);
+    const ia = contado ? Math.max(lido, Math.round(un * contado.peso)) : lido;
+    const taco = contado ? contado.alimento : ia ? window.Casar.achar(n) : null;
     const chave = taco ? taco[0] : window.Casar.chave(n);
-    const costume = mapa && ia ? window.Correcoes.sugerir(chave, ia, mapa) : null;
+    // em unidades a quantidade é contada: o costume de gramas não vale
+    const costume = mapa && ia && !un ? window.Correcoes.sugerir(chave, ia, mapa) : null;
     const gr = costume || ia;
-    const vezes = ia ? gr / ia : 1;
+    const vezes = lido ? gr / lido : 1;
     return {
       n,
       gr,
@@ -24,6 +31,7 @@ const Leitura = (() => {
       ia,
       chave,
       costume: gr != ia,
+      ...(un && { un }),
     };
   }
 
@@ -37,7 +45,7 @@ const Leitura = (() => {
   /* chamada ao salvar a refeição da foto */
   function aprender(lista: ItemDaFoto[]) {
     window.Correcoes.registrar(
-      lista.filter(x => x.ia).map(x => ({ chave: x.chave, ia: x.ia, gramas: x.gr * x.q })),
+      lista.filter(x => x.ia && !x.un).map(x => ({ chave: x.chave, ia: x.ia, gramas: x.gr * x.q })),
     );
   }
   return { itens, aprender };

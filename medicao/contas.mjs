@@ -6,7 +6,13 @@ const ler = f => readFileSync(new URL(`../gerado/${f}`, import.meta.url), 'utf8'
 // as mesmas regras que o app usa, sem nenhuma correção guardada
 export function regrasDoApp() {
   const window = {};
-  const arquivos = ['tabela/dados.js', 'foto/casar.js', 'foto/correcoes.js', 'foto/leitura.js'];
+  const arquivos = [
+    'tabela/dados.js',
+    'foto/casar.js',
+    'foto/correcoes.js',
+    'foto/unidades.js',
+    'foto/leitura.js',
+  ];
   const vazio = { getItem: () => null, setItem() {} };
   new Function('window', 'localStorage', arquivos.map(ler).join('\n'))(window, vazio);
   return window;

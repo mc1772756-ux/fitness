@@ -21,6 +21,12 @@ test('lata de refrigerante: kcal e água', () => {
   assert.strictEqual(r.agua, 1.3);
 });
 
+test('garrafinha de Guaraná Jesus, 250 ml', () => {
+  const b = de('Guaraná Jesus');
+  assert.strictEqual(b[4], 250);
+  assert.strictEqual(medir(b, 250).item.kcal, 98);
+});
+
 test('copo de suco', () => {
   const r = medir(de('Suco de laranja'), 250);
   assert.strictEqual(r.item.kcal, 83);

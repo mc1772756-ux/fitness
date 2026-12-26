@@ -81,6 +81,10 @@ interface Window {
   Casar: typeof Casar;
   Corpo: ModCorpo;
   Correcoes: typeof Correcoes;
+  Unidades: {
+    achar: (nome: string) => AlimentoUnidade | null;
+    CONTAVEIS: string[];
+  };
   Despensa: typeof Despensa;
   Dupla: typeof Dupla;
   Encaixe: typeof Encaixe;

@@ -44,12 +44,16 @@ function htmlDoPedido(s: AnalisePrato) {
 }
 function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
   const nome = esc(x.n);
+  // contado em unidades: mostra quantas, e os botões andam de uma em uma
+  const un = x.un ? Math.round(x.un * x.q * 10) / 10 : 0;
+  const nun = String(un).replace('.', ',');
+  const quantas = un ? `${nun} ${un > 1 ? 'unidades' : 'unidade'}, ` : '';
   const valores = hide
     ? ''
     : `${x.gr ? ', ' : ''}${R(x.kcal * x.q)} kcal, ${R(x.p * x.q)} g de proteína`;
   return (
     `<div class="item"><div><b>${nome}</b><br><span class="dim">` +
-    `${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}${valores}</span>` +
+    `${quantas}${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}${valores}</span>` +
     (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia!)} g)</span>` : '') +
     (x.gr
       ? '<label class="gramas">Gramas<input type="number" inputmode="numeric" ' +
@@ -57,7 +61,7 @@ function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
         `aria-label="Gramas de ${nome}"></label>`
       : '') +
     `</div><div class="step"><button data-q="-1" data-i="${i}" ` +
-    `aria-label="Diminuir ${nome}">−</button><output>${Math.round(x.q * 100)}%</output>` +
+    `aria-label="Diminuir ${nome}">−</button><output>${un ? nun + ' un.' : Math.round(x.q * 100) + '%'}</output>` +
     `<button data-q="1" data-i="${i}" aria-label="Aumentar ${nome}">+</button>` +
     `<button data-rm="${i}" aria-label="Remover ${nome}">×</button></div></div>`
   );

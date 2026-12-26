@@ -61,6 +61,8 @@ function soPrato(r: any) {
   const itens = (Array.isArray(r?.itens) ? r.itens : []).slice(0, 20).map((x: any) => ({
     nome: String(x?.nome || 'Alimento').slice(0, 80),
     gramas: n(x?.gramas),
+    // só quando o alimento é contado; meia unidade vale
+    ...(n(x?.unidades) && { unidades: Math.min(20, n(x?.unidades)) }),
     kcal: n(x?.kcal),
     proteina: n(x?.proteina),
   }));

@@ -593,7 +593,13 @@ interface RespostaIA {
   /** false: a foto não tem comida */
   comida?: boolean;
   dica?: string;
-  itens?: { nome?: string; gramas?: number; kcal?: number; proteina?: number }[];
+  itens?: {
+    nome?: string;
+    gramas?: number;
+    kcal?: number;
+    proteina?: number;
+    unidades?: number;
+  }[];
 }
 /** Item da foto na tela, com o que a IA disse. */
 interface ItemDaFoto {
@@ -605,6 +611,13 @@ interface ItemDaFoto {
   ia: number;
   chave: string;
   costume: boolean;
+  /** quantas unidades em q = 1 */
+  un?: number;
+}
+/** Alimento contado: [nome, kcal, proteína] por 100 g e o peso de uma unidade. */
+interface AlimentoUnidade {
+  alimento: [string, number, number, ...unknown[]] | AlimentoTaco;
+  peso: number;
 }
 /** Reconhecimento de voz do navegador. */
 interface EventoFala {

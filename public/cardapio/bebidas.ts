@@ -21,6 +21,8 @@
     ['Iogurte de morango', 84.6, 70, 2.7, 200],
     ['Refrigerante cola', 91.3, 34, 0, 350],
     ['Refrigerante guaraná', 90, 39, 0, 350],
+    // sem rótulo conferido: kcal do guaraná comum da TACO
+    ['Guaraná Jesus', 90, 39, 0, 250],
     ['Refrigerante laranja', 88.2, 46, 0, 350],
     ['Refrigerante limão', 89.7, 40, 0, 350],
     ['Refrigerante zero', 99, 0, 0, 350],
