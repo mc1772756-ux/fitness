@@ -10,6 +10,8 @@
   "version_metadata": { "binding": "VERSAO" },
   // Fotos doadas para treino. A Cloudflare cria o espaço no primeiro envio.
   "kv_namespaces": [{ "binding": "FOTOS" }],
+  // Contagem do limite diário. A Cloudflare cria o banco na primeira publicação.
+  "d1_databases": [{ "binding": "COTA" }],
   "vars": { "MODELO": "@cf/google/gemma-4-26b-a4b-it" },
   "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
 }

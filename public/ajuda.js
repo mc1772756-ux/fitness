@@ -67,6 +67,8 @@
         'A foto ou o texto do prato vai pela internet para uma IA analisar. ' +
           'Suas doenças e remédios não vão junto.',
         'A foto só é guardada se você marcar que quer doar. Dá para apagar no Perfil.',
+        'Para limitar o uso por dia, o servidor conta as análises por um código ' +
+          'embaralhado, sem guardar seu endereço de internet.',
         'Os comandos de voz podem enviar o áudio ao Google ou à Apple.',
         'A imagem da câmera do treino não sai do aparelho.',
       ],
