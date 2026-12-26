@@ -5,7 +5,7 @@ const CACHE = 'passo-prato-0a255699c4';
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
 // Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
-const DADOS = 'passo-prato-3d-498770bbfc';
+const DADOS = 'passo-prato-3d-c59ccea690';
 const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',

@@ -149,6 +149,10 @@ B3D.mov = (() => {
     ]) {
       const fa = (s == 'r' ? p.fa : p.fa2) ?? 22;
       c.girar(`foot_${s}`, M.x(((fa - 22) * Math.PI) / 180));
+      /* de joelhos com a canela no ar, o pé acompanha a perna, de ponta esticada */
+      const canela = (art.p.pin || e.pin)[0] == 'k';
+      if (canela && c.onde(`foot_${s}`)[1] - c.onde(`calf_${s}`)[1] > 0.8)
+        c.girar(`foot_${s}`, M.vezes(c.r[`calf_${s}`], M.x(1.05)));
       const apoiada = (s == 'r' ? e.hand : e.hand2) && !['low', 'press'].includes(e.prop);
       const parede = e.prop == 'wall';
       const chao = apoiada && !parede && c.onde(`hand_${s}`)[1] < 1.6;

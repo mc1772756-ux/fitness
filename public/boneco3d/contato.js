@@ -200,7 +200,8 @@ B3D.contato = (() => {
     const fora = id == 'bicicleta' || art.e.prop == 'press' || art.e.alto;
     if (!fora && vale < 1) {
       const joelho = (art.p.pin || art.e.pin)[0] == 'k';
-      const pts = pele(c, k, joelho ? [...k.g.solto, ...k.g.mao_l, ...k.g.mao_r] : k.g.tudo);
+      /* de joelhos, o apoio são joelhos e antebraços; mãos e pés se ajustam depois */
+      const pts = pele(c, k, joelho ? k.g.solto : k.g.tudo);
       const y = baixo(pts);
       const limite = NO_ALTO.includes(art.e.prop) ? 1.3 : 2.5;
       sobe += -y * peso(Math.abs(y), limite * 0.6, limite) * (1 - vale);
