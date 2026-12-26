@@ -41,7 +41,12 @@ export const PORCOES = [
 const porcoes = PORCOES.map(p => `${p.nome}, 1 ${p.medida}: ${p.gramas} g`).join('; ');
 
 export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Pedido) {
-  const restr = (Array.isArray(dieta) ? dieta : []).map(d => DIETAS[d]).filter(Boolean);
+  // Só os códigos conhecidos, cada um uma vez: o pedido à IA tem tamanho limitado.
+  const marcadas = Array.isArray(dieta) ? dieta : [];
+  const restr = Object.keys(DIETAS)
+    .filter(d => marcadas.includes(d))
+    .map(d => DIETAS[d]);
+  const alvo = Object.hasOwn(OBJETIVOS, String(objetivo)) ? String(objetivo) : 'saude';
   return [
     'Você identifica os alimentos de refeições brasileiras e estima o peso de cada um.',
     temFoto ? 'Analise a foto do prato.' : 'Analise a descrição.',
@@ -61,7 +66,7 @@ export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Ped
       'manteiga e queijo derretido são itens próprios. Em comida refogada ou com brilho de ' +
       'gordura, some um único item "Óleo de soja", em geral de 4 a 8 g no prato todo. ' +
       'Frituras, empanados e couve refogada já contam o próprio óleo.',
-    `Objetivo da pessoa: ${OBJETIVOS[objetivo || ''] || OBJETIVOS.saude}.`,
+    `Objetivo da pessoa: ${OBJETIVOS[alvo]}.`,
     restr.length ? `Restrições: ${restr.join(', ')}.` : '',
     'Responda só com JSON neste formato: {"comida":true,' +
       '"itens":[{"nome":"Arroz branco","gramas":110,"kcal":141,' +
