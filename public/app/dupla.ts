@@ -32,7 +32,7 @@ const Dupla = {
     };
   },
   /* passos de uma série: você, troca, a outra pessoa e o descanso já descontado */
-  serie(id: string | number, s: number, sec: any, descanso: number) {
+  serie(id: string, s: number, sec: number, descanso: number): Passo[] {
     return [
       { id, s, sec },
       { rest: 1, troca: 1, sec: 10 },
