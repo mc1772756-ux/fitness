@@ -1,0 +1,28 @@
+# Testes rápidos a cada envio. Não publicam nada.
+name: testes
+on:
+  push:
+  workflow_dispatch:
+# um envio novo na mesma branch cancela o teste do anterior
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  rapidos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      # instala exatamente as versões do package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Lógica do app
+        run: npm test
+      - name: Tipos do worker
+        if: always()
+        run: npm run tipos

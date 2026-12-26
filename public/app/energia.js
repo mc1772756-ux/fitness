@@ -55,8 +55,10 @@ function renderGasto(G) {
       : `${novo.ritmo < 0 ? 'caindo' : 'subindo'} cerca de ${kg} kg por semana`) +
     `. Sugerimos ${novo.passo < 0 ? 'tirar' : 'somar'} ${Math.abs(novo.passo)} kcal por dia.`;
   const gravar = valor => {
-    if (ready()) save('perfil', { ...base(), ajuste: { obj: p.obj, date: today(), kcal: valor } });
+    if (!ready()) return;
+    const ajuste = { obj: p.obj, fase: Energia.fase(g.f), date: today(), kcal: valor };
+    save('perfil', { ...base(), ajuste });
   };
   $('ajusteSim').onclick = () => gravar(novo.kcal);
-  $('ajusteNao').onclick = () => gravar(Energia.atual(p.ajuste, p.obj));
+  $('ajusteNao').onclick = () => gravar(Energia.atual(p.ajuste, p.obj, g.f));
 }
