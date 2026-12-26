@@ -371,6 +371,11 @@ rodar({
     A.equal(await existe(p, '#conversa'), false);
   }),
   'fala ambígua: mostra só os pratos que combinam, sem trocar': t(async p => {
+    // o cardápio do dia pode não ter dois pratos com a mesma palavra: garante o caso
+    await p.evaluate(() => {
+      const c = Prato.candidatos;
+      Prato.candidatos = () => ['Frango grelhado', 'Frango ensopado', ...c()];
+    });
     await naoGostou(p);
     const w = await ambigua(p);
     A.ok(w, 'sem palavra em dois pratos');

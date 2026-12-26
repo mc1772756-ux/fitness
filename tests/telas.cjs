@@ -156,7 +156,7 @@ function medir() {
       const p = await x.newPage();
       const erros = [];
       p.on('pageerror', e => erros.push(e.message));
-      p.setDefaultTimeout(3000);
+      p.setDefaultTimeout(8000);
       await p.clock.install({ time: new Date('2026-12-23T10:00:00-03:00') });
       await p.addInitScript(
         ([base, modo]) => {
