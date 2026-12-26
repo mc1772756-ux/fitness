@@ -7,7 +7,10 @@ Arquivos do modelo, todos do registro npm (npm pack):
   kokoro-q8-shards@1.0.0  -> juntar kokoro-q8.part0..5.bin em um .onnx
   kokoro-js@1.2.1         -> voices/pm_alex.bin
   vocabulário: config.json do pacote Python kokoro-onnx 0.6.1
-Uso: python3 tools/gerar-avisos.py modelo.onnx pm_alex.bin config.json
+Uso: python3 tools/gerar-avisos.py modelo.onnx pm_alex.bin config.json [--nomes]
+Com --nomes, grava os começos ("Primeiro exercício:", "Última série:"), o "Treino concluído"
+e só os nomes em public/avisos-nomes.mp3, com a tabela em public/aviso-nomes.js.
+O app emenda começo e nome, sem regravar as outras falas.
 """
 import ctypes, json, pathlib, re, subprocess, sys, tempfile
 import espeakng_loader, numpy as np, onnxruntime as ort, soundfile as sf
@@ -15,6 +18,12 @@ import espeakng_loader, numpy as np, onnxruntime as ort, soundfile as sf
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 SR, PAUSA = 24000, 0.3
 modelo, voz, config = sys.argv[1:4]
+NOMES = '--nomes' in sys.argv
+COMECOS = {
+    '_primeiro': 'Primeiro exercício:',
+    '_ultima': 'Última série:',
+    '_concluido': 'Treino concluído. Bom trabalho!',
+}
 
 # os nomes vêm das próprias tabelas do app, carregadas no Node
 CARREGAR = '''
@@ -59,24 +68,37 @@ def fonemas(texto):
 vocab = json.loads(pathlib.Path(config).read_text())['vocab']
 estilos = np.fromfile(voz, np.float32).reshape(-1, 1, 256)
 sessao = ort.InferenceSession(modelo)
-partes, mapa, t = [], {}, 0.0
-for ex, nome in nomes.items():
+if NOMES:
+    falas = {**COMECOS, **{ex: f'{nome}.' for ex, nome in nomes.items()}}
+    som, taxa = RAIZ / 'public/avisos-nomes.mp3', '48k'
+else:
     # o espeak separa as frases nos dois-pontos; a vírgula dá a pausa curta
-    ids = [vocab[c] for c in fonemas(f'A seguir, {nome}.') if c in vocab]
+    falas = {ex: f'A seguir, {nome}.' for ex, nome in nomes.items()}
+    som, taxa = RAIZ / 'public/avisos.mp3', '64k'
+partes, mapa, t = [], {}, 0.0
+for chave, frase in falas.items():
+    ids = [vocab[c] for c in fonemas(frase) if c in vocab]
     a = sessao.run(None, {'input_ids': np.array([[0, *ids, 0]], np.int64),
-                          'style': estilos[len(ids)], 'speed': np.array([1.0], np.float32)})[0].squeeze()
+                          'style': estilos[len(ids)],
+                          'speed': np.array([1.0], np.float32)})[0].squeeze()
     voz_ativa = np.flatnonzero(np.abs(a) > 0.01)
     a = a[max(0, voz_ativa[0] - 480): voz_ativa[-1] + 1200]
     a = a * (0.9 / np.abs(a).max())
-    mapa[ex] = [round(t, 3), round(len(a) / SR, 3)]
+    mapa[chave] = [round(t, 3), round(len(a) / SR, 3)]
     partes += [a, np.zeros(int(PAUSA * SR), np.float32)]
     t += len(a) / SR + PAUSA
 with tempfile.NamedTemporaryFile(suffix='.wav') as wav:
     sf.write(wav.name, np.concatenate(partes), SR)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav.name, '-b:a', '64k', str(RAIZ / 'public/avisos.mp3')], check=True)
-linhas = ''.join(f'    {ex}: {json.dumps(trecho)},\n' for ex, trecho in mapa.items())
-js = RAIZ / 'public/aviso.js'
-novo = re.sub(r'(const TRECHOS = \{\n).*?(  \};\n)', lambda m: m[1] + linhas + m[2],
-              js.read_text(), count=1, flags=re.S)
-js.write_text(novo)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav.name, '-b:a', taxa, str(som)],
+                   check=True)
+linhas = ''.join(f'    {chave}: {json.dumps(trecho)},\n' for chave, trecho in mapa.items())
+if NOMES:
+    (RAIZ / 'public/aviso-nomes.js').write_text(
+        '/* Gerada por tools/gerar-avisos.py --nomes: trechos de avisos-nomes.mp3 */\n'
+        'window.AVISOS_NOMES = {\n' + linhas + '};\n')
+else:
+    js = RAIZ / 'public/aviso.js'
+    novo = re.sub(r'(const TRECHOS = \{\n).*?(  \};\n)', lambda m: m[1] + linhas + m[2],
+                  js.read_text(), count=1, flags=re.S)
+    js.write_text(novo)
 print(len(mapa), 'gravações')

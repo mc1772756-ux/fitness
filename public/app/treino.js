@@ -11,6 +11,42 @@ const treinar = (id, meta, aoConcluir, aoFechar) =>
     aoFechar,
   });
 let iv;
+/* A frase de fim gravada; sem ela, o aviso ou o treinador de sempre. Roda antes de salvar
+   o treino, para "anteriores" não contar o de hoje. */
+function frasePeloFim(dt, curto, ids) {
+  const reserva = () => {
+    window.Voz?.fim();
+    window.Aviso?.fim(somLig ? AC : null);
+  };
+  if (!window.Falas?.ligado() || !somLig) return reserva();
+  const anteriores = Object.values(docs)
+    .filter(v => v.type == 'treino' && v.date < dt)
+    .map(v => v.date);
+  /* os dois dias de força anteriores do plano foram feitos */
+  const plano = weekPlan().o;
+  const passados = [];
+  for (let n = 1; n <= 14 && passados.length < 2; n++) {
+    const d = new Date(Date.parse(dt) - n * 864e5);
+    if (plano[d.getUTCDay()]?.k == 'forca') passados.push(d.toISOString().slice(0, 10));
+  }
+  const id = FraseFim.escolher({
+    data: dt,
+    hora: new Date().getHours(),
+    anteriores,
+    recorde: ids.some(x => {
+      const h = cargas(x);
+      const hoje = h.filter(c => c.date == dt).map(c => c.kg);
+      const antes = h.filter(c => c.date < dt).map(c => c.kg);
+      return hoje.length && antes.length && Math.max(...hoje) > Math.max(...antes);
+    }),
+    dormiuMal: !!window.Sono?.leve(docs, dt),
+    seguidos: passados.length == 2 && passados.every(d => anteriores.includes(d)),
+    curto: !!curto,
+  });
+  window.Voz?.parar();
+  /* a pausa deixa a fanfarra do fim acabar */
+  Falas.tocar('fim', [id], { espera: 1.2 }).then(tocou => tocou === false && reserva());
+}
 /* Instrução da série leve: metade do esforço, para preparar o movimento */
 function textoLeve(s, q) {
   const quanto = s.sec ? `${s.sec} segundos` : `${Math.ceil(q.reps / 2)} repetições`;
@@ -22,13 +58,16 @@ function play(ids, dt, curto) {
   treinando = true;
   pintar();
   iniciarSeries();
+  window.Falas?.carregar('fim');
+  window.Falas?.carregar('conversa');
+  /* o tempo do treino conta a partir do primeiro passo, depois do anúncio */
+  let t0 = Date.now();
   const E = evo(),
     D = id => {
       const q = doseDe(id, E, dt);
       if (!curto) return q;
       return { ...q, sets: Math.min(curto.sets || 2, q.sets), rest: curto.rest ?? q.rest };
     },
-    t0 = Date.now(),
     steps = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }],
     feitos = new Set(),
     par = window.Dupla?.pegar() || '';
@@ -62,7 +101,11 @@ function play(ids, dt, curto) {
   let i = 0;
   const nx = () => {
       const f = steps[i];
-      if (!f.par) anotarSerie(f);
+      /* a série do parceiro, no treino em dupla, não é medida nem anotada */
+      if (!f.par) {
+        medirSerie(f);
+        anotarSerie(f);
+      }
       if (f.s && !f.par) {
         feitos.add(f.id);
         feitas.add(f);
@@ -73,7 +116,7 @@ function play(ids, dt, curto) {
         ? show()
         : (close(),
           feitos.size
-            ? (window.Voz?.fim(),
+            ? (frasePeloFim(dt, curto, [...feitos]),
               finish(
                 dt,
                 'forca',
@@ -94,19 +137,29 @@ function play(ids, dt, curto) {
       window.Voz?.parar();
       $('dlg').close();
     };
-  let inicioSerie = 0;
+  /* quando a série passou a valer: depois do preparo */
+  let inicioSerie = Infinity;
+  /* só séries por repetição entram na medida do ritmo */
+  const medirSerie = f => {
+    if (!f.s || f.sec || inicioSerie == Infinity) return;
+    const reps = +$('sRp')?.value || D(f.id).reps;
+    SerieTempo.anotar(f.id, (Date.now() - inicioSerie) / 1000, reps, EX[f.id].side ? 2 : 1);
+  };
   /* a primeira série começa só com baixo e bateria; a última tem a banda completa */
   const camadasDe = (s, n) => (s.leve ? 1 : !s.s ? 3 : s.s == n ? 3 : s.s == 1 ? 1 : 2);
-  /* últimos 6 segundos da série: virada e solo. Em repetições, 3 s cada uma */
+  /* últimos 6 segundos da série: virada e solo. Em repetições, pelo ritmo da pessoa */
   const finalDe = (s, reps) => () => {
     if (!s.s) return false;
     const r = window.Extra?.ritmo() ?? 1;
     if (s.sec) {
       const c = $('clk')?.textContent.split(':');
-      return !!c && +c[0] * 60 + +c[1] <= 6;
+      return !!relogio?.fase()?.ultima && !!c && +c[0] * 60 + +c[1] <= 6;
     }
-    return Date.now() - inicioSerie > ((reps * 3) / r - 6) * 1000;
+    const lados = EX[s.id].side ? 2 : 1;
+    const total = SerieTempo.prever(s.id, reps, lados) / (SerieTempo.medido(s.id) ? 1 : r);
+    return Date.now() - inicioSerie > (total - 6) * 1000;
   };
+  let relogio = null;
   const voltas = {},
     musica = () => {
       const s = steps[i],
@@ -128,7 +181,8 @@ function play(ids, dt, curto) {
   function show() {
     window.Treinador?.fechar();
     clearInterval(iv);
-    inicioSerie = Date.now();
+    inicioSerie = Infinity;
+    relogio = null;
     const s = steps[i],
       n = s.rest ? steps[i + 1] : s,
       e = EX[n.id],
@@ -162,6 +216,7 @@ function play(ids, dt, curto) {
                   (s.sec ? s.sec + ' segundos' : q.reps + ' repetições') +
                   `${e.side ? ' de cada lado' : ''}`)
       }</p>` +
+      (s.s || s.leve ? '<button class="ghost" id="pre" hidden></button>' : '') +
       (`` +
         (s.sec
           ? '<div class="clock" id="clk" role="timer"></div>'
@@ -252,50 +307,112 @@ function play(ids, dt, curto) {
           },
         );
       };
-    musica();
+    const preparar = !!(s.s || s.leve);
+    /* na série, a música só entra na contagem, no fim do preparo */
+    if (!preparar) musica();
     try {
       if (somLig) AC ??= new (window.AudioContext || webkitAudioContext)();
     } catch {}
     window.Aviso?.passo({
       linha: $('nx').parentNode,
       ctx: somLig ? AC : null,
-      id: s.rest ? n.id : null,
+      id: s.rest || s.leve || (s.s == 1 && steps[i - 1]?.warm) ? n.id : null,
+      comeco:
+        s.leve || steps[i - 1]?.warm
+          ? '_primeiro'
+          : s.rest && n.s == q.sets && q.sets > 1
+            ? '_ultima'
+            : null,
       pausado: () => pausado,
     });
-    if (s.sec) {
-      let left = (s.falta || s.sec) * 1000,
-        end = Date.now() + left + (s.s && rockLig && window.Extra ? 1800 : 0),
-        run = true,
+    cronometrar(
+      s,
+      e,
+      () => pausado,
+      v => (pausado = v),
+    );
+  }
+  /* preparo, relógio e troca de lado do passo na tela */
+  function cronometrar(s, e, estaPausado, pausar) {
+    const lista = SerieTempo.fases({
+      sec: s.sec,
+      lados: e.side && (s.s || s.leve) ? 2 : 1,
+      preparar: !!(s.s || s.leve),
+      falta: s.falta,
+      lado: s.lado,
+    });
+    if (!lista.length) return;
+    /* tempo que a contagem da música leva */
+    const contagem = () => (s.s && rockLig && window.Extra ? 1800 : 0);
+    const relogioNaTela = seg => {
+      const min = Math.floor(seg / 60);
+      if ($('clk')) $('clk').textContent = min + ':' + String(seg % 60).padStart(2, '0');
+    };
+    let ult = 9,
+      tocando = !(s.s || s.leve);
+    const valer = () => {
+      if (inicioSerie == Infinity) inicioSerie = Date.now();
+      if (!tocando) {
+        tocando = true;
+        musica();
+      }
+      if ($('pre')) $('pre').hidden = true;
+    };
+    relogio = SerieTempo.relogio(lista, {
+      aoEntrar: f => {
         ult = 9;
-      const f = () => {
-        if (run) left = end - Date.now();
-        const q = Math.min(s.falta || s.sec, Math.max(0, Math.ceil(left / 1000)));
-        $('clk').textContent = Math.floor(q / 60) + ':' + String(q % 60).padStart(2, '0');
-        if (run && q > 0 && q <= 3 && q != ult) {
-          ult = q;
+        if (f.preparo) return;
+        s.lado = f.lado;
+        valer();
+      },
+      aoMostrar: (f, seg, resta, andando) => {
+        if (f.preparo) {
+          $('pre').hidden = false;
+          $('pre').textContent = `${f.preparo}: ${seg} · tocar para começar`;
+          if (s.sec) relogioNaTela(s.falta || s.sec);
+          if (!tocando && resta <= contagem()) {
+            tocando = true;
+            musica();
+          }
+        } else {
+          relogioNaTela(seg);
+        }
+        /* com a música, a contagem dela já avisa o começo */
+        const calado = f.preparo && contagem();
+        if (andando && !calado && seg <= 3 && seg != ult) {
+          ult = seg;
           som('conta');
         }
-        if (left <= 0) {
-          navigator.vibrate?.(200);
-          som('ja');
-          nx();
+      },
+      aoFim: f => {
+        if (f.preparo) {
+          valer();
+          clearInterval(iv);
+          return;
         }
-      };
-      iv = setInterval(f, 200);
-      f();
+        navigator.vibrate?.(200);
+        som('ja');
+        nx();
+      },
+    });
+    const meu = relogio;
+    if ($('pre')) $('pre').onclick = () => meu.pular(contagem());
+    iv = setInterval(meu.tique, 200);
+    meu.tique();
+    if ($('ps'))
       $('ps').onclick = () => {
-        run = !run;
-        pausado = !run;
-        if (run) {
-          end = Date.now() + left;
-          musica();
-        } else {
+        const parado = !estaPausado();
+        pausar(parado);
+        if (parado) {
+          meu.pausar();
           parar();
           figPausa = Math.max(0, performance.now() - figT0);
+        } else {
+          meu.seguir();
+          if (tocando) musica();
         }
-        $('ps').textContent = run ? 'Pausar' : 'Continuar';
+        $('ps').textContent = parado ? 'Continuar' : 'Pausar';
       };
-    }
   }
   /* Aparelho ocupado ou dor: troca só neste treino */
   function escolher() {
@@ -338,7 +455,7 @@ function play(ids, dt, curto) {
               if (steps[j].id == de) {
                 const meia = steps[j].leve ? 2 : 1;
                 const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
-                steps[j] = { ...steps[j], id: x, sec, falta: 0 };
+                steps[j] = { ...steps[j], id: x, sec, falta: 0, lado: 1 };
               }
             /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
             for (let j = steps.length - 1; j > i; j--)
@@ -367,7 +484,37 @@ function play(ids, dt, curto) {
   } catch {}
   window.Extra?.acordar(true);
   $('dlg').showModal();
-  show();
+  anunciar();
+  /* fala os exercícios do dia e toca uma música leve antes do primeiro passo */
+  function anunciar() {
+    const seguir = () => {
+      t0 = Date.now();
+      show();
+    };
+    if (!window.Roteiro) return seguir();
+    Roteiro.comecar({
+      el: $('play'),
+      itens: ids.map(id => {
+        const q = D(id);
+        return {
+          id,
+          nome: EX[id].n,
+          sets: q.sets,
+          reps: q.reps,
+          sec: EX[id].time ? q.sec : 0,
+          lado: !!EX[id].side,
+        };
+      }),
+      somLigado: somLig,
+      musica: () => {
+        if (!rockLig) return false;
+        tocar('alongar', { calmo: true, dia: dt, voltas: {} });
+        return true;
+      },
+      parar,
+      seguir,
+    });
+  }
 }
 $('dlg').addEventListener('close', () => {
   if ($('dlg').open) return;

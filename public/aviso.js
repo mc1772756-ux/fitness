@@ -1,4 +1,4 @@
-/* Aviso falado no descanso: diz qual é o próximo exercício.
+/* Aviso falado: o primeiro exercício, o próximo no descanso, a última série e o fim.
    A voz é gravada (tools/gerar-avisos.py) e toca pelo mesmo AudioContext da música.
    Usa o evento 'passo:voz' para a música baixar o volume.
    Fica quieto com o treinador por voz ligado, que já fala o próximo exercício. */
@@ -157,10 +157,12 @@
     abrequadril: [352.223, 2.194],
   };
   const CHAVE = 'passo-prato-aviso';
+  // começos, "Treino concluído" e nomes sozinhos: avisos-nomes.mp3
+  const NOMES = window.AVISOS_NOMES ?? {};
   let ligado = true;
-  let buf = null;
-  let pedido = null;
-  let fonte = null;
+  const bufs = {};
+  const pedidos = {};
+  let fontes = [];
   let vez = 0;
   try {
     ligado = localStorage.getItem(CHAVE) !== '0';
@@ -172,55 +174,94 @@
     dispatchEvent(e);
   }
 
-  function carregar(ctx) {
-    pedido ??= fetch('avisos.mp3')
+  function carregar(ctx, arquivo = 'avisos.mp3') {
+    pedidos[arquivo] ??= fetch(arquivo)
       .then(r => {
         if (!r.ok) throw 0;
         return r.arrayBuffer();
       })
       .then(a => ctx.decodeAudioData(a))
       .then(b => {
-        buf = b;
+        bufs[arquivo] = b;
       })
       .catch(() => {
-        pedido = null;
+        delete pedidos[arquivo];
       });
-    return pedido;
+    return pedidos[arquivo];
   }
 
   function calar() {
     vez++;
-    if (!fonte) return;
-    const f = fonte;
-    fonte = null;
-    f.onended = null;
-    f.stop();
+    window.Falas?.calar(true);
+    if (!fontes.length) return;
+    for (const f of fontes) {
+      f.onended = null;
+      f.stop();
+    }
+    fontes = [];
     evento(false);
   }
 
-  async function falar(ctx, id) {
-    calar();
-    const trecho = TRECHOS[id];
-    if (!ligado || !ctx || !trecho || window.Voz?.ligada) return;
-    const minha = vez;
-    if (ctx.state !== 'running') ctx.resume();
-    if (!buf) await carregar(ctx);
-    // Enquanto o arquivo carregava, a pessoa pode ter pulado, pausado ou saído.
-    if (!buf || minha !== vez) return;
-    const f = ctx.createBufferSource();
-    const g = ctx.createGain();
-    f.buffer = buf;
-    g.gain.value = 1.3;
-    f.connect(g).connect(ctx.destination);
-    f.onended = () => {
-      if (fonte !== f) return;
-      fonte = null;
+  // um quarto de segundo para a música baixar antes; as partes saem emendadas
+  function tocarPartes(ctx, partes, espera) {
+    let quando = ctx.currentTime + 0.25 + espera;
+    fontes = partes.map(([arquivo, trecho]) => {
+      const f = ctx.createBufferSource();
+      const g = ctx.createGain();
+      f.buffer = bufs[arquivo];
+      g.gain.value = 1.3;
+      f.connect(g).connect(ctx.destination);
+      f.start(quando, trecho[0], trecho[1]);
+      quando += trecho[1] + 0.15;
+      return f;
+    });
+    const ultima = fontes.at(-1);
+    ultima.onended = () => {
+      if (fontes.at(-1) !== ultima) return;
+      fontes = [];
       evento(false);
     };
-    fonte = f;
     evento(true);
-    // um quarto de segundo para a música baixar antes
-    f.start(ctx.currentTime + 0.25, trecho[0], trecho[1]);
+  }
+
+  const calado = ctx => !ligado || !ctx || window.Voz?.ligada;
+
+  // carrega o que as partes pedem; falso se a pessoa já passou adiante
+  async function prontas(ctx, partes, minha) {
+    if (ctx.state !== 'running') ctx.resume();
+    await Promise.all(partes.map(([arquivo]) => bufs[arquivo] || carregar(ctx, arquivo)));
+    // Enquanto o arquivo carregava, a pessoa pode ter pulado, pausado ou saído.
+    return minha === vez && partes.every(([arquivo]) => bufs[arquivo]);
+  }
+
+  // comeco: '_primeiro' ou '_ultima'. Sem ele, "A seguir: <nome>".
+  async function falar(ctx, id, comeco) {
+    calar();
+    if (calado(ctx) || !id) return;
+    // voz nova, quando o grupo do treino estiver gravado
+    const antes = vez;
+    const nova = await window.Falas?.tocar('treino', [comeco || '_proximo', id], { doAviso: true });
+    if (nova !== false && nova !== undefined) return;
+    if (antes !== vez || !TRECHOS[id]) return;
+    const partes =
+      comeco && NOMES[comeco] && NOMES[id]
+        ? [
+            ['avisos-nomes.mp3', NOMES[comeco]],
+            ['avisos-nomes.mp3', NOMES[id]],
+          ]
+        : [['avisos.mp3', TRECHOS[id]]];
+    const minha = vez;
+    if (await prontas(ctx, partes, minha)) tocarPartes(ctx, partes, 0);
+  }
+
+  // Fim do treino, depois do som especial. Devolve true se vai falar.
+  function fim(ctx) {
+    calar();
+    if (calado(ctx) || !NOMES._concluido) return false;
+    const partes = [['avisos-nomes.mp3', NOMES._concluido]];
+    const minha = vez;
+    prontas(ctx, partes, minha).then(ok => ok && tocarPartes(ctx, partes, 0.8));
+    return true;
   }
 
   function mudar(valor) {
@@ -231,8 +272,8 @@
     if (!valor) calar();
   }
 
-  /* Chamado pelo treino a cada passo. id só vem preenchido no descanso. */
-  function passo({ linha, ctx, id, pausado }) {
+  /* Chamado pelo treino a cada passo. id vem no descanso e na série leve. */
+  function passo({ linha, ctx, id, comeco, pausado }) {
     calar();
     const b = document.createElement('button');
     b.type = 'button';
@@ -245,12 +286,12 @@
     b.onclick = () => {
       mudar(!ligado);
       pintar();
-      if (ligado && !pausado()) falar(ctx, id);
+      if (ligado && !pausado()) falar(ctx, id, comeco);
     };
     pintar();
     linha.append(b);
     if (ctx && ligado) carregar(ctx);
-    falar(ctx, id);
+    falar(ctx, id, comeco);
   }
 
   // Se o treinador por voz começar a falar, o aviso gravado sai da frente.
@@ -258,5 +299,5 @@
     if (e.detail && !e.doAviso) calar();
   });
 
-  window.Aviso = { TRECHOS, passo, calar };
+  window.Aviso = { TRECHOS, passo, calar, fim };
 })();

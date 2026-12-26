@@ -135,11 +135,13 @@ rodar({
     await p.click('#nx'); // série leve -> descanso de 30 s
     await p.click('#nx'); // descanso -> primeira série
     await p.click('#nx'); // série -> descanso
-    const a0 = (await notas(p)).length;
     await p.click('#nx'); // descanso -> segunda série
     await p.waitForSelector('text=Concluí a série');
+    await p.click('#pre'); // pula o "Prepare-se": a música da série começa já
+    await espera(p, 2000);
+    const m0 = (await notas(p)).length;
     await espera(p, 4000);
-    const mov = (await notas(p)).slice(a0),
+    const mov = (await notas(p)).slice(m0),
       taxaMov = mov.length / 4;
     A.ok(
       mov.some(x => x.k[0] === 'g'),

@@ -1,6 +1,6 @@
 /* Conversa no fim do treino: pergunta como foi e se a pessoa gostou da dieta de hoje.
    Fala, abre o microfone, ouve, responde e fecha o microfone.
-   Só acontece para quem usou a voz (treinador ligado ou "começar por voz").
+   Vale para quem começa pelo botão ou pela voz. Quem desliga o anúncio não é perguntado.
    Os botões da tela continuam valendo o tempo todo. */
 (() => {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -19,6 +19,15 @@
     gostou: 'Que bom! Até a próxima.',
     naoGostou: 'Anotado. Na aba Dieta você pode trocar os pratos.',
     repetirDieta: 'Não entendi. Diga sim ou não.',
+    qualPrato: 'Qual prato você não gostou?',
+    trocado: 'Troquei. O novo prato está na tela.',
+    anotado: 'Anotado. Esse não muda o seu cardápio.',
+    tocarPrato: 'Toque no prato na tela.',
+    nenhum: 'Certo, não mexi em nada.',
+    qualParte: 'Qual parte?',
+    folegoForca: 'Faltou fôlego ou força?',
+    ajustado: 'Anotado. O próximo treino já vem ajustado.',
+    alerta: 'Pare e descanse. Se a dor no peito, a tontura ou a falta de ar não passar, ligue 192.',
   };
 
   let vez = 0; // muda quando a conversa acaba: o que estava esperando é ignorado
@@ -42,28 +51,66 @@
     ' ';
 
   const tem = (t, palavras) => new RegExp(` (${palavras}) `).test(t);
-  const MAL = 'tontura|tonto|tonta|passando mal|falta de ar|dor no peito';
+  const MAL =
+    'tontura|tonto|tonta|passando mal|passei mal|falta de ar|dor no peito|desmaiei|enjoo|nausea';
+  const NEGA_SENTIR =
+    'nao( (senti|sinto|tive|tenho|estou com|to com|deu))?( (nenhuma|nenhum))?';
+  const DOR_MAL = 'dor|tontura|enjoo|falta de ar|passei mal';
+  const SEM_DOR = new RegExp(
+    ` (sem|nenhuma|nenhum|nada de|zero|${NEGA_SENTIR}) (${DOR_MAL})(?= )`,
+    'g',
+  );
+  const ENCERRAR = 'encerrar|encerra|fechar|fecha|tchau|parar|para com isso|chega|sair|cancelar';
+
+  /* "Nada mal" e "não foi ruim" são elogios, apesar do "não" e do "mal". */
+  const ELOGIO = 'nada mal|nada ruim|nada mau|nao (foi|estava|tava|achei) (ruim|mal)';
+  const PESADO =
+    'dificil|pesado|pesada|puxado|puxada|cansativo|cansativa|sofrido|sofri|ruim|morri|morto|morta|' +
+    'acabado|acabada|exausto|exausta|quebrado|quebrada|pauleira|osso|punk|cansei|arregado|' +
+    'nao aguentei|nao consegui|quase nao';
+  const LEVE =
+    'facil|leve|tranquilo|tranquila|moleza|mole|suave|de boa|fichinha|mamao com acucar|' +
+    'tirei de letra|sobrou|molezinha|sussa|sossegado';
+  const BOM =
+    'na medida|bom|boa|bem|otimo|otima|legal|gostei|curti|normal|massa|top|show|positivo|joia|' +
+    'beleza|bacana|maneiro|da hora|excelente|maravilhoso|perfeito|certinho|sim|aham|uhum|' +
+    'com certeza|demais|ok|firmeza|suficiente';
+  const NAO =
+    'nao|nada|nem|negativo|nunca|jamais|de jeito nenhum|que nada|ruim|odiei|detestei|fome|' +
+    'enjoei|pessima|pessimo|horrivel|fraco|fraca|sem graca|sem gosto|mais ou menos|nem tanto';
+  const SIM =
+    'sim|gostei|adorei|amei|curti|otima|otimo|boa|bom|bem|legal|claro|muito|positivo|aham|' +
+    'uhum|com certeza|show|top|massa|delicia|delicioso|deliciosa|gostoso|gostosa|demais|' +
+    'maravilhosa|maravilhoso|excelente|perfeito|perfeita|isso|aprovado|aprovada|da hora|' +
+    'joia|beleza|bacana|de boa|pode crer|ok';
+
+  // Tira as negações de dor e de falta de ar: "não tive falta de ar" não é alerta.
+  const limpar = texto =>
+    norm(texto)
+      .replace(SEM_DOR, '')
+      .replace(/ (nao|nada) (doeu|doendo|doi)( nada)?(?= )/g, '')
+      .replace(/ sem (dor )?nenhuma(?= )/g, '');
 
   function entenderTreino(texto) {
-    const t = norm(texto).replace(
-      / (sem|nenhuma|nao senti|nao tive|nao tenho|nao sinto|nao estou com) (dor|tontura)(?= )/g,
-      '',
-    );
-    if (tem(t, `dor|doeu|doendo|machuquei|machucou|${MAL}`)) return 'dor';
-    const nao = tem(t, 'nao|nada|nem');
-    if (tem(t, 'dificil|pesado|puxado|cansativo|sofrido|ruim')) return nao ? 'bom' : 'dificil';
-    if (tem(t, 'facil|leve|tranquilo|moleza|suave')) return nao ? 'dificil' : 'facil';
-    if (tem(t, 'na medida|bom|boa|bem|otimo|legal|gostei|normal|massa|top')) {
-      return nao ? 'dificil' : 'bom';
+    const t = limpar(texto);
+    if (tem(t, MAL)) return 'alerta';
+    if (tem(t, 'dor|doeu|doendo|doi|machuquei|machucou|machucado|fisgada|lesionei')) return 'dor';
+    if (tem(t, ELOGIO)) return 'bom';
+    const nega = tem(t, 'nao|nada|nem|negativo|nunca');
+    if (tem(t, PESADO)) {
+      return nega && !tem(t, 'nao aguentei|nao consegui|quase nao') ? 'bom' : 'dificil';
     }
-    return null;
+    if (tem(t, LEVE)) return nega ? 'dificil' : 'facil';
+    if (tem(t, BOM)) return nega ? 'dificil' : 'bom';
+    return tem(t, 'negativo|pessimo|horrivel') ? 'dificil' : null;
   }
 
   function entenderDieta(texto) {
     const t = norm(texto);
-    if (tem(t, 'nao|ruim|odiei|detestei|fome|enjoei|pessima|mais ou menos')) return 'naoGostou';
-    if (tem(t, 'sim|gostei|adorei|amei|otima|otimo|boa|bom|legal|claro|muito')) return 'gostou';
-    return null;
+    if (tem(t, 'nao sei|sei la|nao lembro')) return null;
+    if (tem(t, ELOGIO)) return 'gostou';
+    if (tem(t, NAO)) return 'naoGostou';
+    return tem(t, SIM) ? 'gostou' : null;
   }
 
   function desligar() {
@@ -80,13 +127,28 @@
     clearInterval(espera);
     desligar();
     synth?.cancel();
+    window.Falas?.calar();
     dispatchEvent(new CustomEvent('passo:voz', { detail: false }));
     caixa?.remove();
     caixa = null;
   }
 
-  // Fala e só então segue: o microfone nunca ouve a própria pergunta.
+  // Usa a voz gravada; sem ela, a voz do celular.
   function falar(texto, depois) {
+    const minha = vez;
+    const chave = Object.keys(FALAS).find(k => FALAS[k] === texto);
+    if (!window.Falas || !chave) return falarCelular(texto, depois);
+    Falas.tocar('conversa', [chave]).then(tocou => {
+      if (minha !== vez) return;
+      if (tocou === false) return falarCelular(texto, depois);
+      setTimeout(() => {
+        if (minha === vez) depois?.();
+      }, 300);
+    });
+  }
+
+  // Fala e só então segue: o microfone nunca ouve a própria pergunta.
+  function falarCelular(texto, depois) {
     const minha = vez;
     let feito = false;
     const fim = () => {
@@ -110,6 +172,7 @@
 
   function mostrar(texto, { aberto = false, tentar = null } = {}) {
     if (!caixa) return;
+    $('conversaDesfazer')?.remove();
     $('conversaTxt').textContent = texto;
     $('conversaMic').textContent = aberto
       ? 'Microfone aberto. O navegador pode enviar o áudio ao Google ou à Apple.'
@@ -159,6 +222,7 @@
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (rec !== r || !e.results[i].isFinal) continue;
         const frase = e.results[i][0].transcript;
+        if (tem(norm(frase), ENCERRAR)) return fechar();
         const achado = entender(frase);
         desligar();
         responder(achado);
@@ -222,6 +286,7 @@
         entenderDieta,
         achado => {
           salvarDieta(achado === 'gostou');
+          if (achado === 'naoGostou' && window.Prato?.candidatos().length) return qualPrato();
           mostrar(FALAS[achado]);
           falar(FALAS[achado], () => setTimeout(fechar, 2500));
         },
@@ -231,6 +296,149 @@
     if (!antes) return seguir();
     mostrar(antes);
     falar(antes, seguir);
+  }
+
+  /* Pergunta o prato: entende pela voz ou mostra os pratos como botões. */
+  function qualPrato() {
+    const lista = Prato.candidatos();
+    mostrar(FALAS.qualPrato);
+    botoes(lista);
+    falar(FALAS.qualPrato, () => {
+      const entender = texto => {
+        const achados = Prato.reconhecer(texto, lista);
+        if (achados.length) return { achados };
+        const nada = 'nenhum|nenhuma|nada|deixa|nao|negativo|de jeito nenhum';
+        return tem(norm(texto), nada) ? { nenhum: true } : null;
+      };
+      ouvir(FALAS.qualPrato, entender, r => {
+        if (r?.nenhum) return encerrar('nenhum');
+        if (r?.achados.length === 1) return escolher(r.achados[0]);
+        botoes(r?.achados || lista);
+        mostrar(FALAS.tocarPrato);
+        falar(FALAS.tocarPrato);
+      });
+    });
+  }
+
+  /* opcoes: [[texto, ação]] */
+  function botoesDe(opcoes) {
+    $('conversaPratos')?.remove();
+    const div = document.createElement('div');
+    div.id = 'conversaPratos';
+    div.style.cssText = 'display:grid;gap:8px';
+    for (const [texto, acao] of opcoes) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ghost';
+      b.textContent = texto;
+      b.onclick = acao;
+      div.append(b);
+    }
+    $('conversaSair').before(div);
+  }
+
+  const botoes = lista =>
+    botoesDe([
+      ...lista.map(nome => [nome, () => escolher(nome)]),
+      ['Nenhum', () => encerrar('nenhum')],
+    ]);
+
+  /* Difícil ou dor: qual exercício? A regra do próximo treino fica em Resposta. */
+  function qualParte(fb, dt, pronto) {
+    const lista = Resposta.exercicios(dt);
+    const porNome = nome => lista.find(x => x.nome === nome).id;
+    const aplicar = r => {
+      calarTudo();
+      const frase = Resposta.aplicar(dt, { fb, ...r });
+      pronto(frase || FALAS.ajustado);
+    };
+    const tudo = () => {
+      if (fb === 'dor') return aplicar({ ids: lista.map(x => x.id) });
+      calarTudo();
+      const falta = f => aplicar({ ids: [], falta: f });
+      mostrar(FALAS.folegoForca);
+      botoesDe([
+        ['Fôlego', () => falta('folego')],
+        ['Força', () => falta('forca')],
+      ]);
+      falar(FALAS.folegoForca, () => {
+        const entender = texto => {
+          const t = limpar(texto);
+          if (tem(t, MAL)) return 'alerta';
+          if (tem(t, 'folego|ar|cardio|cansaco|respiracao|coracao|condicionamento'))
+            return 'folego';
+          return tem(t, 'forca|musculo|peso|braco|perna|iniciante|fraco') ? 'forca' : null;
+        };
+        ouvir(FALAS.folegoForca, entender, achado => {
+          if (achado === 'alerta') return alertar();
+          if (achado) falta(achado);
+          else mostrar('Toque em Fôlego ou Força.');
+        });
+      });
+    };
+    const mostrarBotoes = () =>
+      botoesDe([...lista.map(x => [x.nome, () => aplicar({ ids: [x.id] })]), ['Tudo', tudo]]);
+    mostrar(FALAS.qualParte);
+    mostrarBotoes();
+    falar(FALAS.qualParte, () => {
+      const entender = texto => {
+        const t = limpar(texto);
+        if (tem(t, MAL)) return { alerta: true };
+        if (tem(t, 'tudo|todos|todas|geral|inteiro')) return { tudo: true };
+        const nomes = Prato.reconhecer(
+          texto,
+          lista.map(x => x.nome),
+        );
+        return nomes.length ? { nomes } : null;
+      };
+      ouvir(FALAS.qualParte, entender, r => {
+        if (r?.alerta) return alertar();
+        if (r?.tudo) return tudo();
+        if (r?.nomes.length === 1) return aplicar({ ids: [porNome(r.nomes[0])] });
+        mostrar('Toque no exercício.');
+      });
+    });
+  }
+
+  function alertar() {
+    calarTudo();
+    mostrar(FALAS.alerta);
+    falar(FALAS.alerta);
+  }
+
+  // Um toque vale mais que a fala em andamento e que o microfone.
+  function calarTudo() {
+    vez += 1;
+    desligar();
+    synth?.cancel();
+    window.Falas?.calar();
+    $('conversaPratos')?.remove();
+  }
+
+  function encerrar(chave) {
+    calarTudo();
+    mostrar(FALAS[chave]);
+    falar(FALAS[chave], () => setTimeout(fechar, 2500));
+  }
+
+  function escolher(nome) {
+    calarTudo();
+    const { novo } = Prato.recusar(nome);
+    if (!novo) return encerrar('anotado');
+    mostrar(`Saiu: ${nome}. Entrou: ${novo}.`);
+    // fica na tela até a pessoa fechar, para dar tempo de desfazer
+    const desfazer = document.createElement('button');
+    desfazer.type = 'button';
+    desfazer.className = 'ghost';
+    desfazer.id = 'conversaDesfazer';
+    desfazer.textContent = 'Desfazer a troca';
+    desfazer.onclick = () => {
+      Prato.desfazer(nome);
+      desfazer.remove();
+      encerrar('nenhum');
+    };
+    $('conversaSair').before(desfazer);
+    falar(FALAS.trocado);
   }
 
   function salvarDieta(gostou) {
@@ -247,18 +455,29 @@
     espera = setInterval(() => {
       if (minha !== vez) return;
       const passou = Date.now() - inicio;
-      const falando = window.Voz?.falando || synth?.speaking;
-      if (passou < 2500 || (falando && passou < 12000)) return;
+      const falando = window.Voz?.falando || synth?.speaking || gravada;
+      if (passou < 3500 || (falando && passou < 12000)) return;
       clearInterval(espera);
       seguir();
     }, 250);
   }
 
+  // A frase final gravada avisa por este evento quando começa e quando termina.
+  let gravada = false;
+  addEventListener('passo:voz', e => {
+    gravada = !!e.detail;
+  });
+
+  const quer = () => {
+    if (window.Voz?.ligada || window.Comecar?.usado) return true;
+    return somLig && !!window.Roteiro?.ativo();
+  };
+
   /* Chamado pela tela "Como foi?", logo depois do treino guiado. */
-  function iniciar() {
-    const usouVoz = window.Voz?.ligada || window.Comecar?.usado;
+  function iniciar(dt) {
+    const querSaber = quer();
     if (window.Comecar) window.Comecar.usado = false;
-    if (!Rec || !usouVoz) return;
+    if (!Rec || !querSaber) return;
     // Sem cancelar a voz: a frase final ("Treino concluído") ainda está sendo falada.
     vez += 1;
     clearInterval(espera);
@@ -280,6 +499,7 @@
       clearInterval(espera);
       desligar();
       synth?.cancel();
+      window.Falas?.calar();
     };
     dlg.addEventListener('click', toque, true);
 
@@ -305,6 +525,13 @@
         'treino',
         entenderTreino,
         achado => {
+          if (achado === 'alerta') return alertar();
+          if (window.Resposta && (achado === 'dificil' || achado === 'dor')) {
+            return qualParte(achado, dt, frase => {
+              resposta = frase;
+              dlg.close();
+            });
+          }
           const botao = dlg.querySelector(`[data-fb="${achado}"]`);
           if (!botao) return;
           if (achado === 'dor') {

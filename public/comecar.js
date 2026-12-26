@@ -110,7 +110,8 @@
 
   // Uma fala só. Com o treinador por voz ligado, ele já anuncia o exercício.
   function falar(texto) {
-    if (window.Voz?.ligada || !window.speechSynthesis) return;
+    // com o anúncio dos exercícios ligado, ele já responde
+    if (window.Voz?.ligada || window.Roteiro?.ativo() || !window.speechSynthesis) return;
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = 'pt-BR';
     speechSynthesis.speak(u);
