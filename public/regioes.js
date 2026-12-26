@@ -17,7 +17,7 @@ window.REGIOES = {
     caju: ['Caju', 43, 1, '2 unidades', 150, 1.2, 2],
     goiaba: ['Goiaba', 54, 1.1, '1 unidade', 150, 0.9, 1],
     pequi: ['Pequi', 205, 2.3, '3 caroços', 40, 1.5, 3],
-    musculo: ['Carne bovina (músculo)', 194, 31.2, '3 pedaços', 100, 3.8, 2],
+    musculo: ['Carne bovina (músculo)', 194, 31.2, '3 pedaços', 100, 5.5, 2],
     polenta: ['Polenta', 103, 2.3, '2 fatias', 150, 0.5, 1],
     pinhao: ['Pinhão cozido', 174, 3, '10 unidades', 80, 1.6, 3],
   },
@@ -43,9 +43,9 @@ window.REGIOES = {
           'azeite:4|Tempere o pintado com limão, alho e pouco sal. Grelhe no azeite. Pique o ' +
           'tomate. Sirva com o feijão fradinho, o arroz e o tomate.',
         'Frango com tucupi e mandioca|coxa:120 tucupi:100 mandioca:120 couve:45 azeite:8 ' +
-          'cebola:30|Tempere o frango com alho e pouco sal e doure no azeite. Junte a cebola e ' +
-          'refogue. Junte o tucupi e cozinhe até amaciar. Cozinhe a mandioca em água. Junte a ' +
-          'couve. Sirva com a mandioca.',
+          'cebola:30|Tempere o frango com alho e pouco sal e doure no azeite. Junte a ' +
+          'cebola e refogue. Junte o tucupi e cozinhe até amaciar. Junte a couve. ' +
+          'Cozinhe a mandioca em água. Sirva com a mandioca.',
       ].join('\n'),
       [
         'Creme de cupuaçu com iogurte|cupuacu:100 iogurte:170|Bata a polpa de cupuaçu com o ' +
@@ -54,10 +54,10 @@ window.REGIOES = {
           'picada.',
       ].join('\n'),
       [
-        'Caldeirada de peixe|peixe:150 batata:100 tomate:100 cebola:40 azeite:8|Tempere o ' +
-          'peixe com limão, alho e pouco sal. Faça camadas de cebola, tomate, batata e peixe. ' +
-          'Regue com o azeite e um pouco de água. Cozinhe tampado por 20 minutos. Finalize com ' +
-          'cheiro-verde.',
+        'Caldeirada de peixe|peixe:150 batata:100 tomate:100 cebola:40 azeite:8|Tempere ' +
+          'o peixe com limão, alho e pouco sal. Faça camadas de cebola, tomate, batata ' +
+          'em rodelas finas e peixe. Regue com o azeite e um pouco de água. Cozinhe ' +
+          'tampado por 20 minutos. Finalize com cheiro-verde.',
         'Pintado assado com cará|pintado:120 cara:150 salada:60 azeite:8|Tempere o pintado ' +
           'com limão, alho e pouco sal. Asse regado com o azeite. Cozinhe o cará em água. ' +
           'Sirva com o cará e a salada.',
@@ -70,8 +70,8 @@ window.REGIOES = {
           'azeite. Cubra o cuscuz com o frango e o queijo branco.',
         'Macaxeira com ovo|mandioca:150 ovo:100 azeite:4|Cozinhe a macaxeira em água com ' +
           'pouco sal. Mexa os ovos no azeite. Sirva os ovos com a macaxeira.',
-        'Cará com ovo e café sem açúcar|cara:150 ovo:100 azeite:4|Cozinhe o cará em água com ' +
-          'pouco sal. Frite o ovo no azeite. Sirva com o cará e café sem açúcar.',
+        'Cará com ovo e café sem açúcar|cara:150 ovo:100 azeite:4|Cozinhe o cará em água ' +
+          'com pouco sal. Frite os ovos no azeite. Sirva com o cará e café sem açúcar.',
       ].join('\n'),
       [
         'Baião de fradinho com frango|arroz:80 fradinho:120 frango:100 cebola:30 tomate:50 ' +
@@ -82,17 +82,18 @@ window.REGIOES = {
           'cebola:30 tomate:60|Tempere o peixe com limão, alho e pouco sal. Refogue a cebola e ' +
           'o tomate no azeite. Junte o maxixe, o peixe e um pouco de água e cozinhe. Sirva com ' +
           'arroz e feijão fradinho.',
-        'Carne cozida com maxixe e macaxeira|musculo:100 maxixe:100 mandioca:120 feijao:80 ' +
-          'azeite:8 cebola:30|Doure o músculo no azeite. Junte a cebola e o alho e refogue. ' +
-          'Junte água e cozinhe na pressão. Junte o maxixe no fim. Cozinhe a macaxeira à ' +
-          'parte. Sirva com feijão.',
+        'Carne cozida com maxixe e macaxeira|musculo:100 maxixe:100 mandioca:120 ' +
+          'feijao:80 azeite:8 cebola:30|Doure o músculo no azeite. Junte a cebola e o ' +
+          'alho e refogue. Junte água e cozinhe na pressão. Junte o maxixe e cozinhe até ' +
+          'amaciar. Cozinhe a macaxeira à parte. Sirva com feijão.',
         'Galinha guisada com cuscuz|coxa:130 cuscuz:120 tomate:80 cebola:30 azeite:8|Tempere ' +
           'o frango com alho, colorau e pouco sal e doure no azeite. Junte a cebola e o tomate ' +
           'e refogue. Junte água aos poucos até amaciar. Cozinhe o cuscuz no vapor. Sirva com ' +
           'o cuscuz.',
       ].join('\n'),
       [
-        'Caju e castanha|caju:150 castanha:20|Lave e fatie os cajus. Sirva com as castanhas.',
+        'Caju e castanha|caju:150 castanha:20|Lave os cajus. Corte os cajus em fatias e ' +
+          'descarte a ponta dura. Sirva com as castanhas torradas.',
         'Goiaba com queijo branco|goiaba:150 queijo:40|Lave a goiaba. Fatie a goiaba e o ' +
           'queijo branco.',
       ].join('\n'),
@@ -140,8 +141,8 @@ window.REGIOES = {
           'água e o pintado em cubos. Cozinhe por 10 minutos. Finalize com cheiro-verde.',
         'Arroz de carne com abóbora|musculo:90 arroz:90 abobora:120 cebola:30 ' +
           'azeite:8|Cozinhe o músculo na pressão e desfie. Refogue a cebola e o alho no ' +
-          'azeite. Junte a abóbora e um pouco de água. Junte a carne e o arroz já cozido. ' +
-          'Finalize com cheiro-verde.',
+          'azeite. Junte a abóbora e um pouco de água e cozinhe até amaciar. Junte a ' +
+          'carne e o arroz já cozido. Finalize com cheiro-verde.',
       ].join('\n'),
     ],
     se: [
@@ -157,9 +158,9 @@ window.REGIOES = {
           'cebola e refogue. Junte água e cozinhe até amaciar. Refogue o quiabo à parte e ' +
           'junte. Aqueça a polenta. Sirva com polenta e feijão.',
         'Tutu de feijão com ovo e couve|feijao:150 ovo:100 couve:45 arroz:80 laranja:140 ' +
-          'azeite:8 cebola:30|Bata o feijão já cozido. Refogue a cebola e o alho no azeite. ' +
-          'Junte o feijão e engrosse no fogo. Cozinhe o ovo por 10 minutos. Refogue a couve. ' +
-          'Sirva com arroz e laranja.',
+          'azeite:8 cebola:30|Bata o feijão já cozido. Refogue a cebola e o alho no ' +
+          'azeite. Junte o feijão e engrosse no fogo. Cozinhe os ovos por 10 minutos. ' +
+          'Refogue a couve. Sirva com arroz e laranja.',
         'Carne de panela com batata e cenoura|musculo:110 batata:120 cenoura:60 arroz:80 ' +
           'azeite:8 cebola:30|Doure o músculo no azeite. Junte a cebola e o alho e refogue. ' +
           'Junte a batata, a cenoura, água e pouco sal. Cozinhe na pressão. Sirva com arroz.',
@@ -188,8 +189,8 @@ window.REGIOES = {
       [
         'Pão integral com queijo e maçã|pao:50 queijo:40 maca:130 leite:200|Monte o pão ' +
           'integral com o queijo branco. Sirva com a maçã e o leite.',
-        'Polenta com ovo|polenta:150 ovo:100 azeite:4|Grelhe fatias de polenta. Frite o ovo ' +
-          'no azeite com pouco sal. Sirva o ovo sobre a polenta.',
+        'Polenta com ovo|polenta:150 ovo:100 azeite:4|Grelhe fatias de polenta. Frite os ' +
+          'ovos no azeite com pouco sal. Sirva os ovos sobre a polenta.',
       ].join('\n'),
       [
         'Arroz carreteiro magro|arroz:100 musculo:100 tomate:80 cebola:40 salada:60 ' +
@@ -214,9 +215,9 @@ window.REGIOES = {
       ].join('\n'),
       [
         'Sopa de massa com frango|macarrao:100 frango:100 cenoura:60 cebola:30 ' +
-          'azeite:8|Refogue a cebola e o alho no azeite. Junte o frango, água e pouco sal e ' +
-          'cozinhe. Desfie o frango. Junte a cenoura e o macarrão e cozinhe até amaciar. ' +
-          'Finalize com cheiro-verde.',
+          'azeite:8|Refogue a cebola e o alho no azeite. Junte o frango, água e pouco ' +
+          'sal e cozinhe. Desfie o frango. Junte o frango, a cenoura e o macarrão e ' +
+          'cozinhe até amaciar. Finalize com cheiro-verde.',
         'Sopa de músculo com legumes|musculo:90 batata:100 cenoura:60 repolho:80 azeite:8 ' +
           'cebola:30|Doure o músculo no azeite. Junte a cebola e o alho e refogue. Junte água ' +
           'e cozinhe na pressão. Junte a batata, a cenoura, o repolho e pouco sal. Cozinhe até ' +

@@ -15,6 +15,10 @@ const SRC = {
     'Pressão alta: Diretriz Brasileira de Hipertensão 2025',
     'https://doi.org/10.36660/abc.20250624',
   ],
+  pressaoTreino: [
+    'Limite de pressão no treino, 160 por 100: Reabilitação Cardiovascular, SBC, 2020',
+    'https://doi.org/10.36660/abc.20200407',
+  ],
   forca: ['Musculação e coração: AHA, 2023', 'https://doi.org/10.1161/CIR.0000000000001189'],
   dis: [
     'Colesterol: Diretriz Brasileira de Dislipidemias 2025',
@@ -67,6 +71,15 @@ const OUTRAS = [
       [
         'Medidas caseiras: IBGE, POF 2008 a 2009',
         'https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf',
+      ],
+      [
+        'Peso da carne crua e pronta: USDA Food Buying Guide',
+        'https://foodbuyingguide.fns.usda.gov/FoodComponents/ResourceMeat',
+      ],
+      [
+        'Preços: cesta básica Procon-SP e Dieese, setembro de 2026',
+        'https://www.procon.sp.gov.br/wp-content/uploads/2026/10/' +
+          'CB-setembro-2026-com-comparativo-anual.pdf',
       ],
     ],
   ],

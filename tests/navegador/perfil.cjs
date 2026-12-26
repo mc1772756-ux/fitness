@@ -653,26 +653,40 @@ const T = {
     }
   },
 
-  'pressão 161/100 bloqueia treino (acima de 160 por 105)': async () => {
+  'pressão 161/100 bloqueia treino (acima de 160 por 100)': async () => {
     const p = await abrir({ http: true, prof: saude(['has']) });
     try {
       await p.click('#go');
       await p.fill('#pcS', '161');
       await p.fill('#pcD', '100');
       await p.click('#pc .btn');
-      A.match(await txt(p, 'pcM'), /Não treine com a pressão acima de 160 por 105/);
+      A.match(await txt(p, 'pcM'), /Não treine com a pressão acima de 160 por 100/);
       sem(p);
     } finally {
       await p.context().close();
     }
   },
 
-  'pressão 160/105 libera o treino (limite inclusivo)': async () => {
+  'pressão 160/101 bloqueia treino pela mínima': async () => {
     const p = await abrir({ http: true, prof: saude(['has']) });
     try {
       await p.click('#go');
       await p.fill('#pcS', '160');
-      await p.fill('#pcD', '105');
+      await p.fill('#pcD', '101');
+      await p.click('#pc .btn');
+      A.match(await txt(p, 'pcM'), /Não treine com a pressão acima de 160 por 100/);
+      sem(p);
+    } finally {
+      await p.context().close();
+    }
+  },
+
+  'pressão 160/100 libera o treino (limite inclusivo)': async () => {
+    const p = await abrir({ http: true, prof: saude(['has']) });
+    try {
+      await p.click('#go');
+      await p.fill('#pcS', '160');
+      await p.fill('#pcD', '100');
       await p.click('#pc .btn');
       await p.waitForTimeout(150);
       A.equal(await libera(p), true);

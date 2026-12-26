@@ -102,9 +102,9 @@
         'azeite:8|Doure o frango em cubos no azeite. Junte o tomate e faça um molho. Junte o ' +
         'milho. Sirva com arroz e feijão.',
       'Arroz, feijão e coxa com quiabo|arroz:90 feijao:100 coxa:120 quiabo:80 azeite:8 ' +
-        'cebola:30|Tempere a coxa com alho e colorau e doure no azeite. Junte a cebola e um ' +
-        'pouco de água e cozinhe. Junte o quiabo em rodelas com limão. Sirva com arroz e ' +
-        'feijão.',
+        'cebola:30|Tempere a coxa com alho e colorau e doure no azeite. Junte a cebola e ' +
+        'um pouco de água e cozinhe. Junte o quiabo em rodelas com limão e cozinhe até ' +
+        'amaciar. Sirva com arroz e feijão.',
       'Frango xadrez caseiro|frango:120 cenoura:60 abobrinha:80 cebola:50 castanha:10 ' +
         'arroz:100 azeite:8|Doure o frango em cubos no azeite com alho. Junte a cebola, a ' +
         'cenoura e a abobrinha. Salteie em fogo alto. Cubra com a castanha picada. Sirva com ' +
@@ -141,8 +141,9 @@
         'Faça bolinhas e doure no azeite. Junte o tomate e cozinhe por 15 minutos. Sirva com ' +
         'arroz e feijão.',
       'Arroz, feijão e carne moída com cenoura e vagem|arroz:90 feijao:100 moida:100 ' +
-        'cenoura:60 vagem:60 azeite:8 cebola:30|Refogue a cebola no azeite. Junte a carne ' +
-        'moída e doure. Junte a cenoura, a vagem e um pouco de água. Sirva com arroz e feijão.',
+        'cenoura:60 vagem:60 azeite:8 cebola:30|Refogue a cebola no azeite. Junte a ' +
+        'carne moída e doure. Junte a cenoura, a vagem e um pouco de água e cozinhe até ' +
+        'amaciar. Sirva com arroz e feijão.',
       'Abobrinha recheada com carne|abobrinha:200 moida:110 tomate:80 cebola:30 mussarela:20 ' +
         'arroz:80 azeite:8|Corte a abobrinha ao meio e tire o miolo. Refogue a cebola, a carne ' +
         'moída e o tomate no azeite. Recheie e cubra com a mussarela. Asse até dourar. Sirva ' +
@@ -152,32 +153,34 @@
         'água. Cozinhe na pressão. Junte a mandioca e cozinhe até amaciar. Sirva com arroz e ' +
         'feijão.',
       'Músculo ensopado com legumes|musculo:110 batata:100 cenoura:80 chuchu:80 arroz:90 ' +
-        'cebola:30 azeite:8|Doure a carne no azeite com alho. Junte a cebola e água e cozinhe ' +
-        'na pressão. Junte a batata, a cenoura e o chuchu. Sirva com arroz.',
+        'cebola:30 azeite:8|Doure a carne no azeite com alho. Junte a cebola e água e ' +
+        'cozinhe na pressão. Junte a batata, a cenoura e o chuchu e cozinhe até amaciar. ' +
+        'Sirva com arroz.',
       'Arroz, feijão, bife e abobrinha refogada|arroz:90 feijao:100 carne:100 abobrinha:120 ' +
         'azeite:8|Tempere o bife com alho e pouco sal. Grelhe no azeite. Refogue a abobrinha ' +
         'na mesma frigideira. Sirva com arroz e feijão.',
       'Carne desfiada com abóbora e arroz|musculo:100 abobora:150 arroz:100 couve:45 ' +
         'cebola:30 azeite:8|Cozinhe o músculo na pressão e desfie. Refogue a cebola no azeite ' +
         'e junte a carne. Cozinhe a abóbora. Refogue a couve. Sirva com arroz.',
-      'Arroz, feijão e lombo com repolho|arroz:100 feijao:100 porco:90 repolho:100 azeite:8 ' +
-        'cebola:30|Tempere o lombo com alho, limão e pouco sal. Doure no azeite. Refogue a ' +
-        'cebola e o repolho. Sirva com arroz e feijão.',
+      'Arroz, feijão e lombo com repolho|arroz:100 feijao:100 porco:90 repolho:100 ' +
+        'azeite:8 cebola:30|Tempere o lombo com alho, limão e pouco sal. Doure no azeite ' +
+        'até cozinhar por dentro. Refogue a cebola e o repolho. Sirva com arroz e feijão.',
       'Lombo com purê de batata-doce|porco:100 doce:180 leite:40 brocolis:80 ' +
-        'azeite:8|Cozinhe a batata-doce e amasse com o leite. Grelhe o lombo no azeite com ' +
-        'alho. Cozinhe o brócolis no vapor. Sirva com o purê.',
+        'azeite:8|Cozinhe a batata-doce e amasse com o leite. Grelhe o lombo no azeite ' +
+        'com alho até cozinhar por dentro. Cozinhe o brócolis no vapor. Sirva com o purê.',
       'Arroz, feijão preto e lombo com laranja|arroz:90 preto:100 porco:90 couve:45 ' +
         'laranja:140 azeite:8|Tempere o lombo com laranja, alho e pouco sal. Asse até ' +
         'cozinhar. Refogue a couve no azeite. Sirva com arroz, feijão preto e a laranja.',
-      'Arroz, feijão e linguiça com couve|arroz:90 feijao:100 linguica:60 couve:60 tomate:80 ' +
-        'azeite:4|Doure a linguiça em rodelas sem óleo. Refogue a couve no azeite. Fatie o ' +
-        'tomate. Sirva com arroz e feijão.',
+      'Arroz, feijão e linguiça com couve|arroz:90 feijao:100 linguica:60 couve:60 ' +
+        'tomate:80 azeite:4|Doure a linguiça em rodelas na própria gordura até cozinhar ' +
+        'por dentro. Refogue a couve no azeite. Fatie o tomate. Sirva com arroz e feijão.',
       'Arroz, feijão e peixe grelhado com cenoura|arroz:100 feijao:100 peixe:130 cenoura:80 ' +
         'salada:50 azeite:8|Tempere o peixe com limão, alho e pouco sal. Grelhe no azeite. ' +
         'Rale a cenoura. Sirva com arroz, feijão e salada.',
       'Peixe com batata e brócolis no forno|peixe:150 batata:200 brocolis:100 cebola:40 ' +
-        'azeite:8|Tempere o peixe com limão, alho e pouco sal. Ponha na forma com a batata, o ' +
-        'brócolis e a cebola. Regue com o azeite. Asse por 30 minutos.',
+        'azeite:8|Tempere o peixe com limão, alho e pouco sal. Ponha na forma com a ' +
+        'batata já cozida, o brócolis e a cebola. Regue com o azeite. Asse por 30 ' +
+        'minutos.',
       'Peixe ao molho com pirão leve|peixe:140 tomate:100 cebola:40 mandioca:100 arroz:80 ' +
         'azeite:8|Refogue a cebola e o tomate no azeite. Junte o peixe e água e cozinhe. ' +
         'Amasse a mandioca cozida com um pouco do caldo. Sirva com arroz.',
@@ -193,12 +196,14 @@
       'Salada de arroz com frango e legumes|arroz:110 frango:100 cenoura:60 ervilha:40 ' +
         'tomate:80 azeite:8|Cozinhe a cenoura em cubos e a ervilha. Desfie o frango já cozido. ' +
         'Misture o arroz já cozido e o tomate. Tempere com azeite e limão.',
-      'Salada de batata com ovo e iogurte|batata:200 ovo:100 iogurte:80 cebola:30 salada:60 ' +
-        'azeite:8|Cozinhe a batata e o ovo. Pique os dois. Misture o iogurte, a cebola e ' +
-        'cheiro-verde. Sirva sobre a salada com um fio de azeite.',
-      'Salada de feijão fradinho com ovo|fradinho:150 ovo:100 tomate:80 cebola:30 arroz:60 ' +
-        'azeite:8|Cozinhe o ovo por 10 minutos. Misture o feijão fradinho já cozido, o tomate ' +
-        'e a cebola. Tempere com azeite e limão. Sirva com o ovo e o arroz.',
+      'Salada de batata com ovo e iogurte|batata:200 ovo:100 iogurte:80 cebola:30 ' +
+        'salada:60 azeite:8|Cozinhe a batata e os ovos. Pique a batata e os ovos. ' +
+        'Misture o iogurte, a cebola e cheiro-verde. Sirva sobre a salada com um fio de ' +
+        'azeite.',
+      'Salada de feijão fradinho com ovo|fradinho:150 ovo:100 tomate:80 cebola:30 ' +
+        'arroz:60 azeite:8|Cozinhe os ovos por 10 minutos. Misture o feijão fradinho já ' +
+        'cozido, o tomate e a cebola. Tempere com azeite e limão. Sirva com os ovos e o ' +
+        'arroz.',
       'Salada morna de grão-de-bico e atum|grao:130 atum:60 tomate:80 cebola:30 salada:60 ' +
         'azeite:8|Aqueça o grão-de-bico já cozido. Misture o atum, o tomate e a cebola. ' +
         'Tempere com azeite e limão. Sirva sobre a salada com um fio de azeite.',
@@ -212,21 +217,22 @@
         'azeite:8|Refogue a cebola e o tomate no azeite. Quebre os ovos sobre o molho. Tampe ' +
         'até firmar. Sirva com arroz e feijão.',
       'Arroz, feijão, ovo e quiabo|arroz:100 feijao:100 ovo:100 quiabo:100 azeite:8 ' +
-        'cebola:30|Refogue o quiabo com a cebola no azeite e limão. Cozinhe o ovo por 10 ' +
-        'minutos. Sirva com arroz e feijão.',
-      'Arroz, feijão, ovo e chuchu|arroz:100 feijao:100 ovo:100 chuchu:120 azeite:8|Refogue ' +
-        'o chuchu no azeite com alho. Frite o ovo à parte. Sirva com arroz e feijão.',
+        'cebola:30|Refogue o quiabo com a cebola no azeite e limão. Cozinhe os ovos por ' +
+        '10 minutos. Sirva com arroz e feijão.',
+      'Arroz, feijão, ovo e chuchu|arroz:100 feijao:100 ovo:100 chuchu:120 ' +
+        'azeite:8|Refogue o chuchu no azeite com alho. Frite os ovos à parte. Sirva com ' +
+        'arroz e feijão.',
       'Torta de legumes com aveia|aveia:40 ovo:100 leite:80 abobrinha:80 cenoura:60 ' +
-        'queijo:30 azeite:8|Rale a abobrinha e a cenoura. Misture a aveia, o ovo, o leite, o ' +
-        'azeite e os legumes. Cubra com o queijo branco. Asse por 35 minutos.',
+        'queijo:30 azeite:8|Rale a abobrinha e a cenoura. Misture a aveia, os ovos, o ' +
+        'leite, o azeite e os legumes. Cubra com o queijo branco. Asse por 35 minutos.',
       'Escondidinho de carne com abóbora|abobora:250 moida:110 tomate:60 cebola:30 ' +
         'mussarela:30 arroz:60 azeite:8|Cozinhe a abóbora e amasse. Refogue a cebola, a carne ' +
         'moída e o tomate no azeite. Cubra a carne com o purê e a mussarela. Asse. Sirva com ' +
         'arroz.',
       'Escondidinho de mandioca com músculo|mandioca:150 musculo:100 cebola:30 tomate:60 ' +
-        'queijo:30 salada:60 azeite:8|Cozinhe o músculo na pressão e desfie. Refogue a cebola ' +
-        'e o tomate no azeite e junte a carne. Cubra com a mandioca amassada e o queijo ' +
-        'branco. Asse. Sirva com salada.',
+        'queijo:30 salada:60 azeite:8|Cozinhe o músculo na pressão e desfie. Refogue a ' +
+        'cebola e o tomate no azeite e junte a carne. Cubra com a mandioca cozida e ' +
+        'amassada e o queijo branco. Asse. Sirva com salada.',
       'Feijoada leve com lombo|preto:150 porco:80 couve:45 arroz:90 laranja:140 cebola:30 ' +
         'azeite:4|Cozinhe o feijão preto com o lombo em cubos e louro. Refogue a cebola no ' +
         'azeite e junte ao feijão. Refogue a couve. Sirva com arroz e laranja.',
@@ -255,11 +261,11 @@
         'azeite:8|Cozinhe o macarrão. Doure o tofu em cubos no azeite com alho. Junte a ' +
         'abobrinha e a cenoura em tiras. Misture ao macarrão.',
       'Arroz integral, feijão, ovo frito e abobrinha|integral:100 feijao:100 ovo:100 ' +
-        'abobrinha:120 tomate:60 azeite:8|Doure a abobrinha em fatias no azeite. Frite o ovo. ' +
-        'Fatie o tomate. Sirva com arroz integral e feijão.',
-      'Polenta com carne moída e couve|polenta:250 moida:110 tomate:100 cebola:30 couve:45 ' +
-        'azeite:8|Refogue a cebola no azeite. Junte a carne moída e o tomate. Refogue a couve ' +
-        'à parte. Sirva a carne sobre a polenta.',
+        'abobrinha:120 tomate:60 azeite:8|Doure a abobrinha em fatias no azeite. Frite ' +
+        'os ovos. Fatie o tomate. Sirva com arroz integral e feijão.',
+      'Polenta com carne moída e couve|polenta:250 moida:110 tomate:100 cebola:30 ' +
+        'couve:45 azeite:8|Refogue a cebola no azeite. Junte a carne moída e o tomate e ' +
+        'cozinhe até virar molho. Refogue a couve à parte. Sirva a carne sobre a polenta.',
       'Polenta com grão-de-bico ao molho|polenta:250 grao:100 tomate:120 cebola:40 salada:60 ' +
         'azeite:8|Refogue a cebola e o tomate no azeite. Junte o grão-de-bico já cozido e ' +
         'cozinhe. Sirva sobre a polenta com a salada.',
@@ -314,8 +320,8 @@
         'e a cebola. Misture tudo com limão.',
       'Patê de atum com cenoura em palitos|atum:50 ricota:40 cenoura:80|Amasse o atum ' +
         'escorrido com a ricota. Corte a cenoura em palitos. Sirva os palitos com o patê.',
-      'Pipoca e castanha|pipoca:30 castanha:15|Aqueça o milho numa panela seca até dourar. ' +
-        'Misture a castanha e pouco sal.',
+      'Pipoca e castanha|pipoca:30 castanha:15|Aqueça o milho com um fio de óleo em ' +
+        'panela tampada até parar de estourar. Misture a castanha e pouco sal.',
       'Milho verde com ricota|milho:100 ricota:40|Aqueça o milho. Misture a ricota ' +
         'esfarelada e orégano.',
       'Grão-de-bico temperado no pote|grao:80 tomate:80 azeite:4|Misture o grão-de-bico já ' +
@@ -326,8 +332,8 @@
         'aveia com água no liquidificador. Sirva na hora.',
       'Batata-doce assada com canela e amendoim|doce:120 amendoim:15|Asse a batata-doce em ' +
         'rodelas com canela. Cubra com a pasta de amendoim.',
-      'Caju com queijo branco|caju:150 queijo:30|Lave o caju. Fatie e sirva com o queijo ' +
-        'branco.',
+      'Caju com queijo branco|caju:150 queijo:30|Lave o caju e tire a castanha. Corte o ' +
+        'caju em fatias. Sirva com o queijo branco.',
       'Goiaba com castanha|goiaba:150 castanha:15|Lave e corte a goiaba. Sirva com a ' +
         'castanha.',
       'Sanduíche de queijo e cenoura|pao:50 queijo:30 cenoura:40|Rale a cenoura. Monte o pão ' +
@@ -338,9 +344,10 @@
         'amendoim no pão integral. Cubra com a banana fatiada.',
     ],
     [
-      'Sopa de abóbora com carne|abobora:200 musculo:80 cebola:30 batata:80 azeite:8|Doure a ' +
-        'carne em cubos no azeite com a cebola e alho. Junte água e cozinhe na pressão. Junte ' +
-        'a abóbora e a batata. Amasse parte e finalize com cheiro-verde.',
+      'Sopa de abóbora com carne|abobora:200 musculo:80 cebola:30 batata:80 ' +
+        'azeite:8|Doure a carne em cubos no azeite com a cebola e alho. Junte água e ' +
+        'cozinhe na pressão. Junte a abóbora e a batata e cozinhe até amaciar. Amasse ' +
+        'parte e finalize com cheiro-verde.',
       'Sopa de mandioca com frango|mandioca:120 coxa:100 cenoura:60 couve:30 ' +
         'azeite:8|Refogue o frango no azeite com alho. Junte água, a mandioca e a cenoura. ' +
         'Cozinhe até amaciar. Desfie o frango. Junte a couve.',
@@ -348,8 +355,8 @@
         'azeite:8|Refogue a cebola e o alho no azeite. Junte a batata e água e cozinhe. Bata ' +
         'com o leite. Misture o frango já cozido e desfiado.',
       'Sopa de legumes com ovo|batata:100 cenoura:60 abobrinha:80 vagem:60 ovo:100 ' +
-        'azeite:8|Cozinhe a batata, a cenoura, a abobrinha e a vagem em água com alho. Junte o ' +
-        'azeite. Sirva com o ovo cozido picado.',
+        'azeite:8|Cozinhe a batata, a cenoura, a abobrinha e a vagem em água com alho. ' +
+        'Junte o azeite. Sirva com os ovos cozidos picados.',
       'Sopa de ervilha com frango|ervilha:120 frango:80 cenoura:60 cebola:30 ' +
         'azeite:8|Refogue a cebola no azeite. Junte a ervilha, a cenoura e água e cozinhe. ' +
         'Bata metade. Junte o frango já cozido e desfiado.',
@@ -359,9 +366,9 @@
       'Sopa de carne com chuchu e macarrão|moida:80 chuchu:100 macarrao:60 tomate:80 ' +
         'azeite:8|Refogue a carne moída no azeite. Junte o tomate, o chuchu e água. Junte o ' +
         'macarrão e cozinhe. Finalize com cheiro-verde.',
-      'Sopa de peixe com legumes|peixe:130 batata:100 cenoura:60 tomate:80 azeite:8|Refogue ' +
-        'o tomate no azeite com alho. Junte a batata, a cenoura e água. Junte o peixe no fim e ' +
-        'cozinhe por 10 minutos.',
+      'Sopa de peixe com legumes|peixe:130 batata:100 cenoura:60 tomate:80 ' +
+        'azeite:8|Refogue o tomate no azeite com alho. Junte a batata, a cenoura e água ' +
+        'e cozinhe até amaciar. Junte o peixe no fim e cozinhe por 10 minutos.',
       'Sopa cremosa de brócolis e ricota|brocolis:150 batata:100 ricota:60 leite:80 ' +
         'azeite:8|Cozinhe o brócolis e a batata. Bata com o leite e a água do cozimento. Sirva ' +
         'com a ricota e um fio de azeite.',
@@ -423,19 +430,20 @@
         'cuscuz cozido no vapor.',
       'Cuscuz com legumes e ovo|cuscuz:130 ovo:100 cenoura:60 ervilha:40 tomate:60 ' +
         'azeite:8|Cozinhe o cuscuz no vapor. Refogue a cenoura, a ervilha e o tomate no ' +
-        'azeite. Misture ao cuscuz. Sirva com o ovo cozido.',
+        'azeite. Misture ao cuscuz. Sirva com os ovos cozidos.',
       'Arroz com frango e brócolis|arroz:110 frango:110 brocolis:100 cebola:30 ' +
         'azeite:8|Refogue a cebola no azeite. Junte o frango em cubos e doure. Junte o ' +
-        'brócolis e o arroz já cozido.',
+        'brócolis cozido e o arroz já cozido.',
       'Arroz de sardinha com tomate|arroz:120 sardinha:60 tomate:100 cebola:40 salada:60 ' +
         'azeite:4|Refogue a cebola e o tomate no azeite. Junte a sardinha e o arroz já cozido. ' +
         'Sirva com a salada.',
       'Risoto simples de frango e abóbora|arroz:100 frango:90 abobora:120 queijo:20 ' +
-        'cebola:30 azeite:8|Refogue a cebola no azeite. Junte o arroz, a abóbora e água quente ' +
-        'aos poucos. Junte o frango já cozido e o queijo branco.',
+        'cebola:30 azeite:8|Refogue a cebola no azeite. Junte o arroz, a abóbora e água ' +
+        'quente aos poucos. Cozinhe mexendo até amaciar. Junte o frango já cozido e o ' +
+        'queijo branco.',
       'Arroz de lombo com ervilha|arroz:110 porco:80 ervilha:50 cenoura:50 cebola:30 ' +
-        'azeite:8|Doure o lombo em cubos no azeite. Junte a cebola e a cenoura. Junte o arroz ' +
-        'já cozido e a ervilha.',
+        'azeite:8|Doure o lombo em cubos no azeite até cozinhar por dentro. Junte a ' +
+        'cebola e a cenoura. Junte o arroz já cozido e a ervilha.',
       'Frango grelhado com abobrinha e cenoura|frango:130 abobrinha:120 cenoura:80 ' +
         'batata:100 azeite:8|Grelhe o frango no azeite com alho. Cozinhe a batata. Salteie a ' +
         'abobrinha e a cenoura. Sirva junto.',
@@ -451,28 +459,28 @@
       'Bife com salada e batata-doce|carne:100 doce:130 salada:80 tomate:60 azeite:8|Cozinhe ' +
         'a batata-doce. Grelhe o bife no azeite com alho. Sirva com a salada e o tomate.',
       'Carne moída com chuchu e arroz|moida:100 chuchu:150 arroz:80 cebola:30 ' +
-        'azeite:8|Refogue a cebola no azeite. Junte a carne moída e doure. Junte o chuchu em ' +
-        'cubos. Sirva com arroz.',
+        'azeite:8|Refogue a cebola no azeite. Junte a carne moída e doure. Junte o ' +
+        'chuchu em cubos e um pouco de água e cozinhe até amaciar. Sirva com arroz.',
       'Macarrão com abobrinha e queijo|macarrao:130 abobrinha:150 queijo:40 tomate:60 ' +
         'azeite:8|Cozinhe o macarrão. Refogue a abobrinha e o tomate no azeite. Misture o ' +
         'queijo branco em cubos e o macarrão.',
       'Lentilha com abóbora e ovo|lentilha:150 abobora:150 ovo:50 cebola:30 azeite:8|Cozinhe ' +
         'a lentilha com a abóbora. Refogue a cebola no azeite e junte. Sirva com o ovo cozido.',
-      'Grão-de-bico com couve e ovo|grao:120 couve:60 ovo:100 tomate:60 azeite:8|Refogue a ' +
-        'couve no azeite com alho. Junte o grão-de-bico já cozido e o tomate. Sirva com o ovo ' +
-        'cozido.',
+      'Grão-de-bico com couve e ovo|grao:120 couve:60 ovo:100 tomate:60 azeite:8|Refogue ' +
+        'a couve no azeite com alho. Junte o grão-de-bico já cozido e o tomate. Sirva ' +
+        'com os ovos cozidos.',
       'Hambúrguer de lentilha com salada|lentilha:150 aveia:20 cebola:30 salada:80 tomate:80 ' +
         'pao:50 azeite:8|Amasse a lentilha já cozida com a aveia e a cebola. Modele e doure no ' +
         'azeite. Monte no pão integral com a salada e o tomate.',
       'Hambúrguer caseiro de carne|moida:100 paof:50 salada:40 tomate:60 cebola:30 ' +
-        'azeite:4|Tempere a carne moída com a cebola ralada. Modele e grelhe no azeite. Monte ' +
-        'no pão francês com a salada e o tomate.',
+        'azeite:4|Tempere a carne moída com a cebola ralada. Modele e grelhe no azeite ' +
+        'até cozinhar por dentro. Monte no pão francês com a salada e o tomate.',
       'Bolinho de grão-de-bico assado|grao:130 aveia:15 cenoura:50 salada:80 iogurte:50 ' +
         'azeite:8|Amasse o grão-de-bico já cozido. Misture a aveia e a cenoura ralada. Faça ' +
         'bolinhos com o azeite e asse. Sirva com a salada e o iogurte.',
       'Abobrinha com tofu ao molho|abobrinha:200 tofu:150 tomate:100 arroz:70 ' +
-        'azeite:8|Refogue o tomate no azeite com alho. Junte a abobrinha e o tofu em cubos. ' +
-        'Sirva com arroz.',
+        'azeite:8|Refogue o tomate no azeite com alho. Junte a abobrinha e o tofu em ' +
+        'cubos e cozinhe até amaciar. Sirva com arroz.',
       'Vagem refogada com tofu e batata|vagem:100 tofu:160 batata:150 cebola:30 ' +
         'azeite:8|Cozinhe a batata e a vagem. Doure o tofu no azeite com a cebola. Misture ' +
         'tudo.',

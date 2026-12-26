@@ -14,11 +14,11 @@
       ],
       [
         'Peixe assado com mandioca e tucupi|peixe:150 mandioca:120 tucupi:80 salada:60 ' +
-          'azeite:8|Tempere o peixe com limão e alho. Asse regado com o azeite. Cozinhe a ' +
-          'mandioca e aqueça o tucupi. Sirva com a salada.',
+          'azeite:8|Tempere o peixe com limão e alho. Asse regado com o azeite. Cozinhe ' +
+          'a mandioca em água. Ferva o tucupi por 10 minutos. Sirva com a salada.',
         'Frango com cará e couve|coxa:120 cara:150 couve:45 cebola:30 arroz:60 ' +
-          'azeite:8|Doure o frango no azeite com alho. Junte a cebola e água e cozinhe. Junte ' +
-          'o cará. Refogue a couve. Sirva com arroz.',
+          'azeite:8|Doure o frango no azeite com alho. Junte a cebola e água e cozinhe. ' +
+          'Junte o cará e cozinhe até amaciar. Refogue a couve. Sirva com arroz.',
         'Peixe cozido com couve e coentro|peixe:150 couve:60 tomate:80 arroz:100 ' +
           'azeite:8|Refogue o tomate no azeite. Junte o peixe e água e cozinhe. Junte a couve ' +
           'no fim. Sirva com arroz e coentro.',
@@ -33,8 +33,8 @@
       ],
       [
         'Sopa de peixe com mandioca e tucupi|peixe:130 mandioca:100 tucupi:100 couve:30 ' +
-          'azeite:8|Refogue o alho no azeite. Junte o tucupi, água e a mandioca. Junte o peixe ' +
-          'e a couve no fim.',
+          'azeite:8|Refogue o alho no azeite. Junte o tucupi, água e a mandioca e ' +
+          'cozinhe até amaciar. Junte o peixe e a couve e cozinhe por 10 minutos.',
         'Frango desfiado com cará e tomate|frango:100 cara:150 tomate:80 cebola:30 ' +
           'azeite:8|Cozinhe o cará. Refogue a cebola e o tomate no azeite. Junte o frango já ' +
           'cozido e desfiado. Sirva com o cará.',
@@ -58,14 +58,16 @@
           'cebola:30 tomate:60 azeite:8|Cozinhe o músculo na pressão. Refogue a cebola e o ' +
           'tomate no azeite. Junte a carne e o feijão fradinho. Sirva com a macaxeira cozida.',
         'Galinha com quiabo e cuscuz|coxa:120 quiabo:80 cuscuz:100 cebola:30 ' +
-          'azeite:8|Tempere a galinha com alho e colorau e doure no azeite. Junte a cebola e ' +
-          'água e cozinhe. Junte o quiabo com limão. Sirva com o cuscuz.',
+          'azeite:8|Tempere a galinha com alho e colorau e doure no azeite. Junte a ' +
+          'cebola e água e cozinhe. Junte o quiabo com limão e cozinhe até amaciar. ' +
+          'Sirva com o cuscuz.',
         'Peixe com leite e tomate|peixe:150 tomate:100 cebola:40 leite:60 arroz:100 ' +
           'azeite:8|Refogue a cebola e o tomate no azeite. Junte o peixe e cozinhe. Junte o ' +
           'leite e coentro no fim. Sirva com arroz.',
       ],
       [
-        'Caju com ricota|caju:150 ricota:50|Lave e fatie o caju. Sirva com a ricota.',
+        'Caju com ricota|caju:150 ricota:50|Lave o caju e tire a castanha. Corte o caju ' +
+          'em fatias. Sirva com a ricota.',
         'Vitamina de caju|caju:150 leite:200|Lave o caju e tire a castanha. Bata o caju com ' +
           'o leite.',
         'Tapioca de queijo pequena|tapioca:40 queijo:30|Espalhe a goma de tapioca na ' +
@@ -76,11 +78,11 @@
           'azeite:8|Refogue a cebola no azeite. Junte o feijão fradinho, a abóbora e água e ' +
           'cozinhe. Sirva com o ovo cozido e coentro.',
         'Cuscuz com frango e maxixe|cuscuz:130 frango:90 maxixe:100 tomate:60 ' +
-          'azeite:8|Hidrate o cuscuz e cozinhe no vapor. Refogue o frango, o maxixe e o tomate ' +
-          'no azeite. Sirva sobre o cuscuz.',
+          'azeite:8|Hidrate o cuscuz e cozinhe no vapor. Doure o frango em cubos no ' +
+          'azeite. Junte o maxixe e o tomate e cozinhe até amaciar. Sirva sobre o cuscuz.',
         'Caldo de macaxeira com frango|mandioca:130 frango:90 cebola:30 leite:50 ' +
-          'azeite:8|Cozinhe a macaxeira e bata com o leite. Refogue a cebola no azeite. Junte ' +
-          'o caldo e o frango desfiado.',
+          'azeite:8|Cozinhe a macaxeira e bata com o leite. Refogue a cebola no azeite. ' +
+          'Junte o caldo e o frango já cozido e desfiado.',
       ],
     ],
     co: [
@@ -113,14 +115,15 @@
       ],
       [
         'Sopa de mandioca com músculo e couve|mandioca:120 musculo:90 couve:30 cebola:30 ' +
-          'azeite:8|Cozinhe o músculo na pressão com a cebola no azeite. Junte a mandioca e ' +
-          'água. Junte a couve no fim.',
+          'azeite:8|Refogue a cebola no azeite. Junte o músculo e água e cozinhe na ' +
+          'pressão. Junte a mandioca e cozinhe até amaciar. Junte a couve no fim.',
         'Pintado ensopado com mandioca|pintado:120 mandioca:120 tomate:80 cebola:40 ' +
           'azeite:8|Refogue a cebola e o tomate no azeite. Junte a mandioca e água e cozinhe. ' +
           'Junte o pintado no fim com coentro.',
-        'Arroz carreteiro com legumes|arroz:100 musculo:90 cenoura:60 abobora:80 cebola:30 ' +
-          'azeite:8|Refogue a cebola no azeite. Junte a carne já cozida e desfiada, a cenoura ' +
-          'e a abóbora. Junte o arroz já cozido.',
+        'Arroz carreteiro com legumes|arroz:100 musculo:90 cenoura:60 abobora:80 ' +
+          'cebola:30 azeite:8|Refogue a cebola no azeite. Junte a carne já cozida e ' +
+          'desfiada, a cenoura, a abóbora e um pouco de água. Cozinhe até amaciar. Junte ' +
+          'o arroz já cozido.',
       ],
     ],
     se: [
@@ -133,9 +136,9 @@
           'água com pouco sal. Sirva com o queijo branco e café com leite.',
       ],
       [
-        'Arroz, tutu e lombo|arroz:80 feijao:120 porco:90 couve:45 laranja:100 azeite:8|Bata ' +
-          'o feijão e engrosse no fogo para o tutu. Grelhe o lombo no azeite. Refogue a couve. ' +
-          'Sirva com arroz e laranja.',
+        'Arroz, tutu e lombo|arroz:80 feijao:120 porco:90 couve:45 laranja:100 ' +
+          'azeite:8|Bata o feijão e engrosse no fogo para o tutu. Grelhe o lombo no ' +
+          'azeite até cozinhar por dentro. Refogue a couve. Sirva com arroz e laranja.',
         'Frango caipira com polenta e couve|coxa:120 polenta:200 couve:45 tomate:80 ' +
           'azeite:8|Doure o frango no azeite com alho. Junte o tomate e água e cozinhe. ' +
           'Refogue a couve. Sirva com a polenta.',
@@ -153,14 +156,14 @@
       ],
       [
         'Canjiquinha de fubá com lombo|polenta:250 porco:80 couve:45 cebola:30 ' +
-          'azeite:8|Doure o lombo em cubos no azeite com a cebola. Junte a polenta e água. ' +
-          'Junte a couve no fim.',
+          'azeite:8|Doure o lombo em cubos no azeite com a cebola até cozinhar por ' +
+          'dentro. Junte a polenta e água. Junte a couve no fim.',
         'Caldo de feijão com couve e ovo|feijao:200 couve:45 ovo:50 cebola:30 azeite:8|Bata ' +
           'o feijão já cozido. Refogue a cebola no azeite e junte o caldo. Junte a couve. ' +
           'Sirva com o ovo cozido.',
         'Polenta com frango e quiabo|polenta:200 frango:90 quiabo:80 tomate:60 ' +
-          'azeite:8|Refogue o frango no azeite. Junte o tomate e o quiabo. Sirva sobre a ' +
-          'polenta.',
+          'azeite:8|Doure o frango em cubos no azeite. Junte o tomate e o quiabo e ' +
+          'cozinhe até amaciar. Sirva sobre a polenta.',
       ],
     ],
     s: [
@@ -169,8 +172,8 @@
           'polenta. Frite o ovo no azeite. Sirva com o queijo branco.',
         'Pão integral com ricota e maçã|pao:50 ricota:60 maca:130 leite:200|Passe a ricota ' +
           'no pão integral. Sirva com a maçã e café com leite.',
-        'Iogurte com pinhão e maçã|iogurte:170 pinhao:40 maca:100|Cozinhe o pinhão e pique. ' +
-          'Misture ao iogurte com a maçã.',
+        'Iogurte com pinhão e maçã|iogurte:170 pinhao:40 maca:100|Cozinhe o pinhão na ' +
+          'pressão. Descasque e pique o pinhão. Misture ao iogurte com a maçã.',
       ],
       [
         'Carreteiro de músculo com salada|arroz:110 musculo:100 tomate:80 cebola:40 ' +
@@ -180,8 +183,9 @@
           'azeite:8|Grelhe o bife no azeite com alho. Refogue o repolho na mesma frigideira. ' +
           'Sirva com arroz e feijão preto.',
         'Frango com pinhão e arroz|coxa:120 pinhao:60 arroz:80 cebola:30 salada:60 ' +
-          'azeite:8|Cozinhe o pinhão e descasque. Doure o frango no azeite com a cebola. Junte ' +
-          'água e o pinhão. Sirva com arroz e salada.',
+          'azeite:8|Cozinhe o pinhão na pressão e descasque. Doure o frango no azeite ' +
+          'com a cebola. Junte água e cozinhe até amaciar. Junte o pinhão. Sirva com ' +
+          'arroz e salada.',
       ],
       [
         'Maçã com queijo|maca:130 queijo:30|Fatie a maçã e o queijo branco. Sirva junto com ' +
@@ -192,15 +196,17 @@
           'canela até amaciar. Sirva com o iogurte e a aveia.',
       ],
       [
-        'Sopa de macarrão com frango e cenoura|macarrao:80 frango:90 cenoura:60 cebola:30 ' +
-          'azeite:8|Refogue a cebola no azeite. Junte o frango e água e cozinhe. Desfie o ' +
-          'frango. Junte a cenoura e a massa.',
+        'Sopa de macarrão com frango e cenoura|macarrao:80 frango:90 cenoura:60 ' +
+          'cebola:30 azeite:8|Refogue a cebola no azeite. Junte o frango e água e ' +
+          'cozinhe. Desfie o frango. Junte o frango, a cenoura e a massa e cozinhe até ' +
+          'amaciar.',
         'Sopa de pinhão com carne|pinhao:60 musculo:90 batata:100 cenoura:60 ' +
-          'azeite:8|Cozinhe o músculo na pressão. Junte a batata, a cenoura e o pinhão ' +
-          'descascado. Cozinhe até amaciar e regue com o azeite.',
-        'Polenta com lombo ao molho|polenta:250 porco:90 tomate:100 cebola:30 azeite:8|Doure ' +
-          'o lombo no azeite com a cebola. Junte o tomate e faça um molho. Sirva sobre a ' +
-          'polenta.',
+          'azeite:8|Cozinhe o pinhão na pressão e descasque. Cozinhe o músculo na ' +
+          'pressão. Junte a batata, a cenoura e o pinhão. Cozinhe até amaciar e regue ' +
+          'com o azeite.',
+        'Polenta com lombo ao molho|polenta:250 porco:90 tomate:100 cebola:30 ' +
+          'azeite:8|Doure o lombo no azeite com a cebola até cozinhar por dentro. Junte ' +
+          'o tomate e faça um molho. Sirva sobre a polenta.',
       ],
     ],
   };

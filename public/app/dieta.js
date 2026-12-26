@@ -227,13 +227,14 @@ const FOOD = {
   cerveja: ['Cerveja', 41, 0.6, '1 lata', 350],
 };
 window.FOOD = FOOD;
-/* Custo aproximado da porção em reais e popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
+/* Custo aproximado da porção pronta em reais (Procon-SP/Dieese, setembro de 2026) e
+   popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
 const CP = Object.fromEntries(
   (
-    'arroz .3 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,' +
+    'arroz .2 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,' +
     'macarrao .4 1,batata .9 1,doce .7 2,mandioca .7 1,cuscuz .4 1,' +
     'tapioca .8 2,paof .9 1,pao 1.2 2,aveia .6 2,ovo 1 1,ovof 1.1 1,' +
-    'frango 3 1,carne 6 1,moida 3.8 1,porco 2.8 2,peixe 8 2,atum 4 2,' +
+    'frango 3 1,carne 7 1,moida 4.4 1,porco 2.8 2,peixe 8 2,atum 4 2,' +
     'sardinha 3 2,linguica 1.5 1,tofu 4 3,queijo 1.6 1,mussarela 1 1,' +
     'leite 1.2 1,iogurte 3 2,whey 5 3,banana .6 1,maca 1.7 1,laranja 1 1,' +
     'mamao 1.2 2,manga 1 2,morango 4 2,salada 1 1,tomate .8 1,cenoura .4 ' +
@@ -803,8 +804,27 @@ function semana() {
     }
   return { dias, planos: dias.map((d, n) => (n ? planoDia(d) : planoHoje())), total: total(), orc };
 }
-/* gramas cozidos / CRU = gramas para comprar */
-const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, macarrao: 2.2 },
+/* gramas prontos / CRU = gramas para comprar. Grão cresce na água; carne encolhe no fogo
+   (rendimento do USDA Food Buying Guide; a coxa conta também o osso). */
+const CRU = {
+    arroz: 2.5,
+    integral: 2.5,
+    feijao: 2.5,
+    preto: 2.5,
+    fradinho: 2.5,
+    lentilha: 2.5,
+    grao: 2,
+    macarrao: 2.2,
+    frango: 0.73,
+    coxa: 0.47,
+    carne: 0.7,
+    moida: 0.7,
+    musculo: 0.61,
+    porco: 0.59,
+    peixe: 0.7,
+    pintado: 0.7,
+  },
+  COM_OSSO = ['coxa'],
   UNID = {
     paof: 'unidade',
     ovo: 'unidade',
@@ -814,6 +834,7 @@ const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, ma
     laranja: 'unidade',
   },
   LIQ = ['leite'];
+const rotuloCru = k => (COM_OSSO.includes(k) ? ' (cru, com osso)' : CRU[k] ? ' (cru)' : '');
 const FORA = [
   [/café(?! sem)|café sem/i, 'Café'],
   [/espinafre/i, 'Espinafre'],
@@ -847,7 +868,7 @@ function compras(dias, planos) {
           ? `${u} ${u == 1 ? 'unidade' : 'unidades'}`
           : LIQ.includes(k)
             ? ((n * g) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' L'
-            : peso((n * g) / (CRU[k] || 1)) + (CRU[k] ? ' (cru)' : '');
+            : peso((n * g) / (CRU[k] || 1)) + rotuloCru(k);
       return [k == 'ovo' ? 'Ovos' : nome, t];
     })
     .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
