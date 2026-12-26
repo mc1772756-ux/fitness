@@ -194,9 +194,10 @@ function renderScan() {
             `>`) +
           `<button class="link" id="scanX">Cancelar</button></div>` +
           `${
-            s.url
-              ? '<p class="dim small">A foto é enviada ' +
-                (sample?.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
+            sample
+              ? '<p class="dim small">' +
+                (s.url ? 'A foto é enviada ' : 'O texto é enviado ') +
+                (sample.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
                 (' só para a análise, junto com seu objetivo e restrições alimentares. ' +
                   'Suas doenças e remédios não são enviados.</p>')
               : ''
@@ -515,6 +516,8 @@ async function donate(blob, it, orig) {
         sugestao: (orig || []).map(x => ({ nome: x.n, gramas: Math.round(x.gr || 0) })),
       }),
     });
+    // recusada pelo limite: nada foi guardado, então não há o que apagar depois
+    if (q.status === 429) setDoa(doadas().filter(x => x != id));
     if (!q.ok) throw 0;
     toast('Refeição salva e foto doada. Obrigado!');
   } catch {
