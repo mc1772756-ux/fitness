@@ -37,6 +37,7 @@
     'passo-prato-rock': v => v === '0' || v === '1',
     'passo-prato-musica': lista,
     'passo-prato-fotos': lista,
+    'passo-prato-garrafa': v => v === '' || (+v >= 100 && +v <= 5000),
   };
   // Chaves novas passam se forem texto simples, sem caracteres que quebrem a tela.
   const simples = v => v.length < 1e5 && !/[<>`\\]/.test(v);
