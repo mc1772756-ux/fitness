@@ -147,12 +147,12 @@ const naoGostou = async p => {
   await espera(p, 1200);
 };
 
-// Resposta falso (o de verdade vem de outro branch): anota o que foi aplicado.
+// Resposta falso: anota o que foi aplicado.
 const comResposta = p =>
   p.evaluate(() => {
     window.__aplicado = [];
-    window.Resposta = {
-      ...window.Resposta,
+    // Troca os métodos do próprio objeto: conversa.js usa o Resposta de app/resposta.js.
+    Object.assign(window.Resposta, {
       exercicios: () => [
         { id: 'agachamento', nome: 'Agachamento' },
         { id: 'prancha', nome: 'Prancha' },
@@ -161,7 +161,7 @@ const comResposta = p =>
         window.__aplicado.push(r);
         return 'Anotado. Teste.';
       },
-    };
+    });
   });
 const aplicado = p => p.evaluate(() => window.__aplicado.slice());
 const ALERTA =
@@ -223,6 +223,32 @@ rodar({
     A.equal(d.docs['treino-' + DIA].fb, 'dor');
     A.deepEqual(d.docs['treino-' + DIA].dor, ['perdigueiro']);
     A.ok((await fala(p)).includes(DIETA));
+  }),
+  'difícil com um exercício só não pergunta qual parte e segue para a dieta': t(async p => {
+    await perguntar(p);
+    await espera(p, 4200);
+    await ouve(p, 'foi difícil');
+    await espera(p, 3000);
+    A.equal((await dados(p)).docs['treino-' + DIA].fb, 'dificil');
+    A.equal((await fala(p)).includes(QUAL_PARTE), false);
+    A.ok((await fala(p)).includes(DIETA));
+  }),
+  'depois do alerta de saúde na tela não pergunta a dieta': t(async p => {
+    await p.evaluate(d => {
+      const ids = ['perdigueiro', 'agachamento'];
+      const doc = { type: 'treino', date: d, kind: 'forca', min: 30, ids, at: 0 };
+      save('treino-' + d, doc);
+      pergunta(d, doc);
+    }, DIA);
+    await espera(p, 4200);
+    await p.click('#play [data-fb="dificil"]');
+    await p.click('#tudo');
+    await p.click('#mal');
+    await p.click('#malOk');
+    await espera(p, 6000);
+    A.equal(await dlgAberto(p), false);
+    A.equal((await fala(p)).includes(DIETA), false);
+    A.equal(await microfones(p), 0);
   }),
   'toque manual no botão fecha o microfone e segue para a dieta': t(async p => {
     await perguntar(p);
