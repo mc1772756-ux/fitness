@@ -9,6 +9,11 @@ const CONEXAO = tipo => {
     configurable: true,
     get: () => Promise.resolve(null),
   });
+  // e finge que o service worker já controla a página, que é o caso depois da primeira visita
+  Object.defineProperty(ServiceWorkerContainer.prototype, 'controller', {
+    configurable: true,
+    get: () => ({ state: 'activated', scriptURL: location.origin + '/sw.js' }),
+  });
   const c = new EventTarget();
   if (tipo) c.type = tipo;
   window.__conn = c;
