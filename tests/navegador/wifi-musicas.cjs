@@ -14,6 +14,13 @@ const CONEXAO = tipo => {
     configurable: true,
     get: () => ({ state: 'activated', scriptURL: location.origin + '/sw.js' }),
   });
+  // sem service worker nada é guardado, e o baixar.js pararia no primeiro som ("sem espaço").
+  // Finge que tudo menos as músicas já está no aparelho.
+  const achar = CacheStorage.prototype.match;
+  CacheStorage.prototype.match = function (url, opcoes) {
+    if (!/passos\/.*\.mp3/.test(String(url))) return Promise.resolve(new Response());
+    return achar.call(this, url, opcoes);
+  };
   const c = new EventTarget();
   if (tipo) c.type = tipo;
   window.__conn = c;
@@ -24,7 +31,7 @@ const CONEXAO = tipo => {
 };
 
 // Abre a página com a conexão falsa e conta os pedidos de faixas de caminhada e corrida
-async function abrirCom(tipo, depois = null, espera = 120000) {
+async function abrirCom(tipo, depois = null, espera = 60000) {
   const p = await abrir({ aba: 'dieta' });
   // o lib deixa o relógio parado para os outros testes; aqui os temporizadores do app precisam correr
   await p.clock.resume();
@@ -33,7 +40,7 @@ async function abrirCom(tipo, depois = null, espera = 120000) {
   const ouvir = r => /\/passos\/.*\.mp3/.test(r.url()) && urls.push(r.url());
   p.on('request', ouvir);
   await p.reload();
-  // a abertura baixa primeiro os sons; as músicas vêm depois. Espera a primeira, até 2 min
+  // espera o primeiro pedido de música, até 1 min
   const fim = Date.now() + espera;
   while (!urls.length && Date.now() < fim) await p.waitForTimeout(1000);
   if (depois) {

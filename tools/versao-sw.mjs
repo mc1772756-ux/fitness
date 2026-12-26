@@ -1,7 +1,7 @@
 // Dá ao cache do app um nome que muda quando qualquer arquivo guardado muda.
 // Roda sozinho antes de publicar (wrangler.jsonc): sem isso o celular ficaria na versão antiga.
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -15,6 +15,26 @@ const arquivos = lista('FILES');
 const sons = lista('SONS');
 const ler = f => readFileSync(`${pasta}/${f === './' ? 'index.html' : f}`);
 const resumo = dado => createHash('sha256').update(dado).digest('hex').slice(0, 16);
+
+// músicas e faixas gravadas levam a soma em "v": mp3 trocado com o mesmo nome é baixado de novo
+const gravar = (arquivo, texto, antes) => texto !== antes && writeFileSync(arquivo, texto);
+const passos = `${pasta}/passos/lista.json`;
+if (existsSync(passos)) {
+  const antes = readFileSync(passos, 'utf8');
+  const lista = JSON.parse(antes);
+  for (const f of Object.values(lista).flat()) f.v = resumo(ler(`passos/${f.arq}`));
+  gravar(passos, `${JSON.stringify(lista, null, 1)}\n`, antes);
+}
+const faixas = `${pasta}/faixas/lista.js`;
+if (existsSync(faixas)) {
+  const antes = readFileSync(faixas, 'utf8');
+  // as três camadas de uma música têm a mesma versão
+  const texto = antes.replace(/( +)arq: '([^']+)',\n(?: +v: '[^']*',\n)?/g, (_, esp, arq) => {
+    const camadas = ['base', 'guitarra', 'solo'].map(c => ler(`faixas/${arq}-${c}.mp3`));
+    return `${esp}arq: '${arq}',\n${esp}v: '${resumo(Buffer.concat(camadas))}',\n`;
+  });
+  gravar(faixas, texto, antes);
+}
 
 // soma de cada arquivo: o celular só baixa os que mudaram
 const linhas = [...arquivos, ...sons].map(f => `  '${f}': '${resumo(ler(f))}',\n`);

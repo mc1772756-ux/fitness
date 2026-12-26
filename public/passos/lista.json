@@ -3,199 +3,238 @@
   {
    "arq": "caminhada/01-passeio.mp3",
    "nome": "Passeio",
-   "segundos": 51.7
+   "segundos": 51.7,
+   "v": "86db7d204c6a9c9f"
   },
   {
    "arq": "caminhada/02-mare-boa.mp3",
    "nome": "Maré Boa",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "828a564e0b03b263"
   },
   {
    "arq": "caminhada/03-viola.mp3",
    "nome": "Viola",
-   "segundos": 51.7
+   "segundos": 51.7,
+   "v": "16da31ae347beee2"
   },
   {
    "arq": "caminhada/04-oh-susanna.mp3",
    "nome": "Oh! Susanna",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "a5ae9ae6bef3a0e2"
   },
   {
    "arq": "caminhada/05-dia-claro.mp3",
    "nome": "Dia Claro",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "adc3b7bc77e11169"
   },
   {
    "arq": "caminhada/06-ode-a-alegria.mp3",
    "nome": "Ode à Alegria",
-   "segundos": 54.0
+   "segundos": 54,
+   "v": "24642e0267b760e5"
   },
   {
    "arq": "caminhada/07-janela-do-trem.mp3",
    "nome": "Janela do Trem",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "ea796d20777f41d1"
   },
   {
    "arq": "caminhada/08-when-the-saints-go-marching-in.mp3",
    "nome": "When the Saints Go Marching In",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "156a85f609f5eea1"
   },
   {
    "arq": "caminhada/09-pe-no-chao.mp3",
    "nome": "Pé no Chão",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "f7b9a062557b81e5"
   },
   {
    "arq": "caminhada/10-canone.mp3",
    "nome": "Cânone",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "a98a433e91e03c88"
   },
   {
    "arq": "caminhada/11-outra-volta.mp3",
    "nome": "Outra Volta",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "f2ccfc8fa64783cb"
   },
   {
    "arq": "caminhada/12-largo-do-novo-mundo.mp3",
    "nome": "Largo do Novo Mundo",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "4aa4a68b3801b16d"
   },
   {
    "arq": "caminhada/13-beira-do-rio.mp3",
    "nome": "Beira do Rio",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "dfdae1b7ad37a6ec"
   },
   {
    "arq": "caminhada/14-feira-livre.mp3",
    "nome": "Feira Livre",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "acf0ad82c0a3cb6d"
   },
   {
    "arq": "caminhada/15-sombra-boa.mp3",
    "nome": "Sombra Boa",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "13233f7504358150"
   },
   {
    "arq": "caminhada/16-rua-larga.mp3",
    "nome": "Rua Larga",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "475f7390445dcdc8"
   },
   {
    "arq": "caminhada/17-parque-cedo.mp3",
    "nome": "Parque Cedo",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "eb168a83594ad327"
   },
   {
    "arq": "caminhada/18-quintal-de-casa.mp3",
    "nome": "Quintal de Casa",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "4ec36d2e1c2d0be2"
   },
   {
    "arq": "caminhada/19-mar-calmo.mp3",
    "nome": "Mar Calmo",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "44cf4fcc27aa4771"
   },
   {
    "arq": "caminhada/20-janela-azul.mp3",
    "nome": "Janela Azul",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "ddcd85d9db4925fe"
   },
   {
    "arq": "caminhada/21-domingo-leve.mp3",
    "nome": "Domingo Leve",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "9989556502d194e6"
   },
   {
    "arq": "caminhada/22-ponte-velha.mp3",
    "nome": "Ponte Velha",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "eb7a45fc25950548"
   },
   {
    "arq": "caminhada/23-flor-de-maio.mp3",
    "nome": "Flor de Maio",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "7428fb976ca6a92a"
   },
   {
    "arq": "caminhada/24-vento-sul.mp3",
    "nome": "Vento Sul",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "97d143485a54961b"
   },
   {
    "arq": "caminhada/25-estrada-clara.mp3",
    "nome": "Estrada Clara",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "8d4efd1ba0dbbbdc"
   },
   {
    "arq": "caminhada/26-ultima-volta.mp3",
    "nome": "Última Volta",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "b9878f003ad82329"
   },
   {
    "arq": "caminhada/27-boa-tarde.mp3",
    "nome": "Boa Tarde",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "9e0a9c64633a2317"
   },
   {
    "arq": "caminhada/28-passo-amigo.mp3",
    "nome": "Passo Amigo",
-   "segundos": 69.1
+   "segundos": 69.1,
+   "v": "691b12760b51f325"
   }
  ],
  "corrida": [
   {
    "arq": "corrida/01-largada.mp3",
    "nome": "Largada",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "c1331265457dbc9a"
   },
   {
    "arq": "corrida/02-folego-novo.mp3",
    "nome": "Fôlego Novo",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "a4e6dcf3284eade6"
   },
   {
    "arq": "corrida/03-asfalto.mp3",
    "nome": "Asfalto",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "d676e99eaeb1b708"
   },
   {
    "arq": "corrida/04-subida.mp3",
    "nome": "Subida",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "780964bb2bdcc4b3"
   },
   {
    "arq": "corrida/05-sol-na-pista.mp3",
    "nome": "Sol na Pista",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "5b19c4c07e766c1a"
   },
   {
    "arq": "corrida/06-luzes-da-avenida.mp3",
    "nome": "Luzes da Avenida",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "a4f379e6de68dc6a"
   },
   {
    "arq": "corrida/07-vento-no-rosto.mp3",
    "nome": "Vento no Rosto",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "e0d850eac019401e"
   },
   {
    "arq": "corrida/08-mais-um-quilometro.mp3",
    "nome": "Mais um Quilômetro",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "ab4a1efac84c5867"
   },
   {
    "arq": "corrida/09-passada-firme.mp3",
    "nome": "Passada Firme",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "b7ec9d24bf2f344c"
   },
   {
    "arq": "corrida/10-chegada.mp3",
    "nome": "Chegada",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "29577ff3cbbfd520"
   },
   {
    "arq": "corrida/11-reta-final.mp3",
    "nome": "Reta Final",
-   "segundos": 65.0
+   "segundos": 65,
+   "v": "2d556fb703b502f7"
   }
  ]
 }

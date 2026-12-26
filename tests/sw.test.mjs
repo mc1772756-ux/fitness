@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -32,4 +33,18 @@ test('as somas em somas.js são as dos arquivos atuais', async () => {
     erradas.map(m => m[1]),
     [],
   );
+});
+
+test('músicas e faixas gravadas têm a versão do arquivo atual (rode npm run versao)', () => {
+  const ler = f => readFileSync(new URL(`../public/${f}`, import.meta.url));
+  const soma = dado => createHash('sha256').update(dado).digest('hex').slice(0, 16);
+  for (const f of Object.values(JSON.parse(ler('passos/lista.json'))).flat())
+    assert.equal(f.v, soma(ler(`passos/${f.arq}`)), f.arq);
+  const faixas = String(ler('faixas/lista.js'));
+  const achadas = [...faixas.matchAll(/arq: '([^']+)',\s+v: '([^']+)'/g)];
+  assert.equal(achadas.length, faixas.match(/arq:/g).length);
+  for (const [, arq, v] of achadas) {
+    const camadas = ['base', 'guitarra', 'solo'].map(c => ler(`faixas/${arq}-${c}.mp3`));
+    assert.equal(v, soma(Buffer.concat(camadas)), arq);
+  }
 });

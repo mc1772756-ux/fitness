@@ -61,7 +61,7 @@ const fim = async p => {
   assert.deepEqual(p.erros, []);
   await p.context().close();
 };
-const primeira = `passos/${MUSICAS[0].arq}`;
+const primeira = `passos/${MUSICAS[0].arq}?v=${MUSICAS[0].v}`;
 const ULTIMO = 'camera/vendor-0.10.21/pose_landmarker_lite.task';
 
 rodar({

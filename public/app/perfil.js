@@ -616,7 +616,7 @@ function report() {
     'Remédios: ' + lb('rem', p.rem) + (p.outrem ? '; ' + p.outrem : ''),
     'Lesões ou cirurgias: ' + (p.lesao || 'não informado'),
     'Atividade atual: ' + lb('nivel', [p.nivel]) + '; antes: ' + lb('hist', [p.hist]),
-    'Treinos anotados:  ' + tr,
+    'Treinos anotados: ' + tr,
     'Medidas recentes:',
     ...meds()
       .slice(0, 20)

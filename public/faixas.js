@@ -14,7 +14,7 @@
   function baixar(c, info) {
     return Promise.all(
       CAMADAS.map(async nome => {
-        const r = await fetch(`faixas/${info.arq}-${nome}.mp3`);
+        const r = await fetch(`faixas/${info.arq}-${nome}.mp3${info.v ? `?v=${info.v}` : ''}`);
         if (!r.ok) throw new Error('faixa não encontrada');
         return c.decodeAudioData(await r.arrayBuffer());
       }),

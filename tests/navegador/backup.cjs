@@ -129,6 +129,8 @@ rodar({
     assert.equal(await p.locator('#pgLista .item').count(), 1);
     await p.click('#wipe');
     await p.waitForFunction(() => !document.querySelectorAll('#pgLista .item').length);
+    await p.reload();
+    assert.equal(await p.evaluate(async () => (await window.Fotos.todas()).length), 0);
     assert.deepEqual(p.erros, []);
   },
 });

@@ -48,7 +48,9 @@
   }
   const faixas = () =>
     Object.values(window.FAIXAS ?? {}).flatMap(f =>
-      ['base', 'guitarra', 'solo'].map(camada => `faixas/${f.arq}-${camada}.mp3`),
+      ['base', 'guitarra', 'solo'].map(
+        camada => `faixas/${f.arq}-${camada}.mp3${f.v ? `?v=${f.v}` : ''}`,
+      ),
     );
 
   /* apaga as faixas que saíram da lista ou mudaram de versão */
