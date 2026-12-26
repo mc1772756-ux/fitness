@@ -77,6 +77,14 @@ rodar({
       A.deepEqual([e.passo, e.liberado], [3, ['has']]);
     },
   ),
+  'teste do mês com pressão alta manda parar ao começar a cansar': t(saude(['has']), async p => {
+    const m = await p.evaluate(() => (abrirTeste(), document.getElementById('tsF').textContent));
+    A.match(m, /pare quando começar a cansar/);
+  }),
+  'teste do mês dos outros continua igual': t({}, async p => {
+    const m = await p.evaluate(() => (abrirTeste(), document.getElementById('tsF').textContent));
+    A.match(m, /pare quando ficar difícil manter a forma/);
+  }),
   'segurar em mesa sai para pressão alta': t(saude(['has']), async p => {
     A.equal(await p.evaluate(() => podeEx('mesa')), false);
   }),
