@@ -2,6 +2,13 @@
 // junto com a cota grátis da IA.
 // Nada de IP em claro: cada chave é embaralhada com um sal sorteado por dia, e o sal e as
 // contagens dos dias anteriores são apagados no primeiro uso do dia seguinte.
+// Usos por dia. A rede tem folga para uma casa com várias pessoas no mesmo wi-fi.
+export const POR_APARELHO = 20;
+export const POR_REDE = 60;
+export const DOACOES_POR_REDE = 20;
+export const DOACOES_NO_TOTAL = 50;
+export const APAGADAS_POR_REDE = 100;
+
 interface Comando {
   bind(...valores: unknown[]): Comando;
 }

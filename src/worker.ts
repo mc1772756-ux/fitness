@@ -2,6 +2,13 @@
 // O pedido à IA fica em instrucoes.ts.
 import { buildPrompt } from './instrucoes.ts';
 import { consumir, idValido, rede, type Banco, type Conta } from './limite.ts';
+import {
+  APAGADAS_POR_REDE,
+  DOACOES_NO_TOTAL,
+  DOACOES_POR_REDE,
+  POR_APARELHO,
+  POR_REDE,
+} from './limite.ts';
 
 export { buildPrompt };
 
@@ -18,13 +25,6 @@ interface Env {
   LIMITE?: { limit(opcoes: { key: string }): Promise<{ success: boolean }> };
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
-
-// Usos por dia. A rede tem folga para uma casa com várias pessoas no mesmo wi-fi.
-export const POR_APARELHO = 20;
-export const POR_REDE = 60;
-export const DOACOES_POR_REDE = 20;
-export const DOACOES_NO_TOTAL = 50;
-export const APAGADAS_POR_REDE = 100;
 
 interface Item {
   nome: string;
