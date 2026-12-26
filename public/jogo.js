@@ -46,7 +46,12 @@
     const missoes = l => [
       { t: 'Fazer o primeiro treino da semana', ok: l.length >= 1, xp: 5 },
       { t: `Completar ${META} treinos na semana`, ok: l.length >= META, xp: 20 },
-      { t: 'Contar como foi um treino (vale qualquer resposta)', ok: l.some(t => t.fb), xp: 5 },
+      // treino com dor conta como treino, mas não dá bônus
+      {
+        t: 'Contar como foi um treino (vale qualquer resposta)',
+        ok: l.some(t => t.fb && t.fb != 'dor'),
+        xp: 5,
+      },
     ];
     for (const m of Object.values(semanas)) {
       const l = m;

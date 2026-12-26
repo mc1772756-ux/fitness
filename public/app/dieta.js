@@ -166,7 +166,7 @@ const water = x => {
     n = Math.max(0, (docs[k]?.n || 0) + x);
   save(k, n ? { type: 'agua', date: today(), n } : null);
 };
-$('wPlus').onclick = () => water(1);
+tocoUnico($('wPlus'), () => water(1));
 $('wMinus').onclick = () => water(-1);
 /* id:[nome, kcal/100 g, proteína/100 g, porção, gramas]. Médias aproximadas para comida pronta. */
 /* "falar o que comi" (fala/interpretar.js) também lê daqui */

@@ -27,12 +27,18 @@
       const r = await fetch(url);
       return r.ok ? r.json() : {};
     };
-    const passos = Object.values(await ler('passos/lista.json')).flat();
+    const passos = Object.values(await ler('passos/lista.json'))
+      .flat()
+      .map(f => `passos/${f.arq}${f.v ? `?v=${f.v}` : ''}`);
     const gravadas = Object.values(window.FAIXAS ?? {}).flatMap(f =>
       ['base', 'guitarra', 'solo'].map(camada => `faixas/${f.arq}-${camada}.mp3`),
     );
-    return [...passos.map(f => `passos/${f.arq}${f.v ? `?v=${f.v}` : ''}`), ...gravadas];
+    return { passos, gravadas };
   }
+
+  /* Músicas de caminhada e corrida só baixam sozinhas com o navegador informando Wi-Fi.
+     Onde ele não informa (iPhone), tocam e baixam quando a pessoa pedir. */
+  const naWifi = () => navigator.connection?.type === 'wifi';
 
   /* apaga o que saiu da lista ou mudou de versão */
   async function limpar(cache, urls) {
@@ -58,11 +64,14 @@
     /* quem pediu economia de dados baixa só o que tocar */
     if (navigator.connection?.saveData) return;
     await baixarSons();
-    const urls = await arquivos();
+    const { passos, gravadas } = await arquivos();
+    const urls = [...passos, ...gravadas];
     if (!urls.length) return;
     const cache = await caches.open(CACHE);
+    /* a lista inteira fica para o limpar; só o que vai baixar agora depende do Wi-Fi */
     await limpar(cache, urls);
-    for (const url of urls) {
+    const fila = naWifi() ? urls : gravadas;
+    for (const url of fila) {
       if (await cache.match(url)) continue;
       if (!navigator.onLine) return;
       const r = await fetch(url, { priority: 'low' });
@@ -86,6 +95,7 @@
   /* sem service worker (como no claude.ai) não há onde guardar */
   if (!('caches' in window) || !('serviceWorker' in navigator)) return;
   addEventListener('online', comecar);
+  navigator.connection?.addEventListener?.('change', comecar);
   setTimeout(comecar, INICIO);
   window.Baixar = { comecar };
 })();
