@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.window = globalThis.window || {};
-await import('../gerado/corpo.js');
+await import('../gerado/plano/corpo.js');
 const Corpo = globalThis.window.Corpo;
 
 const base = { idade: '30', peso: '70', altura: '170', sexo: 'f', doe: [] };

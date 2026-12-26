@@ -7,7 +7,7 @@ const ler = nome => readFileSync(new URL(`../gerado/${nome}`, import.meta.url), 
 const win = {};
 const doc = { getElementById: () => null };
 const ambiente = ['window', 'document', 'addEventListener', 'dispatchEvent', 'CustomEvent'];
-new Function(...ambiente, ler('conversa.js'))(
+new Function(...ambiente, ler('voz/conversa.js'))(
   win,
   doc,
   () => {},

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const win = {};
-const codigo = readFileSync(new URL('../gerado/comecar.js', import.meta.url), 'utf8');
+const codigo = readFileSync(new URL('../gerado/voz/comecar.js', import.meta.url), 'utf8');
 new Function('window', 'document', 'addEventListener', codigo)(
   win,
   { getElementById: () => null },

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 
 const ler = nome => readFileSync(new URL(`../gerado/${nome}`, import.meta.url), 'utf8');
 const win = {};
-new Function('window', ler('frase-fim.js'))(win);
+new Function('window', ler('voz/frase-fim.js'))(win);
 const { situacao, escolher } = win.FraseFim;
 
 // dados de um treino comum, em uma quarta à tarde, sem nada especial

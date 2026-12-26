@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-for (const f of ['objetivos/corrida', 'objetivos/forca', 'foco']) {
+for (const f of ['objetivos/corrida', 'objetivos/forca', 'plano/foco']) {
   await import(`../gerado/${f}.js`);
 }
 const F = globalThis.Foco;

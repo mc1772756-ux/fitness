@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../gerado/historia.js');
-await import('../gerado/jogo.js');
+await import('../gerado/jogo/historia.js');
+await import('../gerado/jogo/jogo.js');
 const { calc, CAPITULOS } = globalThis.Historia;
 const { contadas } = globalThis.Jogo;
 

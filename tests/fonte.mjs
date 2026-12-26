@@ -14,7 +14,7 @@ export function codigoDoApp(index = join(PUBLIC, 'index.html')) {
   const html = readFileSync(index, 'utf8');
   return [
     ...html.matchAll(
-      /<script src="(duracao\.js|energia\.js|rotina\.js|viagem\.js|app\/[^"]+)"><\/script>/g,
+      /<script src="(plano\/(?:duracao|energia|rotina|viagem)\.js|app\/[^"]+)"><\/script>/g,
     ),
   ]
     .map(m => readFileSync(join(dirname(index), m[1]), 'utf8'))

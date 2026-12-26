@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.window = globalThis.window || {};
-await import('../gerado/porque.js');
+await import('../gerado/plano/porque.js');
 const Porque = globalThis.window.Porque;
 
 test('todo item tem título, texto e fonte com DOI', () => {

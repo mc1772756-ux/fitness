@@ -32,10 +32,10 @@ for (const arq of [
 ]) {
   rodar(arq);
 }
-rodar('regioes.js');
-rodar('receitas.js');
-rodar('receitas-mais.js');
-rodar('regioes-mais.js');
+rodar('cardapio/regioes.js');
+rodar('cardapio/receitas.js');
+rodar('cardapio/receitas-mais.js');
+rodar('cardapio/regioes-mais.js');
 
 // FOOD e CP são lidos de app/dieta.js, para que as chaves das receitas sejam conferidas
 // contra a tabela do app. juntar() monta as receitas a partir deles.

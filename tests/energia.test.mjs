@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../gerado/energia.js');
+await import('../gerado/plano/energia.js');
 const { kcal, fator, propor, ritmo, pesagens, atual } = globalThis.Energia;
 
 const HOJE = '2026-12-25';

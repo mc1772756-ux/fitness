@@ -31,7 +31,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
   `localStorage` direto. Erro que o app contorna: `Erros.anotar('arquivo.função', e)`, sem
   `catch {}` vazio (fica em `passo-erros`, só no aparelho).
 - Principal: `passo-prato-v1` (`app/dados.ts`); preferências `passo-prato-*`.
-  Fotos de progresso em IndexedDB (`fotos.ts`).
+  Fotos de progresso em IndexedDB (`aparelho/fotos.ts`).
 - Servidor: `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas) e
   `src/instrucoes.ts` (o pedido feito à IA). Mudou o pedido: medir antes (`medicao/README.md`).
 
@@ -39,27 +39,28 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 | Assunto | Arquivos |
 | --- | --- |
-| Início e navegação | `app/inicio.ts`, `design/telas.ts`, `design/abas.ts` |
-| Plano da semana | `app/plano.ts`, `inteligente.ts`, `viagem.ts`, `app/editar.ts` |
-| Aba Exercício | `app/playlist.ts` (`renderEx`) |
-| Treino guiado | `app/treino.ts` (`play`), `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
+| Início e navegação | `app/inicio.ts`, `design/telas.ts`, `design/abas.ts`, `chegada/` |
+| Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
+| Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
+| Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
 | Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
 | Exercícios | `app/figuras.ts`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
-| Objetivos de 12 semanas | `objetivos/`, `foco.ts` |
-| Dieta | `app/dieta.ts`, `receitas*.ts`, `regioes*.ts`, `tabela/`, `despensa.ts`, `proteina.ts` |
-| Foto do prato | `app/foto.ts` (tela), `foto/` (valores da TACO e costume da pessoa) |
-| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `repetir.ts`, `prato.ts` |
+| Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
+| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína…), `tabela/` |
+| Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
+| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
 | Desenhos de preparo | `pratos/` |
-| Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `energia.ts`, `corpo.ts` |
-| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/`, `backup.ts` |
-| Sono | `sono*.ts` |
-| Voz | `voz.ts`, `falas.ts`, `vozes/`, `aviso*.ts`, `conversa.ts`, `comecar.ts`, `roteiro.ts` |
-| Músicas | `banda.ts`, `musicas/`, `faixas*`, `passos/`, `app/musicas.ts`, `app/rock.ts` |
-| Modo jogo (opcional) | `jogo.ts`, `historia.ts`, `guarda-roupa.ts` |
+| Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
+| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
+| Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
+| Sono | `sono/` |
+| Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
+| Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |
+| Modo jogo (opcional) | `jogo/` |
 | Base comum | `nucleo/guardado.ts`, `nucleo/erros.ts` |
-| Offline e versão | `sw.js`, `app/baixar*.ts`, `versao.ts` |
+| Offline e versão | `sw.js`, `app/baixar*.ts`, `aparelho/versao.ts` |
 | Segurança (CSP) | `_headers` |
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
