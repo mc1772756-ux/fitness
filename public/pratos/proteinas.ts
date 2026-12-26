@@ -11,22 +11,20 @@
     circ(-2.5, -1, 2.4, '#ffe08a', '');
   peca.ovo = () => em(-13, -2, metade, 1, -25) + em(14, 4, metade, 1, 30);
 
-  const frito = (r: any) =>
+  const frito = (r: Sorteio) =>
     monte(19, '#fff', r) + circ(1, 0, 8, '#ffad0a') + circ(-2, -3, 2.3, '#ffe08a', '');
   peca.ovof = frito;
 
-  peca.mexido = (r: any) =>
+  peca.mexido = (r: Sorteio) =>
     monte(27, '#ffd633', r) +
-    espalha(9, 19, r, (x: any, y: any, i: number) =>
+    espalha(9, 19, r, (x, y, i) =>
       em(x, y, monte(9, i % 2 ? '#ffe566' : '#ffc414', r, leve('#c28a00'))),
     );
 
-  peca.omelete = (r: any) =>
+  peca.omelete = (r: Sorteio) =>
     caminho('M-34 6C-30-28 30-30 34 4C20 18-20 20-34 6Z', '#ffc820') +
     linha('M-30 5C-10-6 14-4 31 3', '#c98a00', 2.5) +
-    espalha(12, 20, r, (x: any, y: number, i: number) =>
-      circ(x, y - 6, 2.4, i % 2 ? '#d9322b' : '#2f8f3e', ''),
-    );
+    espalha(12, 20, r, (x, y, i) => circ(x, y - 6, 2.4, i % 2 ? '#d9322b' : '#2f8f3e', ''));
 
   const marcas = (d: string) => linha(d, '#7a3b0d', 3.6);
   peca.frango = () =>
@@ -46,7 +44,7 @@
     return em(-9, -6, uma, 1, -8) + em(13, 9, uma, 0.95, 24);
   };
 
-  peca.desfiado = (r: any) => {
+  peca.desfiado = (r: Sorteio) => {
     let s = monte(27, '#e9b86a', r);
     for (let i = 0; i < 24; i++) {
       const x = r() * 36 - 22;
@@ -67,9 +65,9 @@
     linha('M14-10L22 3', '#2e1006', 4) +
     linha('M-24 8q4 6 12 5', '#c96a45', 2.4);
 
-  peca.moida = (r: any) =>
+  peca.moida = (r: Sorteio) =>
     monte(29, '#8a3b1c', r) +
-    espalha(26, 23, r, (x: any, y: any, i: number) =>
+    espalha(26, 23, r, (x, y, i) =>
       circ(x, y, 4.2, i % 2 ? '#a9502a' : '#6e2c12', leve('#3d1607')),
     );
 
@@ -90,9 +88,9 @@
     linha('M-15-10q8 10 1 20M0-13q9 12 1 27M15-10q7 9 1 21', '#b9703c', 2.6) +
     em(18, 13, limao);
 
-  peca.atum = (r: any) =>
+  peca.atum = (r: Sorteio) =>
     monte(26, '#d98e76', r) +
-    espalha(13, 19, r, (x: any, y: any) => oval(x, y, 7, 4, '#eeb09a', r() * 180, leve('#9c4f3a')));
+    espalha(13, 19, r, (x, y) => oval(x, y, 7, 4, '#eeb09a', r() * 180, leve('#9c4f3a')));
 
   peca.sardinha = () => {
     const uma =
@@ -132,9 +130,8 @@
       circ(8, 6, 2.4, '#efbe36', '');
     return em(-4, -3, f, 1, -8) + em(8, 6, f, 0.85, 16);
   };
-  peca.ricota = (r: any) =>
-    monte(24, '#fffefa', r) +
-    espalha(14, 17, r, (x: any, y: any) => circ(x, y, 2.6, '#ece7d8', ''));
+  peca.ricota = (r: Sorteio) =>
+    monte(24, '#fffefa', r) + espalha(14, 17, r, (x, y) => circ(x, y, 2.6, '#ece7d8', ''));
 
   peca.leite = () =>
     circ(0, 0, 25, '#fff') +

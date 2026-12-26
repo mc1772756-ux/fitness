@@ -93,4 +93,6 @@ interface Window {
   fixaDe: typeof fixaDe;
   naoDa: typeof naoDa;
   parar: typeof parar;
+  Compra: typeof Compra;
+  CompraTela: typeof CompraTela;
 }

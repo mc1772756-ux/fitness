@@ -165,7 +165,7 @@ const Proteina = (() => {
     const curtas = opcoes.some(r => r.prot < refeicao * 0.9);
     caixa.innerHTML =
       `<h3>Proteína: 1/4 do prato pode não bastar</h3>` +
-      `<p>Sua meta é ${R(meta.p)} g por dia, perto de ${refeicao} g no almoço e no ` +
+      `<p>Sua meta é ${R(meta.p!)} g por dia, perto de ${refeicao} g no almoço e no ` +
       `jantar.</p>` +
       exemplos(opcoes) +
       (curtas ? `<p class="dim small">Para fechar o dia, inclua um lanche com proteína.</p>` : '') +

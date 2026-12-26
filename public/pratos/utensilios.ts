@@ -11,9 +11,9 @@
       return `<g transform="rotate(${i * 15}) translate(0 -69)">${chama}</g>`;
     }).join('');
 
-  const aro = (fundo: any) =>
+  const aro = (fundo: string) =>
     circ(0, 0, 72, '#aeb6c0', '') + circ(0, 0, 65, '#e3e7ec', '') + circ(0, 0, 59, fundo, '');
-  const panela = (fundo: any, aceso = true) =>
+  const panela = (fundo: string, aceso = true) =>
     (aceso ? fogo() : '') + apoiado(linha('M-92 0h24M68 0h24', '#4b525c', 17) + aro(fundo));
 
   const frigideira = (fundo: string, aceso = true) =>
@@ -70,7 +70,7 @@
     );
 
   /* Copo do liquidificador visto de cima, com a hélice e a alça. */
-  const liquidificador = (fundo: any) =>
+  const liquidificador = (fundo: string) =>
     apoiado(
       linha('M62-22C100-34 100 34 62 22', '#c3cad3', 13) +
         circ(0, 0, 70, '#dfe9ee', '') +
@@ -92,7 +92,7 @@
       70,
       54,
       () => 0.5,
-      (x: any, y: any) => circ(x, y, 2, '#8b95a1', ''),
+      (x, y) => circ(x, y, 2, '#8b95a1', ''),
     );
 
   const cesto = () =>
@@ -102,7 +102,7 @@
       40,
       42,
       () => 0.5,
-      (x: any, y: any) => circ(x, y, 2.4, '#8b95a1', ''),
+      (x, y) => circ(x, y, 2.4, '#8b95a1', ''),
     );
 
   const vapor = () =>
@@ -136,15 +136,15 @@
     );
 
   /* Potinhos de tempero: só aparece o que o passo cita. */
-  const po = (cor: string, grao: string) => (r: any) =>
-    monte(14, cor, r, '') + espalha(40, 13, r, (x: any, y: any) => circ(x, y, 0.8, grao, ''));
+  const po = (cor: string, grao: string) => (r: Sorteio) =>
+    monte(14, cor, r, '') + espalha(40, 13, r, (x, y) => circ(x, y, 0.8, grao, ''));
   const dente = caminho('M-6 6C-12-4-2-10 4-14C6-6 12 2 4 9C0 12-4 10-6 6Z', '#fbf3df');
   const liquido = (cor: string) => () => circ(0, 0, 14, cor, '');
   const limao = () =>
     circ(0, 0, 14, '#8cc43a', '') +
     circ(0, 0, 10, '#eaf7b0', '') +
     linha('M-9 0H9M0-9V9M-6-6L6 6M-6 6L6-6', '#8cc43a', 1.5);
-  const TEMPEROS = [
+  const TEMPEROS: [RegExp, PecaPrato][] = [
     [/\bsal\b/, po('#ffffff', '#c3bdb0')],
     [/alho/, () => comida(em(-5, -2, dente, 1, -20) + em(7, 3, dente, 0.9, 30))],
     [/óleo|azeite/, liquido('#e8b62c')],
@@ -164,10 +164,10 @@
     [78, 66],
   ];
   /* de = primeiro canto livre (a jarra ocupa o canto 0) */
-  const temperos = (texto: any, r: any, de = 0) =>
-    TEMPEROS.filter(([re]: any) => re.test(texto))
+  const temperos = (texto: string, r: Sorteio, de = 0) =>
+    TEMPEROS.filter(([re]) => re.test(texto))
       .slice(0, 4)
-      .map(([, fazer]: any, i) => {
+      .map(([, fazer], i) => {
         const pote = circ(0, 0, 22, '#f4f1ea', '') + circ(0, 0, 17, '#ded7c9', '');
         const [x, y] = CANTOS[(i + de) % 4];
         return em(x, y, apoiado(pote) + fazer(r));

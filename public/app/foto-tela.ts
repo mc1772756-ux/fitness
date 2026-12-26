@@ -50,7 +50,7 @@ function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
   return (
     `<div class="item"><div><b>${nome}</b><br><span class="dim">` +
     `${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}${valores}</span>` +
-    (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia)} g)</span>` : '') +
+    (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia!)} g)</span>` : '') +
     (x.gr
       ? '<label class="gramas">Gramas<input type="number" inputmode="numeric" ' +
         `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +

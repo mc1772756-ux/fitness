@@ -1012,6 +1012,8 @@ interface PratoPontuado {
   /** pontos tirados por repetir o que já veio no dia */
   rep?: number;
   sc: number;
+  /** o que falta comprar para fazer */
+  falta?: string[];
   /** refeição fixa da pessoa: o app não troca nem aumenta */
   fixa?: RefeicaoFixa;
 }
@@ -1045,4 +1047,126 @@ interface PedidoRepetir {
   sum: (itens: ItemRefeicao[]) => { kcal: number; p: number };
   ready: () => boolean;
   addMeal: (nome: string, itens: ItemRefeicao[]) => void;
+}
+/** Um dia da semana calculado: tamanho da porção e reforços. */
+interface PlanoDoDia {
+  f: number;
+  extras: PratoPontuado[];
+}
+interface SemanaCardapio {
+  dias: DiaCardapio[];
+  planos: PlanoDoDia[];
+  /** custo em reais */
+  total: number;
+  /** orçamento; 0 = sem */
+  orc: number;
+}
+/** Gramas prontos de cada ingrediente. */
+type Gramas = Record<string, number>;
+/** Ingrediente, gramas de agora e de antes. */
+type LinhaCompra = [string, number?, number?];
+interface MudancasCompra {
+  novos: LinhaCompra[];
+  mais: LinhaCompra[];
+  menos: LinhaCompra[];
+  nao: LinhaCompra[];
+}
+/** Os pratos de um dia, pelo nome. */
+interface DiaEscolhido {
+  dia: string;
+  nomes: string[];
+}
+/** A compra da semana guardada no aparelho (cardapio/compra.ts). Os dias são a chave. */
+interface CompraGuardada {
+  v: number;
+  de: string;
+  ate: string;
+  itens: Gramas;
+  /** o que entra "a gosto" */
+  fora: string[];
+  custo: number;
+  dias: Record<string, string[]>;
+  extras: Record<string, string[]>;
+  porcoes: Record<string, number>;
+  previsto: Record<string, Gramas>;
+  gasto: Record<string, Gramas>;
+  refeito?: Record<string, Gramas>;
+  /** a lista não muda mais */
+  firme?: boolean;
+  hoje?: DiaEscolhido | null;
+  /** a compra anterior */
+  antes?: Gramas | null;
+  prox?: CompraGuardada | null;
+  /** o que dura e sobrou da anterior */
+  sobra?: Gramas;
+  sig?: number;
+  copiada?: boolean;
+  mudou?: MudancasCompra;
+}
+/** Ingrediente das receitas: nome, kcal, proteína, medida, gramas, custo da porção e popularidade. */
+type AlimentoNovo = [string, number, number, string, number, number, number];
+/** Sorteio fixo pelo nome: o mesmo prato sai sempre igual. */
+type Sorteio = () => number;
+/** Desenho em SVG de um ingrediente. */
+type PecaPrato = (r: Sorteio) => string;
+/** Uma cena do preparo: panela, tábua, forno... */
+type CenaPreparo = (s: ReceitaEmPassos, r: Sorteio) => string;
+/** Como a receita está naquele passo (pratos/passos.ts). */
+interface ReceitaEmPassos {
+  /** ingredientes à vista na vasilha */
+  dentro: string[];
+  /** o que entrou na massa e some nela */
+  massa: string[];
+  oleo?: boolean;
+  /** molho com colorau ou tomate */
+  vermelho?: boolean;
+  /** cheiro-verde */
+  cheiro?: boolean;
+  escala: number;
+  /** carnes ainda cruas */
+  cru: Set<string>;
+  /** p = picado, a = amassado */
+  estado: Record<string, string>;
+  /** foram para dentro do bolinho */
+  absorvidos: string[];
+  /** ingrediente principal do bolinho */
+  bolo?: string;
+  cena?: string;
+  /** o que ficou na panela enquanto a carne é desfiada */
+  guardado?: string[] | null;
+  /** batido, mexido ou pronto */
+  ovo?: string;
+  molhou?: boolean;
+  montou?: boolean;
+  panela?: boolean;
+  desfiado?: boolean;
+  fatiou?: boolean;
+}
+interface PassoDesenhado {
+  texto: string;
+  svg: string;
+  /** ingredientes que aparecem */
+  mostra: string[];
+}
+interface UtensiliosPreparo {
+  /** fundo = cor de dentro; aceso = com a chama embaixo */
+  panela: (fundo: string, aceso?: boolean) => string;
+  frigideira: (fundo: string, aceso?: boolean) => string;
+  grelha: () => string;
+  tigela: (fundo?: string) => string;
+  colher: () => string;
+  garfo: () => string;
+  fouet: () => string;
+  tabua: () => string;
+  faca: () => string;
+  liquidificador: (fundo: string) => string;
+  helice: () => string;
+  forno: () => string;
+  peneira: () => string;
+  vapor: () => string;
+  cesto: () => string;
+  tampa: (pressao?: boolean) => string;
+  jarra: (liquido?: string) => string;
+  /** potinhos do que o texto cita; de = primeiro canto livre */
+  temperos: (texto: string, r: Sorteio, de?: number) => string;
 }

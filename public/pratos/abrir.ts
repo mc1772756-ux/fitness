@@ -1,10 +1,10 @@
 /* Preparo ilustrado: os desenhos só são baixados quando a pessoa abre "Como fazer". */
 (() => {
-  const ARQUIVOS: any = ['utensilios', 'cenas', 'passos'];
-  let carga;
+  const ARQUIVOS = ['utensilios', 'cenas', 'passos'];
+  let carga: Promise<unknown> | null;
 
-  const baixar = (nome: any) =>
-    new Promise((ok, erro) => {
+  const baixar = (nome: string) =>
+    new Promise<unknown>((ok, erro) => {
       const s = document.createElement('script');
       s.src = `pratos/${nome}.js`;
       s.onload = ok;
@@ -17,15 +17,15 @@
 
   /* Em ordem: cada arquivo usa o anterior. Se a rede falhar, tenta de novo na próxima vez. */
   const carregar = () =>
-    (carga ||= ARQUIVOS.reduce(
-      (fila: any, n: any) => fila.then(() => baixar(n)),
+    (carga ||= ARQUIVOS.reduce<Promise<unknown>>(
+      (fila, n) => fila.then(() => baixar(n)),
       Promise.resolve(),
-    ).catch((e: any) => {
+    ).catch((e: unknown) => {
       carga = null;
       throw e;
     }));
 
-  const desenhar = (caixa: any) => {
+  const desenhar = (caixa: HTMLElement) => {
     const { nome, ing, prep } = caixa.dataset;
     const lista = document.createElement('ol');
     lista.className = 'passos';
@@ -35,7 +35,7 @@
       item.append(texto);
       lista.append(item);
     }
-    caixa.querySelector('.texto-preparo').hidden = true;
+    caixa.querySelector('.texto-preparo')!.hidden = true;
     caixa.append(lista);
   };
 
@@ -43,7 +43,7 @@
   document.addEventListener(
     'toggle',
     e => {
-      const caixa: any = e.target;
+      const caixa = e.target as HTMLElement;
       if (!caixa!.matches?.('details.preparo') || !caixa!.open || caixa!.dataset.pronto) return;
       caixa!.dataset.pronto = '1';
       carregar()

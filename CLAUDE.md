@@ -48,7 +48,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
-| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína…), `tabela/` |
+| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
 | Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
 | Desenhos de preparo | `pratos/` |

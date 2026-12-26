@@ -105,7 +105,7 @@ rodar({
             x.nome + ' sem ' + r,
           );
       A.ok(
-        (await p.textContent('#semSub')).startsWith('Próximos 7 dias'),
+        (await p.textContent('#semSub')).startsWith('Compra de 23/12 a 29/12'),
         await p.textContent('#semSub'),
       );
       A.ok((await compras(p)).length > 5, 'lista de compras vazia');
@@ -272,5 +272,39 @@ rodar({
       A.ok(!(await p.isVisible('#semSec')), '#semSec visivel com doenca renal');
       A.ok(!(await p.isVisible('#menuSec')), '#menuSec visivel com doenca renal');
       A.ok(!(await p.isVisible('#copiaLista')), 'botao copiar visivel');
+    }),
+  'compra: copiar fixa a lista, o app reabre igual e a semana acaba com a próxima compra': () =>
+    com({ http: true }, async p => {
+      A.ok(await p.isHidden('#refazLista'));
+      await p.click('#menu [data-swap="1"]');
+      await p.click('#copiaLista');
+      await p.waitForSelector('#refazLista:not([hidden])');
+      const lista = await compras(p),
+        hoje = (await dias(p))[0].itens;
+      await p.reload();
+      await p.waitForSelector('#compras li');
+      A.deepEqual(await compras(p), lista, 'a lista mudou ao reabrir');
+      A.deepEqual((await dias(p))[0].itens, hoje, 'a troca se perdeu ao reabrir');
+      A.equal(await p.textContent('#proxCompra'), '');
+      await p.clock.setFixedTime(new Date('2026-12-28T10:00:00-03:00'));
+      await p.reload();
+      await p.waitForSelector('#proxCompra [data-prox]');
+      A.deepEqual(await compras(p), lista, 'a lista mudou durante a semana');
+      A.equal((await dias(p)).length, 2);
+      A.match(await p.textContent('#proxCompra'), /Próxima compra, de 30\/12 a 5\/1/);
+      await p.clock.setFixedTime(new Date('2026-12-30T10:00:00-03:00'));
+      await p.reload();
+      await p.waitForSelector('#compras li');
+      A.match(await p.textContent('#semSub'), /^Compra de 30\/12 a 5\/1/);
+      A.match(await p.textContent('#proxCompra'), /O que mudou nesta compra/);
+    }),
+  'compra: refazer pede um segundo toque': () =>
+    com({}, async p => {
+      await p.click('#copiaLista');
+      await p.click('#refazLista');
+      A.equal(await p.textContent('#refazLista'), 'Toque de novo para refazer');
+      await p.click('#refazLista');
+      A.ok(await p.isHidden('#refazLista'));
+      A.equal((await dias(p)).length, 7);
     }),
 });

@@ -366,7 +366,11 @@ window.RECEITAS = {
 };
 
 /* Junta as receitas ao cardápio: kcal, proteína e etiquetas saem dos ingredientes. */
-window.RECEITAS.juntar = function (FOOD: any, CP: any, MENU: any) {
+window.RECEITAS.juntar = function (
+  FOOD: TabelaAlimentos,
+  CP: Record<string, number[]>,
+  MENU: Cardapio,
+) {
   const CARNE = 'frango coxa carne moida porco linguica peixe atum sardinha pintado musculo'.split(
     ' ',
   );
@@ -395,24 +399,24 @@ window.RECEITAS.juntar = function (FOOD: any, CP: any, MENU: any) {
     'tucupi',
   ];
   const regioes = window.REGIOES;
-  for (const [k, v] of Object.entries<any>({ ...this.food, ...regioes?.food })) {
+  for (const [k, v] of Object.entries<AlimentoNovo>({ ...this.food, ...regioes?.food })) {
     const [nome, kcal, prot, porcao, gramas, custo, pop] = v;
     FOOD[k] = [nome, kcal, prot, porcao, gramas];
     CP[k] = [custo, pop];
   }
   CP.azeite ??= [0.3, 1];
-  const receita = (linha: any) => {
+  const receita = (linha: string): Prato => {
     const [nome, ing, preparo] = linha.split('|');
-    const q = ing.split(' ').map((x: any) => {
+    const q = ing.split(' ').map((x): Porcao => {
       const [k, g] = x.split(':');
       return [k, +g];
     });
-    const f = q.map((x: any) => x[0]);
-    const tem = (lista: string[]) => f.some((k: any) => lista.includes(k));
-    const soma = (j: number) => q.reduce((s: number, [k, g]: any) => s + (FOOD[k][j] * g) / 100, 0);
+    const f = q.map(x => x[0]);
+    const tem = (lista: string[]) => f.some(k => lista.includes(k));
+    const soma = (j: 1 | 2) => q.reduce((s, [k, g]) => s + (FOOD[k][j] * g) / 100, 0);
     const kcal = Math.round(soma(1) / 10) * 10;
     const prot = Math.round(soma(2));
-    const amido = q.reduce((s: any, [k, g]: any) => s + (AMIDO.includes(k) ? g : 0), 0);
+    const amido = q.reduce((s, [k, g]) => s + (AMIDO.includes(k) ? g : 0), 0);
     const FRUTA = [
       'banana',
       'maca',
@@ -425,7 +429,7 @@ window.RECEITAS.juntar = function (FOOD: any, CP: any, MENU: any) {
       'cupuacu',
       'acai',
     ];
-    const fruta = q.reduce((s: any, [k, g]: any) => s + (FRUTA.includes(k) ? g : 0), 0);
+    const fruta = q.reduce((s, [k, g]) => s + (FRUTA.includes(k) ? g : 0), 0);
     const animal = tem(CARNE) || tem(LACTE) || f.includes('ovo');
     const etiquetas = [
       tem(CARNE) ? '' : 'v',
@@ -438,12 +442,10 @@ window.RECEITAS.juntar = function (FOOD: any, CP: any, MENU: any) {
     ].join('');
     return [nome, kcal, prot, etiquetas, f.join(' '), Object.fromEntries(q), preparo];
   };
-  const ler = (bloco: any) => bloco.split('\n').map(receita);
-  this.menu.forEach((bloco: any, i: string | number) => MENU[i][1].push(...ler(bloco)));
+  const ler = (bloco: string) => bloco.split('\n').map(receita);
+  this.menu.forEach((bloco, i) => MENU[i][1].push(...ler(bloco)));
   /* o 8º campo marca a região do prato */
-  for (const [r, blocos] of Object.entries<any[]>(regioes?.menu || {})) {
-    blocos.forEach((bloco: any, i: string | number) =>
-      MENU[i][1].push(...ler(bloco).map((x: any) => [...x, r])),
-    );
+  for (const [r, blocos] of Object.entries<string[]>(regioes?.menu || {})) {
+    blocos.forEach((bloco, i) => MENU[i][1].push(...ler(bloco).map((x): Prato => [...x, r])));
   }
 };

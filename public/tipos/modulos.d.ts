@@ -480,71 +480,79 @@ interface ModPrato {
 }
 
 interface ModPratos {
-  K: any;
-  n: any;
-  sorteio: any;
-  traco: any;
-  caminho: any;
-  linha: any;
-  circ: any;
-  oval: any;
-  em: any;
-  espalha: any;
-  monte: any;
-  peca: any;
-  cenas: any;
-  pecaDe: any;
-  panelada: any;
-  cozido: any;
-  estado: any;
-  mesa: any;
-  svg: any;
-  montar: any;
-  louca: any;
-  passos: any;
-  util: any;
+  /** cor do contorno */
+  K: string;
+  /** arredonda para 1 casa */
+  n: (v: number) => number;
+  sorteio: (texto: string) => Sorteio;
+  traco: (cor?: string, w?: number) => string;
+  caminho: (d: string, cor: string, extra?: string) => string;
+  linha: (d: string, cor: string, w?: number) => string;
+  circ: (x: number, y: number, r: number, cor: string, extra?: string) => string;
+  oval: (
+    x: number,
+    y: number,
+    a: number,
+    b: number,
+    cor: string,
+    giro?: number,
+    extra?: string,
+  ) => string;
+  em: (x: number, y: number, conteudo: string, escala?: number, giro?: number) => string;
+  espalha: (
+    qtd: number,
+    raio: number,
+    r: Sorteio,
+    fazer: (x: number, y: number, i: number) => string,
+  ) => string;
+  monte: (raio: number, cor: string, r: Sorteio, extra?: string) => string;
+  /** desenho de cada ingrediente */
+  peca: Record<string, PecaPrato>;
+  cenas: Record<string, CenaPreparo>;
+  pecaDe: Record<string, PecaPrato>;
+  panelada: {
+    pedacos: (itens: string[], r: Sorteio, escala?: number) => string;
+    caldo: (cor: string, raio?: number) => string;
+    veu: (cor: string, forca: number) => string;
+  };
+  cozido: (itens: string[], r: Sorteio, finalizado?: boolean) => string;
+  /** cria a variante (cru, picado...) e devolve a chave dela */
+  estado: (k: string, sufixo: string) => string;
+  mesa: {
+    madeira: string;
+    louca: (raio: number) => string;
+    centro: (cor?: string) => string;
+    apoiado: (forma: string) => string;
+    comida: (svg: string) => string;
+    suave: (svg: string) => string;
+  };
+  svg: (titulo: string, ingredientes: string) => string;
+  montar: {
+    ajustar: (nome: string, lista: string[]) => string[];
+    formato: (nome: string) => string;
+  };
+  louca: { porcoes: (lista: string[], r: Sorteio, escala?: number) => string };
+  passos: (preparo: string, ingredientes: string, nome: string) => PassoDesenhado[];
+  /** utensílios, vistos de cima */
+  util: UtensiliosPreparo;
 }
 
 interface ModRECEITAS {
-  novas?: any;
-  food: {
-    coxa: (string | number)[];
-    preto: (string | number)[];
-    fradinho: (string | number)[];
-    ricota: (string | number)[];
-    abobrinha: (string | number)[];
-    chuchu: (string | number)[];
-    repolho: (string | number)[];
-    beterraba: (string | number)[];
-    vagem: (string | number)[];
-    milho: (string | number)[];
-    pipoca: (string | number)[];
-    ervilha: (string | number)[];
-    cebola: (string | number)[];
-  };
+  /** nomes das receitas novas, para o aviso da Dieta */
+  novas?: string[];
+  food: Record<string, AlimentoNovo>;
+  /** uma lista por refeição, uma receita por linha: nome|ingrediente:gramas|preparo */
   menu: string[];
-  juntar?: any;
+  juntar?: (FOOD: TabelaAlimentos, CP: Record<string, number[]>, MENU: Cardapio) => void;
 }
 
 interface ModREGIOES {
-  nomes: any;
-  preco: any;
-  food: {
-    cara: (string | number)[];
-    acai: (string | number)[];
-    cupuacu: (string | number)[];
-    pintado: (string | number)[];
-    tucupi: (string | number)[];
-    maxixe: (string | number)[];
-    quiabo: (string | number)[];
-    caju: (string | number)[];
-    goiaba: (string | number)[];
-    pequi: (string | number)[];
-    musculo: (string | number)[];
-    polenta: (string | number)[];
-    pinhao: (string | number)[];
-  };
-  menu: any;
+  /** as chaves são as regiões: n, ne, co, se e s */
+  nomes: Record<string, string>;
+  /** quanto a comida custa ali, perto da média do país */
+  preco: Record<string, number>;
+  food: Record<string, AlimentoNovo>;
+  menu: Record<string, string[]>;
 }
 
 interface ModRelBlocos {
@@ -782,6 +790,7 @@ interface ModB3D {
       art: any,
       maos: any,
       colchao?: number[],
+      giro?: number,
     ) => {
       pos: any;
       nor: any;

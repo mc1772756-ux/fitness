@@ -8,7 +8,7 @@
   const { madeira } = P.mesa;
 
   /* Palavras da legenda que trazem cada ingrediente para a cena. */
-  const NOMES: Record<string, any> = {
+  const NOMES: Record<string, RegExp> = {
     arroz: /arroz/,
     integral: /arroz/,
     feijao: /feijão/,
@@ -85,29 +85,29 @@
     'fatie|asse|grelhe|desfie|ponha|esfrie';
 
   /* Uma frase por passo; receita escrita numa frase só é quebrada nas vírgulas e verbos. */
-  const separar = (preparo: any) => {
+  const separar = (preparo: string) => {
     let frases = preparo.split(/\.\s*/).filter(Boolean);
     if (frases.length < 2) {
       frases = preparo.split(new RegExp(`[.;]|,\\s+|\\s+e\\s+(?=(?:${VERBOS})\\b)`, 'i'));
     }
     return frases
-      .map((t: any) => t.trim())
+      .map(t => t.trim())
       .filter(Boolean)
-      .map((t: any) => t[0].toUpperCase() + t.slice(1));
+      .map(t => t[0].toUpperCase() + t.slice(1));
   };
 
-  const citados = (t: any, ing: any) => {
+  const citados = (t: string, ing: string[]): string[] => {
     if (/\btudo\b/.test(t)) return ing;
-    const achados = ing.filter((k: any) => NOMES[k]?.test(t));
+    const achados = ing.filter(k => NOMES[k]?.test(t));
     /* o purê é a mandioca ou a abóbora já amassada */
     if (/purê/.test(t))
-      achados.push(...ing.filter((k: any) => /mandioca|abobora/.test(k) && !achados.includes(k)));
-    if (t.includes('legumes')) achados.push(...ing.filter((k: any) => LEGUMES.includes(k)));
+      achados.push(...ing.filter(k => /mandioca|abobora/.test(k) && !achados.includes(k)));
+    if (t.includes('legumes')) achados.push(...ing.filter(k => LEGUMES.includes(k)));
     return achados;
   };
 
   /* A primeira regra que combina com a legenda escolhe a cena. */
-  const REGRAS = [
+  const REGRAS: [RegExp, string][] = [
     [/^não (morda|coma)/, 'aviso'],
     [/liquidificador/, 'liquidificador'],
     [/^(monte|recheie|abra)\b.*pão|^passe .*no pão/, 'pao'],
@@ -138,19 +138,24 @@
     [/misture|engrosse/, 'misture'],
   ];
   /* "Junte a banana" sem outro aviso continua na mesma vasilha do passo anterior. */
-  const escolher = (t: string, antes: any) =>
-    REGRAS.find(([re]: any) => re.test(t))?.[1] || (/^junte/.test(t) && antes) || 'monte';
+  const escolher = (t: string, antes?: string) =>
+    REGRAS.find(([re]) => re.test(t))?.[1] || (/^junte/.test(t) && antes) || 'monte';
 
   /* Cenas no fogo, na mesma panela ou frigideira. */
   const NO_FOGO = /doure|refogue|frigideira|agua|cozinhe|tampada|pressao|finalize/;
 
   /* "Cozinhe os ovos" depois do refogado pede outra panela */
-  const outraPanela = (t: string, novos: any, dentro: any) =>
-    /à parte/.test(t) ||
-    (/^cozinhe (o|a|os|as) /.test(t) && !novos.some((k: any) => dentro.includes(k)));
+  const outraPanela = (t: string, novos: string[], dentro: string[]) =>
+    /à parte/.test(t) || (/^cozinhe (o|a|os|as) /.test(t) && !novos.some(k => dentro.includes(k)));
 
   /* A vasilha só guarda o que já tinha quando o passo continua nela. */
-  const continua = (t: string, cena: string, antes: any, novos: any, dentro: any) => {
+  const continua = (
+    t: string,
+    cena: string,
+    antes: string | undefined,
+    novos: string[],
+    dentro: string[],
+  ) => {
     /* na forma entra também o que já foi preparado antes */
     if (cena === 'monte' || (cena === 'forma' && antes)) return true;
     /* misturar, cobrir e regar não tiram da vasilha o que já estava */
@@ -164,8 +169,8 @@
   };
 
   /* O preparo muda o desenho: frango desfiado e banana em rodelas. */
-  const preparado = (ing: any, t: string) =>
-    ing.map((k: any) => {
+  const preparado = (ing: string[], t: string) =>
+    ing.map(k => {
       if (/desfi/.test(t) && (k === 'coxa' || k === 'frango')) return 'desfiado';
       if (/rodelas/.test(t) && k === 'banana') return 'rodelas';
       return k;
@@ -176,33 +181,31 @@
   const MOLES = 'abobora batata mandioca cara banana feijao doce'.split(' ');
 
   /* carnes que entram cruas; as "já cozidas" ou de sobra não */
-  const cruas = (frases: any, ing: string[]) =>
+  const cruas = (frases: string[], ing: string[]) =>
     new Set(
       ing.filter(
-        (k: any) =>
+        k =>
           CRUS.includes(k) &&
-          !frases.some(
-            (f: any) => citados(f.toLowerCase(), [k]).length && /já (cozid|assad)/.test(f),
-          ),
+          !frases.some(f => citados(f.toLowerCase(), [k]).length && /já (cozid|assad)/.test(f)),
       ),
     );
 
   /* quais ingredientes o passo pica ou amassa */
   const cortes = (t: string, ing: string[], noFogo: boolean) => {
-    const mudou: Record<string, any> = {};
-    const marcar = (lista: any, como: string) => lista.forEach((k: any) => (mudou[k] = como));
+    const mudou: Record<string, string> = {};
+    const marcar = (lista: string[], como: string) => lista.forEach(k => (mudou[k] = como));
     const picou = /^(pique|corte|rale|lave e (pique|corte))/.test(t) && !/ao meio/.test(t);
     if (picou) marcar(citados(t, ing), 'p');
     if (/^amasse/.test(t)) {
       const moles = noFogo && /parte/.test(t) ? ing : citados(t, ing);
       marcar(
-        moles.filter((k: any) => MOLES.includes(k)),
+        moles.filter(k => MOLES.includes(k)),
         'a',
       );
     }
     if (/ e amasse/.test(t))
       marcar(
-        citados(t, ing).filter((k: any) => MOLES.includes(k)),
+        citados(t, ing).filter(k => MOLES.includes(k)),
         'a',
       );
     /* "a sardinha com o tomate picado": quem está picado é só o tomate */
@@ -214,19 +217,19 @@
     return mudou;
   };
 
-  const chaves = (lista: any, s: any) =>
-    lista.map((k: any) => {
+  const chaves = (lista: string[], s: ReceitaEmPassos) =>
+    lista.map(k => {
       if (s.cru.has(k)) return P.estado(k, s.estado[k] === 'p' ? 'pcru' : 'cru');
       return s.estado[k] ? P.estado(k, s.estado[k]) : k;
     });
 
-  const semAcento = (t: any) =>
+  const semAcento = (t: string) =>
     t
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
 
-  const moldura = (corpo: any) =>
+  const moldura = (corpo: string) =>
     '<svg class="passo" viewBox="-110 -100 220 200" aria-hidden="true" focusable="false">' +
     `${madeira}${corpo}</svg>`;
 
@@ -235,17 +238,17 @@
   const FORA_DA_MASSA = ['pao', 'paof', 'salada', 'tomate', 'arroz', 'iogurte', 'mussarela'];
 
   /* junta o que foi modelado numa chave só, para aparecer como bolinhos */
-  const modelar = (s: any) => {
+  const modelar = (s: ReceitaEmPassos) => {
     const massa = MASSA.find(k => s.dentro.includes(k));
     if (!massa) return;
-    s.absorvidos = s.dentro.filter((k: any) => !FORA_DA_MASSA.includes(k));
+    s.absorvidos = s.dentro.filter(k => !FORA_DA_MASSA.includes(k));
     s.bolo = massa;
   };
 
-  const modelados = (lista: any, s: any) => {
+  const modelados = (lista: string[], s: ReceitaEmPassos) => {
     if (!s.bolo) return chaves(lista, s);
-    const resto = lista.filter((k: any) => !s.absorvidos.includes(k));
-    const temMassa = lista.some((k: any) => s.absorvidos.includes(k));
+    const resto = lista.filter(k => !s.absorvidos.includes(k));
+    const temMassa = lista.some(k => s.absorvidos.includes(k));
     return [...(temMassa ? [P.estado(s.bolo, 'bolo')] : []), ...chaves(resto, s)];
   };
 
@@ -258,7 +261,7 @@
   const NA_MASSA = ['leite', 'aveia', 'tapioca'];
 
   /* ovo batido não volta a ser ovo inteiro: vira omelete, mexido ou a própria massa */
-  const baterOvos = (s: any, t: string, nome: string) => {
+  const baterOvos = (s: ReceitaEmPassos, t: string, nome: string) => {
     if (MEXE_OVO.test(t)) {
       s.ovo = 'mexido';
       return;
@@ -278,25 +281,25 @@
   const EM_DISCO = /crepioca|panqueca|torta|caneca/i;
 
   /* sobre = o disco já está por baixo (prato pronto) ou fora da panela (recheio) */
-  const comOvos = (lista: any, s: any, nome: string, sobre: boolean) => {
+  const comOvos = (lista: string[], s: ReceitaEmPassos, nome: string, sobre: boolean) => {
     /* o que foi modelado no bolinho não volta à parte na hora de servir */
-    if (sobre) lista = lista.filter((k: any) => k === s.bolo || !s.absorvidos.includes(k));
+    if (sobre) lista = lista.filter(k => k === s.bolo || !s.absorvidos.includes(k));
     else if (s.absorvidos.includes('ovo')) return lista;
     if (!s.ovo) return lista;
-    const sem = lista.filter((k: any) => !s.massa.includes(k));
-    if (s.ovo === 'batido') return sem.map((k: any) => (k === 'ovo' ? P.estado(k, 'batido') : k));
+    const sem = lista.filter(k => !s.massa.includes(k));
+    if (s.ovo === 'batido') return sem.map(k => (k === 'ovo' ? P.estado(k, 'batido') : k));
     /* a rabanada é o pão: o ovo e o leite ficaram dentro dele */
     const disco = EM_DISCO.test(nome);
-    if (s.molhou || (disco && sobre)) return sem.filter((k: any) => k !== 'ovo');
+    if (s.molhou || (disco && sobre)) return sem.filter(k => k !== 'ovo');
     const pronto = disco ? 'disco' : s.ovo === 'mexido' ? 'mexido' : 'omelete';
-    return sem.map((k: any) => (k === 'ovo' ? pronto : k));
+    return sem.map(k => (k === 'ovo' ? pronto : k));
   };
 
   /* o prato pronto, com os cortes feitos e os temperos que a legenda cita */
-  const servir = (nome: any, todos: string, t: any, s: any, r: any) => {
+  const servir = (nome: string, todos: string, t: string, s: ReceitaEmPassos, r: Sorteio) => {
     /* o frango que a receita desfiou não volta inteiro na hora de servir */
     const ing = todos.split(' ').map(k => (s.desfiado && k === 'frango' ? 'desfiado' : k));
-    const lista = comOvos(ing, s, nome, true).map((k: any) =>
+    const lista = comOvos(ing, s, nome, true).map(k =>
       s.estado[k] && k !== s.bolo ? P.estado(k, s.estado[k]) : k,
     );
     /* no preparo, o prato pronto é mais um passo */
@@ -310,7 +313,7 @@
   const CORTADO = ['fatie', 'lave', 'grelhe', 'asse'];
 
   /* a cena depende também de onde a comida estava no passo anterior */
-  const ajustarCena = (cena: string, t: string, antes: string, s: any) => {
+  const ajustarCena = (cena: string, t: string, antes: string, s: ReceitaEmPassos) => {
     const junta = /^(junte|misture)\b/.test(t);
     if (junta && antes === 'liquidificador' && !/liquidificador/.test(t)) return 'finalize';
     /* a água já está na panela: a jarra só volta se o passo falar nela */
@@ -328,29 +331,29 @@
   };
 
   /* o sanduíche não leva o que só aparece na hora de servir ao lado */
-  const dentroDoPao = (frases: any, ing: string[]) => {
-    const lado = frases.filter((f: any) => /\bsirva\b/i.test(f) && !MONTA.test(f.toLowerCase()));
-    const resto = frases.filter((f: any) => !lado.includes(f));
-    const achou = (lista: any, k: any) =>
-      lista.some((f: any) => citados(f.toLowerCase(), [k]).length);
-    return ing.filter((k: any) => !achou(lado, k) || achou(resto, k));
+  const dentroDoPao = (frases: string[], ing: string[]) => {
+    const lado = frases.filter(f => /\bsirva\b/i.test(f) && !MONTA.test(f.toLowerCase()));
+    const resto = frases.filter(f => !lado.includes(f));
+    const achou = (lista: string[], k: string) =>
+      lista.some(f => citados(f.toLowerCase(), [k]).length);
+    return ing.filter(k => !achou(lado, k) || achou(resto, k));
   };
 
-  P.passos = (preparo: any, ingredientes: string, nome: any) => {
-    const ing = ingredientes.split(' ').filter((k: any) => k !== 'azeite' && peca[k]);
+  P.passos = (preparo: string, ingredientes: string, nome: string) => {
+    const ing = ingredientes.split(' ').filter(k => k !== 'azeite' && peca[k]);
     const r = sorteio(nome);
     const escala = ing.length <= 2 ? 1.5 : ing.length === 3 ? 1.2 : 0.95;
     const frases = separar(preparo);
-    const s: any = {
-      dentro: [] as any[],
-      massa: [] as any[],
+    const s = {
+      dentro: [] as string[],
+      massa: [] as string[],
       oleo: false,
       vermelho: false,
       cheiro: false,
       escala,
-    };
-    Object.assign(s, { cru: cruas(frases, ing), estado: {}, absorvidos: [] as any[] });
-    return frases.map((texto: any) => {
+    } as ReceitaEmPassos;
+    Object.assign(s, { cru: cruas(frases, ing), estado: {}, absorvidos: [] });
+    return frases.map(texto => {
       const t = texto.toLowerCase();
       const antes = s.cena;
       const noFogo = NO_FOGO.test(antes || '');
@@ -370,7 +373,7 @@
         return { texto, svg: servir(nome, ingredientes, t, s, r), mostra: ing };
       }
       let cena = escolher(t, antes);
-      cena = ajustarCena(cena, t, antes, s);
+      cena = ajustarCena(cena, t, antes!, s);
       /* só fica na panela o que se amassa dentro do caldo */
       if (/^amasse/.test(t) && noFogo && /parte|caldo/.test(t)) cena = 'finalize';
       /* o que foi batido vai para a forma como creme */

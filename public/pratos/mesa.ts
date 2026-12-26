@@ -83,7 +83,8 @@
     '<path d="M-72-30A78 78 0 0 1-24-76" fill="none" stroke="#fff" stroke-width="3"' +
     ' stroke-linecap="round" opacity=".9"/>';
   const apoiado = (forma: string) => `<g filter="url(#pratos-apoio)">${forma}</g>`;
-  const louca = (raio: any) => apoiado(`<circle r="${raio}" fill="url(#pratos-louca)"/>`) + reflexo;
+  const louca = (raio: number) =>
+    apoiado(`<circle r="${raio}" fill="url(#pratos-louca)"/>`) + reflexo;
   const centro = (cor = 'url(#pratos-centro)') =>
     `<circle r="68" fill="${cor}" stroke="#b9b0a2" stroke-width="1.2"/>`;
 
@@ -99,13 +100,13 @@
     return `#${parte(1)}${parte(3)}${parte(5)}`;
   };
   const contorno = new RegExp(`fill="([^"]+)" stroke="${K}" stroke-width="[\\d.]+"`, 'g');
-  const suave = (svg: any) =>
+  const suave = (svg: string) =>
     svg.replace(contorno, (tudoIgual: string, cor: string) =>
       cor.startsWith('#')
         ? `fill="${cor}" stroke="${tom(cor)}" stroke-width="1"`
         : tudoIgual.replace(K, '#3a2a1a'),
     );
-  const comida = (svg: any) => `<g filter="url(#pratos-volume)">${suave(svg)}</g>`;
+  const comida = (svg: string) => `<g filter="url(#pratos-volume)">${suave(svg)}</g>`;
 
   P.mesa = { madeira, louca, centro, apoiado, comida, suave };
 })();

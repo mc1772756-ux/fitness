@@ -11,7 +11,7 @@
       ' ',
     );
 
-  const semAcento = (t: any) =>
+  const semAcento = (t: string) =>
     t
       .toLowerCase()
       .normalize('NFD')
@@ -19,13 +19,13 @@
 
   /* O nome diz o preparo: desfiado, mexido, em rodelas etc. */
   const ajustar = (nome: string, lista: string[]) => {
-    let f = lista.filter((k: any) => k !== 'azeite');
-    const troca = (de: string, para: string) => (f = f.map((k: any) => (k === de ? para : k)));
+    let f = lista.filter(k => k !== 'azeite');
+    const troca = (de: string, para: string) => (f = f.map(k => (k === de ? para : k)));
     const modelar = (k: string) => f.includes(k) && troca(k, P.estado(k, 'bolo'));
     if (/hamburguer|almondega|bolinho/.test(nome)) {
       const massa = ['moida', 'lentilha', 'grao', 'sardinha'].find(k => f.includes(k));
       if (massa) modelar(massa);
-      f = f.filter((k: any) => k !== 'aveia');
+      f = f.filter(k => k !== 'aveia');
     }
     if (/desfiad|strogonoff|escondidinho/.test(nome)) troca('frango', 'desfiado');
     if (/omelete/.test(nome)) troca('ovo', 'omelete');
@@ -39,18 +39,15 @@
     if (/cafe com leite/.test(nome)) troca('leite', 'pingado');
     else if (/cafe/.test(nome)) f.push('cafe');
     if (/pipoca/.test(nome) && !f.includes('pipoca')) f.unshift('pipoca');
-    if (/milho cozido/.test(nome)) f = ['espiga', ...f.filter((k: any) => k !== 'milho')];
+    if (/milho cozido/.test(nome)) f = ['espiga', ...f.filter(k => k !== 'milho')];
     if (/espinafre/.test(nome)) f.push('couve');
     if (/cebolad/.test(nome) && !f.includes('cebola')) f.push('cebola');
-    if (
-      /legumes/.test(nome) &&
-      !f.some((k: any) => /cenoura|abobora|abobrinha|brocolis|vagem/.test(k))
-    )
+    if (/legumes/.test(nome) && !f.some(k => /cenoura|abobora|abobrinha|brocolis|vagem/.test(k)))
       f.push('cenoura', 'vagem');
     return f;
   };
 
-  const formato = (nome: any) => {
+  const formato = (nome: string) => {
     if (/vitamina/.test(nome)) return 'copo';
     if (/\bsopa|caldo/.test(nome)) return 'sopa';
     if (/ensopad|guisad/.test(nome)) return 'ensopado';
@@ -61,7 +58,7 @@
     return 'prato';
   };
 
-  const peso = (chave: any) => {
+  const peso = (chave: string) => {
     const k = chave.split('~')[0];
     return BASES.includes(k) ? 0 : CARNES.includes(k) ? 1 : 2;
   };
@@ -109,21 +106,21 @@
       [0, 0, 0.72],
     ],
   };
-  const porcoes = (lista: any, r: any, escala = 1) => {
-    const lugares: any = LUGARES[Math.min(lista.length, 7)] || [];
+  const porcoes = (lista: string[], r: Sorteio, escala = 1) => {
+    const lugares = LUGARES[Math.min(lista.length, 7)] || [];
     return lista
       .slice(0, 7)
-      .map((k: string | number, i: string | number) => [lugares[i], (peca[k] || peca.salada)(r)])
-      .map(([[x, y, s], d]: any) => em(x * escala * 0.97, y * escala * 0.97, d, s * escala * 1.3))
+      .map((k, i): [number[], string] => [lugares[i], (peca[k] || peca.salada)(r)])
+      .map(([[x, y, s], d]) => em(x * escala * 0.97, y * escala * 0.97, d, s * escala * 1.3))
       .join('');
   };
 
-  const prato = (f: any, r: any) => louca(84) + centro() + comida(porcoes(f, r));
+  const prato = (f: string[], r: Sorteio) => louca(84) + centro() + comida(porcoes(f, r));
 
-  const tigela = (f: any, r: any, caldo: string) =>
+  const tigela = (f: string[], r: Sorteio, caldo: string) =>
     louca(82) + centro(caldo) + comida(porcoes(f, r, 0.9));
 
-  const sopa = (f: any, r: any, nome: string) => {
+  const sopa = (f: string[], r: Sorteio, nome: string) => {
     const caldo = /feijao/.test(nome)
       ? '#8a3a20'
       : /abobora|cenoura|legumes/.test(nome)
@@ -131,18 +128,18 @@
         : /lentilha/.test(nome)
           ? '#9a6a26'
           : '#e9a93a';
-    const pedacos = f.filter((k: any) => !(k === 'abobora' && /creme|caldo de abobora/.test(nome)));
+    const pedacos = f.filter(k => !(k === 'abobora' && /creme|caldo de abobora/.test(nome)));
     return tigela(pedacos, r, caldo);
   };
 
   /* Arroz de um lado e o ensopado, já misturado ao molho, do outro. */
   const SECOS = 'arroz integral cuscuz macarrao feijao preto'.split(' ');
   /* Montinho solto, sem contorno liso, para o arroz não parecer uma tigela. */
-  const montinho = (k: string, r: any) => {
+  const montinho = (k: string, r: Sorteio) => {
     if (k !== 'arroz' && k !== 'integral') return peca[k](r);
     const [base, grao, borda] =
       k === 'arroz' ? ['#f3e7c6', '#fffdf6', '#c4b287'] : ['#d9b978', '#ecd29a', '#a58446'];
-    const solto = (x: any, y: any) => oval(x, y, 4.6, 2, grao, r() * 180, traco(borda, 0.9));
+    const solto = (x: number, y: number) => oval(x, y, 4.6, 2, grao, r() * 180, traco(borda, 0.9));
     return (
       `<g transform="translate(2 4)" opacity=".18">${monte(31, '#3a2a1a', r, '')}</g>` +
       monte(29, base, r, '') +
@@ -150,21 +147,19 @@
     );
   };
 
-  const ensopado = (f: any, r: any) => {
-    const secos = f.filter((k: any) => SECOS.includes(k));
+  const ensopado = (f: string[], r: Sorteio) => {
+    const secos = f.filter(k => SECOS.includes(k));
     const molho = P.cozido(
-      f.filter((k: any) => !SECOS.includes(k)),
+      f.filter(k => !SECOS.includes(k)),
       r,
       true,
     );
-    const lado = secos
-      .map((k: any, i: number) => em(-35, -12 + i * 32, montinho(k, r), 0.95))
-      .join('');
+    const lado = secos.map((k, i) => em(-35, -12 + i * 32, montinho(k, r), 0.95)).join('');
     const onde = secos.length ? 'translate(24 6) scale(.74)' : 'scale(1.05)';
     return louca(84) + centro() + `<g transform="${onde}">${molho}</g>` + suave(lado);
   };
 
-  const copo = (f: any) => {
+  const copo = (f: string[]) => {
     const cor = f.includes('mamao')
       ? '#ff9a4a'
       : /morango|goiaba/.test(f.join())
@@ -185,29 +180,25 @@
     );
   };
 
-  const pao = (f: string[], r: any) => {
+  const pao = (f: string[], r: Sorteio) => {
     const tipo = f.includes('pao') ? 'pao' : 'paof';
-    const resto = f.filter((k: any) => k !== tipo);
-    const fora = resto.filter((k: any) =>
-      ['cafe', 'pingado', 'leite', 'banana', 'maca'].includes(k),
-    );
-    const dentro = resto.filter((k: any) => !fora.includes(k));
-    const cima = dentro.map((k: string | number, i: number) => {
+    const resto = f.filter(k => k !== tipo);
+    const fora = resto.filter(k => ['cafe', 'pingado', 'leite', 'banana', 'maca'].includes(k));
+    const dentro = resto.filter(k => !fora.includes(k));
+    const cima = dentro.map((k, i) => {
       const meio = (i - (dentro.length - 1) / 2) * 34;
       return em(meio - 8, 12 + (i % 2) * 10, peca[k](r), dentro.length > 1 ? 1.05 : 1.3);
     });
-    const lado = fora.map((k: string | number, i: number) =>
-      em(fora.length > 1 ? -46 + i * 92 : 44, -46, peca[k](r), 0.9),
-    );
+    const lado = fora.map((k, i) => em(fora.length > 1 ? -46 + i * 92 : 44, -46, peca[k](r), 0.9));
     const base = tipo === 'pao' ? em(-8, 2, peca.fatia(r), 1.35) : em(-4, 4, peca.paof(r), 1.95);
     return louca(84) + comida(base + cima.join('') + lado.join(''));
   };
 
-  const dobrado = (nome: string, f: any, r: any) => {
+  const dobrado = (nome: string, f: string[], r: Sorteio) => {
     const massa =
       /tapioca(?!.*crepioca)/.test(nome) && !/crepioca/.test(nome) ? 'tapioca' : 'disco';
     const recheio = f.filter(
-      (k: any) =>
+      k =>
         !(massa === 'tapioca' ? ['tapioca'] : ['aveia', 'leite']).includes(k) &&
         !(/crepioca/.test(nome) && (k === 'tapioca' || k === 'ovo')) &&
         !(/panqueca de banana/.test(nome) && k === 'ovo'),
@@ -215,7 +206,7 @@
     const base =
       massa === 'tapioca' ? em(0, -18, peca.tapioca(r), 1.75) : em(-6, -10, peca.disco(r), 1.9);
     const passo = recheio.length > 4 ? 34 : recheio.length > 2 ? 40 : 48;
-    const itens = recheio.slice(0, 5).map((k: string | number, i: number) => {
+    const itens = recheio.slice(0, 5).map((k, i) => {
       const x = (i - (Math.min(recheio.length, 5) - 1) / 2) * passo;
       return em(x, 30 + (i % 2) * 12, peca[k](r), 1.05);
     });
@@ -226,8 +217,8 @@
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${raio}" fill="${cor}"/>`;
   /* o purê já é a cor da travessa; o acompanhamento vai num pratinho ao lado */
   const AO_LADO = ['arroz', 'integral', 'feijao', 'preto', 'salada'];
-  const travessa = (f: any, r: any) => {
-    const dentro = f.filter((k: any) => {
+  const travessa = (f: string[], r: Sorteio) => {
+    const dentro = f.filter(k => {
       const base = k.split('~')[0];
       return !AO_LADO.includes(base) && !['mandioca', 'abobora', 'leite'].includes(base);
     });
@@ -235,13 +226,13 @@
       apoiado(assadeira(-86, -64, 172, 128, 34, '#b4440f')) +
       comida(
         assadeira(-72, -50, 144, 100, 24, '#ffc94a') +
-          espalha(20, 56, r, (x: any, y: any) => oval(x, y, 9, 5, '#e58c12', r() * 180, '')) +
+          espalha(20, 56, r, (x, y) => oval(x, y, 9, 5, '#e58c12', r() * 180, '')) +
           porcoes(dentro, r, 0.85),
       )
     );
   };
-  const forno = (f: any, r: any) => {
-    const lado = f.filter((k: any) => AO_LADO.includes(k.split('~')[0]));
+  const forno = (f: string[], r: Sorteio) => {
+    const lado = f.filter(k => AO_LADO.includes(k.split('~')[0]));
     if (!lado.length) return travessa(f, r);
     return (
       `<g transform="translate(24 8) scale(.76)">${travessa(f, r)}</g>` +
@@ -249,30 +240,30 @@
     );
   };
 
-  const DESENHO = {
-    prato: (f: any, r: any) => prato(f, r),
-    tigela: (f: string[], r: any, nome: string) =>
+  const DESENHO: Record<string, (f: string[], r: Sorteio, nome: string) => string> = {
+    prato: (f: string[], r: Sorteio) => prato(f, r),
+    tigela: (f: string[], r: Sorteio, nome: string) =>
       tigela(
-        f.filter((k: any) => !['iogurte', 'leite'].includes(k)),
+        f.filter(k => !['iogurte', 'leite'].includes(k)),
         r,
         /mingau|banana amassada/.test(nome) ? '#f3ddab' : '#fffdf5',
       ),
-    sopa: (f: any, r: any, nome: any) => sopa(f, r, nome),
-    ensopado: (f: any, r: any) => ensopado(f, r),
-    copo: (f: any) => copo(f),
-    pao: (f: any, r: any) => pao(f, r),
-    dobrado: (f: any, r: any, nome: any) => dobrado(nome, f, r),
-    forno: (f: any, r: any) => forno(f, r),
+    sopa: (f: string[], r: Sorteio, nome: string) => sopa(f, r, nome),
+    ensopado: (f: string[], r: Sorteio) => ensopado(f, r),
+    copo: (f: string[]) => copo(f),
+    pao: (f: string[], r: Sorteio) => pao(f, r),
+    dobrado: (f: string[], r: Sorteio, nome: string) => dobrado(nome, f, r),
+    forno: (f: string[], r: Sorteio) => forno(f, r),
   };
 
-  const feitos = new Map();
-  P.svg = (titulo: any, ingredientes: string) => {
+  const feitos = new Map<string, string>();
+  P.svg = (titulo: string, ingredientes: string) => {
     const chave = `${titulo}|${ingredientes}`;
-    if (feitos.has(chave)) return feitos.get(chave);
+    if (feitos.has(chave)) return feitos.get(chave)!;
     const nome = semAcento(titulo);
     const r = sorteio(nome);
     const f = ajustar(nome, ingredientes.split(' ').filter(Boolean)).sort(
-      (a: any, b: any) => peso(a) - peso(b),
+      (a, b) => peso(a) - peso(b),
     );
     const s =
       '<svg class="prato" viewBox="-110 -100 220 200" aria-hidden="true" focusable="false">' +

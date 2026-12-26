@@ -73,20 +73,20 @@
   peca.pao = () => em(-9, -5, fatiaPao, 1, -12) + em(10, 5, fatiaPao, 1, 9);
   peca.fatia = () => em(0, 0, fatiaPao, 1.55);
 
-  peca.tapioca = (r: any) =>
+  peca.tapioca = (r: Sorteio) =>
     caminho('M-36 8C-34-30 34-30 36 8Q0 18-36 8Z', '#fff9ea') +
     linha('M-32 8Q0 17 32 8', '#d8c9a0', 3) +
-    espalha(11, 22, r, (x: any, y: number) => circ(x, y - 8, 2, '#ecd9a6', ''));
-  peca.disco = (r: any) =>
+    espalha(11, 22, r, (x, y) => circ(x, y - 8, 2, '#ecd9a6', ''));
+  peca.disco = (r: Sorteio) =>
     circ(0, 0, 30, '#f0b23c') +
     circ(0, 0, 23, '#ffca55', '') +
-    espalha(10, 20, r, (x: any, y: any) => oval(x, y, 4.5, 3, '#c97f1a', r() * 180, ''));
+    espalha(10, 20, r, (x, y) => oval(x, y, 4.5, 3, '#c97f1a', r() * 180, ''));
 
   peca.amendoim = () =>
     caminho('M-21 2C-20-17 2-21 14-12C27-2 17 16 1 17C-13 18-22 13-21 2Z', '#c8862f') +
     linha('M-11 3c0-13 21-12 19 1c-2 9-14 8-12 0c1-4 7-3 6 1', '#8a5416', 3);
-  peca.castanha = (r: any) =>
-    espalha(8, 20, r, (x: any, y: any) =>
+  peca.castanha = (r: Sorteio) =>
+    espalha(8, 20, r, (x, y) =>
       em(
         x,
         y,
@@ -107,7 +107,7 @@
   peca.cafe = xicara('#4a2210', '#2a1206');
   peca.pingado = xicara('#b9834f', '#7a4f26');
 
-  peca.pipoca = (r: any) =>
+  peca.pipoca = (r: Sorteio) =>
     espalha(
       15,
       24,
@@ -115,7 +115,7 @@
       (x: number, y: number) =>
         em(x, y, monte(8.5, '#fff6cf', r, traco(K, 1.6))) + circ(x + 2, y + 1, 2.2, '#f2b51f', ''),
     );
-  peca.espiga = (r: any) => {
+  peca.espiga = (r: Sorteio) => {
     let s = oval(0, 0, 34, 15, '#ffc814', -14);
     for (let i = 0; i < 24; i++) {
       const x = -25 + (i % 8) * 7;
@@ -124,9 +124,9 @@
     }
     return s;
   };
-  peca.pasta = (r: any) =>
+  peca.pasta = (r: Sorteio) =>
     circ(0, 0, 27, '#0d0f14') +
     circ(0, 0, 22, '#e3b866') +
     linha('M-12 2c2-14 24-13 22 1c-3 11-15 8-13 0', '#a9782c', 3) +
-    espalha(5, 12, r, (x: any, y: any) => circ(x, y, 2, '#c4471b', ''));
+    espalha(5, 12, r, (x, y) => circ(x, y, 2, '#c4471b', ''));
 })();

@@ -1,12 +1,15 @@
 /* "O que tenho em casa": marca os ingredientes e vê as receitas que dá para fazer.
    As receitas vêm de opts(), que já tira o que a pessoa não come ou não pode. */
-const Despensa: any = {
+const Despensa = {
   CHAVE: 'passo-prato-despensa',
   /* azeite e óleo entram como tempero: não precisa marcar */
   BASICOS: ['azeite'],
 
+  /* as que estão à mostra, para o botão "Comi isso" */
+  prontas: [] as ReceitaDaDespensa[],
+
   ler() {
-    return new Set(Guardado.lerJson(this.CHAVE, []));
+    return new Set(Guardado.lerJson<string[]>(this.CHAVE, []));
   },
 
   gravar(tem: Set<string>) {
@@ -33,7 +36,7 @@ const Despensa: any = {
     const prontas: ReceitaDaDespensa[] = [],
       quase: ReceitaDaDespensa[] = [];
     MENU.forEach((_, i) => {
-      for (const { x } of opts(i, [])) {
+      for (const { x } of Compra.livre(() => opts(i, []))) {
         const usa = this.precisa(x),
           falta = usa.filter((k: string) => !tem.has(k));
         if (!falta.length) prontas.push({ x, i });
