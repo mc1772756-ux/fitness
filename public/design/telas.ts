@@ -21,7 +21,7 @@
   // [aba, id, título, o que tem dentro, blocos, onde a lista de cartões entra]
   const agenda = () => $('agenda').querySelector(':scope > .wrap');
   const bloco = (sel: string) => () => $(sel)?.closest('section');
-  const CARTOES: any = [
+  const CARTOES: [string, string, string, string, (() => HTMLElement | null)[]][] = [
     [
       'agenda',
       'calendario',
@@ -83,7 +83,7 @@
       [() => $('bkS'), bloco('privT')],
     ],
   ];
-  const ANTES: Record<string, any> = {
+  const ANTES: Record<string, () => Element | null> = {
     agenda: () => agenda()!.firstElementChild,
     exercicio: () => $('exList').closest('.cols')!.nextElementSibling,
     dieta: () => $('menuSec'),
@@ -91,25 +91,25 @@
   };
   // título que abre cada grupo de cartões, antes do primeiro dele
   const GRUPOS: Record<string, string> = { calendario: 'Meu plano', linha: 'Minha evolução' };
-  const grades: Record<string, any> = {};
-  function grade(aba: any) {
+  const grades: Record<string, HTMLElement> = {};
+  function grade(aba: string) {
     if (grades[aba]) return grades[aba];
     const ref = ANTES[aba]();
     const d = document.createElement('div');
     d.className = 'cartoes';
     d.dataset.aba = aba;
-    ref.before(d);
+    ref!.before(d);
     return (grades[aba] = d);
   }
   const simples = () => document.documentElement.hasAttribute('data-simples');
-  const some = (el: any) =>
+  const some = (el: HTMLElement | null) =>
     !el || el.hidden || (simples() && el.matches('#musS,#semSec,#modoJogoS'));
 
-  let aberto: any = null;
+  let aberto: string | null = null;
   function montar() {
     for (const [aba, id, titulo, sub, partes] of CARTOES) {
-      const els = partes.map((f: any) => f()).filter(Boolean);
-      for (const el of els) el.dataset.cartao = id;
+      const els = partes.map(f => f()).filter(Boolean);
+      for (const el of els) el!.dataset.cartao = id;
       const g = grade(aba);
       let b = g.querySelector(`[data-abre="${id}"]`);
       if (!b) {
@@ -135,20 +135,20 @@
   }
   function isolar() {
     limpar();
-    const els: any = [...document.querySelectorAll(`[data-cartao="${aberto}"]`)];
+    const els = [...document.querySelectorAll<HTMLElement>(`[data-cartao="${aberto}"]`)];
     if (!els.length) return;
     const main = els[0].closest('main'),
-      caminho: any = new Set();
-    main.classList.add('em-cartao');
+      caminho = new Set<Element>();
+    main!.classList.add('em-cartao');
     for (const el of els) {
       el.classList.add('aberto-cartao');
-      for (let x = el; x && x != main; x = x.parentElement) caminho.add(x);
+      for (let x: Element | null = el; x && x != main; x = x.parentElement) caminho.add(x);
     }
     for (const x of caminho) {
-      for (const irmao of x.parentElement.children)
+      for (const irmao of x.parentElement!.children)
         if (!caminho.has(irmao) && irmao != voltar) irmao.classList.add('fora');
     }
-    main.prepend(voltar);
+    main!.prepend(voltar);
   }
   const voltar = document.createElement('button');
   voltar.type = 'button';
@@ -156,7 +156,7 @@
   voltar.textContent = '‹ Voltar';
   voltar.onclick = () => (history.state?.cartao ? history.back() : fechar());
   let origem = 0;
-  function abrir(id: any) {
+  function abrir(id: string) {
     montar();
     origem = scrollY;
     aberto = id;
@@ -194,10 +194,10 @@
   Design.aoPintar(montar);
   montar();
   // O que está escondido agora (modo simples, sem fotos) não aparece na busca
-  Design.escondido = (el: any, aba: string) =>
+  Design.escondido = (el: HTMLElement, aba: string) =>
     (simples() && aba == 'agenda') || some(el.closest('[data-cartao]') || el);
   // Outras partes (a busca) abrem o cartão que contém um elemento
-  Design.mostrar = (el: any) => {
+  Design.mostrar = (el: HTMLElement) => {
     const dono = el.closest('[data-cartao]');
     if (dono) abrir(dono.dataset.cartao);
     else fechar(false);

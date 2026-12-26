@@ -106,7 +106,7 @@ function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
     rockLig = !rockLig;
     Guardado.gravar('passo-prato-rock', rockLig ? '1' : '0');
     $('rk').textContent = rockLig ? 'Desligar música' : 'Ligar música';
-    $('rk').setAttribute('aria-pressed', rockLig as any);
+    $('rk').setAttribute('aria-pressed', rockLig);
     $('faixa').hidden = !rockLig;
     if (!rockLig) parar();
     else if (!pausa.ligada) musicaDoPasso(g);

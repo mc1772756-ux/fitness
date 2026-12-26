@@ -2,17 +2,17 @@
 // Alertas (conflito de remédios, noite ruim) continuam à vista.
 (() => {
   if (Design.ler('novastelas') == '0') return;
-  const texto = (s: any, q: string) => s.querySelector(q)?.textContent.trim() || '';
-  const resumos: Record<string, any> = {
-    remSec: (s: any) => {
+  const texto = (s: Element, q: string) => s.querySelector(q)?.textContent.trim() || '';
+  const resumos: Record<string, (s: Element) => string> = {
+    remSec: (s: Element) => {
       const n = s.querySelectorAll('#remLista .item').length;
       return n ? `${n} cadastrado${n > 1 ? 's' : ''}` : '';
     },
-    snHora: (s: any) => texto(s, '#snConta p b').replace(/\.$/, ''),
-    snPlano: (s: any) => texto(s, '.note h3'),
+    snHora: (s: Element) => texto(s, '#snConta p b').replace(/\.$/, ''),
+    snPlano: (s: Element) => texto(s, '.note h3'),
   };
 
-  function marcar(secao: any) {
+  function marcar(secao: HTMLElement) {
     const h = secao.querySelector(':scope > h2');
     if (!h) return;
     if (!h.tabIndex || h.tabIndex < 0) {
@@ -25,7 +25,7 @@
   }
 
   // na pergunta do dia ficam os três botões; horas e fatores abrem à parte
-  function detalhes(hoje: any) {
+  function detalhes(hoje: Element) {
     const linha = hoje.querySelector(':scope > .row');
     if (!linha || hoje.querySelector('#snMais')) return;
     const b = document.createElement('button');
@@ -39,8 +39,8 @@
     hoje.classList.add('dobravel');
   }
 
-  function alternar(e: any) {
-    const h = e.target.closest('h2[role="button"]');
+  function alternar(e: Event) {
+    const h = e.target!.closest('h2[role="button"]');
     const secao = h?.parentElement;
     if (!secao?.classList.contains('recolhe')) return;
     e.preventDefault();
@@ -53,7 +53,7 @@
   });
 
   const vistos = new WeakSet();
-  function vigiar(el: Element | HTMLElement, f: any) {
+  function vigiar(el: HTMLElement, f: (el: HTMLElement) => void) {
     if (!el || vistos.has(el)) return;
     vistos.add(el);
     new MutationObserver(() => f(el)).observe(el, { childList: true, subtree: true });
@@ -61,7 +61,7 @@
   }
 
   Design.aoPintar(() => {
-    for (const s of document.querySelectorAll('#dormir section, #remSec')) {
+    for (const s of document.querySelectorAll<HTMLElement>('#dormir section, #remSec')) {
       if (s.querySelector('#snHoje, details#snDicas')) continue;
       s.classList.add('recolhe');
       vigiar(s, marcar);

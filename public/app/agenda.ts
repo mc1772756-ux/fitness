@@ -139,7 +139,7 @@ function renderAg() {
               ? `<br><span class="dim">${esc(fixaDe(p, i, wd)!.o || 'Refeição fixa')}</span>`
               : '') +
             (dSel == hj && !fixaDe(p, i, wd) && !p.care.d.renal && pickOf(i)[0]
-              ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0][0] + '</span>'
+              ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0]![0] + '</span>'
               : ''),
         ]);
     });

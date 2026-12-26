@@ -121,7 +121,7 @@
     const agora = Musicas.tocando()?.chave;
     for (const b of caixa!.querySelectorAll('[data-roteiro]')) {
       const sim = agora === b.dataset.roteiro;
-      b.setAttribute('aria-pressed', sim as any);
+      b.setAttribute('aria-pressed', sim);
       b.textContent = `${sim ? '■' : '▶'} ${b.dataset.rotulo}`;
     }
   }

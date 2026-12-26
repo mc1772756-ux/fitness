@@ -82,7 +82,9 @@ interface ModComecar {
 }
 
 interface ModContagem {
-  criar: (id: string) => {
+  criar: (
+    id: string,
+  ) => {
     quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
     zerar: () => void;
   } | null;
@@ -103,9 +105,9 @@ interface ModDesign {
   ler: (k: string, v?: string) => string;
   gravar: (k: string, v: string) => void;
   parado: MediaQueryList;
-  aoPintar: (f: any) => void;
-  escondido?: (el: any, aba: string) => any;
-  mostrar?: (el: any) => void;
+  aoPintar: (f: () => void) => void;
+  escondido?: (el: HTMLElement, aba: string) => boolean;
+  mostrar?: (el: HTMLElement) => void;
 }
 
 interface ModDuracao {
@@ -295,7 +297,9 @@ interface ModGuarda {
 }
 
 interface ModHistoria {
-  calc: (lista: Registro[]) =>
+  calc: (
+    lista: Registro[],
+  ) =>
     | {
         feitos: Capitulo[];
         total: number;
@@ -453,8 +457,9 @@ interface ModObjetivos {
 }
 
 interface ModPORCOES {
-  pratos: any;
-  aplicar: (FOOD: any, MENU: any) => void;
+  /** nome do prato: ingrediente:gramas */
+  pratos: Record<string, string>;
+  aplicar: (FOOD: TabelaAlimentos, MENU: Cardapio) => void;
 }
 
 interface ModPorque {
@@ -467,11 +472,11 @@ interface ModPorque {
 }
 
 interface ModPrato {
-  candidatos: () => any[];
-  reconhecer: (texto: any, lista: any) => any;
-  recusar: (nome: string) => { novo: any };
-  desfazer: (nome: any) => void;
-  recusados: () => Set<any>;
+  candidatos: () => string[];
+  reconhecer: (texto: string, lista: string[]) => string[];
+  recusar: (nome: string) => { novo: string };
+  desfazer: (nome: string) => void;
+  recusados: () => Set<string>;
 }
 
 interface ModPratos {
@@ -582,8 +587,8 @@ interface ModRelatorio {
 
 interface ModRepetir {
   ultimo: number;
-  frequentes: (docs: Record<string, Registro>, max?: number) => any[];
-  render: ({ docs, hide, esc, R, sum, ready, addMeal }: any) => void;
+  frequentes: (docs: Record<string, Registro>, max?: number) => RefeicaoFrequente[];
+  render: ({ docs, hide, esc, R, sum, ready, addMeal }: PedidoRepetir) => void;
 }
 
 interface ModRoteiro {
@@ -639,29 +644,29 @@ interface ModSerieTempo {
 }
 
 interface ModSono {
-  pintar: (c: any) => void;
+  pintar: (c: PedidoSono) => void;
   leve: (docs: Record<string, Registro>, dia: string) => boolean;
-  ruim: (r: any) => boolean;
+  ruim: (r?: NoiteAnotada | undefined) => boolean;
   FONTES: string[][];
 }
 
 interface ModSonoAnalise {
   FATORES: Record<string, string>;
-  valida: (v: any) => boolean;
-  minutos: (v: any) => number;
+  valida: (v?: string | undefined) => boolean;
+  minutos: (v: string) => number;
   hhmm: (min: number) => string;
-  horas: (deitou: any, levantou: any) => number | undefined;
+  horas: (deitou?: string | undefined, levantou?: string | undefined) => number | undefined;
   regularidade: (
     docs: Record<string, Registro>,
-    hoje: any,
+    hoje: string,
   ) => {
     deitar: { n: number; media: string; varia: number } | null;
     levantar: { n: number; media: string; varia: number } | null;
   };
   fatores: (
     docs: Record<string, Registro>,
-    hoje: any,
-    ruim: any,
+    hoje: string,
+    ruim: (r?: NoiteAnotada | undefined) => boolean,
   ) => {
     k: string;
     nome: string;
@@ -670,20 +675,20 @@ interface ModSonoAnalise {
   }[];
   treinos: (
     docs: Record<string, Registro>,
-    ruim: any,
+    ruim: (r?: NoiteAnotada | undefined) => boolean,
   ) => {
     boa: { total: number; bem: number; pesado: number; dor: number };
     ruim: { total: number; bem: number; pesado: number; dor: number };
   };
   planoDia: (
-    plano: any,
+    plano: PlanoDeSono | null,
     hoje: string,
   ) => { dia: number; deitar: string; acordar: string; chegou: boolean; fim: boolean } | null;
 }
 
 interface ModSonoSons {
-  sons: (caixa: any) => void;
-  cochilo: (caixa: any, horaDeDeitar: any) => () => void;
+  sons: (caixa: Element) => void;
+  cochilo: (caixa: Element, horaDeDeitar: () => number) => () => void;
   tarde: (agora: number, deitar: number) => boolean;
   parar: () => void;
 }
@@ -703,18 +708,31 @@ interface ModTutorial {
 }
 
 interface ModVariar {
-  IGUAL: any;
-  PROTEINAS: any;
-  BASES: any;
-  nome: (k: string | number) => any;
-  proteina: (f: any) => any;
-  tipo: (f: any, refeicao: number) => any;
-  repetido: any;
-  melhores: (lista: any, refeicao: any, max?: number) => any[];
-  doDia: (top: any, dia: number) => any[];
-  semana: (o: any, refeicao: number, vezes: any, ontem: any) => number;
-  tipos: (f: any, refeicao: number) => any[];
-  reforco: (lista: any, proteina: any, kcal: number, dia: any, extras: any, casa: any) => any;
+  /** cortes do mesmo alimento */
+  IGUAL: Record<string, string>;
+  PROTEINAS: string[];
+  BASES: string[];
+  nome: (k: string) => string;
+  proteina: (f: string[]) => string | undefined;
+  tipo: (f: string[], refeicao: number) => string;
+  repetido: (f: string[], ja: Set<string>) => number;
+  melhores: (lista: PratoPontuado[], refeicao: number, max?: number) => PratoPontuado[];
+  doDia: (top: PratoPontuado[], dia: number) => PratoPontuado[];
+  semana: (
+    o: PratoPontuado,
+    refeicao: number,
+    vezes: Record<string, number>,
+    ontem?: PratoPontuado | null,
+  ) => number;
+  tipos: (f: string[], refeicao: number) => string[];
+  reforco: (
+    lista: PratoPontuado[],
+    proteina: number,
+    kcal: number,
+    dia: DiaCardapio,
+    extras: PratoPontuado[],
+    casa?: Set<string>,
+  ) => PratoPontuado;
 }
 
 interface ModViagem {

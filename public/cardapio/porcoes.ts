@@ -35,19 +35,18 @@ window.PORCOES = {
     'Sopa de lentilha com legumes': 'lentilha:200 cenoura:60 abobora:100 azeite:4',
   },
 
-  aplicar(FOOD: any, MENU: any) {
-    for (const x of MENU.flatMap(([, pratos]: any) => pratos)) {
+  aplicar(FOOD: TabelaAlimentos, MENU: Cardapio) {
+    for (const x of MENU.flatMap(([, pratos]) => pratos)) {
       const texto = this.pratos[x[0]];
       if (!texto || x[5]) continue;
-      const gramas = texto.split(' ').map((t: any) => {
+      const gramas = texto.split(' ').map((t): Porcao => {
         const [k, g] = t.split(':');
         return [k, +g];
       });
-      const soma = (j: number) =>
-        gramas.reduce((s: number, [k, g]: any) => s + (FOOD[k][j] * g) / 100, 0);
+      const soma = (j: number) => gramas.reduce((s, [k, g]) => s + (FOOD[k][j] * g) / 100, 0);
       x[1] = Math.round(soma(1) / 10) * 10;
       x[2] = Math.round(soma(2));
-      x[4] = gramas.map(([k]: any) => k).join(' ');
+      x[4] = gramas.map(([k]) => k).join(' ');
       x[5] = Object.fromEntries(gramas);
     }
   },

@@ -15,7 +15,7 @@
   caixa.id = 'mapa';
   $('listTitle').closest('.cols')!.after(caixa);
   /* a pose do mapa só existe enquanto ele é desenhado */
-  const comPose = (letras: string, faz: any) => {
+  const comPose = <T>(letras: string, faz: () => T) => {
     const tinha = corpo;
     corpo = pf().sexo;
     EX._mapa = {
@@ -31,7 +31,7 @@
   };
   const corpoCom = (letras: string, giro: number) => comPose(letras, () => draw('_mapa', 0, giro));
   /* troca o desenho pelo 3D quando ele estiver disponível */
-  const em3d = (svg: any, letras: string, giro: number) => {
+  const em3d = (svg: Element, letras: string, giro: number) => {
     if (!comPose(letras, () => window.Boneco3D?.pintar(svg, '_mapa', 0, giro)))
       svg.innerHTML = corpoCom(letras, giro);
   };

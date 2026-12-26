@@ -204,7 +204,7 @@
     }
     for (const b of caixa!.querySelectorAll('[data-faixa]')) {
       const sim = f && b.dataset.faixa === `${f.chave}|${f.nome}`;
-      b.setAttribute('aria-pressed', !!sim as any);
+      b.setAttribute('aria-pressed', !!sim);
       b.textContent = `${sim ? '■' : '▶'} ${b.dataset.rotulo}`;
     }
   }
@@ -235,7 +235,7 @@
     const abrir = caixa!.hidden;
     if (abrir) montar();
     caixa!.hidden = !abrir;
-    (e.target as HTMLElement).setAttribute('aria-expanded', abrir as any);
+    (e.target as HTMLElement).setAttribute('aria-expanded', abrir);
     (e.target as HTMLElement).textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
   };
 

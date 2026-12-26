@@ -12,7 +12,7 @@
     b: 'braços',
   };
   // recordes de carga anotados no dia
-  const recordes = (dia: any) => {
+  const recordes = (dia: string) => {
     const cargas = Object.values(docs).filter(v => v.type == 'carga');
     return cargas
       .filter(c => c.date == dia && cargas.some(a => a.id == c.id && a.date! < dia))
@@ -37,14 +37,14 @@
     return svg;
   }
   let relogio = 0;
-  function mostrar(treino: any) {
+  function mostrar(treino: { date: string; min: number; ids: string[] }) {
     $('fim')?.remove();
     const d = document.createElement('dialog');
     d.id = 'fim';
     d.setAttribute('aria-label', 'Fim do treino');
-    const letras = [...new Set(treino.ids.map((id: any) => HL[id] || '').join(''))];
+    const letras = [...new Set(treino.ids.map(id => HL[id] || '').join(''))];
     const musc = letras
-      .map((l: any) => MUSCULOS[l])
+      .map(l => MUSCULOS[l])
       .filter(Boolean)
       .join(', ');
     const rec = recordes(treino.date);
@@ -83,12 +83,12 @@
   const tocarPlay = play,
     terminar = finish;
   // @ts-expect-error a função é trocada por esta, que chama a original
-  play = function (this: any, ...a: Parameters<typeof tocarPlay>) {
+  play = function (this: unknown, ...a: Parameters<typeof tocarPlay>) {
     guiado = true;
     return tocarPlay.apply(this, a);
   };
   // @ts-expect-error a função é trocada por esta, que chama a original
-  finish = function (this: any, dt: string, k: any, m: any, ids: any) {
+  finish = function (this: unknown, dt: string, k: string, m: number, ids: string[]) {
     const era = guiado;
     guiado = false;
     const r = terminar.apply(this, arguments as any);

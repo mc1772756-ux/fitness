@@ -51,17 +51,17 @@
       mostradas.add(c[0]);
     }
     Design.gravar('festas', [...v].join(','));
-    if (!primeira) esperar(novas.at(-1)); // o que já existia antes não vira festa
+    if (!primeira) esperar(novas.at(-1)!); // o que já existia antes não vira festa
   });
   // Só mostra depois que o treino e a pergunta de como foi saírem da tela
-  function esperar(c: any) {
+  function esperar(c: string[]) {
     if ($('dlg').open) {
       $('dlg').addEventListener('close', () => setTimeout(() => esperar(c), 200), { once: true });
       return;
     }
     mostrar(c);
   }
-  async function imagem([, titulo, frase]: any) {
+  async function imagem([, titulo, frase]: string[]) {
     const t = document.createElement('canvas');
     t.width = t.height = 1080;
     const g = t.getContext('2d');
@@ -86,9 +86,9 @@
     escrever(titulo, 400, 150, '#0d0f14');
     escrever(frase, 500, 56, '#0d0f14');
     escrever('Passo e Prato', 940, 90, '#ffffff');
-    return new Promise(ok => t.toBlob(ok, 'image/png'));
+    return new Promise<Blob | null>(ok => t.toBlob(ok, 'image/png'));
   }
-  function mostrar(c: any) {
+  function mostrar(c: string[]) {
     $('festa')?.remove();
     const d = document.createElement('dialog');
     d.id = 'festa';
@@ -110,7 +110,7 @@
     d.querySelector('#festaFechar')!.onclick = () => d.close();
     d.addEventListener('close', () => d.remove());
     d.querySelector('#festaEnviar')!.onclick = async () => {
-      const blob: any = await imagem(c),
+      const blob = (await imagem(c))!,
         arq = new File([blob], 'conquista.png', { type: 'image/png' });
       try {
         if (navigator.canShare?.({ files: [arq] })) {

@@ -23,11 +23,11 @@
     ['#b5432a', 'Ruivo'],
     ['#b9bec6', 'Grisalho'],
   ];
-  const radios = (nome: string, opcoes: string[][], atual: any, cor?: boolean) =>
+  const radios = (nome: string, opcoes: string[][], atual: string, cor?: boolean) =>
     `<div class="chips" role="radiogroup" aria-label="${nome}">` +
     opcoes
       .map(
-        ([v, l]: any) =>
+        ([v, l]) =>
           `<label><input type="radio" name="${nome}" value="${v}"` +
           `${v == atual ? ' checked' : ''}><span>` +
           `${cor && v ? `<i class="amostra" style="background:${v}"></i>` : ''}` +
@@ -36,7 +36,7 @@
       .join('') +
     '</div>';
   const temaHost = raiz.getAttribute('data-theme');
-  const vale = (lista: any, v: any) => (lista.some((o: any) => o[0] == v) ? v : lista[0][0]);
+  const vale = (lista: string[][], v: string) => (lista.some(o => o[0] == v) ? v : lista[0][0]);
   function aplicar() {
     const tema = vale(TEMAS, Design.ler('tema', 'auto'));
     raiz.toggleAttribute('data-contraste', tema == 'alto');

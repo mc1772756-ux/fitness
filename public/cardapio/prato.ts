@@ -4,19 +4,19 @@
   const DIAS = 30;
   const SOLTAS = new Set(['com', 'sem', 'dos', 'das', 'uma', 'que', 'nao', 'gostei', 'prato']);
 
-  const norm = (t: any) =>
+  const norm = (t: string) =>
     t
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '');
 
-  const palavras = (t: any) =>
+  const palavras = (t: string) =>
     norm(t)
       .split(/[^a-z]+/)
-      .filter((p: any) => p.length > 2 && !SOLTAS.has(p))
-      .map((p: any) => p.replace(/s$/, ''));
+      .filter(p => p.length > 2 && !SOLTAS.has(p))
+      .map(p => p.replace(/s$/, ''));
 
-  const chave = (nome: any) => 'recusa-' + palavras(nome).join('-').slice(0, 60);
+  const chave = (nome: string) => 'recusa-' + palavras(nome).join('-').slice(0, 60);
 
   /* nomes recusados que ainda valem */
   function recusados() {
@@ -28,33 +28,34 @@
     );
   }
 
-  const doCardapio = (nome: any) => MENU.findIndex(([, lista]) => lista.some(x => x[0] === nome));
+  const doCardapio = (nome: string) =>
+    MENU.findIndex(([, lista]) => lista.some(x => x[0] === nome));
 
   const sugeridos = () => MENU.map((_, i) => pickOf(i)[0]?.[0]).filter(Boolean);
 
   /* os pratos de hoje: o que foi registrado e o que o cardápio sugere */
   function candidatos() {
-    const comidos = mealsOf(today()).flatMap(([, m]) => m.items.map((x: any) => x.n));
+    const comidos = mealsOf(today()).flatMap(([, m]) => m.items.map((x: ItemRefeicao) => x.n));
     const menu = pf().care.d.renal ? [] : sugeridos();
     return [...new Set([...comidos, ...menu])];
   }
 
   /* Os pratos que mais combinam com a fala. Um só na lista quer dizer que entendeu. */
-  function reconhecer(texto: any, lista: any) {
+  function reconhecer(texto: string, lista: string[]) {
     const ditas = palavras(texto);
-    const notas = lista.map((nome: any) => {
+    const notas = lista.map((nome): [string, number] => {
       const tem = palavras(nome);
-      return [nome, ditas.filter((p: any) => tem.includes(p)).length];
+      return [nome, ditas.filter(p => tem.includes(p)).length];
     });
-    const maior = Math.max(0, ...notas.map((n: any) => n[1]));
-    return maior ? notas.filter((n: any) => n[1] === maior).map((n: any) => n[0]) : [];
+    const maior = Math.max(0, ...notas.map(n => n[1]));
+    return maior ? notas.filter(n => n[1] === maior).map(n => n[0]) : [];
   }
 
   /* Os pratos das outras refeições continuam os mesmos, quando ainda valem. */
-  function manter(antes: any, menos: number) {
+  function manter(antes: (string | undefined)[], menos: number) {
     MENU.forEach((_, j) => {
       if (j === menos) return;
-      const i = opts(j).findIndex((o: any) => o.x[0] === antes[j]);
+      const i = opts(j).findIndex(o => o.x[0] === antes[j]);
       if (i >= 0) menuPick[j] = i;
     });
   }
@@ -70,27 +71,28 @@
     save(chave(nome), { type: 'recusa', date: today(), n: nome, at: Date.now() });
     const lista = opts(slot);
     // sem outra opção que respeite saúde e gostos, o prato fica
-    if (!lista.length || lista.some((o: any) => o.x[0] === nome)) {
+    if (!lista.length || lista.some(o => o.x[0] === nome)) {
       save(chave(nome), null);
       return { novo: '' };
     }
     /* o mais parecido em calorias e proteína */
-    const longe = (o: any) => Math.abs(o.x[1] - velho![1]) + 10 * Math.abs(o.x[2] - velho![2]);
-    const perto = lista.reduce((a: any, b: any) => (longe(b) < longe(a) ? b : a));
+    const longe = (o: PratoPontuado) =>
+      Math.abs(o.x[1] - velho![1]) + 10 * Math.abs(o.x[2] - velho![2]);
+    const perto = lista.reduce((a, b) => (longe(b) < longe(a) ? b : a));
     menuPick[slot] = lista.indexOf(perto);
     manter(antes, slot);
     renderMenu();
     return { novo: perto.x[0] };
   }
 
-  function desfazer(nome: any) {
+  function desfazer(nome: string) {
     const slot = doCardapio(nome);
     const antes = atuais();
     save(chave(nome), null);
     if (slot < 0) return;
     menuPick[slot] = Math.max(
       0,
-      opts(slot).findIndex((o: any) => o.x[0] === nome),
+      opts(slot).findIndex(o => o.x[0] === nome),
     );
     manter(antes, slot);
     renderMenu();

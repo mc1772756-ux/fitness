@@ -141,7 +141,7 @@
     true,
   );
   // Deslizar no treino: para a esquerda avança um passo, para a direita volta
-  let ini: any = null;
+  let ini: number[] | null = null;
   play.addEventListener(
     'touchstart',
     e => {

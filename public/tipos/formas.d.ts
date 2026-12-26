@@ -586,6 +586,9 @@ interface CorrecaoGramas {
 }
 /** Resposta da IA para uma foto ou texto de refeição, ainda sem conferir. */
 interface RespostaIA {
+  /** false: a foto não tem comida */
+  comida?: boolean;
+  dica?: string;
   itens?: { nome?: string; gramas?: number; kcal?: number; proteina?: number }[];
 }
 /** Item da foto na tela, com o que a IA disse. */
@@ -923,4 +926,123 @@ interface PlanoDeSono {
   ini: string;
   de: [string, string];
   para: [string, string];
+}
+/** Uma noite anotada: docs['sono-AAAA-MM-DD']. */
+interface NoiteAnotada {
+  type: string;
+  date?: string;
+  at?: number;
+  /** bem, medio ou mal */
+  como?: string;
+  /** horas dormidas */
+  h?: number;
+  deitou?: string;
+  levantou?: string;
+  fatores?: string[];
+  /** 1 = a pessoa pediu o treino normal */
+  normal?: number;
+}
+/** O que a aba Sono recebe do app. */
+interface PedidoSono {
+  docs: Docs;
+  hoje: string;
+  prof: Perfil;
+  save: (id: string, valor: Registro | null) => void;
+  ready: () => boolean;
+  temPerfil: boolean;
+  perfil: (campos: Partial<Perfil>) => void;
+}
+/** Um item da foto do prato, na lista para corrigir. */
+interface ItemDoPrato extends Partial<ItemDaFoto> {
+  n: string;
+  /** medida caseira */
+  por?: string;
+  kcal: number;
+  p: number;
+  /** quantas porções */
+  q: number;
+}
+/** A análise do prato em andamento (app/foto.ts). */
+interface AnalisePrato {
+  txt: string;
+  /** 0 café, 1 almoço, 2 lanche, 3 jantar */
+  meal: number;
+  blob?: Blob;
+  /** endereço da foto na tela */
+  url?: string;
+  items?: ItemDoPrato[] | null;
+  /** o que a IA disse, antes das correções */
+  orig?: { n: string; gr?: number }[];
+  dica?: string;
+  /** false: montado à mão, sem IA */
+  est?: boolean;
+  /** a busca de alimentos está aberta */
+  add?: boolean;
+  fq?: string;
+  busy?: boolean;
+  err?: string;
+  /** mostra o botão de anotar à mão */
+  noteBtn?: boolean;
+  ac?: AbortController;
+  /** quer doar a foto */
+  doa?: boolean;
+}
+/** A análise com a lista já montada. */
+type PratoMontado = AnalisePrato & { items: ItemDoPrato[] };
+/** Quem analisa o prato: o servidor do app ou o Claude. */
+interface Analisador {
+  /** 1 = o servidor do app */
+  web?: number;
+  limits?: () => Promise<{ images?: boolean } | null>;
+  json: (pedido: string, o: PedidoAnalise, s: AnalisePrato) => Promise<RespostaIA>;
+}
+interface PedidoAnalise {
+  signal: AbortSignal;
+  images?: Blob[];
+}
+/** Um prato do cardápio com a nota para a pessoa, de opts() (app/dieta.ts). */
+interface PratoPontuado {
+  x: Prato;
+  /** ingredientes */
+  f: string[];
+  /** preço: 1 barato, 2 médio, 3 caro */
+  pr: number;
+  /** 1 bem comum, 2 conhecido, 3 menos comum */
+  co: number;
+  /** pontos tirados por repetir o que já veio no dia */
+  rep?: number;
+  sc: number;
+  /** refeição fixa da pessoa: o app não troca nem aumenta */
+  fixa?: RefeicaoFixa;
+}
+/** Um dia do cardápio: café, almoço, lanche e jantar; null sem sugestão. */
+type DiaCardapio = (PratoPontuado | null)[];
+/** Alimento e quantas porções. */
+type Porcao = [string, number];
+type TabelaAlimentos = Record<string, Alimento>;
+type Cardapio = [string, Prato[], ...any[]][];
+/** Uma receita para fazer com o que há em casa. */
+interface ReceitaDaDespensa {
+  x: Prato;
+  i: number;
+  /** o ingrediente que falta */
+  falta?: string;
+}
+/** Uma refeição que a pessoa costuma registrar. */
+interface RefeicaoFrequente {
+  vezes: number;
+  name: string;
+  items: ItemRefeicao[];
+  at?: number;
+}
+/** O que "Repetir refeição" recebe do app. */
+interface PedidoRepetir {
+  docs: Docs;
+  /** sem mostrar números */
+  hide: boolean;
+  esc: (t: unknown) => string;
+  R: (v: number) => string;
+  sum: (itens: ItemRefeicao[]) => { kcal: number; p: number };
+  ready: () => boolean;
+  addMeal: (nome: string, itens: ItemRefeicao[]) => void;
 }

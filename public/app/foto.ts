@@ -1,10 +1,10 @@
 /* ---------- Foto do prato ---------- */
-async function shrink(file: any) {
-  let im: any;
+async function shrink(file: File) {
+  let im: ImageBitmap | HTMLImageElement;
   try {
     im = await createImageBitmap(file, { imageOrientation: 'from-image' });
   } catch {
-    im = await new Promise((r, j) => {
+    im = await new Promise<HTMLImageElement>((r, j) => {
       const i = new Image();
       i.onload = () => r(i);
       i.onerror = j;
@@ -16,18 +16,18 @@ async function shrink(file: any) {
   c.width = Math.max(1, (im.width * k) | 0);
   c.height = Math.max(1, (im.height * k) | 0);
   c.getContext('2d')!.drawImage(im, 0, 0, c.width, c.height);
-  return new Promise((r, j) => c.toBlob(b => (b ? r(b) : j()), 'image/jpeg', 0.85));
+  return new Promise<Blob>((r, j) => c.toBlob(b => (b ? r(b) : j()), 'image/jpeg', 0.85));
 }
 const guess = () => {
   const h = new Date().getHours();
   return h < 10 ? 0 : h < 15 ? 1 : h < 18 ? 2 : 3;
 };
-async function onFile(e: any) {
-  const f = e.target.files[0];
-  e.target.value = '';
+async function onFile(e: Event) {
+  const f = e.target!.files![0];
+  e.target!.value = '';
   if (!f) return;
   try {
-    const b: any = await shrink(f);
+    const b = await shrink(f);
     clearScan();
     scan = { blob: b, url: URL.createObjectURL(b), txt: '', meal: guess() };
     renderScan();
@@ -39,7 +39,7 @@ async function onFile(e: any) {
 $('cam').onchange = $('gal').onchange = onFile;
 $('pick').onclick = () => {
   clearScan();
-  scan = { txt: '', meal: guess(), items: [] as any[], est: false, add: true };
+  scan = { txt: '', meal: guess(), items: [], est: false, add: true };
   renderScan();
   $('scan').scrollIntoView({ block: 'start' });
 };
@@ -54,8 +54,8 @@ function clearScan() {
   if (scan?.url) URL.revokeObjectURL(scan.url);
   scan = null;
 }
-$('scan').onclick = (e: any) => {
-  const b = e.target.closest('button');
+$('scan').onclick = (e: Event) => {
+  const b = e.target!.closest('button');
   if (!b || !scan?.items) return;
   if (b.dataset.f) {
     const f = FOOD[b.dataset.f];
@@ -81,20 +81,20 @@ $('scan').onclick = (e: any) => {
     renderScan();
   }
 };
-$('scan').onchange = (e: any) => {
-  const i = e.target.dataset.g;
+$('scan').onchange = (e: Event) => {
+  const i = e.target!.dataset.g;
   if (i === undefined || !scan?.items) return;
   const x = scan.items[+i];
-  const g = clamp(Number(e.target.value) || 0, 1, 3000);
-  x.q = g / x.gr;
+  const g = clamp(Number(e.target!.value) || 0, 1, 3000);
+  x.q = g / x.gr!;
   /* espera o toque em andamento (por exemplo em Salvar) antes de redesenhar */
   setTimeout(renderScan, 150);
 };
 /* Avisos calculados no aparelho: doenças e remédios não vão para a IA */
-function tips(s: any) {
+function tips(s: PratoMontado) {
   const c = pf().care,
     t = s.items
-      .map((x: any) => x.n)
+      .map(x => x.n)
       .join(' ')
       .toLowerCase(),
     o = [];
@@ -118,7 +118,7 @@ function tips(s: any) {
   return o;
 }
 async function analyze() {
-  const s: any = scan;
+  const s = scan!;
   if (s.busy || !sample) return;
   if (!s.blob && s.txt.trim().length < 3) {
     s.err = 'Escreva o que você comeu para calcular.';
@@ -182,7 +182,7 @@ Respond` +
         `. Se `) +
       `não houver comida, responda {"comida":false,"itens":[],"dica":""}.`;
   try {
-    const o: any = { signal: s.ac.signal };
+    const o: PedidoAnalise = { signal: s.ac.signal };
     if (s.blob) {
       const l = await sample.limits?.();
       if (l && !l.images) throw { code: 'no_images' };
@@ -195,7 +195,7 @@ Respond` +
       s.err = 'Não identifiquei comida. Tente uma foto de cima, com boa luz, ou descreva o prato.';
     else {
       s.items = it;
-      s.orig = it.map(({ n, ia }: any) => ({ n, gr: ia }));
+      s.orig = it.map(({ n, ia }) => ({ n, gr: ia }));
       s.dica = String(r.dica || '').slice(0, 300);
     }
   } catch (e: any) {
@@ -226,10 +226,10 @@ Respond` +
   renderScan();
 }
 
-const b64 = (b: any) =>
-  new Promise((r, j) => {
+const b64 = (b: Blob) =>
+  new Promise<string>((r, j) => {
     const f = new FileReader();
-    f.onload = () => r(f.result);
+    f.onload = () => r(f.result as string);
     f.onerror = j;
     f.readAsDataURL(b);
   });
@@ -237,7 +237,7 @@ const b64 = (b: any) =>
    Fica fora do backup e sai junto com "Apagar todos os meus dados". */
 function codigoDoDia() {
   const dia = new Date().toISOString().slice(0, 10);
-  const g = Guardado.lerJson<any>('passo-cota', null);
+  const g = Guardado.lerJson<{ dia: string; id: string } | null>('passo-cota', null);
   if (g?.dia === dia) return g.id;
   try {
     const id = crypto.randomUUID();
@@ -249,13 +249,13 @@ function codigoDoDia() {
 }
 /* Sem análise automática: monta o prato na lista, mantendo a foto na tela */
 function aMao() {
-  Object.assign(scan, { items: [] as any[], est: false, add: true, err: '', noteBtn: false });
+  Object.assign(scan!, { items: [], est: false, add: true, err: '', noteBtn: false });
   renderScan();
   $('fq').focus();
 }
 const webSample = {
   web: 1,
-  json: async (_: any, o: any, s: any) => {
+  json: async (_: string, o: PedidoAnalise, s: AnalisePrato) => {
     const p = pf(),
       q = await fetch('/api/prato', {
         method: 'POST',
@@ -278,10 +278,10 @@ const webSample = {
 /* Fotos doadas: o código de cada uma fica só neste aparelho e serve para apagá-la */
 const DK = 'passo-prato-fotos',
   doadas = () => {
-    return Guardado.lerJson<any>(DK, []);
+    return Guardado.lerJson<string[]>(DK, []);
   },
-  setDoa = (v: any) => Guardado.gravarJson(DK, v);
-async function donate(blob: any, it: any, orig: any) {
+  setDoa = (v: string[]) => Guardado.gravarJson(DK, v);
+async function donate(blob: Blob, it: ItemDoPrato[], orig?: { n: string; gr?: number }[]) {
   if (!setDoa(doadas())) {
     toast('A foto não foi doada, porque este navegador não guarda o código para apagá-la.');
     return;
@@ -296,12 +296,12 @@ async function donate(blob: any, it: any, orig: any) {
         id,
         permissao: true,
         imagem: await b64(blob),
-        itens: it.map((x: any) => ({ nome: x.n, gramas: Math.round((x.gr || 0) * x.q) })),
-        sugestao: (orig || []).map((x: any) => ({ nome: x.n, gramas: Math.round(x.gr || 0) })),
+        itens: it.map(x => ({ nome: x.n, gramas: Math.round((x.gr || 0) * x.q) })),
+        sugestao: (orig || []).map(x => ({ nome: x.n, gramas: Math.round(x.gr || 0) })),
       }),
     });
     // recusada pelo limite: nada foi guardado, então não há o que apagar depois
-    if (q.status === 429) setDoa(doadas().filter((x: any) => x != id));
+    if (q.status === 429) setDoa(doadas().filter(x => x != id));
     if (!q.ok) throw 0;
     toast('Refeição salva e foto doada. Obrigado!');
   } catch {
@@ -313,6 +313,6 @@ async function undonate() {
   for (const id of doadas()) {
     const q = await fetch('/api/foto/' + id, { method: 'DELETE' });
     if (!q.ok) throw 0;
-    setDoa(doadas().filter((x: any) => x != id));
+    setDoa(doadas().filter(x => x != id));
   }
 }

@@ -1,6 +1,6 @@
 // Busca geral: acha exercício, receita, música ou ajuste.
 (() => {
-  const limpo = (s: any) =>
+  const limpo = (s: string) =>
     String(s)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -41,12 +41,12 @@
     }
     const vistas = new Set();
     const blocos = (window.RECEITAS?.menu || []).flat(2);
-    for (const item of blocos.flatMap((b: any) => String(b).split('\n'))) {
+    for (const item of blocos.flatMap((b: string) => String(b).split('\n'))) {
       const [nome, , preparo] = String(item).split('|');
       if (preparo && !vistas.has(nome))
         vistas.add(nome) && l.push({ t: 'Receita', n: nome, p: '', preparo });
     }
-    for (const [id, lista] of Object.entries<any[]>(window.Banda?.ACERVO || {})) {
+    for (const [id, lista] of Object.entries<Musica[]>(window.Banda?.ACERVO || {})) {
       for (const m of lista) l.push({ t: 'Música', n: m.nome, p: EX[id]?.n || id, frase: m.frase });
     }
     for (const [n, p, aba, el] of AJUSTES) {
@@ -85,18 +85,27 @@
   document.body.append(d);
   const q = d.querySelector('#buscaQ'),
     lista = d.querySelector('#buscaR');
-  let itens: any = [],
-    achados: any = [];
+  interface Achado {
+    /** Exercício, Receita, Música ou Ir para */
+    t: string;
+    n: string;
+    p: string;
+    id?: string;
+    preparo?: string;
+    frase?: string;
+    aba?: string;
+    el?: string;
+  }
+  let itens: Achado[] = [],
+    achados: Achado[] = [];
   function procurar() {
     const termos = limpo(q!.value).split(/\s+/).filter(Boolean);
     achados = termos.length
-      ? itens
-          .filter((i: any) => termos.every(t => limpo(`${i.n} ${i.p} ${i.t}`).includes(t)))
-          .slice(0, 30)
-      : itens.filter((i: any) => i.t == 'Ir para').slice(0, 8);
+      ? itens.filter(i => termos.every(t => limpo(`${i.n} ${i.p} ${i.t}`).includes(t))).slice(0, 30)
+      : itens.filter(i => i.t == 'Ir para').slice(0, 8);
     lista!.innerHTML = achados
       .map(
-        (i: any, n: any) =>
+        (i, n) =>
           `<li><button type="button" data-n="${n}"><small>${i.t}</small><b>${esc(i.n)}</b></button></li>`,
       )
       .join('');
@@ -106,17 +115,17 @@
         : 'Nada encontrado.'
       : 'Atalhos';
   }
-  function detalhe(i: any, li: any) {
-    if (li.querySelector('.det')) return li.querySelector('.det').remove();
+  function detalhe(i: Achado, li: Element) {
+    if (li.querySelector('.det')) return li.querySelector('.det')!.remove();
     const div = document.createElement('div');
     div.className = 'det';
     if (i.t == 'Exercício') {
-      const e = EX[i.id];
+      const e = EX[i.id!];
       const antes = corpo;
       corpo = pf().sexo;
       div.innerHTML =
-        `<svg class="fig" viewBox="20 -14 160 166" aria-hidden="true">${draw(i.id, 0)}</svg><p>${e.m}.</p>` +
-        `<ol>${e.s.map((s: any) => `<li>${s}</li>`).join('')}</ol><p><b>Erro comum:</b> ${e.e}</p>` +
+        `<svg class="fig" viewBox="20 -14 160 166" aria-hidden="true">${draw(i.id!, 0)}</svg><p>${e.m}.</p>` +
+        `<ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b>Erro comum:</b> ${e.e}</p>` +
         `<p><b>Para facilitar:</b> ${e.l}</p>` +
         (e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : '');
       corpo = antes;
@@ -124,11 +133,11 @@
     else div.innerHTML = `<p>${esc(i.frase || '')}</p><p>Toca no exercício: ${esc(i.p)}.</p>`;
     li.append(div);
   }
-  function ir(i: any) {
+  function ir(i: Achado) {
     d.close();
-    if (location.hash != '#' + i.aba) location.hash = i.aba;
+    if (location.hash != '#' + i.aba) location.hash = i.aba!;
     setTimeout(() => {
-      const el = $(i.el);
+      const el = $(i.el!);
       if (!el) return;
       Design.mostrar?.(el);
       el.closest('details')?.setAttribute('open', '');
@@ -136,15 +145,15 @@
       alvo.scrollIntoView({ block: 'center' });
     }, 80);
   }
-  lista!.onclick = (e: any) => {
-    const b = e.target.closest('[data-n]');
+  lista!.onclick = e => {
+    const b = e.target!.closest('[data-n]');
     if (!b) return;
-    const i: any = achados[b.dataset.n];
+    const i = achados[b.dataset.n];
     if (i.t == 'Ir para') ir(i);
     else detalhe(i, b.parentElement);
   };
   botao.onclick = () => {
-    itens = indice();
+    itens = indice() as Achado[];
     q!.value = '';
     procurar();
     d.showModal();

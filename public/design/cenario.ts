@@ -10,7 +10,17 @@
   };
   const CURTO: Record<string, string> = { ...NOMES, auto: 'Auto', nenhum: 'Nenhum' };
   // céu (alto, baixo), sol ou lua, chão e verde de cada momento
-  const LUZ: Record<string, any> = {
+  interface Luz {
+    /** céu: alto e baixo */
+    ceu: string[];
+    /** sol ou lua, e a altura dele */
+    astro: string;
+    y: number;
+    areia: string;
+    grama: string;
+    mar: string;
+  }
+  const LUZ: Record<string, Luz> = {
     manha: {
       ceu: ['#7cc4f0', '#ffe9c7'],
       astro: '#ffd45c',
@@ -58,7 +68,7 @@
     `<circle cx="${x}" cy="${y}" r="${raio}" fill="${c}"${extra}/>`;
   const p = (d: string, c: string, extra = '') => `<path d="${d}" fill="${c}"${extra}/>`;
 
-  function ceu(l: any, noite: any) {
+  function ceu(l: Luz, noite: boolean) {
     const estrelas = noite
       ? [
           [30, 40],
@@ -82,8 +92,8 @@
         : o(320, l.y, 26, l.astro))
     );
   }
-  const DESENHO: Record<string, any> = {
-    praia: (l: any, noite: any) =>
+  const DESENHO: Record<string, (l: Luz, noite: boolean) => string> = {
+    praia: (l: Luz, noite: boolean) =>
       ceu(l, noite) +
       r(0, 205, 400, 50, l.mar) +
       p(
@@ -103,7 +113,7 @@
       r(352, 230, 5, 90, '#e9e9e9') +
       p('M305 238q49-58 98 0Z', '#e2442c') +
       p('M338 238q16-52 32 0Z', '#fff'),
-    parque: (l: any, noite: any) =>
+    parque: (l: Luz, noite: boolean) =>
       ceu(l, noite) +
       p('M0 215q70-50 150-12t130-6 120 4v60H0Z', l.grama, ' opacity=".65"') +
       p('M0 250Q200 228 400 250V400H0Z', l.grama) +
@@ -127,7 +137,7 @@
       r(128, 150, 4, 105, '#4a4f59') +
       o(130, 148, 9, noite ? '#ffe58a' : '#d9dee6') +
       (noite ? o(130, 148, 24, '#ffe58a', ' opacity=".25"') : ''),
-    academia: (l: any, noite: any) =>
+    academia: (l: Luz, noite: boolean) =>
       r(0, 0, 400, 400, noite ? '#5b6478' : '#c9d2dd') +
       // janela mostra o céu da hora
       `<defs><linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${l.ceu[0]}"/>` +
@@ -176,7 +186,7 @@
     if (onde() == 'academia') return 'academia';
     return hora >= 11 && hora < 17 ? 'parque' : 'praia';
   }
-  const prontos: Record<string, any> = {};
+  const prontos: Record<string, string> = {};
   function fundo(lugar: string | number, m: string) {
     prontos[lugar + m] ??=
       'url("data:image/svg+xml,' +

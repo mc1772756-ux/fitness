@@ -5,6 +5,7 @@ interface EventTarget {
   value: any;
   name: string;
   checked: boolean;
+  files: FileList | null;
   dataset: any;
   matches: (seletor: string) => boolean;
   id: string;
@@ -20,6 +21,9 @@ interface Element {
   onpointerdown: ((e: PointerEvent) => any) | null;
   style: any;
   hidden: boolean;
+  tabIndex: number;
+  /** o navegador guarda como texto */
+  setAttribute(nome: string, valor: string | number | boolean): void;
   disabled: boolean;
   open: boolean;
   files: FileList | null;

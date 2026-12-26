@@ -1,20 +1,20 @@
 /* ---------- Foto do prato: a tela de análise ---------- */
 /* antes da análise: texto opcional e o botão; depois: a lista para corrigir e salvar */
 function renderScan() {
-  const s: any = scan;
+  const s = scan;
   if (!s) {
     $('scan').innerHTML = '';
     return;
   }
   $('scan').innerHTML =
     `<div class="panel">${s.url ? '<img class="photo" id="phImg" alt="Foto do seu prato">' : ''}` +
-    (s.items ? htmlDaLista(s) : htmlDoPedido(s)) +
+    (s.items ? htmlDaLista(s as PratoMontado) : htmlDoPedido(s)) +
     '</div>';
   if (s.url) $('phImg').src = s.url;
   if ($('scanTxt')) ligarPedido(s);
-  if (s.items) ligarLista(s);
+  if (s.items) ligarLista(s as PratoMontado);
 }
-function htmlDoPedido(s: any) {
+function htmlDoPedido(s: AnalisePrato) {
   const pergunta = s.url
     ? 'Quer contar algo que a foto não mostra? (opcional)'
     : 'O que você comeu e quanto?';
@@ -42,7 +42,7 @@ function htmlDoPedido(s: any) {
       : '')
   );
 }
-function htmlDoItem(x: any, i: number, hide: boolean) {
+function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
   const nome = esc(x.n);
   const valores = hide
     ? ''
@@ -63,7 +63,7 @@ function htmlDoItem(x: any, i: number, hide: boolean) {
   );
 }
 /* s.est === false: a pessoa marca os alimentos à mão, sem estimativa da IA */
-function tituloDaLista(s: any) {
+function tituloDaLista(s: PratoMontado) {
   const mao = s.est === false;
   const titulo = s.items.length ? 'Encontrei no prato' : 'Lista vazia';
   return (
@@ -79,7 +79,7 @@ function tituloDaLista(s: any) {
     '</div>'
   );
 }
-function htmlDaDoacao(s: any) {
+function htmlDaDoacao(s: AnalisePrato) {
   if (!sample?.web || !s.blob) return '';
   return (
     '<label style="display:flex;gap:12px;align-items:flex-start;font-weight:500">' +
@@ -92,7 +92,7 @@ function htmlDaDoacao(s: any) {
     'Perfil. Não doe fotos com rostos ou documentos.</span></label>'
   );
 }
-function htmlDaLista(s: any) {
+function htmlDaLista(s: PratoMontado) {
   const hide = pf().nums == 'nao';
   const T = sum(s.items);
   const refeicoes = MENU.map(
@@ -101,7 +101,7 @@ function htmlDaLista(s: any) {
   const dicas = s.items.length ? tips(s).map(t => `<p class="tip">${esc(t)}</p>`) : [];
   return (
     tituloDaLista(s) +
-    `<div>${s.items.map((x: any, i: number) => htmlDoItem(x, i, hide)).join('')}</div>` +
+    `<div>${s.items.map((x: ItemDoPrato, i: number) => htmlDoItem(x, i, hide)).join('')}</div>` +
     (hide
       ? ''
       : `<p><b style="font:700 26px Archivo">${R(T.kcal)} kcal</b><br>` +
@@ -119,9 +119,9 @@ function htmlDaLista(s: any) {
     `${s.est === false ? 'Cancelar' : 'Corrigir e analisar de novo'}</button></div>`
   );
 }
-function ligarPedido(s: any) {
+function ligarPedido(s: AnalisePrato) {
   $('scanTxt').value = s.txt;
-  $('scanTxt').oninput = (e: any) => (s.txt = e.target.value);
+  $('scanTxt').oninput = (e: Event) => (s.txt = e.target!.value);
   $('scanGo').onclick = analyze;
   if ($('scanMao')) $('scanMao').onclick = aMao;
   $('scanX').onclick = () => {
@@ -129,13 +129,13 @@ function ligarPedido(s: any) {
     renderScan();
   };
 }
-function ligarLista(s: any) {
-  $('scanMeal').onchange = (e: any) => (s.meal = +e.target.value);
-  if ($('doa')) $('doa').onchange = (e: any) => (s.doa = e.target.checked);
+function ligarLista(s: PratoMontado) {
+  $('scanMeal').onchange = (e: Event) => (s.meal = +e.target!.value);
+  if ($('doa')) $('doa').onchange = (e: Event) => (s.doa = e.target!.checked);
   $('scanBack').onclick = () => {
     if (s.est === false) clearScan();
     else {
-      s.items = null;
+      (s as AnalisePrato).items = null;
       s.add = false;
     }
     renderScan();
@@ -149,15 +149,15 @@ function ligarLista(s: any) {
   if (s.add) ligarBusca(s);
   $('scanSave').onclick = () => salvarPrato(s);
 }
-function ligarBusca(s: any) {
-  const nz = (t: any) =>
+function ligarBusca(s: AnalisePrato) {
+  const nz = (t: string) =>
       t
         .normalize('NFD')
         .replace(/[\u0300-\u036f]/g, '')
         .toLowerCase(),
     lf = () => {
       const q = nz(s.fq || ''),
-        pr: any = pf().food;
+        pr = pf().food;
       $('fl').innerHTML =
         Object.entries(FOOD)
           .filter(([, f]) => nz(f[0]).includes(q))
@@ -171,17 +171,17 @@ function ligarBusca(s: any) {
         '<span class="dim">Nada encontrado. Tente outro nome ou descreva em texto.</span>';
     };
   $('fq').value = s.fq || '';
-  $('fq').oninput = (e: any) => {
-    s.fq = e.target.value;
+  $('fq').oninput = (e: Event) => {
+    s.fq = e.target!.value;
     lf();
   };
   lf();
 }
-function salvarPrato(s: any) {
+function salvarPrato(s: PratoMontado) {
   if (!ready()) return;
-  const it = s.items.map(({ n, gr, kcal, p, q }: any) => ({ n, gr: gr || 0, kcal, p, q })),
+  const it = s.items.map(({ n, gr, kcal, p, q }) => ({ n, gr: gr || 0, kcal, p, q })),
     m = MENU[s.meal][0];
-  if (s.blob && s.est !== false) Leitura.aprender(s.items);
+  if (s.blob && s.est !== false) Leitura.aprender(s.items as ItemDaFoto[]);
   if (s.doa && s.blob) donate(s.blob, it, s.orig);
   clearScan();
   renderScan();

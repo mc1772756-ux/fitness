@@ -22,7 +22,7 @@ const Dupla = {
     $('dupla').onclick = () => {
       const op = $('duplaOp');
       op.hidden = !op.hidden;
-      $('dupla').setAttribute('aria-expanded', !op.hidden as any);
+      $('dupla').setAttribute('aria-expanded', !op.hidden);
       $('duplaNome').value ||= Dupla.salvo();
     };
     $('duplaIr').onclick = () => {

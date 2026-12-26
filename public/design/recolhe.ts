@@ -2,7 +2,7 @@
 // com uma linha de resumo à mostra. Avisos de saúde continuam visíveis.
 (() => {
   if (Design.ler('novastelas') == '0') return;
-  const abertos: Record<string, any> = {};
+  const abertos: Record<string, boolean> = {};
 
   function agrupar() {
     const caixa = $('exBtns');
@@ -16,7 +16,7 @@
     const painel = document.createElement('div');
     painel.id = 'outrasOp';
     painel.append(...extras);
-    const abrir = (v: any) => {
+    const abrir = (v: boolean) => {
       abertos.outras = v;
       painel.hidden = !v;
       botao.setAttribute('aria-expanded', v);
@@ -28,7 +28,7 @@
   }
 
   // o primeiro título (ou parágrafo) vira a linha que abre; o que é de saúde fica fora
-  function dobrar(id: string, resumo: any, fora: string) {
+  function dobrar(id: string, resumo: (nota: Element) => string, fora: string) {
     const nota = $(id);
     if (!nota || nota.hidden || nota.querySelector(':scope > details')) return;
     const d = document.createElement('details');
@@ -45,10 +45,10 @@
     agrupar();
     dobrar(
       'alivio',
-      (n: any) => `${n.querySelector('h3')?.textContent}: 1 série a menos`,
+      n => `${n.querySelector('h3')?.textContent}: 1 série a menos`,
       'h3, p.small, button',
     );
     for (const h of $('alivio')?.querySelectorAll('h3') || []) h.remove();
-    dobrar('remarca', (n: any) => n.querySelector('p')?.textContent.split('.')[0], 'button');
+    dobrar('remarca', n => n.querySelector('p')?.textContent.split('.')[0] as string, 'button');
   });
 })();

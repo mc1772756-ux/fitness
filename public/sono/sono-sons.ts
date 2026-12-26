@@ -5,7 +5,7 @@
   const COCHILO = 20 * 60;
 
   // WAV mono: amostras de -1 a 1 em 16 bits
-  function wav(dados: any, taxa: number, bits: number) {
+  function wav(dados: Float32Array, taxa: number, bits: number) {
     const n = dados.length,
       largura = bits / 8,
       b = new ArrayBuffer(44 + n * largura),
@@ -78,8 +78,8 @@
   }
 
   // cada parte da aba deixa aqui como se desligar, para só um áudio tocar por vez
-  const desligar: any = {};
-  const parar = () => Object.values(desligar).forEach((f: any) => f());
+  const desligar: Record<string, () => void> = {};
+  const parar = () => Object.values(desligar).forEach(f => f());
   const calar = () => {
     parar();
     window.Musicas?.parar();
@@ -88,13 +88,13 @@
   const relogio = (s: number) =>
     String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
 
-  function tocar(audio: any, blob: Blob) {
+  function tocar(audio: HTMLAudioElement, blob: Blob) {
     if (audio.src) URL.revokeObjectURL(audio.src);
     audio.src = URL.createObjectURL(blob);
-    return audio.play()?.catch((e: any) => Erros.anotar('sono-sons.tocar', e));
+    return audio.play()?.catch((e: unknown) => Erros.anotar('sono-sons.tocar', e));
   }
 
-  function sons(caixa: any) {
+  function sons(caixa: Element) {
     caixa.innerHTML =
       `<div class="row" role="group" aria-label="Sons de fundo">${Object.entries(SONS)
         .map(
@@ -107,19 +107,19 @@
       `<option value="15">15 minutos</option><option value="30" selected>30 minutos</option>` +
       `<option value="60">1 hora</option></select></label>` +
       `<p class="small" id="snSomEstado" aria-live="polite"></p><audio id="snAudio" loop></audio>`;
-    const audio = caixa.querySelector('audio'),
-      estado = caixa.querySelector('#snSomEstado'),
-      tempo = caixa.querySelector('#snTempo');
+    const audio = caixa.querySelector('audio')!,
+      estado = caixa.querySelector('#snSomEstado')!,
+      tempo = caixa.querySelector('#snTempo')!;
     let atual = '',
       fim = 0,
-      espera: any;
+      espera: number | undefined;
     const marcar = () =>
-      caixa.querySelectorAll('[data-som]').forEach((b: any) => {
+      caixa.querySelectorAll('[data-som]').forEach(b => {
         const ligado = b.dataset.som === atual;
         b.className = ligado ? 'btn' : 'ghost';
         b.setAttribute('aria-pressed', ligado);
       });
-    const pararSom: any = () => {
+    const pararSom = () => {
       clearTimeout(espera);
       atual = '';
       audio.pause();
@@ -133,7 +133,7 @@
       audio.volume = Math.min(1, falta / 60);
       estado.textContent = `${SONS[atual]} tocando. Desliga em ${Math.ceil(falta / 60)} min.`;
     };
-    const agendar: any = () => {
+    const agendar = () => {
       fim = Date.now() + tempo.value * 60000;
       clearTimeout(espera);
       espera = setTimeout(pararSom, tempo.value * 60000);
@@ -143,8 +143,8 @@
     // com a tela bloqueada o relógio da página pode atrasar; o próprio áudio avisa o tempo
     audio.ontimeupdate = conferir;
     tempo.onchange = () => atual && agendar();
-    caixa.onclick = (e: any) => {
-      const k = e.target.closest('[data-som]')?.dataset.som;
+    caixa.onclick = e => {
+      const k = e.target!.closest('[data-som]')?.dataset.som;
       if (!k) return;
       if (k === atual) return pararSom();
       calar();
@@ -160,15 +160,15 @@
   const tarde = (agora: number, deitar: number) =>
     agora >= 15 * 60 || (deitar - agora + 1440) % 1440 < 8 * 60;
 
-  function cochilo(caixa: any, horaDeDeitar: any) {
+  function cochilo(caixa: Element, horaDeDeitar: () => number) {
     caixa.innerHTML =
       `<p class="small" id="snCocAviso"></p>` +
       `<div class="clock" id="snCocRelogio" style="font-size:72px">20:00</div>` +
       `<div class="row"><button type="button" class="ghost" id="snCocIr">` +
       `Começar cochilo de 20 minutos</button></div><audio id="snCocAudio"></audio>`;
-    const audio = caixa.querySelector('audio'),
-      botao = caixa.querySelector('#snCocIr'),
-      mostrador = caixa.querySelector('#snCocRelogio');
+    const audio = caixa.querySelector('audio')!,
+      botao = caixa.querySelector('#snCocIr')!,
+      mostrador = caixa.querySelector('#snCocRelogio')!;
     let ligado = false;
     const parar = () => {
       ligado = false;
@@ -194,7 +194,7 @@
     const avisar = () => {
       const d = new Date();
       const atrasado = tarde(d.getHours() * 60 + d.getMinutes(), horaDeDeitar());
-      caixa.querySelector('#snCocAviso').innerHTML = atrasado
+      caixa.querySelector('#snCocAviso')!.innerHTML = atrasado
         ? '<b>Já está tarde para cochilar:</b> pode atrapalhar o sono desta noite.'
         : 'Prefira o começo da tarde. Deixe o volume alto para ouvir o alarme.';
     };

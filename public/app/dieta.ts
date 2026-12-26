@@ -440,7 +440,7 @@ function vetados(termos: any) {
 const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
 /* comida de todo dia, que pode se repetir */
 const DIARIOS = 'arroz integral feijao salada tomate cenoura azeite cebola'.split(' ');
-const opts = (i: number, usados?: any) => {
+const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const { p: meta, kcal: metaK } = goals(),
     folga = teto();
   const excesso = (prot: any) =>
@@ -605,7 +605,7 @@ const planoHoje = () =>
   window.Remedios?.travado(pf())
     ? { f: 1, extras: [] as any[] }
     : planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
-const pickOf = (i: number) => {
+const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
   if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
     return [null, 0, null];
   const fixa = window.fixaDe?.(pf(), i);
@@ -662,10 +662,10 @@ function renderMenu() {
       .join('');
     if (o?.fixa)
       return (
-        `<article><h3>${n}</h3>${notas}<p>${esc(x[0])}</p>` +
+        `<article><h3>${n}</h3>${notas}<p>${esc(x![0])}</p>` +
         (p.nums == 'nao'
           ? ''
-          : `<span class="dim">Sua refeição fixa: cerca de ${R(x[1])} kcal e ${R(x[2])} g de ` +
+          : `<span class="dim">Sua refeição fixa: cerca de ${R(x![1])} kcal e ${R(x![2])} g de ` +
             `proteína (estimativa)</span>`) +
         `<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
         `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}</article>`
@@ -679,8 +679,8 @@ function renderMenu() {
               : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de ` +
                 `proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`
           }<span ` +
-          `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
-          `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
+          `class="nv" data-n="${o!.pr}" style="margin:0">${PRN[o!.pr]}<span ` +
+          `class="dim" style="font-weight:500">, ${CON[o!.co].toLowerCase()}</span>` +
           `</span>${
             x[6]
               ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
@@ -793,17 +793,17 @@ function semana() {
       const porProteina = dia
         .map((o, i) => i)
         .filter(i => dia[i])
-        .sort((a, b) => dia[b].x[2] - dia[a].x[2]);
+        .sort((a, b) => dia[b]!.x[2] - dia[a]!.x[2]);
       let trocou = false;
       for (const i of porProteina) {
         const menos: any = pools[d][i].filter(
-          (o: any) => o.x[2] < dia[i].x[2] - 3 && !usados.has(o.x[0]),
+          (o: any) => o.x[2] < dia[i]!.x[2] - 3 && !usados.has(o.x[0]),
         );
         if (!menos.length) continue;
         const nota = (o: any) =>
           o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
         const nova = menos.reduce((a: any, b: any) => (nota(b) > nota(a) ? b : a));
-        uso[dia[i].x[0]]--;
+        uso[dia[i]!.x[0]]--;
         conta(nova);
         dia[i] = nova;
         trocou = true;
@@ -1010,7 +1010,7 @@ $('menu').onclick = (e: any) => {
   if (!ready()) return;
   const [x, , o] = pickOf(i),
     q = o?.fixa ? 1 : planoHoje().f;
-  addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q }]);
+  addMeal(MENU[i][0], [{ n: x![0], kcal: x![1], p: x![2], q }]);
 };
 $('reforco').onclick = (e: any) => {
   const n = e.target.closest('[data-extra]')?.dataset.extra;

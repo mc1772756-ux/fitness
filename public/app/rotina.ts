@@ -8,7 +8,7 @@ function naoDa(p: Perfil, i: number, wd = hojeWd()) {
   return window.Rotina?.refeicao(p.refrotina, i, wd)?.tipo == 'nao';
 }
 /* a refeição fixa entra no cardápio como um prato que o app não troca nem aumenta */
-function pratoFixo(r: RefeicaoFixa, i: number) {
+function pratoFixo(r: RefeicaoFixa, i: number): PratoPontuado {
   const [kcal, pr] = Rotina.estimar(r.porte!, i),
     nome = r.o || 'Minha refeição de sempre';
   return {

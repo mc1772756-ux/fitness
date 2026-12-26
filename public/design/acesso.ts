@@ -21,7 +21,7 @@
   pular.className = 'pular';
   pular.href = '#';
   pular.textContent = 'Pular para o conteúdo';
-  pular.onclick = (e: any) => {
+  pular.onclick = (e: MouseEvent) => {
     e.preventDefault();
     const m = $(tab);
     m.tabIndex = -1;
@@ -86,8 +86,8 @@
   }).observe($('scan'), { childList: true, subtree: true });
 
   // Janelas criadas na hora ganham o nome do próprio título
-  new MutationObserver((ms: any) => {
-    for (const n of ms.flatMap((m: any) => [...m.addedNodes])) {
+  new MutationObserver(ms => {
+    for (const n of ms.flatMap(m => [...(m.addedNodes as NodeListOf<Element>)])) {
       if (n.tagName == 'DIALOG' && !n.hasAttribute('aria-label')) {
         const h = n.querySelector('h1,h2,h3');
         if (h) n.setAttribute('aria-label', h.textContent);

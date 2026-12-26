@@ -1,6 +1,6 @@
 // Deslizar de lado troca de aba. No treino guiado o deslize é do treino.
 (() => {
-  let ini: any = null;
+  let ini: number[] | null | false = null;
   const LIVRE = 'input,select,textarea,svg[data-live],.week,.cal,.chips,dialog,video,canvas';
   addEventListener(
     'touchstart',

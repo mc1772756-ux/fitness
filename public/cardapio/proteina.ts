@@ -5,7 +5,7 @@ const Proteina = (() => {
   const LACTOSE = ['queijo', 'iogurte', 'leite'];
 
   /* [base fixa, o que aumenta até a meta]; cada par é [alimento, porções] */
-  const REFEICOES = [
+  const REFEICOES: Record<string, number>[][] = [
     [{ arroz: 1, feijao: 1 }, { frango: 1.5 }],
     [{ arroz: 1, feijao: 1 }, { moida: 1.5 }],
     [
@@ -40,8 +40,8 @@ const Proteina = (() => {
     const termos = p.evitar
       .toLowerCase()
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
-      .map((s: any) => s.trim())
-      .filter((s: any) => s.length > 2);
+      .map(s => s.trim())
+      .filter(s => s.length > 2);
     const fora = vetados(termos);
     if (p.dieta.includes('v') || p.dieta.includes('e')) ANIMAL.forEach(k => fora.add(k));
     if (p.dieta.includes('e')) DERIVADOS.forEach(k => fora.add(k));
@@ -49,17 +49,16 @@ const Proteina = (() => {
     if (p.care.d.gest) fora.add('queijo');
     /* o que a pessoa marcou como "não como" no Perfil */
     for (const [k, v] of Object.entries<number>(p.food || {})) if (v < 0) fora.add(k);
-    return (k: any) => !fora.has(k);
+    return (k: string) => !fora.has(k);
   }
 
   /* quanta proteína tem uma porção caseira */
-  const porPorcao = (k: any) => (FOOD[k][2] * FOOD[k][4]) / 100;
-  const total = (itens: any) =>
-    itens.reduce((soma: number, [k, n]: any) => soma + porPorcao(k) * n, 0);
-  const custo = (itens: any) => itens.reduce((soma: number, [k, n]: any) => soma + CP[k][0] * n, 0);
+  const porPorcao = (k: string) => (FOOD[k][2] * FOOD[k][4]) / 100;
+  const total = (itens: Porcao[]) => itens.reduce((soma, [k, n]) => soma + porPorcao(k) * n, 0);
+  const custo = (itens: Porcao[]) => itens.reduce((soma, [k, n]) => soma + CP[k][0] * n, 0);
 
   /* "1 filé" vira "1,5 filé" ou "2 filés"; "2 fatias" é multiplicado */
-  function medida(k: string | number, n: number) {
+  function medida(k: string, n: number) {
     const [, qtd, nome] = FOOD[k][3].match(/^(\d+|meia) (.+)$/)!;
     const vezes = n * (qtd === 'meia' ? 0.5 : +qtd);
     if (vezes === 0.5) return `meia ${nome}`;
@@ -68,12 +67,16 @@ const Proteina = (() => {
     return `${vezes.toLocaleString('pt-BR')} ${texto}`;
   }
 
-  function item([k, n]: any) {
+  function item([k, n]: Porcao) {
     return `${FOOD[k][0].toLowerCase()} (${medida(k, n)})`;
   }
 
   /* aumenta de meia em meia porção (ovo inteiro) até chegar na meta */
-  function montar([base, extras]: any, meta: number, pode: any) {
+  function montar(
+    [base, extras]: Record<string, number>[],
+    meta: number,
+    pode: (k: string) => boolean,
+  ) {
     const itens = Object.entries(base).filter(([k]) => pode(k));
     for (const [k, maximo] of Object.entries<number>(extras)) {
       if (!pode(k)) continue;
@@ -85,7 +88,7 @@ const Proteina = (() => {
     return itens;
   }
 
-  function refeicoes(meta: number, pode: any) {
+  function refeicoes(meta: number, pode: (k: string) => boolean) {
     const vistas = new Set();
     const todas = REFEICOES.map(r => montar(r, meta, pode))
       .map(itens => ({ itens, prot: Math.round(total(itens)), custo: custo(itens) }))
@@ -100,10 +103,16 @@ const Proteina = (() => {
     return todas.sort((a, b) => b.prot - a.prot).slice(0, 2);
   }
 
-  const linha = (itens: any, prot: number) =>
+  const linha = (itens: Porcao[], prot: number) =>
     `<li>${itens.map(item).join(' + ')}: <b>${Math.round(prot)} g</b></li>`;
 
-  function hoje(meta: number, comido: number, refeicao: number, pode: any, temPrato: boolean) {
+  function hoje(
+    meta: number,
+    comido: number,
+    refeicao: number,
+    pode: (k: string) => boolean,
+    temPrato: boolean,
+  ) {
     const falta = Math.round(meta - comido);
     if (!comido || falta < 5) return '';
     const inicio = `<p><b>Hoje faltam ${falta} g.</b> `;
@@ -122,13 +131,13 @@ const Proteina = (() => {
     );
   }
 
-  function exemplos(opcoes: any) {
+  function exemplos(opcoes: { itens: Porcao[]; prot: number }[]) {
     if (!opcoes.length)
       return (
         `<p>Com os alimentos que você evita, não consegui montar um exemplo de prato. ` +
         `Vale conversar com um nutricionista.</p>`
       );
-    return `<p>Exemplos de prato:</p><ul>${opcoes.map((r: any) => linha(r.itens, r.prot)).join('')}</ul>`;
+    return `<p>Exemplos de prato:</p><ul>${opcoes.map(r => linha(r.itens, r.prot)).join('')}</ul>`;
   }
 
   function acima(p: Perfil) {
@@ -142,7 +151,7 @@ const Proteina = (() => {
     );
   }
 
-  function render(meta: any, comido: any) {
+  function render(meta: { p?: number }, comido: number) {
     const caixa = $('protPrato');
     if (!caixa) return;
     const p = pf();
@@ -150,7 +159,7 @@ const Proteina = (() => {
       meta.p && p.nums != 'nao' && !p.care.d.renal && ['emagrecer', 'musculo'].includes(p.obj);
     caixa.hidden = !mostrar;
     if (!mostrar) return;
-    const refeicao = Math.round((meta.p * 0.3) / 5) * 5;
+    const refeicao = Math.round((meta.p! * 0.3) / 5) * 5;
     const pode = permitidos(p);
     const opcoes = refeicoes(refeicao, pode);
     const curtas = opcoes.some(r => r.prot < refeicao * 0.9);
@@ -160,7 +169,7 @@ const Proteina = (() => {
       `jantar.</p>` +
       exemplos(opcoes) +
       (curtas ? `<p class="dim small">Para fechar o dia, inclua um lanche com proteína.</p>` : '') +
-      hoje(meta.p, comido, refeicao, pode, opcoes.length > 0) +
+      hoje(meta.p!, comido, refeicao, pode, opcoes.length > 0) +
       acima(p);
   }
 

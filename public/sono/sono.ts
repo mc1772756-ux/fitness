@@ -23,7 +23,7 @@
   ];
 
   // Noite ruim: a pessoa disse que dormiu mal ou menos de 6 horas.
-  const ruim = (r: any) => !!r && (r.como === 'mal' || r.h < 6);
+  const ruim = (r?: NoiteAnotada) => !!r && (r.como === 'mal' || r.h! < 6);
   // O treino do dia fica mais leve, a não ser que a pessoa peça o normal.
   const leve = (docs: Record<string, Registro>, dia: string) => {
     const r = docs['sono-' + dia];
@@ -33,28 +33,28 @@
   const faixa = (idade: number) =>
     idade && idade < 13 ? [9, 12] : idade && idade < 18 ? [8, 10] : idade >= 65 ? [7, 8] : [7, 9];
   const A = () => window.SonoAnalise;
-  const lista = (v: any) => (Array.isArray(v) ? v : []);
+  const lista = (v: unknown): string[] => (Array.isArray(v) ? v : []);
   const hhmm = (min: number) => A().hhmm(min);
-  const minutos = (h: any) => A().minutos(h);
-  const esc = (t: any) => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  const minutos = (h: string) => A().minutos(h);
+  const esc = (t: string) => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';');
   const hora = (v: string, padrao: string) => (/^\d{2}:\d{2}$/.test(v) ? v : padrao);
   const antes = (dia: string, n: number) =>
     new Date(Date.parse(dia + 'T12:00Z') - n * 864e5).toISOString().slice(0, 10);
-  const curta = (dia: any) => dia.slice(8) + '/' + dia.slice(5, 7);
+  const curta = (dia: string) => dia.slice(8) + '/' + dia.slice(5, 7);
 
-  let ctx: any,
+  let ctx: PedidoSono,
     // horários escolhidos por quem ainda não preencheu o perfil: só valem nesta visita
-    semPerfil = {},
-    avisarCochilo: any;
+    semPerfil: Partial<Perfil> = {},
+    avisarCochilo: (() => void) | undefined;
   const antigo = new WeakMap();
 
-  function gravar(campos: any) {
+  function gravar(campos: Partial<NoiteAnotada>) {
     if (!ctx.ready()) return;
-    const id: any = 'sono-' + ctx.hoje;
+    const id = 'sono-' + ctx.hoje;
     ctx.save(id, { ...ctx.docs[id], type: 'sono', date: ctx.hoje, ...campos, at: Date.now() });
   }
 
-  const botoes = (r: any) =>
+  const botoes = (r?: NoiteAnotada) =>
     `<div class="row" role="group" aria-label="Como você dormiu">${Object.entries(COMO)
       .map(
         ([k, l]) =>
@@ -63,10 +63,10 @@
       )
       .join('')}</div>`;
 
-  const aviso = (r: any) =>
+  const aviso = (r?: NoiteAnotada) =>
     !ruim(r)
       ? ''
-      : r.normal
+      : r!.normal
         ? '<p>Você pediu o treino normal. Se sentir tontura ou muito cansaço, ' +
           'pare.</p><button type="button" class="link" data-normal="0">Deixar ' +
           'o treino mais leve</button>'
@@ -75,9 +75,9 @@
           'data-normal="1">Prefiro o treino normal</button>';
 
   // Só troca o conteúdo quando muda, para não tirar o foco de quem está usando.
-  function trocar(el: any, html: string) {
-    if (antigo.get(el) === html) return;
-    const a = el.contains(document.activeElement) ? document.activeElement : null;
+  function trocar(el: Element | null, html: string) {
+    if (antigo.get(el!) === html) return;
+    const a = el!.contains(document.activeElement) ? document.activeElement : null;
     const volta =
       a &&
       (a.id
@@ -89,26 +89,26 @@
             : a.dataset.fator
               ? `[data-fator="${a.dataset.fator}"]`
               : '');
-    el.innerHTML = html;
-    antigo.set(el, html);
-    if (volta) el.querySelector(volta)?.focus();
+    el!.innerHTML = html;
+    antigo.set(el!, html);
+    if (volta) el!.querySelector(volta)?.focus();
   }
 
   function ligar(el: HTMLElement) {
-    el.onclick = (e: any) => {
-      const como = e.target.closest('[data-como]')?.dataset.como,
-        normal = e.target.closest('[data-normal]')?.dataset.normal;
+    el.onclick = e => {
+      const como = e.target!.closest('[data-como]')?.dataset.como,
+        normal = e.target!.closest('[data-normal]')?.dataset.normal;
       if (como) gravar({ como, normal: undefined });
       else if (normal) gravar({ normal: normal === '1' ? 1 : 0 });
     };
   }
 
-  function pintar(c: any) {
+  function pintar(c: PedidoSono) {
     ctx = c;
     const { docs, hoje, prof } = c,
       r = docs['sono-' + hoje];
     const card = document.getElementById('sonoAviso'),
-      aba: any = document.getElementById('dormir');
+      aba = document.getElementById('dormir');
     if (card) {
       // No Exercício, só aparece enquanto falta responder ou quando a noite foi ruim.
       card.hidden = !!r?.como && !ruim(r);
@@ -124,7 +124,7 @@
     }
     if (!aba) return;
     if (!aba.firstChild) montar(aba);
-    ligar(aba.querySelector('#snHoje'));
+    ligar(aba.querySelector('#snHoje')!);
     trocar(
       aba.querySelector('#snHoje'),
       `<h2>Como você dormiu?</h2><p class="dim" style="margin:6px 0 12px">` +
@@ -162,7 +162,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
             `${semana
               .map(
                 x =>
-                  `<div class="item"><span>${curta(x.date)}` +
+                  `<div class="item"><span>${curta(x.date!)}` +
                   (A().valida(x.deitou) && A().valida(x.levantou)
                     ? `<br><span class="small dim">${x.deitou} às ${x.levantou}</span>`
                     : '') +
@@ -182,13 +182,13 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
   }
 
   // Campo de hora: não mexe no que a pessoa está digitando
-  const preencher = (el: any, v: any) => {
-    if (document.activeElement !== el && el.value !== v) el.value = v;
+  const preencher = (el: Element | null, v?: string) => {
+    if (document.activeElement !== el && el!.value !== v) el!.value = v;
   };
 
-  function pintarNoite(aba: HTMLElement, r: any) {
-    preencher(aba.querySelector('#snDeitou'), A().valida(r?.deitou) ? r.deitou : '');
-    preencher(aba.querySelector('#snLevantou'), A().valida(r?.levantou) ? r.levantou : '');
+  function pintarNoite(aba: HTMLElement, r?: NoiteAnotada) {
+    preencher(aba.querySelector('#snDeitou'), A().valida(r?.deitou) ? r!.deitou : '');
+    preencher(aba.querySelector('#snLevantou'), A().valida(r?.levantou) ? r!.levantou : '');
     const marcados = lista(r?.fatores);
     const caixa = aba.querySelector('#snFatores');
     trocar(
@@ -201,20 +201,20 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
         )
         .join('')}</div>`,
     );
-    caixa!.onclick = (e: any) => {
-      const k = e.target.closest('[data-fator]')?.dataset.fator;
+    caixa!.onclick = e => {
+      const k = e.target!.closest('[data-fator]')?.dataset.fator;
       if (!k) return;
-      const antes: any = lista(ctx.docs['sono-' + ctx.hoje]?.fatores);
-      gravar({ fatores: antes.includes(k) ? antes.filter((x: any) => x !== k) : [...antes, k] });
+      const antes = lista(ctx.docs['sono-' + ctx.hoje]?.fatores);
+      gravar({ fatores: antes.includes(k) ? antes.filter(x => x !== k) : [...antes, k] });
     };
   }
 
   // Horários de costume (do perfil) e, com o plano ligado, os de hoje
   function horarios() {
-    const p: any = { ...ctx.prof, ...(ctx.temPerfil ? {} : semPerfil) };
+    const p = { ...ctx.prof, ...(ctx.temPerfil ? {} : semPerfil) };
     const deitar = hora(p.hdorme, '23:00');
     const acordar = hora(p.hacorda, hora(p.hcafe, '07:00'));
-    const plano: any = A().planoDia(p.planoSono, ctx.hoje);
+    const plano = A().planoDia(p.planoSono, ctx.hoje);
     const ativo = plano && !plano.fim;
     return {
       p,
@@ -226,7 +226,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     };
   }
 
-  function guardar(campos: any) {
+  function guardar(campos: Partial<Perfil>) {
     if (!ctx.ready()) return;
     if (ctx.temPerfil) return ctx.perfil(campos);
     Object.assign(semPerfil, campos);
@@ -252,7 +252,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     pintarPlano(aba, h);
   }
 
-  function pintarPlano(aba: HTMLElement, h: any) {
+  function pintarPlano(aba: HTMLElement, h: ReturnType<typeof horarios>) {
     const x = h.plano;
     const caixa = aba.querySelector('#snPlano');
     const titulo =
@@ -279,16 +279,15 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
         titulo +
           `<div class="note" style="margin-top:12px"><h3>Dia ${x.dia} de 14</h3><p>Hoje: deite ` +
           `às <b>${x.deitar}</b> e levante às <b>${x.acordar}</b>.</p><p>Objetivo: ` +
-          `${esc(h.p.planoSono.para[0])} e ${esc(h.p.planoSono.para[1])}.` +
+          `${esc(h.p.planoSono!.para[0])} e ${esc(h.p.planoSono!.para[1])}.` +
           `${x.chegou ? ' Você já chegou: mantenha.' : ''}</p></div>` +
           `<button type="button" class="link" data-plano="parar">Parar o plano</button>`,
       );
     }
-    caixa!.onclick = (e: any) => {
-      const acao = e.target.closest('[data-plano]')?.dataset.plano;
-      if (acao === 'parar') guardar({ planoSono: null as any });
-      if (acao === 'usar')
-        guardar({ hdorme: x.deitar, hacorda: x.acordar, planoSono: null as any });
+    caixa!.onclick = e => {
+      const acao = e.target!.closest('[data-plano]')?.dataset.plano;
+      if (acao === 'parar') guardar({ planoSono: null });
+      if (acao === 'usar') guardar({ hdorme: x!.deitar, hacorda: x!.acordar, planoSono: null });
       if (acao !== 'ligar') return;
       const para = [
         caixa!.querySelector('#snMetaD')!.value,
@@ -299,18 +298,24 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
         return;
       }
       const agora = horarios();
-      guardar({ planoSono: { ini: ctx.hoje, de: [agora.deitar, agora.acordar], para } });
+      guardar({
+        planoSono: {
+          ini: ctx.hoje,
+          de: [agora.deitar, agora.acordar],
+          para: para as [string, string],
+        },
+      });
     };
   }
 
   const vazio = (t: string) => `<p class="dim" style="margin-top:6px">${t}</p>`;
 
   function pintarAnalise(aba: HTMLElement) {
-    const { docs, hoje }: any = ctx;
+    const { docs, hoje } = ctx;
     const reg = A().regularidade(docs, hoje);
-    const variacao = (v: any) =>
+    const variacao = (v: number) =>
       v <= 30 ? 'bem regular' : v <= 60 ? 'varia um pouco' : 'varia muito';
-    const linha = (nome: string, x: any) =>
+    const linha = (nome: string, x: { media: string; varia: number } | null) =>
       x
         ? `<div class="item"><span>${nome}: em média ${x.media}</span><b>${variacao(x.varia)}` +
           ` (${x.varia} min)</b></div>`
@@ -323,14 +328,15 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     );
 
     const fat = A().fatores(docs, hoje, ruim);
-    const parte = (x: any) => (x.total ? `${x.ruins} de ${x.total}` : 'nenhuma anotada');
+    const parte = (x: { ruins: number; total: number }) =>
+      x.total ? `${x.ruins} de ${x.total}` : 'nenhuma anotada';
     trocar(
       aba.querySelector('#snPadrao'),
       `<h2>O que atrapalhou</h2>` +
         (fat.length
           ? fat
               .map(
-                (x: any) =>
+                x =>
                   `<div class="item"><span><b>${x.nome}</b><br>Noites ruins: ${parte(x.com)}. ` +
                   `Sem isso: ${parte(x.sem)}.</span></div>`,
               )
@@ -340,7 +346,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     );
 
     const g = A().treinos(docs, ruim);
-    const barra = (nome: string, x: any) => {
+    const barra = (nome: string, x: ReturnType<ModSonoAnalise['treinos']>['boa']) => {
       if (!x.total) return `<p style="margin-top:10px">${nome}: nenhum treino avaliado.</p>`;
       const pc = Math.round((x.bem / x.total) * 100);
       return (
@@ -407,17 +413,17 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
 <section ` +
       `class="small dim"><p>Orientação geral, sem diagnóstico.</p></section></div>`;
     window.Extra?.dormir(aba.querySelector('#snSom')!);
-    window.SonoSons?.sons(aba.querySelector('#snRuido'));
+    window.SonoSons?.sons(aba.querySelector('#snRuido')!);
     // a música para dormir também não toca por cima dos sons e do cochilo
     aba.querySelector('#snSom')!.addEventListener('play', () => window.SonoSons?.parar(), true);
-    avisarCochilo = window.SonoSons?.cochilo(aba.querySelector('#snCoc'), () =>
+    avisarCochilo = window.SonoSons?.cochilo(aba.querySelector('#snCoc')!, () =>
       minutos(horarios().hojeDeitar),
     );
     const noite = () => {
       const deitou = aba.querySelector('#snDeitou')!.value || undefined,
         levantou = aba.querySelector('#snLevantou')!.value || undefined;
       const h = A().horas(deitou, levantou),
-        r: any = ctx.docs['sono-' + ctx.hoje];
+        r = ctx.docs['sono-' + ctx.hoje];
       // horas que tinham vindo dos horários saem junto quando eles são apagados
       const calculada = A().horas(r?.deitou, r?.levantou);
       gravar({ deitou, levantou, ...(h || calculada ? { h } : {}) });

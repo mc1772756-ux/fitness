@@ -7,8 +7,8 @@
     estresse: 'Estresse',
     jantar: 'Jantar tarde',
   };
-  const valida = (v: any) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v);
-  const minutos = (v: any) => +v.slice(0, 2) * 60 + +v.slice(3, 5);
+  const valida = (v?: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v!);
+  const minutos = (v: string) => +v.slice(0, 2) * 60 + +v.slice(3, 5);
   const hhmm = (min: number) => {
     const m = ((Math.round(min) % 1440) + 1440) % 1440;
     return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
@@ -20,18 +20,18 @@
 
   // Horas inteiras, como na lista da tela (4 = menos de 5, 9 = 9 ou mais).
   // Abaixo de 6 horas arredonda para baixo, para 5h30 contar como noite curta.
-  function horas(deitou: any, levantou: any) {
+  function horas(deitou?: string, levantou?: string) {
     if (!valida(deitou) || !valida(levantou)) return undefined;
-    const d = (minutos(levantou) - minutos(deitou) + 1440) % 1440;
+    const d = (minutos(levantou!) - minutos(deitou!) + 1440) % 1440;
     if (!d || d > 960) return undefined;
     return Math.min(9, Math.max(4, d < 360 ? Math.floor(d / 60) : Math.round(d / 60)));
   }
 
-  const noites = (docs: Record<string, Registro>, hoje: any, n: number) =>
+  const noites = (docs: Record<string, Registro>, hoje: string, n: number) =>
     Array.from({ length: n }, (_, i) => docs['sono-' + somaDia(hoje, -i)]).filter(Boolean);
 
   // Média e variação dos horários das últimas 2 semanas (precisa de 3 noites com o horário).
-  function regularidade(docs: Record<string, Registro>, hoje: any) {
+  function regularidade(docs: Record<string, Registro>, hoje: string) {
     const lista = noites(docs, hoje, 14);
     const de = (campo: string) => {
       const v = lista.filter(r => valida(r[campo])).map(r => minutos(r[campo]));
@@ -47,7 +47,11 @@
   const marcou = (r: Registro, k: string) => Array.isArray(r.fatores) && r.fatores.includes(k);
 
   // Para cada coisa marcada, quantas noites ruins houve com ela e sem ela (30 dias).
-  function fatores(docs: Record<string, Registro>, hoje: any, ruim: any) {
+  function fatores(
+    docs: Record<string, Registro>,
+    hoje: string,
+    ruim: (r?: NoiteAnotada) => boolean,
+  ) {
     const lista = noites(docs, hoje, 30).filter(r => r.como || r.h);
     const conta = (l: Registro[]) => ({ ruins: l.filter(ruim).length, total: l.length });
     return Object.keys(FATORES)
@@ -62,7 +66,7 @@
   }
 
   // Como a pessoa avaliou os treinos depois de noites boas e ruins.
-  function treinos(docs: Record<string, Registro>, ruim: any) {
+  function treinos(docs: Record<string, Registro>, ruim: (r?: NoiteAnotada) => boolean) {
     const novo = () => ({ total: 0, bem: 0, pesado: 0, dor: 0 });
     const g = { boa: novo(), ruim: novo() };
     for (const t of Object.values(docs)) {
@@ -79,7 +83,7 @@
   }
 
   // Plano de 2 semanas: a cada 2 dias, 15 minutos mais perto do horário desejado.
-  function planoDia(plano: any, hoje: string) {
+  function planoDia(plano: PlanoDeSono | null, hoje: string) {
     if (!plano || !/^\d{4}-\d{2}-\d{2}$/.test(plano.ini)) return null;
     if (!valida(plano.de?.[0]) || !valida(plano.de?.[1])) return null;
     if (!valida(plano.para?.[0]) || !valida(plano.para?.[1])) return null;

@@ -9,7 +9,7 @@ const Despensa: any = {
     return new Set(Guardado.lerJson(this.CHAVE, []));
   },
 
-  gravar(tem: any) {
+  gravar(tem: Set<string>) {
     Guardado.gravarJson(this.CHAVE, [...tem]);
   },
 
@@ -18,7 +18,7 @@ const Despensa: any = {
   },
 
   precisa(prato: string[] | Prato) {
-    const nomes = prato[4].split(' ').map((k: any) => this.chave(k));
+    const nomes = prato[4].split(' ').map(k => this.chave(k));
     return [...new Set(nomes)].filter(k => !this.BASICOS.includes(k));
   },
 
@@ -29,13 +29,13 @@ const Despensa: any = {
   },
 
   /* separa o que dá para fazer agora do que só falta um ingrediente */
-  receitas(tem: any) {
-    const prontas: any = [],
-      quase: any = [];
+  receitas(tem: Set<string>) {
+    const prontas: ReceitaDaDespensa[] = [],
+      quase: ReceitaDaDespensa[] = [];
     MENU.forEach((_, i) => {
       for (const { x } of opts(i, [])) {
         const usa = this.precisa(x),
-          falta = usa.filter((k: any) => !tem.has(k));
+          falta = usa.filter((k: string) => !tem.has(k));
         if (!falta.length) prontas.push({ x, i });
         else if (falta.length == 1 && usa.length > 1) quase.push({ x, i, falta: falta[0] });
       }
@@ -43,7 +43,7 @@ const Despensa: any = {
     return { prontas, quase };
   },
 
-  cartao({ x, i, falta }: any, n: any) {
+  cartao({ x, i, falta }: ReceitaDaDespensa, n: number) {
     const numeros = pf().nums == 'nao' ? '' : `, ${R(x[1])} kcal, ${R(x[2])} g de proteína`;
     const preparo = x[6]
       ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
@@ -62,23 +62,23 @@ const Despensa: any = {
     );
   },
 
-  chips(tem: any) {
+  chips(tem: Set<string>) {
     return this.ingredientes()
       .map(
-        (k: any) =>
+        (k: string) =>
           `<button type="button" class="fchip" data-tem="${k}" data-v="${tem.has(k) ? 1 : 0}" ` +
           `aria-pressed="${tem.has(k)}">${esc(FOOD[k][0])}</button>`,
       )
       .join('');
   },
 
-  resultado(tem: any) {
+  resultado(tem: Set<string>) {
     if (!tem.size) return '<p>Marque o que você tem para ver as receitas.</p>';
     const { prontas, quase } = this.receitas(tem);
     this.prontas = prontas.slice(0, 20);
-    const bloco = (titulo: string, lista: any) =>
+    const bloco = (titulo: string, lista: ReceitaDaDespensa[]) =>
       lista.length
-        ? `<h3>${titulo}</h3><div class="menu">${lista.map((r: any, n: any) => this.cartao(r, n)).join('')}</div>`
+        ? `<h3>${titulo}</h3><div class="menu">${lista.map((r, n) => this.cartao(r, n)).join('')}</div>`
         : '';
     const tudo =
       bloco(`Dá para fazer (${prontas.length})`, this.prontas) +
@@ -95,8 +95,8 @@ const Despensa: any = {
     $('despensaReceitas').innerHTML = this.resultado(tem);
   },
 
-  clique(e: any) {
-    const botao = e.target.closest('button');
+  clique(e: MouseEvent) {
+    const botao = e.target!.closest('button');
     if (!botao) return;
     if (botao.dataset.tem) {
       const tem = this.ler(),
@@ -114,4 +114,4 @@ const Despensa: any = {
 };
 window.Despensa = Despensa;
 $('despensa').addEventListener('toggle', () => Despensa.render());
-$('despensa').onclick = (e: any) => Despensa.clique(e);
+$('despensa').onclick = e => Despensa.clique(e);
