@@ -225,6 +225,8 @@ interface EstadoPrograma {
   cicatrizado?: boolean;
   /** parou por um sinal de alerta */
   pausa?: boolean;
+  /** condições para as quais há liberação de profissional */
+  liberado?: string[];
   /** dia em que respondeu se a dor piorou */
   viu?: string;
   testes?: TesteFeito[];

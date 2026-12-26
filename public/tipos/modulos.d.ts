@@ -395,6 +395,8 @@ interface ModObjRegras {
   semanasDoParto: (e: { parto?: string | undefined }, hoje: string) => number | null;
   impede: (plano: PlanoObjetivo, p: Perfil) => string;
   precisaLiberar: (plano: PlanoObjetivo, p: Perfil) => boolean;
+  faltaLiberar: (plano: PlanoObjetivo, e: EstadoPrograma, p: Perfil) => boolean;
+  liberar: (e: EstadoPrograma, p: Perfil) => EstadoPrograma;
   iniciar: (
     plano: PlanoObjetivo,
     p: Perfil,

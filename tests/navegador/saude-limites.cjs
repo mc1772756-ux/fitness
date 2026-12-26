@@ -60,6 +60,23 @@ rodar({
     /* troca + série da outra pessoa + descanso */
     A.ok(passos[1].sec + passos[2].sec + passos[3].sec >= 90);
   }),
+  'plano de corrida já começado espera a liberação quando surge pressão alta': t(
+    {
+      ...saude(['has']),
+      docs: { objetivo: { type: 'objetivo', ativo: 'corrida', planos: { corrida: { passo: 3 } } } },
+    },
+    async p => {
+      await p.evaluate(() => document.querySelector('#objS summary').click());
+      A.equal(await p.locator('#objS [data-a="comecar"]').count(), 0);
+      await p.click('#objS button:has-text("Continuar o plano")');
+      A.match(await p.textContent('#objS [role=alert]'), /Marque a liberação/);
+      await p.check('#objS [name=lib]');
+      await p.click('#objS button:has-text("Continuar o plano")');
+      A.equal(await p.locator('#objS [data-a="comecar"]').count(), 1);
+      const e = (await p.dados()).docs.objetivo.planos.corrida;
+      A.deepEqual([e.passo, e.liberado], [3, ['has']]);
+    },
+  ),
   'segurar em mesa sai para pressão alta': t(saude(['has']), async p => {
     A.equal(await p.evaluate(() => podeEx('mesa')), false);
   }),
