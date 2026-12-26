@@ -334,8 +334,7 @@ rodar({
   '23 dez dias parado desce um degrau': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-12-10', 4), I) }, async p => {
-      /* volta depois de parar: 1 série a menos (pausa.js) */
-      confere(await doses(p), I, { todos: { sets: 2, n: 14 } });
+      confere(await doses(p), I, { todos: { sets: 3, n: 14 } });
     });
   },
 
@@ -349,8 +348,8 @@ rodar({
   '25 vinte e um dias parado recomeça do zero': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-11-29', 4), I) }, async p => {
-      /* volta depois de parar: 1 série a menos (pausa.js) */
-      confere(await doses(p), I, { todos: { sets: 2, n: 12 } });
+      /* volta depois de parar: metade das séries (pausa.js) */
+      confere(await doses(p), I, { todos: { sets: 1, n: 12 } });
     });
   },
 

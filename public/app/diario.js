@@ -11,7 +11,7 @@ function sugestaoDe(id, E) {
     agora: Date.now(),
   });
   const v = g && window.Pausa?.volta();
-  if (v) {
+  if (v?.peso) {
     const kg = Math.max(0.5, Math.round(cargas(id).at(-1).kg * v.peso * 2) / 2);
     const txt = `Volta depois de parar: use perto de ${virgula(kg)} kg.`;
     g = { kg: Math.min(g.kg, kg), acao: 'baixar', txt };
