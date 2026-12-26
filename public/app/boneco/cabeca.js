@@ -45,7 +45,8 @@ const Cabeca = (() => {
       [3, -6.8],
       [7, -5],
     ];
-    const deFrente = W < 0.5;
+    /* de viés, o contorno de perfil ficaria fino demais: vale o de frente */
+    const deFrente = W < 0.75;
     const corpoCab = deFrente ? largo.map(([s, z]) => lado(s, 0, z)) : pontos;
     por(d, forma(tela, corpoCab, B, traco(K, 0.55)));
     /* orelha */

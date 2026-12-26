@@ -143,7 +143,7 @@
     /* na forma entra também o que já foi preparado antes */
     if (cena === 'monte' || (cena === 'forma' && antes)) return true;
     /* misturar, cobrir e regar não tiram da vasilha o que já estava */
-    if (antes && /\b(misture|cubra|regue|recheie)\b|^passe\b/.test(t)) return true;
+    if (antes && /\b(misture|cubra|regue|recheie|quebre)\b|^passe\b/.test(t)) return true;
     if (antes && /\bao (macarrão|cuscuz|creme|iogurte)\b/.test(t)) return true;
     if (!NO_FOGO.test(cena) || !NO_FOGO.test(antes || '')) return false;
     return /^(junte|finalize|cozinhe|tampe)/.test(t);
@@ -252,8 +252,9 @@
     if (cena === 'monte' && /camadas/.test(t)) return 'finalize';
     if (/^bata os? ovos? .*leite/.test(t)) return 'bata';
     if (antes === 'forma' && cena === 'monte') return 'forma';
-    /* regar não muda a vasilha de lugar */
-    if (/^regue/.test(t) && cena === 'monte' && NO_FOGO.test(antes || '')) return antes;
+    /* regar ou quebrar ovos sobre o molho não muda a vasilha de lugar */
+    const naPanela = /^regue|^quebre os ovos sobre/.test(t);
+    if (naPanela && cena === 'monte' && NO_FOGO.test(antes || '')) return antes;
     /* quem entra numa panela tampada precisa aparecer: abre a panela */
     if (cena === 'pressao' && !/pressão/.test(t)) return 'cozinhe';
     return cena;
