@@ -35,7 +35,7 @@ function renderResumo() {
   const forca = feitos.filter(t => t.kind == 'forca').length;
   const a = ajusteDaSemana(feitos, W.n, andou, W.walk);
   b.innerHTML =
-    `<h3>Resumo da semana</h3><p>${feitos.length} de ${W.n} sessões, ${minutos} minutos: ` +
+    `<h3>Resumo da semana</h3><p>${feitos.length} de ${W.n} treinos, ${minutos} minutos: ` +
     `${forca} de força e ${andou} minutos de caminhada.</p>` +
     `<p><b>Um ajuste:</b> ${a.txt}</p><div class="row">` +
     (a.dias ? `<button class="btn" id="rsOk">Mudar para ${a.dias} dias</button>` : '') +

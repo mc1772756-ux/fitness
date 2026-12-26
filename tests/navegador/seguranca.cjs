@@ -55,7 +55,14 @@ rodar({
     await p.waitForTimeout(400);
     const envio = p.pedidos.find(r => r.url.endsWith('/api/prato'));
     const corpo = JSON.parse(envio.corpo);
-    A.deepEqual(Object.keys(corpo).sort(), ['dieta', 'imagem', 'objetivo', 'semNumeros', 'texto']);
+    A.deepEqual(Object.keys(corpo).sort(), [
+      'aparelho',
+      'dieta',
+      'imagem',
+      'objetivo',
+      'semNumeros',
+      'texto',
+    ]);
     A.equal(corpo.semNumeros, false);
     A.ok(!/segredo|has|dm2|glp1/.test(envio.corpo));
   }),

@@ -120,7 +120,7 @@
   function sessao(p, e, a) {
     const s = a.sessao;
     let h =
-      `<p><b>${s.titulo}</b> <span class="dim">sessão ${a.indice + 1} de ${a.total}</span></p>` +
+      `<p><b>${s.titulo}</b> <span class="dim">treino ${a.indice + 1} de ${a.total}</span></p>` +
       `<progress max="${a.total}" value="${a.indice}" style="width:100%" ` +
       `aria-label="Progresso no plano"></progress>${lista(s.itens)}`;
     if (a.trava) {
@@ -131,7 +131,7 @@
         '<div class="note"><p>Para a próxima fase: os pontos ou o corte cicatrizaram e o ' +
         'sangramento não aumenta com exercício?</p>' +
         `<div class="row">${botao('cicatriz', 'Sim, cicatrizou')}</div>` +
-        '<p class="small dim">Se ainda não, repita a sessão abaixo.</p></div>';
+        '<p class="small dim">Se ainda não, repita o treino abaixo.</p></div>';
     }
     const cuidados = [...p.dicas, ...ctx.p.care.T];
     h +=
@@ -148,9 +148,9 @@
       );
     }
     if (a.falta) {
-      return h + `<p class="tip">Hoje é descanso. Próxima sessão em ${a.falta} dia(s).</p>`;
+      return h + `<p class="tip">Hoje é descanso. Próximo treino em ${a.falta} dia(s).</p>`;
     }
-    return h + `<div class="row">${botao('comecar', 'Começar sessão', 'btn')}</div>`;
+    return h + `<div class="row">${botao('comecar', 'Começar treino do plano', 'btn')}</div>`;
   }
 
   function ativo(p, e) {
@@ -170,7 +170,7 @@
       const pior = p.parto ? 'a dor, o inchaço ou o sangramento' : 'a dor ou o inchaço';
       meio =
         p.piora && e.ult && e.ult < ctx.hoje && !fazendo && e.viu !== ctx.hoje
-          ? `<div class="note"><p>Desde a última sessão, ${pior} ` +
+          ? `<div class="note"><p>Desde o último treino, ${pior} ` +
             `pioraram?</p><div class="row">${botao('piorou', 'Pioraram')}` +
             `${botao('igual', 'Não')}</div></div>`
           : sessao(p, e, a);

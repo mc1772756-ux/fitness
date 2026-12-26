@@ -254,7 +254,7 @@ novo(
 );
 novo(
   'abrequadril',
-  { nivel: 1, musc: 'g', eq: [], evitar: ['joelho'] },
+  { nivel: 1, musc: 't', eq: [], evitar: ['joelho'] },
   {
     n: 'Alongar o quadril ajoelhado',
     m: 'Alongamento e relaxamento',

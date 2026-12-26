@@ -57,21 +57,28 @@
   // Faixa esperada de cada plano: perder, manter ou ganhar.
   const faixa = f => (f < 1 ? [-1, -0.25] : f > 1 ? [0.1, 0.5] : [-0.25, 0.25]);
 
-  const atual = (ajuste, obj) => (ajuste?.obj === obj ? +ajuste.kcal || 0 : 0);
+  // Fase do plano. O ajuste só vale na fase em que foi feito: o corte de quem perdia peso
+  // não continua quando a meta vira manutenção.
+  const fase = f => (f < 1 ? 'perder' : f > 1 ? 'ganhar' : 'manter');
+  const FASE_DO_OBJETIVO = { emagrecer: 'perder', musculo: 'ganhar', saude: 'manter' };
+  const vale = (ajuste, obj, f) =>
+    ajuste?.obj === obj && (ajuste.fase || FASE_DO_OBJETIVO[obj]) === fase(f);
+
+  const atual = (ajuste, obj, f) => (vale(ajuste, obj, f) ? +ajuste.kcal || 0 : 0);
 
   // Devolve o novo ajuste a propor, ou null.
   function propor({ docs, hoje, ajuste, obj, f, meta, piso }) {
-    const antes = ajuste?.obj === obj ? ajuste : null;
+    const antes = vale(ajuste, obj, f) ? ajuste : null;
     if (antes && dias(antes.date, hoje) < DIAS) return null;
     const r = ritmo(pesagens(docs, hoje, antes?.date));
     if (r === null) return null;
     const [min, max] = faixa(f);
     const passo = r > max ? -PASSO : r < min ? PASSO : 0;
     if (!passo || (passo < 0 && meta + passo < piso)) return null;
-    const total = atual(ajuste, obj) + passo;
+    const total = atual(ajuste, obj, f) + passo;
     if (Math.abs(total) > MAXIMO) return null;
     return { kcal: total, passo, ritmo: r };
   }
 
-  globalThis.Energia = { kcal, met, fator, pesagens, ritmo, propor, atual };
+  globalThis.Energia = { kcal, met, fator, pesagens, ritmo, propor, atual, fase };
 })();

@@ -27,7 +27,7 @@
         'Na saída da vila, a dona da padaria avisa: "Quem vai devagar também chega."',
         'A trilha começa entre bananeiras. Um cachorro caramelo resolve ir junto.',
       ],
-      meta: ['Conte como foi um treino (qualquer resposta vale)', respostas, 1],
+      meta: ['Conte como foi um treino', respostas, 1],
       fim: 'O mapa não é só papel: agora ele tem as suas pegadas.',
     },
     {
@@ -178,11 +178,11 @@
     if (som !== meu) return;
     if (!ok) {
       parar();
-      avisar('Não consegui carregar a música agora.');
+      avisar('Não consegui carregar a música. Ligue a internet e tente de novo.');
       return;
     }
     const saida = ac.createGain();
-    saida.gain.value = 0.62 * (window.Extra?.vol('musica') ?? 1);
+    saida.gain.value = 0.45 * (window.Extra?.vol('musica') ?? 1);
     const limite = ac.createDynamicsCompressor(); // mesmo ajuste do treino guiado
     limite.threshold.value = -10;
     limite.ratio.value = 3;

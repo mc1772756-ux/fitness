@@ -44,7 +44,7 @@
       [
         'Suas respostas definem o treino e a meta de comida.',
         '<b>Letras grandes</b> e <b>Modo simples</b> deixam a tela mais fácil.',
-        'Registre medidas e gere o <b>Relatório do mês</b> para o médico.',
+        'Anote medidas e gere o <b>Relatório do mês</b> para o médico.',
         'Cores, tema, boneco, sons e modo jogo são do seu gosto.',
         'Fotos de progresso ficam só no seu aparelho.',
       ],
@@ -65,8 +65,12 @@
       [
         'Perfil, saúde e registros ficam no seu aparelho.',
         'A foto ou o texto do prato vai pela internet para uma IA analisar. ' +
-          'Suas doenças e remédios não vão junto.',
-        'A foto só é guardada se você marcar que quer doar. Dá para apagar no Perfil.',
+          'Vão junto o objetivo e as restrições alimentares. Doenças e remédios não vão.',
+        'A foto só é guardada se você marcar que quer doar, com a lista de alimentos, ' +
+          'por até 1 ano. Dá para apagar no Perfil.',
+        'Para limitar o uso por dia, o servidor conta as análises por um código ' +
+          'embaralhado, sem guardar seu endereço de internet.',
+        'No código de barras, só o número vai para o Open Food Facts.',
         'Os comandos de voz podem enviar o áudio ao Google ou à Apple.',
         'A imagem da câmera do treino não sai do aparelho.',
       ],

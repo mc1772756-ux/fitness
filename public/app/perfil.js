@@ -34,12 +34,13 @@ $('f').innerHTML =
           num('altura', 'Altura (cm)')) +
         `</div>`) +
       num('cintura', 'Cintura (cm), se quiser', 'decimal') +
-      ('<p class="note">Para medir: em pé, passe a fita na horizontal em ' +
-        'volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
-        'ao soltar o ar normalmente, sem apertar a fita.</p>') +
+      ('<details class="ajuda"><summary>Como medir a cintura</summary><p>Em pé, passe a fita na ' +
+        'horizontal em volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
+        'ao soltar o ar normalmente, sem apertar a fita.</p></details>') +
       num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
-      '<p class="note">Medidas dos músculos, se quiser (cm, no ponto mais grosso, sem apertar ' +
-      'a fita). Só a panturrilha muda o treino: braço e coxa não têm referência confiável.</p>' +
+      '<details class="ajuda"><summary>Medidas dos músculos (opcional)</summary><p>Em cm, no ' +
+      'ponto mais grosso, sem apertar a fita. Só a panturrilha muda o treino: braço e coxa não ' +
+      'têm referência confiável.</p></details>' +
       num('panturrilha', 'Panturrilha (cm)', 'decimal') +
       num('braco', 'Braço (cm)', 'decimal') +
       num('coxa', 'Coxa (cm)', 'decimal') +
@@ -554,7 +555,7 @@ $('mAdd').onclick = () => {
         : `Use um valor entre ${R1[0]} e ${R1[1]}.`;
     return;
   }
-  logMed(k, a, k == 'pa' ? b : 0);
+  logMed(k, a, k == 'pa' ? b : 0, NO_PERFIL.includes(k) ? prof?.[k] : undefined);
   if (k == 'cintura' && prof) {
     save('perfil', { ...prof, cintura: String(a) });
     if (dirty && $('cintura')) $('cintura').value = a;
@@ -573,14 +574,32 @@ $('mAdd').onclick = () => {
         : k == 'gli' && a > 270
           ? 'Glicemia alta. Siga a orientação do seu médico. Com vômitos, ' +
             'sonolência ou falta de ar, procure atendimento agora.'
-          : 'Medida registrada.';
+          : 'Medida anotada.';
 };
+/* Peso e cintura também ficam no Perfil. Apagar a última medida (um erro de digitação, por
+   exemplo) devolve o valor de antes; senão a meta de calorias seguiria com o valor errado. */
+const NO_PERFIL = ['peso', 'cintura'];
+function porNoPerfil(k, valor) {
+  save('perfil', { ...prof, [k]: valor });
+  if (dirty && $(k)) $(k).value = valor;
+}
+function valorAnterior(v) {
+  if (!prof || !NO_PERFIL.includes(v.k) || String(prof[v.k]) != String(v.a)) return undefined;
+  const outra = meds().find(([, x]) => x.k == v.k)?.[1];
+  if (outra && outra.at > v.at) return undefined;
+  return v.antes ?? (outra && String(outra.a));
+}
 $('mList').onclick = e => {
   const id = e.target.closest('[data-md]')?.dataset.md;
   if (!id || !ready()) return;
   const v = docs[id];
   save(id, null);
-  toast('Medida removida.', 'Desfazer', () => save(id, v));
+  const antes = valorAnterior(v);
+  if (antes !== undefined) porNoPerfil(v.k, antes);
+  toast('Medida removida.', 'Desfazer', () => {
+    save(id, v);
+    if (antes !== undefined) porNoPerfil(v.k, String(v.a));
+  });
 };
 function report() {
   const p = base(),
@@ -597,7 +616,7 @@ function report() {
     'Remédios: ' + lb('rem', p.rem) + (p.outrem ? '; ' + p.outrem : ''),
     'Lesões ou cirurgias: ' + (p.lesao || 'não informado'),
     'Atividade atual: ' + lb('nivel', [p.nivel]) + '; antes: ' + lb('hist', [p.hist]),
-    'Treinos registrados: ' + tr,
+    'Treinos anotados:  ' + tr,
     'Medidas recentes:',
     ...meds()
       .slice(0, 20)

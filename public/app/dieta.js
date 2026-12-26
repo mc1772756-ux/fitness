@@ -68,7 +68,7 @@ function goals() {
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
   const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
-    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj, f)) || 0,
     /* aos 65+ nenhum corte guardado vale */
     ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
     kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
@@ -139,7 +139,7 @@ function renderDiet() {
           );
         })
         .join('')
-    : '<p style="margin-top:10px">Nenhuma refeição registrada. Fotografe o ' +
+    : '<p style="margin-top:10px">Nenhuma refeição anotada. Fotografe o ' +
       'próximo prato ou use uma sugestão do cardápio abaixo.</p>';
   const n = docs['agua-' + d]?.n || 0,
     g = G.water || 0;
@@ -227,13 +227,14 @@ const FOOD = {
   cerveja: ['Cerveja', 41, 0.6, '1 lata', 350],
 };
 window.FOOD = FOOD;
-/* Custo aproximado da porção em reais e popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
+/* Custo aproximado da porção pronta em reais (Procon-SP/Dieese, setembro de 2026) e
+   popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
 const CP = Object.fromEntries(
   (
-    'arroz .3 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,' +
+    'arroz .2 1,integral .5 2,feijao .35 1,lentilha .8 2,grao 1.2 3,' +
     'macarrao .4 1,batata .9 1,doce .7 2,mandioca .7 1,cuscuz .4 1,' +
     'tapioca .8 2,paof .9 1,pao 1.2 2,aveia .6 2,ovo 1 1,ovof 1.1 1,' +
-    'frango 3 1,carne 6 1,moida 3.8 1,porco 2.8 2,peixe 8 2,atum 4 2,' +
+    'frango 3 1,carne 7 1,moida 4.4 1,porco 2.8 2,peixe 8 2,atum 4 2,' +
     'sardinha 3 2,linguica 1.5 1,tofu 4 3,queijo 1.6 1,mussarela 1 1,' +
     'leite 1.2 1,iogurte 3 2,whey 5 3,banana .6 1,maca 1.7 1,laranja 1 1,' +
     'mamao 1.2 2,manga 1 2,morango 4 2,salada 1 1,tomate .8 1,cenoura .4 ' +
@@ -399,7 +400,7 @@ const SIN = [
   [/^ovo/, 'ovo ovof'],
   [/^(leite|lacteo|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
   [/^queijo/, 'queijo mussarela ricota'],
-  [/^(peixe|frutos do mar|pescado)/, 'peixe atum sardinha'],
+  [/^(peixe|frutos do mar|pescado)/, 'peixe pintado atum sardinha'],
   [/^carne( (vermelha|bovina|de boi))?$/, 'carne moida porco linguica'],
   [/^(carne (de )?)?(porco|suin[oa])/, 'porco linguica'],
   [/^(ave|galinha)( |$)/, 'frango coxa'],
@@ -410,6 +411,9 @@ const SIN = [
   [/^(noz|oleaginosa|castanha)/, 'castanha'],
   [/^(verdura|folha)/, 'salada couve'],
   [/^soja/, 'tofu'],
+  [/^amendoi/, 'amendoim'],
+  [/^milho/, 'milho cuscuz polenta'],
+  [/^(mandioca|aipim|macaxeira)/, 'mandioca tapioca farofa tucupi'],
 ];
 function vetados(termos) {
   const out = new Set();
@@ -422,7 +426,10 @@ function vetados(termos) {
     SIN.forEach(([re, ks]) => re.test(w) && ks.split(' ').forEach(k => out.add(k)));
     Object.entries(FOOD).forEach(
       ([k, f]) =>
-        (nome(f[0]).split(' ')[0] == w.split(' ')[0] || nome(f[0]) == w) &&
+        (nome(f[0]).split(' ')[0] == w.split(' ')[0] ||
+          nome(f[0]) == w ||
+          /* "Pasta de amendoim" também é amendoim */
+          nome(f[0]).endsWith(' de ' + w)) &&
         !/ de porco/.test(w) &&
         out.add(k),
     );
@@ -431,10 +438,15 @@ function vetados(termos) {
 }
 /* com doença ou a partir dos 60 anos, a folga de proteína acima da meta é menor */
 const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
+/* comida de todo dia, que pode se repetir */
+const DIARIOS = 'arroz integral feijao salada tomate cenoura azeite cebola'.split(' ');
 const opts = (i, usados) => {
-  const meta = goals().p,
+  const { p: meta, kcal: metaK } = goals(),
     folga = teto();
   const excesso = prot => (!meta ? 0 : prot > meta * folga * 0.3 ? 4 : prot > meta * 0.25 ? 2 : 0);
+  /* almoço ou jantar leve demais para a meta deixa o dia dependente de reforços */
+  const leve = x =>
+    i % 2 ? (x[2] < (meta || 0) * 0.15 ? 2 : 0) + (x[1] < (metaK || 0) * 0.15 ? 2 : 0) : 0;
   const p = pf(),
     c = p.care,
     bad = p.evitar
@@ -442,18 +454,20 @@ const opts = (i, usados) => {
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
       .map(s => s.trim())
       .filter(s => s.length > 2),
-    day = new Date().getDate(),
+    /* número do dia corrido, no fuso da pessoa: a volta não recomeça na virada do mês */
+    day = Math.round(Date.parse(today() + 'T00:00:00Z') / 864e5),
     veto = vetados(bad),
     fora = window.Prato?.recusados();
   /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   /* remédio perto desta refeição tira alguns alimentos dela */
   const semRemedio = window.Remedios?.analise(p, false).sem[i];
-  const ja = new Set();
-  for (let j = 0; j < i; j++)
-    (usados ? usados[j] : pickOf(j)[2])?.f?.forEach(k =>
-      ja.add(k.replace('ovof', 'ovo')),
-    ); /* evita repetir ovo, carne ou fruta no mesmo dia */
+  const antes = MENU.slice(0, i).map((_, j) => (usados ? usados[j] : pickOf(j)[2]));
+  /* evita repetir ovo, carne ou fruta no mesmo dia */
+  const ja = new Set(antes.flatMap(o => o?.f || []).map(k => Variar.nome(k)));
+  /* prato que, somado ao que já veio no dia, gasta cedo a proteína e deixa faltar caloria */
+  const proteinaAntes = antes.reduce((s, o) => s + (o?.x?.[2] || 0), 0);
+  const cheio = prot => meta && proteinaAntes + prot > meta * folga * [0.35, 0.7, 0.8, 1][i];
   const L0 = MENU[i][1]
     .map(x => {
       const f = x[4].split(' '),
@@ -465,28 +479,20 @@ const opts = (i, usados) => {
         f,
         pr,
         co,
+        rep:
+          Variar.repetido(
+            f.filter(k => !DIARIOS.includes(k)),
+            ja,
+          ) + (cheio(x[2]) ? 4 : 0),
         sc:
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
           (x[7] ? 5 : 0) -
-          excesso(x[2]) +
+          excesso(x[2]) -
+          leve(x) +
           (window.Foco?.nota(p, x[1], x[2]) || 0) +
           (c.dm && x[3].includes('d') ? 6 : 0) +
           ((c.d.has || c.d.dislip || c.d.cardio) && x[3].includes('h') ? 6 : 0) +
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -
-          f.filter(
-            k =>
-              ![
-                'arroz',
-                'integral',
-                'feijao',
-                'salada',
-                'tomate',
-                'cenoura',
-                'azeite',
-                'cebola',
-              ].includes(k) && ja.has(k.replace('ovof', 'ovo')),
-          ).length *
-            2 -
           (p.estilo == 'comum' ? 2 * (co - 1) : 0) -
           ({ eco: 3, medio: 1, livre: 0 }[p.gasto] ?? 1) * (pr - 1),
       };
@@ -508,12 +514,11 @@ const opts = (i, usados) => {
     if (L1.length) L0.splice(0, L0.length, ...L1);
   }
   if (!L0.length) return L0;
-  /* roda entre os melhores para o mesmo prato não se repetir todo dia: quando só um ou dois se
-     destacam, entram os seguintes que ficam perto na pontuação (a marca de saúde vale 6 e pesa mais) */
-  let top = L0.filter(o => o.sc >= L0[0].sc - 1);
-  if (top.length < 4) top = L0.filter(o => o.sc >= L0[0].sc - 4).slice(0, 4);
-  const k = day % top.length;
-  return [...top.slice(k), ...top.slice(0, k), ...L0.slice(top.length)];
+  /* roda entre os melhores, alternando o tipo, para o mesmo prato não voltar todo dia */
+  const top = Variar.melhores(paraRodar(L0), i);
+  const L = [...Variar.doDia(top, day), ...L0.filter(o => !top.includes(o))];
+  L.forEach(o => (o.sc -= o.rep));
+  return L;
 };
 /* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível
    logo abaixo, para variar. */
@@ -528,11 +533,19 @@ function saudaveis(L) {
   const b = L.filter(o => n(o) == max);
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
+/* Pratos que entram na roda do dia. Com menos de 7 na marca de saúde completa, valem todos os bons
+   para diabetes; com menos de 3 desses, a lista inteira. */
+function paraRodar(L) {
+  const bons = saudaveis(L),
+    dm = L.filter(o => pf().care.dm && o.x[3].includes('d'));
+  return bons.length > 6 ? bons : dm.length > 2 ? dm : L;
+}
 window.RECEITAS?.juntar(FOOD, CP, MENU);
+window.PORCOES?.aplicar(FOOD, MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
    das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
    entram só lanches pequenos, para comer ao longo do dia. */
-function planoDia(dia) {
+function planoDia(dia, casa) {
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] };
@@ -566,7 +579,14 @@ function planoDia(dia) {
     const falta = pr < G.p * 0.85,
       c = saudaveis(opts(2, dia).filter(cabe));
     if (!c.length) break;
-    const e = c.reduce((a, b) => ((falta ? b.x[2] - a.x[2] : b.x[1] - a.x[1]) > 0 ? b : a));
+    const e = Variar.reforco(
+      c,
+      falta ? G.p * 0.85 - pr : 0,
+      G.kcal * 0.85 - k,
+      dia,
+      o.extras,
+      casa,
+    );
     usados.add(e.x[0]);
     o.extras.push(e);
     k += e.x[1];
@@ -657,7 +677,7 @@ function renderMenu() {
           `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
           `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
           `</span>${
-            x[5]
+            x[6]
               ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries(x[5])
                   .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
@@ -716,7 +736,15 @@ function semana() {
       uso[o.x[0]] = (uso[o.x[0]] || 0) + 1;
       ingredientes(o).forEach(k => comprados.add(k));
     };
+  /* quantas vezes cada base ou proteína já entrou na semana */
+  const vezesTipo = {},
+    contaTipo = (o, i) => {
+      if (!o || o.fixa) return;
+      for (const t of Variar.tipos(o.f, i))
+        vezesTipo[(i % 2) + t] = (vezesTipo[(i % 2) + t] || 0) + 1;
+    };
   dias[0].forEach(conta);
+  dias[0].forEach(contaTipo);
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
@@ -730,9 +758,14 @@ function semana() {
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
       const nota = o =>
-        o.sc - 2 * novos(o) - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+        o.sc -
+        3 * novos(o) -
+        3 * (uso[o.x[0]] || 0) -
+        Variar.semana(o, i, vezesTipo, dias[d - 1][i]) -
+        (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
       const o = P.length ? P.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : null;
       conta(o);
+      contaTipo(o, i);
       dia.push(o);
     });
     dias.push(dia);
@@ -740,7 +773,7 @@ function semana() {
   /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
   const limite = goals().p * teto();
   const proteina = d => {
-    const { f, extras } = planoDia(d);
+    const { f, extras } = planoDia(d, comprados);
     return d.reduce((s, o) => s + (o ? o.x[2] * f : 0), 0) + extras.reduce((s, o) => s + o.x[2], 0);
   };
   for (let d = 1; limite && d < 7; d++) {
@@ -767,7 +800,7 @@ function semana() {
     }
   }
   const diaCusto = d => {
-      const { f, extras } = planoDia(d);
+      const { f, extras } = planoDia(d, comprados);
       return (
         d.reduce((s, o) => s + (o ? custo(o) * f : 0), 0) + extras.reduce((s, o) => s + custo(o), 0)
       );
@@ -794,10 +827,34 @@ function semana() {
       conta(m.alt);
       dias[m.d][m.i] = m.alt;
     }
-  return { dias, planos: dias.map((d, n) => (n ? planoDia(d) : planoHoje())), total: total(), orc };
+  return {
+    dias,
+    planos: dias.map((d, n) => (n ? planoDia(d, comprados) : planoHoje())),
+    total: total(),
+    orc,
+  };
 }
-/* gramas cozidos / CRU = gramas para comprar */
-const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, macarrao: 2.2 },
+/* gramas prontos / CRU = gramas para comprar. Grão cresce na água; carne encolhe no fogo
+   (rendimento do USDA Food Buying Guide; a coxa conta também o osso). */
+const CRU = {
+    arroz: 2.5,
+    integral: 2.5,
+    feijao: 2.5,
+    preto: 2.5,
+    fradinho: 2.5,
+    lentilha: 2.5,
+    grao: 2,
+    macarrao: 2.2,
+    frango: 0.73,
+    coxa: 0.47,
+    carne: 0.7,
+    moida: 0.7,
+    musculo: 0.61,
+    porco: 0.59,
+    peixe: 0.7,
+    pintado: 0.7,
+  },
+  COM_OSSO = ['coxa'],
   UNID = {
     paof: 'unidade',
     ovo: 'unidade',
@@ -807,10 +864,9 @@ const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, ma
     laranja: 'unidade',
   },
   LIQ = ['leite'];
+const rotuloCru = k => (COM_OSSO.includes(k) ? ' (cru, com osso)' : CRU[k] ? ' (cru)' : '');
 const FORA = [
   [/café(?! sem)|café sem/i, 'Café'],
-  [/milho cozido/i, 'Milho verde (espigas)'],
-  [/pipoca/i, 'Milho de pipoca'],
   [/espinafre/i, 'Espinafre'],
   [/legumes/i, 'Legumes variados'],
   [/cebolad/i, 'Cebola'],
@@ -842,7 +898,7 @@ function compras(dias, planos) {
           ? `${u} ${u == 1 ? 'unidade' : 'unidades'}`
           : LIQ.includes(k)
             ? ((n * g) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' L'
-            : peso((n * g) / (CRU[k] || 1)) + (CRU[k] ? ' (cru)' : '');
+            : peso((n * g) / (CRU[k] || 1)) + rotuloCru(k);
       return [k == 'ovo' ? 'Ovos' : nome, t];
     })
     .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));

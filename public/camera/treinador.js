@@ -232,7 +232,9 @@
         try {
           await ligar();
         } catch {
-          dizer('Não consegui usar essa câmera.');
+          dizer(
+            'Não consegui usar essa câmera. Feche outros apps que usam a câmera e tente de novo.',
+          );
         }
       }
     };

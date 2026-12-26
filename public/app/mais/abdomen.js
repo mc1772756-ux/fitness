@@ -31,12 +31,17 @@ novo(
     n: 'Sentar completo',
     m: 'Abdômen',
     prop: 'mat',
+    /* mãos juntas sobre o peito */
+    abre: [
+      [2, -9],
+      [2, -9],
+    ],
     pin: ['h', 100, 133],
     foot: [130, 134],
     foot2: [134, 134],
     k: [
-      { t: 180, hd: 180, a: -35, b: -150, a2: -32, b2: -147, fa: 10, fa2: 10 },
-      { t: 275, hd: 278, a: 60, b: -60, a2: 63, b2: -57, fa: 10, fa2: 10 },
+      { t: 180, hd: 180, a: -12, b: -150, a2: -9, b2: -147, fa: 10, fa2: 10 },
+      { t: 275, hd: 278, a: 82, b: -56, a2: 85, b2: -53, fa: 10, fa2: 10 },
     ],
     s: [
       'Deite, braços cruzados no peito.',

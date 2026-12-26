@@ -169,14 +169,16 @@
       .replace(/[^a-z ]/g, ' ')
       .replace(/\s+/g, ' ')
       .trim();
-  const ALERTA = / (dor|doendo|tontura|tonto|tonta|passando mal|falta de ar) /;
-  const temAlerta = t =>
-    ALERTA.test(
-      (' ' + norm(t) + ' ').replace(
-        / (sem|nenhuma|nao (tenho|sinto|estou com|to com)) (dor|tontura|falta de ar)(?= )/g,
-        '',
-      ),
-    );
+  const ALERTA = new RegExp(
+    ' (dor|doendo|tontura|tonto|tonta|passando mal|passei mal|falta de ar|nao consigo respirar|' +
+      'peito doi|peito doeu|desmaiar|desmaiei|enjoo|enjoado|enjoada) ',
+  );
+  const NEGADO = new RegExp(
+    ' (sem|nenhuma|nao (tenho|sinto|estou com|to com|estou|to|fiquei)) ' +
+      '(dor|tontura|tonto|tonta|enjoo|enjoado|enjoada|falta de ar)(?= )',
+    'g',
+  );
+  const temAlerta = t => ALERTA.test((' ' + norm(t) + ' ').replace(NEGADO, ''));
   /* O microfone também ouve o próprio app. */
   function eco(texto) {
     const passou = Date.now() - fimFala;

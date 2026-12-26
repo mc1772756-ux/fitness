@@ -121,7 +121,7 @@ function encerrar(completa) {
   pararCaminhada(completa);
   $('dlg').close();
   if (feitos < 5) {
-    toast('Foram menos de 5 minutos, então não registrei.');
+    toast('Foram menos de 5 minutos, então não anotei.');
     return;
   }
   finish(dt, 'caminhada', feitos, ['caminhada']);

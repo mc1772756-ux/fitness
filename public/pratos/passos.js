@@ -69,6 +69,7 @@
     salada: /salada|folhas/,
     beterraba: /beterraba/,
     milho: /milho/,
+    pipoca: /milho|pipoca/,
     ervilha: /ervilha/,
     maxixe: /maxixe/,
     quiabo: /quiabo/,
@@ -138,8 +139,12 @@
   /* Cenas no fogo, na mesma panela ou frigideira. */
   const NO_FOGO = /doure|refogue|frigideira|agua|cozinhe|tampada|pressao|finalize/;
 
+  /* "Cozinhe os ovos" depois do refogado pede outra panela */
+  const outraPanela = (t, novos, dentro) =>
+    /à parte/.test(t) || (/^cozinhe (o|a|os|as) /.test(t) && !novos.some(k => dentro.includes(k)));
+
   /* A vasilha só guarda o que já tinha quando o passo continua nela. */
-  const continua = (t, cena, antes) => {
+  const continua = (t, cena, antes, novos, dentro) => {
     /* na forma entra também o que já foi preparado antes */
     if (cena === 'monte' || (cena === 'forma' && antes)) return true;
     /* misturar, cobrir e regar não tiram da vasilha o que já estava */
@@ -148,6 +153,7 @@
     /* o que sai da panela para bater ou amassar é o que estava nela */
     if (antes && /^bata (com|até|metade)\b|^amasse parte\b/.test(t)) return true;
     if (!NO_FOGO.test(cena) || !NO_FOGO.test(antes || '')) return false;
+    if (novos.length && outraPanela(t, novos, dentro)) return false;
     return /^(junte|finalize|cozinhe|tampe)/.test(t);
   };
 
@@ -354,7 +360,8 @@
         const visivel = { ...s, dentro: chaves(alvo, s) };
         return { texto, svg: moldura(cenas.aviso(visivel, r)), mostra: alvo };
       }
-      if (continua(t, cena, antes)) s.dentro = [...new Set([...novos, ...s.dentro])];
+      if (continua(t, cena, antes, novos, s.dentro))
+        s.dentro = [...new Set([...novos, ...s.dentro])];
       else if (cena === 'pao') s.dentro = [...new Set([...novos, ...s.dentro])];
       else if (novos.length) s.dentro = novos;
       if (!s.dentro.length) s.dentro = ing;

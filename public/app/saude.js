@@ -125,7 +125,7 @@ function care(p) {
     );
   if (m.estatina)
     t('Dor muscular forte sem explicação ou urina escura: procure seu médico.', 'estat');
-  if (d.has || d.cardio) t('Não comece o treino com a pressão acima de 160 por 105.', 'has');
+  if (d.has || d.cardio) t('Não comece o treino com a pressão acima de 160 por 100.', 'has');
   if (d.cardio)
     t('Pare se tiver aperto no peito, falta de ar fora do normal ou palpitação.', 'sinais');
   if (d.gest)
@@ -218,7 +218,7 @@ function save(id, val) {
     else if (antes) docs[id] = antes;
     else delete docs[id];
     render();
-    toast('Não foi possível salvar neste navegador. Libere espaço e tente de novo.');
+    toast('Não consegui salvar. Libere espaço no celular ou saia da aba anônima.');
     return;
   }
   queue[id] = { val };

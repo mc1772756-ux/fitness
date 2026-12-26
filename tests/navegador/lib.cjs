@@ -145,4 +145,26 @@ async function rodar(T) {
   if (f.length) process.exitCode = 1;
   await b?.close();
 }
-module.exports = { abrir, rodar, BASE };
+// Anota em window.FALAS o nome de cada trecho gravado que o aviso toca e o que ele corta.
+function espiar(tabela) {
+  localStorage.setItem('passo-prato-gravadas', '1');
+  window.FALAS = [];
+  const proto = AudioBufferSourceNode.prototype;
+  const { start, stop } = proto;
+  proto.start = function (...a) {
+    const achado = Object.entries(tabela).find(([, v]) => v[0] === a[1] && v[1] === a[2]);
+    // "A seguir" vem antes de todo exercício: o teste olha o resto
+    if (achado && achado[0] !== '_proximo') {
+      this.aviso = achado[0];
+      window.FALAS.push(achado[0]);
+    }
+    return start.apply(this, a);
+  };
+  proto.stop = function (...a) {
+    if (this.aviso) window.FALAS.push('cortou ' + this.aviso);
+    return stop.apply(this, a);
+  };
+}
+
+const espiarVoz = p => p.evaluate(espiar, require('../../public/vozes/voz-treino.json'));
+module.exports = { abrir, rodar, BASE, espiarVoz };

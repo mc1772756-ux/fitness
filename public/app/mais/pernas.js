@@ -64,7 +64,7 @@ novo(
   'terraunilateral',
   {
     nivel: 3,
-    musc: 'gc',
+    musc: 'gct',
     eq: ['halteres'],
     evitar: ['coluna', 'gest'],
   },

@@ -2,7 +2,7 @@
    do app, somando os ingredientes abaixo com os valores da TACO (tabela/dados.js). O peso real
    muda de um lugar para outro.
    Cada prato: [nome, ingredientes {apelido: gramas}, marcas].
-   Marcas: carne, frango, peixe, queijo, ovo, leite, trigo, cru (peixe cru), sal, frito, acucar. */
+   Marcas: carne, porco, frango, peixe, queijo, ovo, leite, trigo, cru (peixe cru), sal, frito, acucar. */
 {
   const TACO = {
     arroz: 'Arroz, tipo 1, cozido',
@@ -76,12 +76,12 @@
         [
           'Fatia de calabresa',
           pizza({ linguica: 25, mussarela: 20, cebola: 10 }),
-          'carne queijo leite trigo sal',
+          'carne porco queijo leite trigo sal',
         ],
         [
           'Fatia portuguesa',
           pizza({ presunto: 25, ovo: 15, mussarela: 20 }),
-          'carne ovo queijo leite trigo sal',
+          'carne porco ovo queijo leite trigo sal',
         ],
         ['Fatia de legumes, sem queijo', pizza({ cebola: 20, pepino: 20 }), 'trigo'],
       ],
@@ -141,7 +141,7 @@
         ['Carne magra, 1 bife', { contra: 100 }, 'carne'],
         ['Frango, 1 filé', { frango: 100 }, 'frango'],
         ['Picanha com gordura, 2 fatias', { picanha: 100 }, 'carne'],
-        ['Linguiça, 1 gomo', { linguica: 60 }, 'carne sal'],
+        ['Linguiça, 1 gomo', { linguica: 60 }, 'carne porco sal'],
         ['Vinagrete', { tomate: 60, cebola: 30, azeite: 5 }, ''],
         ['Farofa, 3 colheres', { farofa: 45 }, 'sal'],
       ],

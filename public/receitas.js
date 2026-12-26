@@ -3,7 +3,7 @@
 window.RECEITAS = {
   /* ingrediente: nome, kcal e proteína por 100 g, porção, gramas, custo em R$ da porção, popularidade */
   food: {
-    coxa: ['Frango (coxa sem pele)', 167, 26.9, '2 coxas', 100, 1.8, 1],
+    coxa: ['Frango (coxa sem pele)', 167, 26.9, '2 coxas', 100, 2.4, 1],
     preto: ['Feijão preto', 77, 4.5, '1 concha', 100, 0.4, 1],
     fradinho: ['Feijão fradinho', 78, 5.1, '1 concha', 100, 0.5, 1],
     ricota: ['Ricota', 140, 12.6, '2 fatias', 60, 1.8, 2],
@@ -13,8 +13,9 @@ window.RECEITAS = {
     beterraba: ['Beterraba', 32, 1.3, '4 fatias', 80, 0.4, 1],
     vagem: ['Vagem', 25, 1.8, '1 xícara', 80, 0.9, 2],
     milho: ['Milho verde', 98, 3.2, '3 colheres de sopa', 60, 0.8, 1],
+    pipoca: ['Milho de pipoca', 448, 9.9, '1 porção', 30, 0.5, 1],
     ervilha: ['Ervilha', 74, 4.6, '3 colheres de sopa', 60, 0.8, 1],
-    cebola: ['Cebola', 39, 1.7, 'meia unidade', 50, 0.3, 1],
+    cebola: ['Cebola', 39, 1.7, 'meia unidade', 50, 0.4, 1],
   },
   /* refeição: nome | ingrediente:gramas | preparo */
   menu: [
@@ -104,9 +105,9 @@ window.RECEITAS = {
         'azeite:4|Tempere o frango com limão, alho e pouco sal. Grelhe no azeite. Cozinhe o ' +
         'brócolis no vapor por 5 minutos. Sirva com arroz integral e feijão.',
       'Frango ensopado com batata|coxa:130 batata:130 arroz:80 cebola:30 cenoura:60 ' +
-        'azeite:8|Tempere o frango com pouco sal, alho e colorau e doure no óleo. Junte a cebola e ' +
-        'refogue. Junte a batata, a cenoura e a água. Cozinhe com a panela semitampada até ' +
-        'amaciar. Finalize com cheiro-verde. Sirva com arroz.',
+        'azeite:8|Tempere o frango com pouco sal, alho e colorau e doure no azeite. ' +
+        'Junte a cebola e refogue. Junte a batata, a cenoura e a água. Cozinhe com a ' +
+        'panela semitampada até amaciar. Finalize com cheiro-verde. Sirva com arroz.',
       'Strogonoff leve de frango|frango:120 iogurte:80 tomate:80 arroz:100 azeite:8 ' +
         'cebola:30|Corte o frango em cubos e tempere com alho e pouco sal. Doure no azeite. ' +
         'Junte a cebola e o tomate e refogue. Desligue o fogo e misture o iogurte. Sirva com ' +
@@ -150,7 +151,7 @@ window.RECEITAS = {
         'panela. Regue com o azeite. Tampe e cozinhe por 15 minutos. Finalize com coentro. ' +
         'Sirva com arroz.',
       'Arroz, feijão preto, ovo e couve|arroz:100 preto:120 ovo:100 couve:45 laranja:140 ' +
-        'azeite:8|Cozinhe o feijão preto na pressão com louro. Frite o ovo no azeite. ' +
+        'azeite:8|Cozinhe o feijão preto na pressão com louro. Frite os ovos no azeite. ' +
         'Refogue a couve com alho. Sirva com arroz e a laranja.',
       'Baião de dois|arroz:100 fradinho:120 queijo:40 ovo:50 cebola:30 azeite:8|Refogue a ' +
         'cebola e o alho no azeite. Junte o arroz e o feijão fradinho já cozidos. Junte o ' +
@@ -162,9 +163,9 @@ window.RECEITAS = {
         'azeite:8|Desfie o frango já cozido. Rale a cenoura e pique o tomate. Misture o ' +
         'grão-de-bico já cozido. Tempere com azeite, limão e pouco sal.',
       'Salada de lentilha com ovo|lentilha:150 ovo:100 tomate:80 cenoura:60 ' +
-        'azeite:8|Cozinhe a lentilha em água por 20 minutos. Cozinhe o ovo por 10 minutos. ' +
-        'Rale a cenoura e pique o tomate. Misture tudo. Tempere com azeite, limão e pouco ' +
-        'sal.',
+        'azeite:8|Cozinhe a lentilha em água por 20 minutos. Cozinhe os ovos por 10 ' +
+        'minutos. Rale a cenoura e pique o tomate. Misture tudo. Tempere com azeite, ' +
+        'limão e pouco sal.',
       'Arroz com lentilha e cebola|arroz:100 lentilha:150 cebola:60 salada:80 ' +
         'azeite:8|Cozinhe a lentilha em água. Doure a cebola no azeite. Misture o arroz já ' +
         'cozido e a lentilha à cebola. Sirva com salada.',
@@ -336,11 +337,11 @@ window.RECEITAS = {
         'azeite:4|Cozinhe o brócolis, a cenoura e a batata no vapor. Tempere a carne com ' +
         'alho e pouco sal. Grelhe a carne no azeite. Sirva com os legumes.',
       'Feijão fradinho com ovo e couve|fradinho:150 ovo:100 couve:45 tomate:60 ' +
-        'azeite:8|Refogue a couve no azeite com alho. Junte o feijão fradinho já cozido e o ' +
-        'tomate. Frite o ovo à parte. Sirva o ovo por cima.',
-      'Lentilha refogada com ovo|lentilha:180 ovo:100 tomate:80 cebola:30 azeite:8|Cozinhe ' +
-        'a lentilha em água. Refogue a cebola e o tomate no azeite. Junte a lentilha e pouco ' +
-        'sal. Cozinhe o ovo por 10 minutos e sirva junto.',
+        'azeite:8|Refogue a couve no azeite com alho. Junte o feijão fradinho já cozido ' +
+        'e o tomate. Frite os ovos à parte. Sirva os ovos por cima.',
+      'Lentilha refogada com ovo|lentilha:180 ovo:100 tomate:80 cebola:30 ' +
+        'azeite:8|Cozinhe a lentilha em água. Refogue a cebola e o tomate no azeite. ' +
+        'Junte a lentilha e pouco sal. Cozinhe os ovos por 10 minutos e sirva junto.',
       'Tofu mexido com legumes|tofu:200 tomate:80 cenoura:60 doce:100 azeite:4|Cozinhe a ' +
         'batata-doce em água. Esfarele o tofu. Refogue no azeite com o tomate, a cenoura e ' +
         'açafrão. Sirva com a batata-doce.',

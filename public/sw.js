@@ -1,6 +1,6 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-0ed6a5a5f9';
+const CACHE = 'passo-prato-5a37ccf039';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -13,8 +13,6 @@ const SONS = [
   'banda.mp3',
   'banda-eletronica.mp3',
   'banda-pop.mp3',
-  'avisos.mp3',
-  'avisos-nomes.mp3',
   'vozes/voz-treino.json',
   'vozes/voz-treino.mp3',
   'vozes/voz-fim.json',
@@ -40,6 +38,8 @@ const FILES = [
   'microfone.js',
   'comecar.js',
   'repetir.js',
+  'porcoes.js',
+  'variar.js',
   'receitas.js',
   'receitas-mais.js',
   'remedios/lista.js',
@@ -48,6 +48,9 @@ const FILES = [
   'regioes-mais.js',
   'tabela/dados.js',
   'tabela/tela.js',
+  'foto/casar.js',
+  'foto/correcoes.js',
+  'foto/leitura.js',
   'fala/interpretar.js',
   'fala/tela.js',
   'fora/dados.js',
@@ -63,7 +66,6 @@ const FILES = [
   'rotina.js',
   'app/rotina.js',
   'viagem.js',
-  'aviso-nomes.js',
   'aviso.js',
   'app/serie-tempo.js',
   'jogo.js',
@@ -92,6 +94,7 @@ const FILES = [
   'evolucao/dados.js',
   'evolucao/linha.js',
   'evolucao/linha.css',
+  'design/padrao.css',
   'faixas/lista.js',
   'faixas.js',
   'banda.js',
@@ -208,6 +211,7 @@ const FILES = [
   'app/musicas.js',
   'app/roteiros.js',
   'app/gravadas.js',
+  'app/baixar-aviso.js',
   'app/baixar.js',
   'passos/lista.json',
   'app/treino.js',

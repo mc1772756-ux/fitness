@@ -152,7 +152,7 @@ async function boot() {
       if (!loaded) {
         status = 'erro';
         render();
-      } else toast('A conexão caiu. Reabra o app antes de registrar mais.');
+      } else toast('A conexão caiu. Reabra o app antes de anotar mais.');
     },
   );
 }

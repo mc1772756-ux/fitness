@@ -102,6 +102,7 @@ novo(
     n: 'Tríceps acima da cabeça com um braço',
     m: 'Parte de trás dos braços',
     w: 1,
+    um: 1,
     side: 1,
     pin: ['f', 100, 134],
     k: [emPe({ a: -82, b: -92, a2: 90, b2: 90 }), emPe({ a: -80, b: -232, a2: 90, b2: 90 })],

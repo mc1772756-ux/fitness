@@ -1,2 +1,4 @@
 node_modules
 .wrangler
+tests/imagens-saida/
+medicao/saida/

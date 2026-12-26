@@ -52,9 +52,11 @@
 
   const tem = (t, palavras) => new RegExp(` (${palavras}) `).test(t);
   const MAL =
-    'tontura|tonto|tonta|passando mal|passei mal|falta de ar|dor no peito|desmaiei|enjoo|nausea';
-  const NEGA_SENTIR = 'nao( (senti|sinto|tive|tenho|estou com|to com|deu))?( (nenhuma|nenhum))?';
-  const DOR_MAL = 'dor|tontura|enjoo|falta de ar|passei mal';
+    'tontura|tonto|tonta|passando mal|passei mal|falta de ar|nao consigo respirar|dor no peito|' +
+    'peito (doi|doeu|doendo)|desmaiei|desmaiar|enjoo|enjoado|enjoada|nausea';
+  const NEGA_SENTIR =
+    'nao( (senti|sinto|tive|tenho|estou com|to com|estou|to|fiquei|deu))?( (nenhuma|nenhum))?';
+  const DOR_MAL = 'dor|tontura|tonto|tonta|enjoo|enjoado|enjoada|falta de ar|passei mal';
   const SEM_DOR = new RegExp(
     ` (sem|nenhuma|nenhum|nada de|zero|${NEGA_SENTIR}) (${DOR_MAL})(?= )`,
     'g',
@@ -66,22 +68,25 @@
   const PESADO =
     'dificil|pesado|pesada|puxado|puxada|cansativo|cansativa|sofrido|sofri|ruim|morri|morto|morta|' +
     'acabado|acabada|exausto|exausta|quebrado|quebrada|pauleira|osso|punk|cansei|arregado|' +
-    'nao aguentei|nao consegui|quase nao';
+    'pesadao|puxadissimo|cansado|cansada|cansadao|intenso|exaustivo|brabo|so o po|' +
+    'acabou comigo|nao dei conta|nao aguentei|nao consegui|quase nao';
   const LEVE =
     'facil|leve|tranquilo|tranquila|moleza|mole|suave|de boa|fichinha|mamao com acucar|' +
-    'tirei de letra|sobrou|molezinha|sussa|sossegado';
+    'tirei de letra|sobrou|molezinha|sussa|sossegado|facinho|levinho|tranquilao|foi pouco|' +
+    'dava pra mais|deu pra fazer mais';
   const BOM =
     'na medida|bom|boa|bem|otimo|otima|legal|gostei|curti|normal|massa|top|show|positivo|joia|' +
     'beleza|bacana|maneiro|da hora|excelente|maravilhoso|perfeito|certinho|sim|aham|uhum|' +
-    'com certeza|demais|ok|firmeza|suficiente';
+    'com certeza|demais|ok|firmeza|suficiente|adorei|amei|no ponto|no jeito|deu certo';
   const NAO =
     'nao|nada|nem|negativo|nunca|jamais|de jeito nenhum|que nada|ruim|odiei|detestei|fome|' +
-    'enjoei|pessima|pessimo|horrivel|fraco|fraca|sem graca|sem gosto|mais ou menos|nem tanto';
+    'enjoei|pessima|pessimo|horrivel|fraco|fraca|sem graca|sem gosto|mais ou menos|nem tanto|' +
+    'podia ser melhor|troca|trocar';
   const SIM =
     'sim|gostei|adorei|amei|curti|otima|otimo|boa|bom|bem|legal|claro|muito|positivo|aham|' +
     'uhum|com certeza|show|top|massa|delicia|delicioso|deliciosa|gostoso|gostosa|demais|' +
     'maravilhosa|maravilhoso|excelente|perfeito|perfeita|isso|aprovado|aprovada|da hora|' +
-    'joia|beleza|bacana|de boa|pode crer|ok';
+    'joia|beleza|bacana|de boa|pode crer|ok|aprovei|comi tudo';
 
   // Tira as negações de dor e de falta de ar: "não tive falta de ar" não é alerta.
   const limpar = texto =>
@@ -93,11 +98,13 @@
   function entenderTreino(texto) {
     const t = limpar(texto);
     if (tem(t, MAL)) return 'alerta';
-    if (tem(t, 'dor|doeu|doendo|doi|machuquei|machucou|machucado|fisgada|lesionei')) return 'dor';
+    if (tem(t, 'dor|doeu|doendo|doi|machuquei|machucou|machucado|fisgada|lesionei|torci'))
+      return 'dor';
     if (tem(t, ELOGIO)) return 'bom';
     const nega = tem(t, 'nao|nada|nem|negativo|nunca');
     if (tem(t, PESADO)) {
-      return nega && !tem(t, 'nao aguentei|nao consegui|quase nao') ? 'bom' : 'dificil';
+      const semForcas = tem(t, 'nao aguentei|nao consegui|nao dei conta|quase nao');
+      return nega && !semForcas ? 'bom' : 'dificil';
     }
     if (tem(t, LEVE)) return nega ? 'dificil' : 'facil';
     if (tem(t, BOM)) return nega ? 'dificil' : 'bom';

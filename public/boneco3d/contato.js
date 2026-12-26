@@ -394,7 +394,7 @@ B3D.contato = (() => {
     for (const s of ['l', 'r']) {
       const alvo = presa(art, s);
       const noApoio = alvo || (art.e.prop == 'mat' && !art.e.w);
-      const livre = art.e.um && s == 'l';
+      const livre = art.e.um === 1 && s == 'l';
       if (segura(art, id) && !livre && !(alvo && art.e.w)) dedos(c, s, 'fecha');
       else if (noApoio) dedos(c, s, 'reto');
     }

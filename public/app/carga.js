@@ -233,9 +233,9 @@ function judge(S, D, G) {
       'assim, procure atendimento hoje. Com dor no peito, falta de ar, ' +
       'fraqueza ou visão turva, ligue 192.'
     );
-  if (S > 160 || D > 105)
+  if (S > 160 || D > 100)
     return (
-      'Não treine com a pressão acima de 160 por 105. Descanse, meça de ' +
+      'Não treine com a pressão acima de 160 por 100. Descanse, meça de ' +
       'novo mais tarde e avise seu médico se repetir.'
     );
   if (G && G < 70)
@@ -260,7 +260,8 @@ function judge(S, D, G) {
     );
   return '';
 }
-const logMed = (k, a, b) => {
+/* antes: valor do Perfil que esta medida substituiu, para poder desfazer */
+const logMed = (k, a, b, antes) => {
   if (ready())
     save('med-' + Date.now() + '-' + k, {
       type: 'med',
@@ -269,6 +270,7 @@ const logMed = (k, a, b) => {
       k,
       a,
       ...(b ? { b } : {}),
+      ...(antes === undefined ? {} : { antes }),
     });
 };
 function finish(dt, k, m, ids, ritmo, curto) {

@@ -55,6 +55,13 @@ B3D.cenario = (() => {
   }
 
   /* `art` do desenho e as pegadas das mãos do boneco 3D já posado */
+  /* um peso só: numa mão, ou 'meio' quando as duas seguram o mesmo */
+  const pesos = (maos, um) => {
+    if (!um) return maos;
+    if (um != 'meio') return maos.slice(0, 1);
+    const [a, b] = maos;
+    return [{ ...a, centro: V.vezes(V.soma(a.centro, b.centro), 0.5) }];
+  };
   function fazer(art, maos, colchao = [-11, 11]) {
     const { e } = art;
     const m = montar();
@@ -96,7 +103,7 @@ B3D.cenario = (() => {
     });
     if (e.cable) m.tubo(ponto(e.cable, -3), ponto(e.cable, 3), 4 * S, ESCURO);
     if (e.w)
-      for (const { centro, eixo, presa } of e.um ? maos.slice(0, 1) : maos) {
+      for (const { centro, eixo, presa } of pesos(maos, e.um)) {
         if (presa) continue;
         const em = d => V.soma(centro, V.vezes(eixo, d));
         m.tubo(em(-0.72), em(0.72), 0.17, METAL);

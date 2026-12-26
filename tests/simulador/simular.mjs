@@ -1,5 +1,5 @@
 // Centenas de pessoas fictícias usam o app por meses. Procura recomendações ruins ou perigosas.
-// Uso: node tests/simulador/simular.mjs [--pessoas=600] [--dias=180] [--semente=1] [--html=caminho] [--json=saida.json] [--estrito=1]
+// Uso: node tests/simulador/simular.mjs [--pessoas=600] [--dias=180] [--semente=1] [--html=caminho] [--json=saida.json] [--pouco=lista.json] [--estrito=1]
 // Com --estrito=1, termina com erro se achar quebra ou violação de regra que o app promete cumprir.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -216,6 +216,7 @@ const APARELHO = {
 };
 
 const achados = new Map();
+const pouco = [];
 function achar(codigo, gravidade, titulo, exemplo) {
   const a =
     achados.get(codigo) ??
@@ -331,8 +332,11 @@ for (atual = 1; atual <= PESSOAS; atual++) {
           for (const id of ids) conferir(id, p, c, 'casa', 'CURTO', ex);
         }
       }
-      if (v.ids.length < 4)
+      if (v.ids.length < 4) {
         achar('EX-POUCOS', 'baixa', 'Treino com menos de 4 exercícios', ex({ ids: v.ids }));
+        if (args.pouco)
+          pouco.push({ pessoa: atual, dia: semana, ...ex({ ids: v.ids, local: v.local }) });
+      }
       if (v.min > 75) achar('EX-LONGO', 'media', 'Treino passa de 75 minutos', ex({ min: v.min }));
       if (v.min > 45 && p.nivel === 'ini' && n < 14)
         achar(
@@ -700,3 +704,4 @@ if (
 )
   process.exitCode = 1;
 if (args.json) writeFileSync(args.json, JSON.stringify(lista, null, 1));
+if (args.pouco) writeFileSync(args.pouco, JSON.stringify(pouco, null, 1));

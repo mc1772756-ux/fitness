@@ -30,6 +30,7 @@ novo(
     n: 'Desenvolvimento com um braço',
     m: 'Ombros e abdômen',
     w: 1,
+    um: 1,
     side: 1,
     pin: ['f', 100, 134],
     k: [emPe({ a: 65, b: -82, a2: 90, b2: 90 }), emPe({ a: -78, b: -90, a2: 90, b2: 90 })],

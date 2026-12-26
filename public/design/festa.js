@@ -30,7 +30,7 @@
           .map(t => t.date),
       ).size;
     if (n && naSemana >= n)
-      lista.push([`s${de}`, 'Semana fechada!', `${naSemana} de ${n} sessões feitas.`]);
+      lista.push([`s${de}`, 'Semana fechada!', `${naSemana} de ${n} treinos feitos.`]);
     const r = semanas();
     for (let i = 2; i <= r; i++)
       lista.push([`r${i}`, `Recorde: ${i} semanas!`, 'Sua maior sequência até hoje.']);

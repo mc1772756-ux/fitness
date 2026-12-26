@@ -165,3 +165,20 @@ test('a dor de verdade nunca vira aviso de falta de ar sem dizer', () => {
   assert.equal(entenderTreino('dor forte no joelho'), 'dor');
   assert.equal(entenderTreino('a perna doeu'), 'dor');
 });
+
+// Jeitos de falar que antes não eram entendidos
+const MAIS = {
+  facil: 'facinho|levinho|tranquilão|dava pra mais',
+  bom: 'adorei|amei o treino|no ponto|deu certo|não fiquei enjoado, foi bom',
+  dificil: 'pesadão|fiquei muito cansada|não dei conta|acabou comigo|foi intenso|tô só o pó',
+  dor: 'torci o pé|meu joelho doeu',
+  alerta: 'meu peito dói|peito doendo|vou desmaiar|fiquei enjoada|não consigo respirar',
+};
+const DIETA_MAIS = { gostou: 'aprovei|comi tudo', naoGostou: 'podia ser melhor|quero trocar' };
+
+test('entende mais jeitos de responder sobre o treino e a dieta', () => {
+  for (const [esperado, frases] of Object.entries(MAIS))
+    for (const f of frases.split('|')) assert.equal(entenderTreino(f), esperado, f);
+  for (const [esperado, frases] of Object.entries(DIETA_MAIS))
+    for (const f of frases.split('|')) assert.equal(entenderDieta(f), esperado, f);
+});

@@ -114,14 +114,19 @@ novo(
 
 novo(
   'bomdia',
-  { nivel: 2, musc: 'gc', eq: [], evitar: ['coluna'] },
+  { nivel: 2, musc: 'gct', eq: [], evitar: ['coluna'] },
   {
     n: 'Inclinar o tronco em pé',
     m: 'Parte de trás da coxa e costas',
+    /* mãos juntas sobre o peito */
+    abre: [
+      [2, -9],
+      [2, -9],
+    ],
     pin: ['f', 92, 134],
     k: [
-      emPe({ a: 55, b: -55, a2: 58, b2: -52 }),
-      { t: -18, a: 128, b: 18, a2: 131, b2: 21, h: 68, s: 93, h2: 71, s2: 95, fa: 22, fa2: 22 },
+      emPe({ a: 95, b: -65, a2: 98, b2: -62 }),
+      { t: -18, a: 167, b: 7, a2: 170, b2: 10, h: 68, s: 93, h2: 71, s2: 95, fa: 22, fa2: 22 },
     ],
     s: [
       'Em pé, mãos cruzadas no peito.',
@@ -182,7 +187,7 @@ novo(
   'pranchaalta',
   {
     nivel: 2,
-    musc: 'a',
+    musc: 'as',
     eq: [],
     evitar: ['ombro', 'gest', 'pressao'],
     abre: [
@@ -258,12 +263,17 @@ novo(
     n: 'Abdominal curto',
     m: 'Abdômen',
     prop: 'mat',
+    /* mãos juntas sobre o peito */
+    abre: [
+      [2, -9],
+      [2, -9],
+    ],
     pin: ['h', 100, 133],
     foot: [130, 134],
     foot2: [134, 134],
     k: [
-      { t: 180, hd: 180, a: -35, b: -150, a2: -32, b2: -147, fa: 10, fa2: 10 },
-      { t: 207, hd: 225, a: -5, b: -125, a2: -2, b2: -122, fa: 10, fa2: 10 },
+      { t: 180, hd: 180, a: -12, b: -150, a2: -9, b2: -147, fa: 10, fa2: 10 },
+      { t: 207, hd: 225, a: 15, b: -123, a2: 18, b2: -120, fa: 10, fa2: 10 },
     ],
     s: [
       'Deite com os joelhos dobrados e os braços cruzados no peito.',

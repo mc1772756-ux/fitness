@@ -147,7 +147,7 @@ rodar({
       [],
       'treino salvo com peso',
     );
-    A.match(await q(p, '#weekSum'), /^1 de \d+ sessões feitas/);
+    A.match(await q(p, '#weekSum'), /^1 de \d+ treinos feitos/);
   }),
   '06 Fácil no treino curto não sobe o degrau': t({ docs: ANTES }, async p => {
     await p.evaluate(() => (window.poucoOp.hidden = false));

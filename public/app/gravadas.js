@@ -7,6 +7,8 @@
   const EMENDA = 1.5;
   /* sem controle de volume, só começa outra faixa se ainda faltar pelo menos isto */
   const SOBRA_MINIMA = 35;
+  /* mesmo no volume máximo, a faixa fica abaixo da voz */
+  const NIVEL = 0.75;
   /* música baixa enquanto a voz fala */
   const COM_VOZ = 0.25;
 
@@ -44,7 +46,7 @@
 
   const tocando = () => atual && { chave: atual.tipo, nome: atual.lista[atual.i].nome };
 
-  const volume = () => Math.min(1, window.Extra?.vol('musica') ?? 1) * (voz ? COM_VOZ : 1);
+  const volume = () => NIVEL * Math.min(1, window.Extra?.vol('musica') ?? 1) * (voz ? COM_VOZ : 1);
 
   /* volume de agora: baixa nos últimos segundos e cruza a faixa que sai com a que entra */
   function ajustar() {

@@ -70,7 +70,7 @@ const Resposta = {
       const q = subiu.length == 1 ? 'exercício' : 'exercícios';
       return `Você evoluiu em ${subiu.length} ${q}. O próximo treino já vem ajustado.`;
     }
-    return 'Sessão registrada. Bom trabalho!';
+    return 'Treino anotado. Bom trabalho!';
   },
   desfazer(dt) {
     const doc = docs['treino-' + dt];

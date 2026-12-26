@@ -78,7 +78,7 @@
 
   function corpo(ev) {
     const l = ev.filter(e => filtro === 'tudo' || e.tipo === filtro);
-    if (!l.length) return '<p class="lt-vazio">Nada registrado aqui ainda.</p>';
+    if (!l.length) return '<p class="lt-vazio">Nada anotado aqui ainda.</p>';
     let atual = '';
     const itens = l.map(e => {
       const m = mes(e.date);
@@ -143,7 +143,7 @@
         ${
           ev.length
             ? `Do seu primeiro dia, ${dia(ev[0].date)}, até hoje.`
-            : 'Treine ou registre seu peso para começar sua linha.'
+            : 'Treine ou anote seu peso para começar sua linha.'
         }
       </p>
       ${

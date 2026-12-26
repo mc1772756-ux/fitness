@@ -51,7 +51,7 @@ const Despensa = {
 
   cartao({ x, i, falta }, n) {
     const numeros = pf().nums == 'nao' ? '' : `, ${R(x[1])} kcal, ${R(x[2])} g de proteína`;
-    const preparo = x[5]
+    const preparo = x[6]
       ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
         `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>` +
         Object.entries(x[5])

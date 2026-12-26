@@ -88,7 +88,7 @@ novo(
 
 novo(
   'pelvica',
-  { nivel: 2, musc: 'g', eq: ['banco'], evitar: ['gest'] },
+  { nivel: 2, musc: 'gt', eq: ['banco'], evitar: ['gest'] },
   {
     n: 'Elevação de quadril no banco',
     m: 'Glúteos e parte de trás da coxa',
