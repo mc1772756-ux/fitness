@@ -16,6 +16,10 @@
     `<label class="ghost">${texto}<input type="file" accept="image/*" id="${id}" ${extra} hidden></label>`;
   const caixa = document.createElement('details');
   caixa.id = 'bebidas';
+  // xícara só para o que se toma em xícara
+  const DE_XICARA = /^(Café|Chá|Leite|Bebida de soja)/;
+  const tamanhosDe = (i: number) =>
+    tamanhos.filter(t => !t[1].startsWith('Xícara') || DE_XICARA.test(Bebidas.LISTA[i][0]));
   caixa.innerHTML =
     '<summary>Outras bebidas</summary>' +
     `<div class="row">${foto('copoCam', 'Foto do copo', 'capture="environment"')}` +
@@ -42,8 +46,9 @@
   // o volume visto na foto pode não ser um dos tamanhos prontos
   function escolherMl(ml: number) {
     const s = $('bebidaMl') as unknown as HTMLSelectElement;
-    s.querySelector('[data-foto]')?.remove();
-    if (!tamanhos.some(t => t[0] === ml)) {
+    const lista = tamanhosDe(+$('bebidaQual').value);
+    s.innerHTML = opcoes(lista);
+    if (!lista.some(t => t[0] === ml)) {
       const o = new Option(`Pela foto, ${ml} ml`, String(ml));
       o.dataset.foto = '1';
       s.add(o);
@@ -56,7 +61,11 @@
   }
   // trocar a bebida depois da foto não muda o volume que ela viu
   let viuVolume = false;
-  $('bebidaQual').onchange = () => (viuVolume ? previa() : tamanhoComum());
+  $('bebidaQual').onchange = () => {
+    if (!viuVolume) return tamanhoComum();
+    escolherMl(+$('bebidaMl').value);
+    previa();
+  };
   $('bebidaMl').onchange = previa;
   caixa.ontoggle = previa;
   // a água já tem o "+ copo": a lista abre no primeiro suco
