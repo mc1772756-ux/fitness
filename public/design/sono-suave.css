@@ -13,8 +13,18 @@ html[data-momento='sono']:not([data-contraste]) {
 /* apaga laranja, verde e vermelho (anéis, botões, músculos do boneco) sem acinzentar
    o azul-noite do fundo, que já é calmo */
 html[data-momento='sono']:not([data-contraste])
-  :is(main > .field > *, main > :not(.field), footer, dialog:not(#dlg)) {
+  :is(
+    main > .field > :not(.hero),
+    main > .field > .hero > :not(#heroFig, .boneco3d),
+    main > :not(.field, :has(.ex)),
+    footer,
+    dialog:not(#dlg)
+  ) {
   filter: saturate(0.45);
+}
+/* o boneco do topo só escurece um pouco: a pele continua com cor de pele */
+html[data-momento='sono']:not([data-contraste]) :is(#heroFig, .ex .mini, .ex .fig, .boneco3d) {
+  filter: saturate(0.9) brightness(0.92);
 }
 /* o desenho do prato é quase todo branco */
 html[data-momento='sono']:not([data-contraste]) #plate {

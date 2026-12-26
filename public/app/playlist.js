@@ -1,3 +1,15 @@
+/* passada uma hora do horário marcado, não repete o horário; perto de dormir, pede leveza */
+function avisoHora(p) {
+  const d = new Date(),
+    t = d.getHours() * 60 + d.getMinutes();
+  if (t <= emMin(p.hora) + 60) return '';
+  let dorme = emMin(p.hdorme || '23:00');
+  if (dorme < 720) dorme += 1440;
+  return t >= dorme - 90
+    ? ` O horário das ${p.hora} passou e está perto de dormir: faça leve ou deixe para amanhã.`
+    : ` O horário das ${p.hora} passou, mas ainda dá tempo.`;
+}
+
 /* ---------- Playlist do dia: só monta uma busca, sem conta nem histórico ---------- */
 const MUS = {
     pop: 'pop',
@@ -103,10 +115,12 @@ function renderEx() {
         .replace('na domingo', 'no domingo')
         .replace('na sábado', 'no sábado')
     : pre + { forca: 'força, treino ' + d.v, caminhada: 'caminhada', descanso: 'descanso' }[d.k];
+  const atraso = isT && !done ? avisoHora(p) : '';
+  const quando = atraso ? '' : ` às ${p.hora}`;
   $('exSub').textContent = done
     ? 'Já está registrado.' + (isT ? ' Bom descanso.' : '')
     : d.k == 'forca'
-      ? `Cerca de ${M} minutos às ${p.hora}, com ${ids.length} exercícios` +
+      ? `Cerca de ${M} minutos${quando}, com ${ids.length} exercícios` +
         (`` +
           (p.lim.length
             ? ' escolhidos para poupar ' +
@@ -116,8 +130,9 @@ function renderEx() {
             : '') +
           `.`)
       : d.k == 'caminhada'
-        ? `${M} minutos em ritmo firme, às ${p.hora} ou quando couber no dia.`
+        ? `${M} minutos em ritmo firme,${quando ? quando + ' ou' : ''} quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
+  if (d.k != 'descanso') $('exSub').textContent += atraso;
   const gasto = gastoTreino(p, d.k, d.k == 'descanso' ? 0 : M);
   if (gasto) $('exSub').textContent += ` Gasto estimado: perto de ${gasto} kcal.`;
   $('exBtns').innerHTML =
@@ -281,9 +296,8 @@ function renderEx() {
           `<span class="dose">${
             d.k == 'forca'
               ? dtx(id, doseDe(id, E, dt)) +
-                (`<small>` +
-                  (e.side ? 'cada lado' : e.time ? 'segundos' : 'repetições') +
-                  `</small>`)
+                /* no tempo o "s" já vem na dose */
+                (e.time && !e.side ? '' : `<small>${e.side ? 'cada lado' : 'repetições'}</small>`)
               : M + '<small>minutos</small>'
           }</span>` +
           `</summary><div class="how"><svg class="fig" data-live data-id="${id}" ` +
