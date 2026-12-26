@@ -3,6 +3,11 @@
 App de exercício e dieta em português. Sem login, sem custo, dados só no aparelho.
 Site instalável (Android e iPhone), publicado na Cloudflare.
 
+## Repositório público
+
+Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico.
+**Nunca enviar dados pessoais, chaves, senhas ou tokens** (nem em teste, imagem ou commit).
+
 ## Regras
 
 - **Não publicar na `main` sem o dono mandar** (push na main publica sozinho).
@@ -74,9 +79,9 @@ npm run tipos   # confere o TypeScript do worker
 npm run tipos:app   # só lista avisos no código do app
 ```
 
-Os dois rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).
+`npm test` e `npm run tipos` rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).
 
-Telas (precisam do Playwright; não rodam no envio):
+Telas (precisam do Playwright):
 
 ```sh
 NODE_PATH=$(npm root -g) node tests/telas.cjs
@@ -87,6 +92,8 @@ NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
   (`tests/imagens-ref/`, depois de conferir as telas); sem nada, compara.
 - A bateria de `tests/navegador/` leva uns 9 minutos com 4 em paralelo.
 - `estalos.cjs` (som) roda sozinho.
+- No GitHub: commit com `[telas]` na mensagem roda tudo em partes paralelas
+  (`.github/workflows/telas.yml`; `estalos.cjs` e `tests/telas.cjs` em máquinas separadas).
 - iPhone: workflow `iphone.yml`, à mão, grátis (a câmera não roda lá).
 
 ## Publicar

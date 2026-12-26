@@ -1,0 +1,36 @@
+# Bateria de telas no Chromium, em partes paralelas, para a revisão antes de publicar.
+# Roda quando o último commit enviado tem [telas] na mensagem, ou à mão (depois de estar na main).
+# Não publica nada. Repositório público: as máquinas comuns do GitHub não gastam cota.
+name: telas
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  partes:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[telas]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        # estalos e layout rodam sozinhos, cada um numa máquina
+        parte: [0, 1, 2, 3, 4, 5, estalos, layout]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Instalar o navegador
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          which ffmpeg || sudo apt-get install -y ffmpeg
+      - name: Testes
+        env:
+          PARTE: ${{ matrix.parte }}
+          PARTES: 6
+        run: bash tools/telas-parte.sh "$PARTE" "$PARTES"
