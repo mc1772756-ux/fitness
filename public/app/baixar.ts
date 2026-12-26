@@ -42,12 +42,12 @@
   async function musicas() {
     const r = await fetch('passos/lista.json');
     const lista = r.ok ? await r.json() : {};
-    return Object.values(lista)
+    return Object.values(lista as Record<string, FaixaPasso[]>)
       .flat()
-      .map((f: any) => `passos/${f.arq}${f.v ? `?v=${f.v}` : ''}`);
+      .map(f => `passos/${f.arq}${f.v ? `?v=${f.v}` : ''}`);
   }
   const faixas = () =>
-    Object.values(window.FAIXAS ?? {}).flatMap((f: any) =>
+    Object.values(window.FAIXAS ?? {}).flatMap(f =>
       ['base', 'guitarra', 'solo'].map(
         camada => `faixas/${f.arq}-${camada}.mp3${f.v ? `?v=${f.v}` : ''}`,
       ),
@@ -56,7 +56,7 @@
   /* apaga as faixas que saíram da lista ou mudaram de versão */
   async function limpar(urls: string[]) {
     const cache = await caches.open(CACHE_FAIXAS);
-    const atuais = new Set(urls.map((u: any) => new URL(u, location.href).href));
+    const atuais = new Set(urls.map(u => new URL(u, location.href).href));
     for (const pedido of await cache.keys()) {
       if (!atuais.has(pedido.url)) await cache.delete(pedido);
     }

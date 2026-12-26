@@ -28,8 +28,8 @@ const DEF = {
   hist: '',
   rotina: '',
   sono: '',
-  acad: [] as any[],
-  eqcasa: [] as any[],
+  acad: [] as string[],
+  eqcasa: [] as string[],
   eqacad: [
     'halteres',
     'banco',
@@ -41,49 +41,49 @@ const DEF = {
     'esteira',
     'bike',
   ],
-  doe: [] as any[],
+  doe: [] as string[],
   outra: '',
-  rem: [] as any[],
-  semrem: [] as any[],
+  rem: [] as string[],
+  semrem: [] as string[],
   refeicoes: ['0', '1', '2', '3'],
   outrem: '',
-  gi: [] as any[],
+  gi: [] as string[],
   lib: '',
   lesao: '',
-  food: {},
-  ok: [] as any[],
-  troca: {},
-  zera: {},
-  plano: null as any,
-  manual: null as any,
-  fora: [] as any[],
-  depois: [] as any[],
+  food: {} as Record<string, number>,
+  ok: [] as string[],
+  troca: {} as Record<string, string>,
+  zera: {} as Record<string, number>,
+  plano: null as { ini: string } | null,
+  manual: null as TreinoManual | null,
+  fora: [] as string[],
+  depois: [] as string[],
   hcafe: '07:00',
   halm: '12:30',
   hlan: '16:00',
   hjan: '19:30',
   hdorme: '23:00',
   hacorda: '',
-  planoSono: null as any,
+  planoSono: null as PlanoDeSono | null,
   gasto: 'medio',
   estilo: 'comum',
   nivel: 'ini',
   /* como é o dia fora do treino: '', sentado, pe ou pesado */
   trab: '',
   /* correção da meta pelo peso: { obj, date, kcal } */
-  ajuste: null as any,
+  ajuste: null as AjusteMeta | null,
   /* Minha rotina: horários ocupados e refeições fixas ou impossíveis (rotina.js) */
-  compromissos: [] as any[],
-  refrotina: [] as any[],
+  compromissos: [] as Compromisso[],
+  refrotina: [] as RefeicaoFixa[],
   dias: [1, 3, 5],
   hora: '18:30',
-  lim: [] as any[],
-  dieta: [] as any[],
+  lim: [] as string[],
+  dieta: [] as string[],
   evitar: '',
   nums: 'sim',
 };
 // null até a pessoa salvar o perfil ou os dados carregarem
-let prof: any = null as unknown as Perfil,
+let prof: Perfil | null = null,
   docs: Record<string, Registro> = {},
   col: any = null,
   // @ts-expect-error o navegador também tem um status, que o app não usa
@@ -97,9 +97,9 @@ let prof: any = null as unknown as Perfil,
   menuPick = [0, 0, 0, 0],
   dirty = false;
 const imc = (p: Perfil) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
-const doencas = (p: Perfil) => (p.sexo == 'm' ? p.doe.filter((x: any) => x != 'gest') : p.doe);
+const doencas = (p: Perfil) => (p.sexo == 'm' ? p.doe.filter(x => x != 'gest') : p.doe);
 const base = () => {
-  const p: Perfil = { ...DEF, ...(prof || {}) };
+  const p: Perfil = { ...DEF, ...(prof || {}) } as Perfil;
   if (p.saude == 'sim' && !p.doe.length) p.doe = ['outra'];
   /* gravidez e amamentação não valem no perfil masculino; o dado salvo fica como estava */
   p.doe = doencas(p);
@@ -110,7 +110,7 @@ const pend = (p: Perfil) => !p.idade || !!p.pendente,
   LEVE = ['marcha', 'cadeira', 'parede', 'panturrilha'];
 const pf = () => {
   const p = base(),
-    c: any = (p.care = care(p));
+    c = (p.care = care(p));
   p.prioridade = window.Musculos?.prioridade(p) || [];
   if (c.d.ta || (+p.idade && +p.idade < 18)) p.nums = 'nao';
   if (c.d.ta || c.d.gest) p.obj = 'saude';

@@ -24,7 +24,7 @@ function itensDoTeste() {
 const testes = () =>
   Object.values(docs)
     .filter(v => v.type == 'teste' && v.v)
-    .sort((a, b: any) => a.date!.localeCompare(b.date));
+    .sort((a, b) => a.date!.localeCompare(b.date!));
 /* Barras dos últimos testes do mesmo movimento, sem os que tiveram dor */
 function grafico(
   t: { ex: string; k: string; nome: string; un: string; max: number },

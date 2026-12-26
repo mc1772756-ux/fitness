@@ -13,13 +13,13 @@ const GRUPOS: Record<string, string> = {
 function volumeSemana() {
   const ini = segD(today());
   const fim = somaD(ini, 6);
-  const total: Record<string, any> = {};
+  const total: Record<string, number> = {};
   let estimado = false;
   for (const t of treinosFeitos()) {
     if (t.kind != 'forca' || t.date! < ini || t.date! > fim) continue;
     if (!t.series) estimado = true;
     const series =
-      t.series || Object.fromEntries((t.ids || []).map((id: any) => [id, dose().sets]));
+      t.series || Object.fromEntries((t.ids || []).map((id: string) => [id, dose().sets]));
     for (const [id, n] of Object.entries(series as Record<string, number>)) {
       if (!EX[id] || CARDIO.includes(id) || !(n > 0)) continue;
       for (const g of new Set(HL[id] || '')) {
@@ -33,7 +33,7 @@ function renderVolume() {
   const b = $('volume');
   b.closest('section')!.hidden = modoSimples();
   const { total, estimado } = volumeSemana();
-  const grupos = Object.entries(total).sort((a: any, c: any) => c[1] - a[1]);
+  const grupos = Object.entries(total).sort((a, c) => c[1] - a[1]);
   if (!grupos.length) {
     b.innerHTML =
       '<p style="margin-top:10px">Depois do primeiro treino da semana, aparece aqui.</p>';
@@ -42,7 +42,7 @@ function renderVolume() {
   const linhas = grupos.map(
     ([g, n]) => `<div class="item"><span>${GRUPOS[g]}</span><b>${n}</b></div>`,
   );
-  const poucos = grupos.filter(([, n]: any) => n < 10).map(([g]) => GRUPOS[g].toLowerCase());
+  const poucos = grupos.filter(([, n]) => n < 10).map(([g]) => GRUPOS[g].toLowerCase());
   let dica = 'Começando, poucas séries já dão resultado. Aumente sem pressa.';
   if (pf().nivel != 'ini') {
     dica =

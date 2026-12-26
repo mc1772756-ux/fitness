@@ -736,8 +736,8 @@ const poupar = (dt: any) =>
     /* semana leve ou volta depois de parar: vale o maior corte, sem somar os dois */
     const dia = dataDe(dt);
     /* faltou fôlego: o descanso cresce, então quem faz mais de 3 séries faz uma a menos */
-    const longo = cheio > 3 && window.Resposta?.folego(dia);
-    const dificil = E[id]?.al || window.Resposta?.forca(dia) || longo ? 1 : 0;
+    const longo = cheio > 3 && window.Resposta?.folego(dia!);
+    const dificil = E[id]?.al || window.Resposta?.forca(dia!) || longo ? 1 : 0;
     const corte = Math.max(
       noPlano && pl.leve ? 1 : 0,
       window.Pausa?.corte(cheio, dt) || 0,
@@ -745,7 +745,7 @@ const poupar = (dt: any) =>
     );
     /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
     const aj = window.Ajuste?.de(id) || { rest: 0, reps: 0, sec: 0 };
-    const pausa = window.Resposta?.folego(dia) ? 30 : 0;
+    const pausa = window.Resposta?.folego(dia!) ? 30 : 0;
     return {
       ...d,
       sets: Math.max(1, cheio - corte - (poupar(dt) ? 1 : 0)),

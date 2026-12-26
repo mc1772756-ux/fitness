@@ -24,7 +24,7 @@ function render() {
   (
     ({ exercicio: renderEx, dieta: renderDiet, agenda: renderAg, perfil: renderMed }) as Record<
       string,
-      any
+      (() => void) | undefined
     >
   )[tab]?.();
   window.Jogo?.pintar({ docs, hoje: today(), save, ready });
@@ -44,7 +44,7 @@ function render() {
     save,
     ready,
     temPerfil: !!prof,
-    perfil: (campos: any) => save('perfil', { ...(prof || {}), ...campos }),
+    perfil: (campos: Partial<Perfil>) => save('perfil', { ...(prof || {}), ...campos }),
   });
   window.BoasVindas?.talvez({
     loaded,
@@ -58,13 +58,14 @@ function render() {
     },
   });
   window.Tutorial?.talvez({ loaded });
-  const pr: any = base();
+  const pr = base();
   window.Foco?.pintar({
     docs,
     hoje: today(),
     plano: id => window.ObjRegras?.achar(id),
     dias: pr.dias.map(Number),
-    reavaliar: pr.prazo && pr.prazoIni ? somaD(pr.prazoIni, pr.prazo * 7) : '',
+    reavaliar:
+      pr.prazo && pr.prazoIni ? somaD(pr.prazoIni, (pr.prazo as unknown as number) * 7) : '',
   });
   window.Objetivos?.pintar({
     docs,
@@ -83,7 +84,7 @@ function render() {
 }
 function useLocal() {
   Guardado.separarEstragado(KEY);
-  const s = Guardado.lerJson<any>(KEY, {});
+  const s = Guardado.lerJson<{ prof?: Perfil; docs?: Docs }>(KEY, {});
   prof = s.prof || null;
   docs = s.docs || {};
   status = 'local';
@@ -96,7 +97,7 @@ function guardarNoAparelho() {
   const registrar = () =>
     navigator.serviceWorker
       .register('sw.js')
-      .catch((e: any) => Erros.anotar('inicio.registrar', e));
+      .catch((e: unknown) => Erros.anotar('inicio.registrar', e));
   if (document.readyState == 'complete') registrar();
   else addEventListener('load', registrar);
 }

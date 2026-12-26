@@ -9,11 +9,11 @@ function naoDa(p: Perfil, i: number, wd = hojeWd()) {
 }
 /* a refeição fixa entra no cardápio como um prato que o app não troca nem aumenta */
 function pratoFixo(r: RefeicaoFixa, i: number) {
-  const [kcal, pr] = Rotina.estimar(r.porte, i),
+  const [kcal, pr] = Rotina.estimar(r.porte!, i),
     nome = r.o || 'Minha refeição de sempre';
   return {
-    x: [nome, +r.kcal || kcal, +r.p || pr, '', ''],
-    f: [] as any[],
+    x: [nome, +r.kcal! || kcal, +r.p! || pr, '', ''],
+    f: [] as string[],
     pr: 1,
     co: 1,
     sc: 0,
@@ -21,13 +21,13 @@ function pratoFixo(r: RefeicaoFixa, i: number) {
   };
 }
 /* Horário do treino num dia da semana. Sem compromissos, é o "Melhor horário" do Perfil. */
-function horaTreino(wd: number, duracao: any) {
+function horaTreino(wd: number, duracao: number | undefined) {
   const p = pf();
   if (!window.Rotina || !p.compromissos.length) return { h: p.hora, curto: false, mudou: false };
   return Rotina.livre({
     compromissos: p.compromissos,
     wd,
-    duracao,
+    duracao: duracao as number,
     pref: p.hora,
     acorda: p.hacorda || p.hcafe,
     dorme: p.hdorme,
@@ -41,7 +41,7 @@ function quandoTreino(wd: number, duracao: number | undefined) {
   return t.mudou ? `No seu horário livre, às ${t.h}.` : '';
 }
 /* ---------- Tela no Perfil ---------- */
-const DIAS_R = [
+const DIAS_R: [number, string][] = [
     [1, 'seg'],
     [2, 'ter'],
     [3, 'qua'],
@@ -53,15 +53,15 @@ const DIAS_R = [
   REFS = ['Café da manhã', 'Almoço', 'Lanche', 'Jantar'];
 const marcas = (nome: string, marcados: number[]) =>
   `<div class="chips">${DIAS_R.map(
-    ([v, t]: any) =>
+    ([v, t]) =>
       `<label><input type="checkbox" name="${nome}" value="${v}"` +
       `${marcados.includes(v) ? ' checked' : ''}><span>${t}</span></label>`,
   ).join('')}</div>`;
-const nomesDias = (ds: any) =>
+const nomesDias = (ds: number[]) =>
   DIAS_R.filter(([v]) => ds.map(Number).includes(v))
     .map(d => d[1])
     .join(', ');
-const salvarRotina = (chave: string, lista: any) => {
+const salvarRotina = (chave: string, lista: Compromisso[] | RefeicaoFixa[]) => {
   if (!ready()) return false;
   save('perfil', { ...base(), [chave]: lista });
   return true;
@@ -76,7 +76,7 @@ function listaRotina() {
       .map((c, n) =>
         item(
           `<b>${esc(c.n)}</b> ${nomesDias(c.dias)}, ${c.de} às ${c.ate}` +
-            (+c.ida ? `, mais ${c.ida} min de caminho` : ''),
+            (+c.ida! ? `, mais ${c.ida} min de caminho` : ''),
           'compromissos',
           n,
         ),
@@ -135,12 +135,12 @@ function montarRotina() {
       </form>
       <p class="small" id="rotMsg" role="status"></p>
     </details>`;
-  const C: any = $('rotC'),
-    Rf: any = $('rotR'),
+  const C = $('rotC') as HTMLFormElement,
+    Rf = $('rotR') as HTMLFormElement,
     msg = (t: string) => ($('rotMsg').textContent = t),
-    dias = (f: any, nome: string) => new FormData(f).getAll(nome).map(Number);
+    dias = (f: HTMLFormElement, nome: string) => new FormData(f).getAll(nome).map(Number);
   Rf.tipo.onchange = () => ($('rotFixa').hidden = Rf.tipo.value == 'nao');
-  C.onsubmit = (e: any) => {
+  C.onsubmit = e => {
     e.preventDefault();
     const c = {
       n: C.n.value.trim() || 'Compromisso',
@@ -156,7 +156,7 @@ function montarRotina() {
       C.reset();
     }
   };
-  Rf.onsubmit = (e: any) => {
+  Rf.onsubmit = e => {
     e.preventDefault();
     const r = {
       i: +Rf.i.value,
@@ -169,7 +169,7 @@ function montarRotina() {
     /* a mesma refeição no mesmo dia vale uma vez só: a nova substitui */
     const antigas = base()
       .refrotina.map(a =>
-        a.i == r.i ? { ...a, dias: a.dias.filter((d: any) => !r.dias.includes(d)) } : a,
+        a.i == r.i ? { ...a, dias: a.dias.filter(d => !r.dias.includes(d)) } : a,
       )
       .filter(a => a.dias.length);
     if (!salvarRotina('refrotina', [...antigas, r])) return;
@@ -190,7 +190,7 @@ function montarRotina() {
     const k = b.dataset.tirar;
     salvarRotina(
       k,
-      base()[k].filter((_: any, n: any) => n != b.dataset.n),
+      base()[k].filter((_: unknown, n: number) => n != b.dataset.n),
     );
   };
 }

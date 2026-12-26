@@ -11,7 +11,7 @@ const treinar = (id: string, meta: number, aoConcluir?: () => void, aoFechar?: (
     aoFechar,
   });
 let iv: number;
-function play(ids: any, dt: string, curto?: any) {
+function play(ids: string[], dt: string, curto?: Curto) {
   treinando = true;
   pintar();
   iniciarSeries();

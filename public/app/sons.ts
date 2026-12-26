@@ -1,9 +1,9 @@
 /* ---------- Sons, gerados no aparelho ---------- */
-let AC: any = null,
+let AC: AudioContext | null = null,
   somLig = true;
 somLig = Guardado.ler('passo-prato-som') != '0';
 /* [frequência, início, duração, volume, tipo, frequência final] */
-const SOM: Record<string, any> = {
+const SOM: Record<string, [number, number, number, number, OscillatorType, number?][]> = {
   /* todo botão: o mesmo toque, baixo e simples */
   toque: [[660, 0, 0.13, 0.045, 'sine', 520]],
   marca: [[740, 0, 0.13, 0.05, 'sine', 990]],

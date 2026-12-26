@@ -81,7 +81,7 @@ function renderAg() {
   const wd = D8(dSel).getDay(),
     pl = planOf(dSel, W),
     ok = docs['treino-' + dSel],
-    ms: any = mealsOf(dSel),
+    ms = mealsOf(dSel),
     L = [],
     hide = p.nums == 'nao',
     selo = '<span class="selo">Feito</span>';
@@ -95,7 +95,7 @@ function renderAg() {
           ok.kind == 'forca' && ok.ids
             ? '<br><span class="dim">' +
               ok.ids
-                .map((i: any) => EX[i]?.n)
+                .map((i: string) => EX[i]?.n)
                 .filter(Boolean)
                 .join(', ') +
               '</span>'
@@ -118,11 +118,11 @@ function renderAg() {
     ]);
   }
   for (const [, x] of ms) {
-    const h = new Date(x.at);
+    const h = new Date(x.at!);
     L.push([
       String(h.getHours()).padStart(2, '0') + ':' + String(h.getMinutes()).padStart(2, '0'),
       `<b>${esc(x.name)}</b>${selo}<br><span class="dim">` +
-        `${esc(x.items.map((y: any) => y.n).join(', '))}</span>` +
+        `${esc(x.items.map((y: ItemRefeicao) => y.n).join(', '))}</span>` +
         `${hide ? '' : `<br>${R(sum(x.items).kcal)} kcal`}`,
     ]);
   }
@@ -130,7 +130,7 @@ function renderAg() {
     for (const c of p.compromissos)
       if (c.dias.map(Number).includes(wd)) L.push([c.de, `${esc(c.n)}, até ${c.ate}`]);
     [p.hcafe, p.halm, p.hlan, p.hjan].forEach((h, i) => {
-      if (h && !naoDa(p, i, wd) && !ms.some(([, x]: any) => x.name == MENU[i][0]))
+      if (h && !naoDa(p, i, wd) && !ms.some(([, x]) => x.name == MENU[i][0]))
         L.push([
           h,
           `` +
@@ -256,7 +256,7 @@ function renderPlano() {
   $('plOn') &&
     ($('plOn').onclick = () =>
       ready() && save('perfil', { ...(prof || {}), plano: { ini: today() } }));
-  $('plOff').onclick = () => ready() && save('perfil', { ...(prof || {}), plano: null as any });
+  $('plOff').onclick = () => ready() && save('perfil', { ...(prof || {}), plano: null });
 }
 const maisMin = (h: string, n: number) => {
   const [a, b] = h.split(':').map(Number),
@@ -340,14 +340,14 @@ $('ics').onclick = () => {
 };
 (document.querySelector(`#cor [value=${corFixa}]`) ||
   document.querySelector('#cor input'))!.checked = true;
-$('cor').onchange = (e: any) => {
-  corFixa = e.target.value;
+$('cor').onchange = (e: Event) => {
+  corFixa = e.target!.value;
   Guardado.gravar('passo-prato-cor', corFixa);
   pintar();
 };
 $('somOn').checked = somLig;
-$('somOn').onchange = (e: any) => {
-  somLig = e.target.checked;
+$('somOn').onchange = (e: Event) => {
+  somLig = e.target!.checked;
   Guardado.gravar('passo-prato-som', somLig ? '1' : '0');
   if (somLig) som('marca');
 };
@@ -356,7 +356,7 @@ $('modoJogoS').hidden = !window.Jogo;
 /* ---------- Restaurar backup: junta com o que já existe e desfaz se alguma tela quebrar ---------- */
 function importar(p: Perfil | null, d: Docs) {
   if (!ready()) return 'Seus dados ainda estão carregando. Tente em alguns segundos.';
-  const antes = [prof, docs];
+  const antes: [Perfil | null, Docs] = [prof, docs];
   const desfazer = () => {
     [prof, docs] = antes;
   };

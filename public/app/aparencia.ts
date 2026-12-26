@@ -4,7 +4,7 @@ for (const [id, attr, chave] of [
   ['simplesOn', 'data-simples', 'passo-prato-simples'],
 ]) {
   const c = document.getElementById(id),
-    por = (v: any) => {
+    por = (v: boolean) => {
       document.documentElement.toggleAttribute(attr, v);
       c!.checked = v;
       if (id == 'simplesOn') document.getElementById('simplesT')!.hidden = !v;

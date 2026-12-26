@@ -10,23 +10,23 @@
   const CAMINHAR = ['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador'];
   const CALMAS = ['alongar', 'bomdia'];
 
-  let ac: any = null;
-  let saida: any = null;
-  let comp: any = null;
+  let ac: AudioContext | null = null;
+  let saida: GainNode | null = null;
+  let comp: DynamicsCompressorNode | null = null;
   /* baixa a música enquanto a voz fala */
-  let abafa: any = null;
+  let abafa: GainNode | null = null;
   let voz = false;
   let relogio = 0;
-  let atual: any = null;
+  let atual: PlaylistTocando | null = null;
 
   const caixa = document.getElementById('musApp');
 
   /* Exercícios de cada playlist. Um exercício pode estar em dois treinos (Raiz e Contra a Maré);
      em "Mais músicas" ficam os que não entraram em nenhuma */
-  function grupos() {
+  function grupos(): [string, string[], string[]][] {
     const ja = new Set();
-    const pegar = (ids: any) => {
-      const com = [...new Set(ids)].filter((id: any) => Banda.ACERVO[id]);
+    const pegar = (ids: string[]) => {
+      const com = [...new Set(ids)].filter(id => Banda.ACERVO[id]);
       com.forEach(id => ja.add(id));
       return com;
     };
@@ -35,18 +35,20 @@
     const raiz = pegar([...session('A'), ...session('C')]);
     const mare = pegar(session('B'));
     const outros = Object.keys(Banda.ACERVO).filter(id => !ja.has(id));
-    return [
-      ['folego', PLAYLISTS.folego, folego],
-      ['raiz', PLAYLISTS.raiz, raiz],
-      ['mare', PLAYLISTS.mare, mare],
-      ['calmaria', PLAYLISTS.calmaria, calmaria],
-      ['outros', ['Mais músicas', 'Para os outros exercícios.'], outros],
-    ].filter(g => g[2].length);
+    return (
+      [
+        ['folego', PLAYLISTS.folego, folego],
+        ['raiz', PLAYLISTS.raiz, raiz],
+        ['mare', PLAYLISTS.mare, mare],
+        ['calmaria', PLAYLISTS.calmaria, calmaria],
+        ['outros', ['Mais músicas', 'Para os outros exercícios.'], outros],
+      ] as [string, string[], string[]][]
+    ).filter(g => g[2].length);
   }
 
   /* Músicas de uma playlist, na ordem em que tocam */
-  function faixas(chave: any, ids: any) {
-    return ids.flatMap((id: any) =>
+  function faixas(chave: string, ids: string[]): FaixaDaLista[] {
+    return ids.flatMap(id =>
       Banda.lista(id).map((m, versao) => ({
         chave,
         id,
@@ -62,9 +64,9 @@
     if (!atual) return;
     clearInterval(relogio);
     atual = null;
-    const g: any = saida;
-    const c: any = comp;
-    const a: any = abafa;
+    const g = saida!;
+    const c = comp!;
+    const a = abafa!;
     g.gain.setTargetAtTime(0, ac!.currentTime, 0.03);
     setTimeout(() => {
       g.disconnect();
@@ -81,7 +83,7 @@
     if (!atual) return null;
     const { lista, i, n, passo, leve, segundos, fim } = atual;
     /* ainda carregando: não há fim marcado, vale a duração inteira */
-    const resta: any = fim ? Math.max(1, fim - ac!.currentTime) : segundos;
+    const resta = fim ? Math.max(1, fim - ac!.currentTime) : segundos;
     parar();
     return () => {
       /* escolheram outra música na pausa: ela continua */
@@ -91,7 +93,7 @@
 
   /* plano: {passo: bpm fixo, leve: bateria macia, segundos: duração total,
      n: compasso em que a primeira música continua} */
-  async function tocar(lista: any, inicio: any, plano = {}) {
+  async function tocar(lista: FaixaDaLista[], inicio: number, plano: OpcoesPlaylist = {}) {
     parar();
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();
@@ -110,7 +112,7 @@
     abafa = ac.createGain();
     abafa.gain.value = voz ? COM_VOZ : 1;
     saida.connect(comp).connect(abafa).connect(ac.destination);
-    const pedido: any = { lista, i: inicio, ...plano };
+    const pedido: PlaylistTocando = { lista, i: inicio, ...plano };
     atual = pedido;
     pintar();
     const abriu = await Banda.carregar(ac);
@@ -141,7 +143,7 @@
       }
       while (t < Math.min(ac!.currentTime + folga, fim)) {
         const f = pedido.lista[pedido.i];
-        t += Banda.compasso(ac, saida, t, {
+        t += Banda.compasso(ac!, saida!, t, {
           id: f.id,
           versao: f.versao,
           dia: today(),
@@ -162,9 +164,10 @@
     encher();
   }
 
-  const tocando: any = () => window.Gravadas?.tocando() ?? (atual && atual.lista[atual.i]);
+  const tocando = (): MusicaAgora | null =>
+    window.Gravadas?.tocando() ?? (atual && atual.lista[atual.i]);
 
-  function alternar(lista: any, inicio: string | number) {
+  function alternar(lista: FaixaDaLista[], inicio: number) {
     const f = tocando();
     const mesma = f && f.chave === lista[inicio].chave && f.nome === lista[inicio].nome;
     if (mesma) parar();
@@ -192,10 +195,8 @@
     const agora = document.getElementById('musAgora');
     agora!.hidden = !f;
     if (f) {
-      const resta: any = atual
-        ? atual.segundos && atual.fim - ac!.currentTime
-        : Gravadas.restante();
-      const falta = resta > 0 ? `· faltam ${Math.ceil((resta - 1) / 60)} min ` : '';
+      const resta = atual ? atual.segundos && atual.fim! - ac!.currentTime : Gravadas.restante();
+      const falta = resta! > 0 ? `· faltam ${Math.ceil((resta! - 1) / 60)} min ` : '';
       agora!.replaceChildren(
         `♪ Tocando: ${f.nome} ${f.id ? `(${EX[f.id]?.n ?? f.id}) ` : ''}${falta}`,
         botao('Parar', 'link', parar),
@@ -215,11 +216,11 @@
       const d = document.createElement('details');
       const s = document.createElement('summary');
       s.textContent = `${nome} · ${lista.length} músicas`;
-      const p: any = document.createElement('p');
+      const p = document.createElement('p');
       p.className = 'dim small';
       p.textContent = ideia;
       d.append(s, p);
-      lista.forEach((f: any, i: any) => {
+      lista.forEach((f, i) => {
         const b = botao('', 'link', () => alternar(lista, i));
         b.dataset.faixa = `${f.chave}|${f.nome}`;
         b.dataset.rotulo = `${f.nome} · ${EX[f.id]?.n ?? f.id}`;
@@ -230,12 +231,12 @@
     pintar();
   }
 
-  document.getElementById('musAbrir')!.onclick = (e: any) => {
+  document.getElementById('musAbrir')!.onclick = e => {
     const abrir = caixa!.hidden;
     if (abrir) montar();
     caixa!.hidden = !abrir;
-    e.target!.setAttribute('aria-expanded', abrir);
-    e.target!.textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
+    (e.target as HTMLElement).setAttribute('aria-expanded', abrir as any);
+    (e.target as HTMLElement).textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
   };
 
   /* trocou de estilo: a lista muda e o que tocava para */

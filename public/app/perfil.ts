@@ -406,9 +406,9 @@ F.onsubmit = (e: any) => {
       $('fErr').hidden = false;
       som('erro');
       if (id) {
-        const d = $(id).closest('details');
+        const d = $(id as string).closest('details');
         if (d) d.open = true;
-        $(id).focus();
+        $(id as string).focus();
       }
     };
   if (+o.altura > 0 && +o.altura < 3) o.altura = String(Math.round(o.altura * 100));

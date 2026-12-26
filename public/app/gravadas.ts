@@ -19,8 +19,8 @@
   };
   let audio = novo();
   let outro = novo();
-  let listas: Record<string, any> = {};
-  let atual: any = null;
+  let listas: Record<string, FaixaPasso[]> = {};
+  let atual: GravadaTocando | null = null;
   let voz = false;
   let pausadaPelaVoz = false;
 
@@ -36,15 +36,16 @@
     .then(dados => {
       listas = dados;
     })
-    .catch((e: any) => Erros.anotar('gravadas', e));
+    .catch((e: unknown) => Erros.anotar('gravadas', e));
 
-  const tem = (tipo: any) => !!listas[tipo]?.length;
+  const tem = (tipo: string) => !!listas[tipo]?.length;
 
   /* segundos já tocados desde o começo da playlist */
-  const tocados: any = () => atual.antes + (audio.currentTime || 0);
+  const tocados = () => atual!.antes + (audio.currentTime || 0);
   const restante = () => (atual ? atual.segundos - tocados() : 0);
 
-  const tocando: any = () => atual && { chave: atual.tipo, nome: atual.lista[atual.i].nome };
+  const tocando = (): MusicaAgora | null =>
+    atual && { chave: atual.tipo, nome: atual.lista[atual.i].nome };
 
   const volume = () => NIVEL * Math.min(1, window.Extra?.vol('musica') ?? 1) * (voz ? COM_VOZ : 1);
 
@@ -78,26 +79,26 @@
       if (atual !== pausada) return;
       /* no iPhone, com a voz falando, quem religa é o fim da fala */
       if (voz && !temVolume) pausadaPelaVoz = true;
-      else audio.play().catch((e: any) => Erros.anotar('gravadas.suspender', e));
+      else audio.play().catch((e: unknown) => Erros.anotar('gravadas.suspender', e));
     };
   }
 
   function tocarFaixa() {
-    const { arq, v }: any = atual.lista[atual.i];
+    const { arq, v } = atual!.lista[atual!.i];
     audio.src = `passos/${arq}${v ? `?v=${v}` : ''}`;
-    audio.volume = atual.cruzando ? 0 : volume();
+    audio.volume = atual!.cruzando ? 0 : volume();
     /* arquivo que não abre é tratado em onerror */
-    audio.play().catch((e: any) => Erros.anotar('gravadas.tocarFaixa', e));
+    audio.play().catch((e: unknown) => Erros.anotar('gravadas.tocarFaixa', e));
     Musicas.pintar();
   }
 
   /* cruzar: a faixa atual segue tocando no outro player enquanto a próxima entra */
   function proxima(cruzar: boolean) {
-    atual.antes += cruzar ? audio.currentTime : audio.duration || 0;
-    atual.cruzando = cruzar;
+    atual!.antes += cruzar ? audio.currentTime : audio.duration || 0;
+    atual!.cruzando = cruzar;
     if (cruzar) [audio, outro] = [outro, audio];
     ligar();
-    atual.i = (atual.i + 1) % atual.lista.length;
+    atual!.i = (atual!.i + 1) % atual!.lista.length;
     tocarFaixa();
   }
 
@@ -164,11 +165,11 @@
       audio.pause();
     } else if (!voz && pausadaPelaVoz) {
       pausadaPelaVoz = false;
-      audio.play().catch((e: any) => Erros.anotar('gravadas', e));
+      audio.play().catch((e: unknown) => Erros.anotar('gravadas', e));
     }
   });
 
-  function tocar(tipo: string | number, segundos: any, reserva: any) {
+  function tocar(tipo: string, segundos: number, reserva: () => void) {
     Musicas.parar();
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();

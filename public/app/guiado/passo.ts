@@ -106,7 +106,7 @@ function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
     rockLig = !rockLig;
     Guardado.gravar('passo-prato-rock', rockLig ? '1' : '0');
     $('rk').textContent = rockLig ? 'Desligar música' : 'Ligar música';
-    $('rk').setAttribute('aria-pressed', rockLig);
+    $('rk').setAttribute('aria-pressed', rockLig as any);
     $('faixa').hidden = !rockLig;
     if (!rockLig) parar();
     else if (!pausa.ligada) musicaDoPasso(g);
@@ -114,7 +114,9 @@ function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
 }
 function ligarBotoes(g: Guiado) {
   $('quit').onclick = e =>
-    g.feitos.size ? confirmar(e.target, 'Sair sem salvar?', sairDoGuiado) : sairDoGuiado();
+    g.feitos.size
+      ? confirmar(e.target as HTMLElement, 'Sair sem salvar?', sairDoGuiado)
+      : sairDoGuiado();
   $('nx').onclick = () => proximoPasso(g);
   $('nx').focus();
   if ($('bk'))

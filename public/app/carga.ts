@@ -1,12 +1,12 @@
 /* O último treino com resposta deste exercício foi "Difícil"? */
-const cansou = (id: any) =>
+const cansou = (id: string) =>
   Object.values(docs)
     .filter(t => t.type == 'treino' && t.fb && t.ids?.includes(id))
-    .sort((a, b: any) => a.date!.localeCompare(b.date) || a.at! - b.at!)
+    .sort((a, b) => a.date!.localeCompare(b.date!) || a.at! - b.at!)
     .filter(t => !t.dif || t.dif.includes(id))
     .at(-1)?.fb == 'dificil';
 /* Guia de carga */
-function cargaHTML(id: string, E: any) {
+function cargaHTML(id: string, E: Record<string, Grau>) {
   const h = cargas(id),
     u = h.at(-1),
     g = sugestaoDe(id, E);
@@ -25,10 +25,10 @@ function cargaHTML(id: string, E: any) {
     `</div>`
   );
 }
-function anotar(id: string, box: any) {
+function anotar(id: string, box: Element) {
   if (!ready()) return;
-  const kg = +box.querySelector('[data-kg]').value.replace(',', '.'),
-    reps = +box.querySelector('[data-rp]').value;
+  const kg = +box.querySelector('[data-kg]')!.value.replace(',', '.'),
+    reps = +box.querySelector('[data-rp]')!.value;
   if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) {
     toast('Digite o peso e as repetições, por exemplo 10 e 12.');
     return;
@@ -40,7 +40,7 @@ function anotar(id: string, box: any) {
   if (u && kg > u.kg) save('perfil', { ...(prof || {}), zera: { ...base().zera, [id]: at } });
   const chave = 'carga-' + id + '-' + today(),
     hoje = docs[chave],
-    doc: any = { ...hoje, type: 'carga', id, date: today(), at, kg, reps };
+    doc: Registro = { ...hoje, type: 'carga', id, date: today(), at, kg, reps };
   /* mantém as séries do treino; o dia continua valendo pela mais pesada */
   if (hoje?.series) {
     const fim = hoje.series.at(-1);
@@ -55,7 +55,7 @@ function anotar(id: string, box: any) {
   toast(novo ? 'Carga anotada. Novo recorde!' : 'Carga anotada.');
 }
 /* Próximo passo de quem chegou ao topo do exercício, ou aviso de dor */
-function aviso(id: string | number, E: any, ids: any) {
+function aviso(id: string, E: Record<string, Grau>, ids: string[]) {
   const e = E[id];
   if (!e || id == 'caminhada' || id == 'alongar') return '';
   if (e.dor)
@@ -92,8 +92,8 @@ $('exList').onclick = e => {
   const b = e.target!.closest('[data-para]');
   if (b) trocar(b.dataset.de, b.dataset.para);
 };
-$('lug').onchange = (e: any) => {
-  lugar = e.target.value;
+$('lug').onchange = (e: Event) => {
+  lugar = e.target!.value;
   renderEx();
 };
 $('week').onclick = e => {
@@ -269,7 +269,7 @@ function judge(S: number, D: number, G: number) {
   return '';
 }
 /* antes: valor do Perfil que esta medida substituiu, para poder desfazer */
-const logMed = (k: string, a: number, b?: number, antes?: any) => {
+const logMed = (k: string, a: number, b?: number, antes?: string | number) => {
   if (ready())
     save('med-' + Date.now() + '-' + k, {
       type: 'med',
@@ -285,12 +285,12 @@ function finish(
   dt: string,
   k: string,
   m: number,
-  ids: any,
+  ids: string[],
   ritmo?: number | null,
   curto?: boolean,
 ) {
   if (!ready()) return;
-  const doc: any = { type: 'treino', date: dt, kind: k, min: m, ids, at: Date.now() };
+  const doc: Registro = { type: 'treino', date: dt, kind: k, min: m, ids, at: Date.now() };
   if (window.Sono?.leve(docs, dt)) doc.leve = 1;
   if (ritmo) doc.ritmo = ritmo;
   if (curto) doc.curto = 1;
@@ -307,12 +307,12 @@ function finish(
   }
   som('fim');
   /* o tema espera o "Treino concluído" da voz gravada */
-  const falando: any = somLig && AC && !window.Voz?.ligada;
-  if (somLig && AC) setTimeout(() => window.Extra?.tema(AC, true), falando ? 4000 : 900);
+  const falando = somLig && AC && !window.Voz?.ligada;
+  if (somLig && AC) setTimeout(() => window.Extra?.tema(AC!, true), falando ? 4000 : 900);
   pergunta(dt, doc);
 }
 /* Resposta depois do treino: é o que faz o plano evoluir */
-function pergunta(dt: string, doc: any) {
+function pergunta(dt: string, doc: Registro) {
   treinando = true;
   pintar();
   const ids = doc.ids,
@@ -331,7 +331,7 @@ function pergunta(dt: string, doc: any) {
   $('play')
     .querySelectorAll('[data-fb]')
     .forEach(b => (b.onclick = () => responder(b.dataset.fb)));
-  const responder = (fb: any) => {
+  const responder = (fb: string) => {
     if (fb == 'dor') return onde('Em qual exercício doeu?', fb);
     if (fb == 'dificil' && ids.length > 1) return onde('Qual parte foi difícil?', fb);
     grava({ fb });
@@ -341,7 +341,7 @@ function pergunta(dt: string, doc: any) {
       `<h2>${titulo}</h2><div class="chips" style="display:grid">` +
       ids
         .map(
-          (id: any) =>
+          (id: string) =>
             `<label><input type="checkbox" value="${id}"><span>${EX[id].n}</span></label>`,
         )
         .join('') +
@@ -372,7 +372,7 @@ function pergunta(dt: string, doc: any) {
       $('malOk').onclick = fecha;
     };
   };
-  const grava = (x: any) => {
+  const grava = (x: RespostaTreino) => {
     const linha = Resposta.aplicar(dt, x);
     if (!linha) return;
     fecha();

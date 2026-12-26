@@ -1,7 +1,7 @@
 /* Avisos do download para usar sem internet: a pergunta das músicas e a falta de espaço.
    Um cartão pequeno embaixo; espera a pessoa sair de treino, tutorial ou outra janela. */
 window.AvisoBaixar = (() => {
-  let caixa: any = null,
+  let caixa: HTMLDivElement | null = null,
     mostrouEspaco = false;
 
   const livre = async () => {
@@ -9,7 +9,7 @@ window.AvisoBaixar = (() => {
   };
 
   /* botoes: [texto, valor]; devolve o valor do botão tocado */
-  async function cartao(texto: string, botoes: any) {
+  async function cartao(texto: string, botoes: (string | boolean)[][]) {
     await livre();
     caixa?.remove();
     const el = (caixa = document.createElement('div'));
@@ -33,12 +33,12 @@ window.AvisoBaixar = (() => {
   }
 
   return {
-    perguntar: (mb: any) =>
+    perguntar: (mb: number) =>
       cartao(`Baixar as músicas de caminhada e corrida para ouvir sem internet? São ${mb} MB.`, [
         ['Baixar agora', true],
         ['Agora não', false],
       ]),
-    semEspaco(mb: any) {
+    semEspaco(mb: number) {
       if (mostrouEspaco) return;
       mostrouEspaco = true;
       cartao(

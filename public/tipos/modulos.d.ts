@@ -82,9 +82,7 @@ interface ModComecar {
 }
 
 interface ModContagem {
-  criar: (
-    id: string,
-  ) => {
+  criar: (id: string) => {
     quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
     zerar: () => void;
   } | null;
@@ -277,11 +275,11 @@ interface ModGeneros {
 }
 
 interface ModGravadas {
-  tem: (tipo: any) => boolean;
-  tocar: (tipo: string | number, segundos: any, reserva: any) => void;
+  tem: (tipo: string) => boolean;
+  tocar: (tipo: string, segundos: number, reserva: () => void) => void;
   parar: () => void;
   suspender: () => (() => void) | null;
-  tocando: any;
+  tocando: () => MusicaAgora | null;
   restante: () => number;
 }
 
@@ -297,9 +295,7 @@ interface ModGuarda {
 }
 
 interface ModHistoria {
-  calc: (
-    lista: Registro[],
-  ) =>
+  calc: (lista: Registro[]) =>
     | {
         feitos: Capitulo[];
         total: number;
@@ -361,9 +357,9 @@ interface ModMicrofone {
 interface ModMusicas {
   parar: () => void;
   suspender: () => (() => void) | null;
-  tocar: (lista: any, inicio: any, plano?: {}) => Promise<void>;
-  tocando: any;
-  faixas: (chave: any, ids: any) => any;
+  tocar: (lista: FaixaDaLista[], inicio: number, plano?: OpcoesPlaylist) => Promise<void>;
+  tocando: () => MusicaAgora | null;
+  faixas: (chave: string, ids: string[]) => FaixaDaLista[];
   pintar: () => void;
   caminhar: () => void;
   textoCaminhar: () => 'Parar a música' | 'Ouvir música para caminhar';
@@ -607,7 +603,7 @@ interface ModRoteiros {
     nome: string | undefined;
     calmo: boolean;
   }[];
-  doCardio: (chave: string, quantas: number) => any[];
+  doCardio: (chave: string, quantas: number) => FaixaDaLista[];
 }
 
 interface ModRotina {

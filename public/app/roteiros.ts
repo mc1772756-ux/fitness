@@ -58,7 +58,7 @@
     /* sem repetir nome, e começando num ponto diferente a cada dia */
     const girar = (ids: string[]) => {
       const todas = Musicas.faixas(chave, ids);
-      const unicas = todas.filter((f: any) => !vistas.has(f.nome) && vistas.add(f.nome));
+      const unicas = todas.filter(f => !vistas.has(f.nome) && vistas.add(f.nome));
       const dia = Math.round(Date.parse(today() + 'T00:00Z') / 864e5);
       const giro = unicas.length ? dia % unicas.length : 0;
       return [...unicas.slice(giro), ...unicas.slice(0, giro)];
@@ -120,8 +120,8 @@
   function pintar() {
     const agora = Musicas.tocando()?.chave;
     for (const b of caixa!.querySelectorAll('[data-roteiro]')) {
-      const sim: any = agora === b.dataset.roteiro;
-      b.setAttribute('aria-pressed', sim);
+      const sim = agora === b.dataset.roteiro;
+      b.setAttribute('aria-pressed', sim as any);
       b.textContent = `${sim ? '■' : '▶'} ${b.dataset.rotulo}`;
     }
   }

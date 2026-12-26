@@ -1,10 +1,10 @@
 // o campo existe no index.html ou acabou de ser desenhado
-const $ = (i: any) => document.getElementById(i) as HTMLElement,
-  esc = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
+const $ = (i: string) => document.getElementById(i) as HTMLElement,
+  esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'),
   lerp = (a: number, b: number, t: number) => a + (b - a) * t,
-  clamp = (v: any, a: number, b: number) => Math.min(b, Math.max(a, v));
+  clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 /* Ação que perde dados pede um segundo toque no mesmo botão, em até 4 s */
-const confirmar = (b: any, texto: string, fazer: any) => {
+const confirmar = (b: HTMLElement, texto: string, fazer: () => void) => {
   if (b!.dataset.confirma) return fazer();
   const antes = b!.textContent;
   b!.dataset.confirma = 1;
@@ -15,11 +15,11 @@ const confirmar = (b: any, texto: string, fazer: any) => {
   }, 4000);
 };
 /* Dois toques rápidos num botão (ou um duplo clique) contam como um só */
-const tocoUnico = (botao: HTMLElement, fazer: any) => {
+const tocoUnico = (botao: HTMLElement, fazer: (e: MouseEvent) => void) => {
   let tipo = '',
     ultimo = 0;
   botao.addEventListener('pointerdown', e => (tipo = e.pointerType));
-  botao.addEventListener('click', (e: any) => {
+  botao.addEventListener('click', e => {
     const agora = Date.now();
     if (e.detail > 1 || (tipo == 'touch' && agora - ultimo < 350)) return;
     ultimo = agora;

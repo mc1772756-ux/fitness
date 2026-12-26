@@ -17,7 +17,7 @@ const Dupla = {
     '<p class="small dim" style="margin:8px 0">O treino segue o seu perfil e só as suas séries são anotadas. ' +
     'A outra pessoa respeita os próprios limites e para se sentir dor.</p>' +
     '<button class="ghost" id="duplaIr">Começar em dupla</button></div>',
-  ligar(comecar: any) {
+  ligar(comecar: (armar: () => void) => void) {
     if (!$('dupla')) return;
     $('dupla').onclick = () => {
       const op = $('duplaOp');

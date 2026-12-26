@@ -50,8 +50,8 @@ const SRC = {
   ],
 };
 /* Fontes usadas em textos das outras abas, agrupadas por assunto */
-const doi = (d: any) => 'https://doi.org/' + d;
-const OUTRAS = [
+const doi = (d: string) => 'https://doi.org/' + d;
+const OUTRAS: [string, string[][]][] = [
   [
     'Treino',
     [
@@ -99,24 +99,24 @@ const OUTRAS = [
 (() => {
   const caixa = document.getElementById('refS');
   if (!caixa) return;
-  const link = ([nome, url]: any) =>
+  const link = ([nome, url]: string[]) =>
     `<li><a href="${url}" target="_blank" rel="noopener">${nome}</a></li>`;
-  const grupo = (titulo: any, pares: any) => {
-    const unicos = [...new Map(pares.map((x: any) => [x[1], x])).values()];
+  const grupo = (titulo: string, pares: string[][]) => {
+    const unicos = [...new Map(pares.map(x => [x[1], x] as const)).values()];
     return `<details><summary>${titulo}</summary><ul>${unicos.map(link).join('')}</ul></details>`;
   };
   const porque = window.Porque;
   const itens = porque ? [...porque.TREINO, ...porque.DIETA, porque.FALA, porque.PRESSAO] : [];
   const grupos = [
-    ['Por que esse treino?', itens.flatMap(i => i.f.map(([n, d]: any) => [n, doi(d)]))],
+    ['Por que esse treino?', itens.flatMap(i => i.f.map(([n, d]) => [n, doi(d)]))],
     ['Saúde e remédios', Object.values(SRC)],
     ...OUTRAS,
-    ['Sono', (globalThis.Sono?.FONTES || []).map(([n, d]: any) => [n, doi(d)])],
-    ...(globalThis.ObjPlanos || []).map((p: any) => ['Plano: ' + p.nome, p.fontes]),
+    ['Sono', (globalThis.Sono?.FONTES || []).map(([n, d]) => [n, doi(d)])],
+    ...(globalThis.ObjPlanos || []).map(p => ['Plano: ' + p.nome, p.fontes]),
   ];
   caixa.innerHTML =
     '<details><summary><h2>Fontes científicas</h2></summary>' +
     '<p class="dim small">Os estudos e diretrizes por trás das regras do app.</p>' +
-    grupos.map(([t, f]) => grupo(t, f)).join('') +
+    grupos.map(([t, f]) => grupo(t as string, f as string[][])).join('') +
     '</details>';
 })();

@@ -1,6 +1,6 @@
 /* ---------- Diário de cargas ---------- */
-const dataBr = (d: any) => d.split('-').reverse().join('/');
-const kgTxt = (c: any) => `${virgula(c.kg)} kg × ${c.reps}`;
+const dataBr = (d: string | undefined) => d!.split('-').reverse().join('/');
+const kgTxt = (c: Registro | undefined) => `${virgula(c!.kg)} kg × ${c!.reps}`;
 const recorde = (lista: Registro[]) => [...lista].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
 /* Sugestão de carga com as regras de saúde: na gravidez não se busca subir */
 function sugestaoDe(id: string, E: Record<string, Grau>) {
@@ -21,7 +21,7 @@ function sugestaoDe(id: string, E: Record<string, Grau>) {
   const txt = 'Na gravidez, não busque recorde: fique numa carga confortável.';
   return { ...g, acao: 'manter', txt };
 }
-function cartaoCarga(id: string, E: any) {
+function cartaoCarga(id: string, E: Record<string, Grau>) {
   const h = cargas(id);
   const r = recorde(h);
   const u = h.at(-1);
@@ -65,8 +65,8 @@ function renderCargas() {
     if (el) el.open = true;
   });
 }
-$('diario').onclick = (e: any) => {
-  const chave = e.target.closest('[data-apaga]')?.dataset.apaga;
+$('diario').onclick = e => {
+  const chave = e.target!.closest('[data-apaga]')?.dataset.apaga;
   if (!chave || !ready()) return;
   const antes = docs[chave];
   save(chave, null);

@@ -1,16 +1,13 @@
 /* ---------- Gasto do dia e correção pelo peso (contas em ../energia.js) ---------- */
 /* minutos de um dia do plano */
-const minPlano = (x: any, wd: number) =>
+const minPlano = (x: DiaPlano, wd: number) =>
   x.k == 'forca' ? mins(x.v, wd) : x.k == 'caminhada' ? x.min : 0;
-const gastoTreino = (p: Perfil, k: string, min: any) =>
+const gastoTreino = (p: Perfil, k: string, min: number | undefined) =>
   p.nums == 'nao' || !+p.peso || !min || k == 'descanso'
     ? 0
     : Energia.kcal(Energia.met(k, p), +p.peso, min);
 const gastoSemana = (p: Perfil) =>
-  Object.entries(weekPlan().o).reduce(
-    (s, [wd, x]: any) => s + gastoTreino(p, x.k, minPlano(x, +wd)),
-    0,
-  );
+  Object.entries(weekPlan().o).reduce((s, [wd, x]) => s + gastoTreino(p, x.k, minPlano(x, +wd)), 0);
 /* Quem tem uma destas travas não recebe correção automática da meta */
 const podeAjustar = (p: Perfil) =>
   p.meta != 'eu' &&
@@ -21,17 +18,17 @@ const podeAjustar = (p: Perfil) =>
   !p.care.noWater &&
   !p.care.noDef &&
   !p.care.m.glp1;
-function renderGasto(G: any) {
+function renderGasto(G: ReturnType<typeof goals>) {
   const caixa = $('gasto');
   caixa.hidden = !G.gasto || !G.kcal;
   if (caixa.hidden) return;
   const p = pf(),
     g = G.gasto,
-    rotina = g.total - g.repouso - g.treino;
+    rotina = g!.total - g!.repouso - g!.treino;
   $('gastoConta').textContent =
-    `Corpo parado: ${R(g.repouso)} kcal. Dia a dia: ${R(rotina)} kcal.` +
-    (g.trabalho ? ` Treinos e caminhadas, na média: ${R(g.treino)} kcal.` : '');
-  $('gastoDica').hidden = g.trabalho;
+    `Corpo parado: ${R(g!.repouso)} kcal. Dia a dia: ${R(rotina)} kcal.` +
+    (g!.trabalho ? ` Treinos e caminhadas, na média: ${R(g!.treino)} kcal.` : '');
+  $('gastoDica').hidden = g!.trabalho;
   const novo =
     podeAjustar(p) &&
     Energia.propor({
@@ -39,9 +36,9 @@ function renderGasto(G: any) {
       hoje: today(),
       ajuste: p.ajuste,
       obj: p.obj,
-      f: g.f,
-      meta: G.kcal,
-      piso: g.piso,
+      f: g!.f,
+      meta: G.kcal as number,
+      piso: g!.piso,
     });
   /* sem corte automático aos 65+, nem sobra para quem tem obesidade e quer músculo */
   const barrado =
@@ -60,9 +57,9 @@ function renderGasto(G: any) {
     `. Sugerimos ${novo.passo < 0 ? 'tirar' : 'somar'} ${Math.abs(novo.passo)} kcal por dia.`;
   const gravar = (valor: number) => {
     if (!ready()) return;
-    const ajuste = { obj: p.obj, fase: Energia.fase(g.f), date: today(), kcal: valor };
+    const ajuste = { obj: p.obj, fase: Energia.fase(g!.f), date: today(), kcal: valor };
     save('perfil', { ...base(), ajuste });
   };
   $('ajusteSim').onclick = () => gravar(novo.kcal);
-  $('ajusteNao').onclick = () => gravar(Energia.atual(p.ajuste, p.obj, g.f));
+  $('ajusteNao').onclick = () => gravar(Energia.atual(p.ajuste, p.obj, g!.f));
 }

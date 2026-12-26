@@ -24,7 +24,7 @@ let gostos = Guardado.lerJson<string[]>('passo-prato-musica', []).filter(k =>
 function musicaDe(data: string, tipo: string | number, marcados: string[]) {
   const n =
       Date.UTC(
-        ...((data.split('-') as any[]).map((x, i) => (i == 1 ? x - 1 : +x)) as [
+        ...((data.split('-') as unknown as number[]).map((x, i) => (i == 1 ? x - 1 : +x)) as [
           number,
           number,
           number,
@@ -34,7 +34,7 @@ function musicaDe(data: string, tipo: string | number, marcados: string[]) {
     c = CLIMA[tipo];
   return `${MUS[L[n % L.length]]} ${c[n % c.length]}`;
 }
-function renderMus(dt: string, tipo: any) {
+function renderMus(dt: string, tipo: string) {
   const q = musicaDe(dt, tipo, gostos),
     e = encodeURIComponent(q);
   $('musT').textContent = (dt == today() ? 'Para hoje: ' : 'Para este dia: ') + q + '.';

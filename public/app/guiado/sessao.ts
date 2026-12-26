@@ -15,7 +15,7 @@ interface Passo {
   falta?: number;
   lado?: number;
   feita?: boolean;
-  pos?: string;
+  pos?: number;
 }
 interface Guiado {
   ids: string[];

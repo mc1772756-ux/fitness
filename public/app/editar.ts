@@ -1,13 +1,13 @@
 /* ---------- Treino editado à mão, com avaliação de qualidade ---------- */
 const manualDe = (v: string | number, p = pf()) => (p.manual && p.manual[v]) || null;
 /* Séries e repetições escolhidas, sempre dentro dos limites de saúde */
-function doseManual(id: any) {
+function doseManual(id: string) {
   const base = dose();
   const p = pf();
   const item = [...(p.manual?.A || []), ...(p.manual?.B || [])].find(x => x.id == id);
   if (!item) return base;
   const pressao = p.care.d.has || p.care.d.cardio;
-  const entre = (n: any, a: number, b: number, padrao: number) =>
+  const entre = (n: number, a: number, b: number, padrao: number) =>
     Number.isFinite(n) ? clamp(Math.round(n), a, b) : padrao;
   return {
     ...base,
@@ -20,16 +20,16 @@ const FORTES = ['t', 'g', 'p', 'c'];
 const podeEntrar = (id: string, cs: boolean) =>
   !CARDIO.includes(id) && podeEx(id) && temEq(id, cs) && !doeu(id);
 /* Avisos sobre um rascunho {A:[...], B:[...]} nos dias escolhidos */
-function avaliar(rascunho: any, dias: number[]) {
+function avaliar(rascunho: TreinoManual, dias: number[]) {
   const p = pf();
   const semana = [...dias].sort((a, b) => (a || 7) - (b || 7));
-  const series: any = {};
-  const vezes: Record<string, any> = {};
-  const gruposDoDia: Record<string, any> = {};
+  const series: Record<string, number> = {};
+  const vezes: Record<string, number> = {};
+  const gruposDoDia: Record<number, Set<string>> = {};
   let maiorTempo = 0;
   semana.forEach((d, i) => {
     const lista = rascunho['AB'[i % 2]];
-    const doDia = new Set();
+    const doDia = new Set<string>();
     let segundos = 360;
     for (const item of lista) {
       for (const g of new Set(HL[item.id] || '')) {
@@ -39,7 +39,7 @@ function avaliar(rascunho: any, dias: number[]) {
       }
       segundos += item.sets * ((EX[item.id].side ? 65 : 42) + dose().rest);
     }
-    doDia.forEach((g: any) => (vezes[g] = (vezes[g] || 0) + 1));
+    doDia.forEach(g => (vezes[g] = (vezes[g] || 0) + 1));
     gruposDoDia[d] = doDia;
     maiorTempo = Math.max(maiorTempo, Math.round(segundos / 60));
   });
@@ -67,7 +67,7 @@ function avaliar(rascunho: any, dias: number[]) {
   if (semana.length < 2) avisos.push('Treine força em pelo menos 2 dias por semana.');
   return { avisos, series, tempo: maiorTempo };
 }
-let rascunho: any = null;
+let rascunho: TreinoManual = null!;
 let diasRascunho: number[] = [];
 function abrirEditor() {
   if (!ready()) return;
@@ -80,11 +80,11 @@ function abrirEditor() {
   const dia = (v: string) => {
     const i = v == 'A' ? 0 : 1;
     const d = [...diasRascunho].sort((a, b) => (a || 7) - (b || 7))[i] ?? sel;
-    const base = manualDe(v, p)?.map((x: any) => x.id) || session(v, d);
+    const base = manualDe(v, p)?.map(x => x.id) || session(v, d);
     return base
-      .filter((id: any) => !CARDIO.includes(id))
-      .map((id: any) => {
-        const salvo = manualDe(v, p)?.find((x: any) => x.id == id);
+      .filter((id: string) => !CARDIO.includes(id))
+      .map((id: string) => {
+        const salvo = manualDe(v, p)?.find(x => x.id == id);
         const q = salvo ? doseManual(id) : dose();
         return { id, sets: q.sets, reps: q.reps, sec: q.sec };
       });
@@ -93,7 +93,7 @@ function abrirEditor() {
   desenharEditor();
   if (!$('dlg').open) $('dlg').showModal();
 }
-const opcoes = (de: number, ate: number, passo: number, atual: any) => {
+const opcoes = (de: number, ate: number, passo: number, atual: number) => {
   const l = [];
   for (let n = de; n <= ate; n += passo) l.push(n);
   if (!l.includes(atual)) l.push(atual);
@@ -102,7 +102,7 @@ const opcoes = (de: number, ate: number, passo: number, atual: any) => {
     .map(n => `<option${n == atual ? ' selected' : ''}>${n}</option>`)
     .join('');
 };
-function linhaEditor(v: string, item: any, i: any) {
+function linhaEditor(v: string, item: ItemManual, i: number) {
   const t = EX[item.id].time;
   return (
     `<div class="item" style="flex-wrap:wrap;gap:8px"><span style="flex:1 1 100%">` +
@@ -116,26 +116,26 @@ function linhaEditor(v: string, item: any, i: any) {
 }
 function diaEditor(v: string) {
   const cs = pf().local == 'academia' || pf().local == 'ambos';
-  const fora = new Set(rascunho[v].map((x: any) => x.id));
+  const fora = new Set(rascunho[v].map(x => x.id));
   const livres = Object.keys(EX).filter(
     id => !fora.has(id) && (podeEntrar(id, cs) || podeEntrar(id, false)),
   );
   return (
     `<h3 style="margin-top:14px">Treino ${v}</h3>` +
-    rascunho[v].map((item: any, i: any) => linhaEditor(v, item, i)).join('') +
+    rascunho[v].map((item, i) => linhaEditor(v, item, i)).join('') +
     `<label>Incluir no treino ${v}<select data-inclui="${v}"><option value="">Escolher…</option>` +
     livres.map(id => `<option value="${id}">${EX[id].n}</option>`).join('') +
     '</select></label>'
   );
 }
 function qualidadeHTML() {
-  const a: any = avaliar(rascunho, diasRascunho);
+  const a = avaliar(rascunho, diasRascunho);
   const volume = Object.entries(a.series)
     .map(([g, n]) => `${GRUPOS[g].toLowerCase()} ${n}`)
     .join(', ');
   return (
     `<p><b>${a.avisos.length ? 'Pode melhorar' : 'Treino equilibrado'}</b></p>` +
-    (a.avisos.length ? `<ul>${a.avisos.map((x: any) => `<li>${x}</li>`).join('')}</ul>` : '') +
+    (a.avisos.length ? `<ul>${a.avisos.map(x => `<li>${x}</li>`).join('')}</ul>` : '') +
     `<p class="small">Séries por semana: ${volume || 'nenhuma'}. Dia mais longo: cerca de ` +
     `${a.tempo} minutos.</p>`
   );
@@ -175,8 +175,8 @@ function desenharEditor() {
   $('play').querySelector('.in')!.onchange = mudouEditor;
   $('play').querySelector('.in')!.onclick = clicouEditor;
 }
-function mudouEditor(e: any) {
-  const el = e.target;
+function mudouEditor(e: Event) {
+  const el = e.target!;
   if (el.closest('#edDias')) {
     diasRascunho = [...$('edDias').querySelectorAll('input:checked')].map(x => +x.value);
     $('edQ').innerHTML = qualidadeHTML();
@@ -185,27 +185,27 @@ function mudouEditor(e: any) {
     rascunho[el.dataset.inclui].push({ id: el.value, sets: q.sets, reps: q.reps, sec: q.sec });
     desenharEditor();
   } else if (el.dataset.c) {
-    rascunho[el.dataset.v][+el.dataset.i][el.dataset.c] = +el.value;
+    rascunho[el.dataset.v][+el.dataset.i][el.dataset.c as 'sets' | 'reps' | 'sec'] = +el.value;
     $('edQ').innerHTML = qualidadeHTML();
   }
 }
-function clicouEditor(e: any) {
-  const tira = e.target.closest('[data-tira]')?.dataset.tira;
+function clicouEditor(e: Event) {
+  const tira = e.target!.closest('[data-tira]')?.dataset.tira;
   if (tira) {
     const [v, i] = tira.split(':');
     rascunho[v].splice(+i, 1);
     desenharEditor();
     return;
   }
-  const volta = e.target.closest('[data-volta]')?.dataset.volta;
+  const volta = e.target!.closest('[data-volta]')?.dataset.volta;
   if (volta) {
     save('perfil', { ...(prof || {}), fora: pf().fora.filter(x => x != volta) });
     desenharEditor();
     return;
   }
-  if (e.target.id == 'edSalvar') salvarEditor();
-  if (e.target.id == 'edAuto') {
-    save('perfil', { ...(prof || {}), manual: null as any });
+  if (e.target!.id == 'edSalvar') salvarEditor();
+  if (e.target!.id == 'edAuto') {
+    save('perfil', { ...(prof || {}), manual: null });
     $('dlg').close();
     toast('O app volta a montar seus treinos.');
   }

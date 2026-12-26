@@ -24,17 +24,24 @@ interface AjusteMeta {
 interface Compromisso {
   de: string;
   ate: string;
-  dias: (string | number)[];
+  dias: number[];
   /** minutos de deslocamento */
   ida?: string | number;
-  nome?: string;
+  n: string;
 }
 
 /** Refeição fixa ou impossível (perfil.refrotina): 0 café, 1 almoço, 2 lanche, 3 jantar. */
 interface RefeicaoFixa {
-  i: string | number;
-  dias: (string | number)[];
-  [campo: string]: any;
+  i: number;
+  /** fixa ou nao (não consegue fazer) */
+  tipo?: string;
+  dias: number[];
+  /** o que come */
+  o?: string;
+  /** leve, medio ou grande */
+  porte?: string;
+  kcal?: string | number;
+  p?: string | number;
 }
 
 /** Treino curto, de Viagem.montar(). */
@@ -798,4 +805,122 @@ interface AvisosRelogio {
 interface Enquadre {
   caixa: Caixa;
   colchao: number[];
+}
+
+/** A resposta de "Como foi?" (app/resposta.ts). */
+interface RespostaTreino {
+  fb: string;
+  /** exercícios que doeram ou que pesaram */
+  ids?: string[];
+  /** o que faltou: folego ou forca */
+  falta?: string;
+}
+/** Um exercício do treino editado à mão. */
+interface ItemManual {
+  id: string;
+  sets: number;
+  reps: number;
+  sec: number;
+}
+/** Treinos A e B editados à mão. */
+type TreinoManual = Record<string, ItemManual[]>;
+/** Uma série anotada: peso, repetições e quantas ainda sobravam. */
+interface SerieFeita {
+  kg: number;
+  reps: number;
+  rir?: number;
+}
+/** O que foi feito no treino em andamento, por exercício (app/serie.ts). */
+interface SessaoSeries {
+  series: Record<string, number>;
+  rir: Record<string, number>;
+  peso: Record<string, SerieFeita>;
+}
+/** Caminhada com cronômetro (app/caminhada.ts). */
+interface CaminhadaEmCurso {
+  dt: string;
+  min: number;
+  /** segundos já andados antes da última pausa */
+  feito: number;
+  /** quando voltou a andar; 0 = em pausa */
+  desde: number;
+  relogio?: number;
+  passo: number;
+  roteiro: [number, string][];
+  retomarMusica?: (() => void) | null;
+}
+/** Uma música na lista de tocar, feita pela banda (app/musicas.ts). */
+interface FaixaDaLista {
+  chave: string;
+  id: string;
+  versao: number;
+  nome?: string;
+  calmo: boolean;
+}
+interface OpcoesPlaylist {
+  /** batidas por minuto fixas */
+  passo?: number;
+  /** bateria macia */
+  leve?: boolean;
+  /** duração total */
+  segundos?: number;
+  /** compasso em que a primeira música continua */
+  n?: number;
+}
+interface PlaylistTocando extends OpcoesPlaylist {
+  lista: FaixaDaLista[];
+  i: number;
+  fim?: number;
+}
+/** O que está tocando agora; só as faixas da banda têm id. */
+type MusicaAgora = { chave: string; nome?: string; id?: string };
+/** Música gravada em arquivo (passos/lista.json). */
+interface FaixaPasso {
+  arq: string;
+  nome: string;
+  segundos: number;
+  v?: string;
+}
+/** Playlist gravada em andamento (app/gravadas.ts). */
+interface GravadaTocando {
+  tipo: string;
+  segundos: number;
+  /** toca a versão feita pela banda */
+  reserva: () => void;
+  lista: FaixaPasso[];
+  i: number;
+  antes: number;
+  falhas: number;
+  cruzando?: boolean;
+}
+/** Música do treino guiado (app/rock.ts). */
+interface PedidoRock {
+  calmo?: boolean;
+  /** ordem no treino */
+  ordem?: number;
+  dia?: string;
+  /** segundos do descanso */
+  resta?: number;
+  /** compassos já tocados de cada exercício */
+  voltas?: Record<string, number>;
+  /** 1 = baixo e bateria, 2 = com guitarra, 3 = banda completa */
+  camadas?: number;
+  final?: () => boolean;
+  /** baquetas antes de começar */
+  contar?: boolean;
+}
+interface RockTocando {
+  g: GainNode;
+  cp: DynamicsCompressorNode;
+  /** o relógio que agenda os compassos */
+  iv: number | null;
+  id: string;
+  calmo?: boolean;
+  contar?: boolean;
+}
+/** Ajuste do sono aos poucos (perfil.planoSono): horários de deitar e acordar. */
+interface PlanoDeSono {
+  ini: string;
+  de: [string, string];
+  para: [string, string];
 }

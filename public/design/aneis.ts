@@ -4,7 +4,7 @@
   caixa.className = 'b aneis';
   caixa.id = 'aneis';
   $('remarca').after(caixa);
-  const anel = (r: number, frac: string | number, cor: string | number) => {
+  const anel = (r: number, frac: number, cor: string) => {
     const c = 2 * Math.PI * r,
       f = clamp(frac, 0, 1);
     return (
@@ -27,7 +27,7 @@
     const horas =
       s?.h || (s?.como == 'bem' ? 8 : s?.como == 'medio' ? 6 : s?.como == 'mal' ? 4 : 0);
     const semNum = p.nums == 'nao';
-    const itens = [
+    const itens: [string, string, string, number, string][] = [
       [
         '#exercicio',
         'Treino',

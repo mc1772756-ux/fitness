@@ -1,15 +1,15 @@
 /* ---------- Regras de saúde. Não ajustam remédio; só adaptam treino, metas e avisos ---------- */
 function care(p: Perfil) {
-  const d: any = {},
-    m: Record<string, number> = {};
-  p.doe.forEach((x: any) => (d[x] = 1));
-  p.rem.forEach((x: any) => (m[x] = 1));
+  const d: Record<string, number | undefined> = {},
+    m: Record<string, number | undefined> = {};
+  p.doe.forEach(x => (d[x] = 1));
+  p.rem.forEach(x => (m[x] = 1));
   const dm = d.dm1 || d.dm2 || d.predm,
     hipo = d.dm1 || m.insulina || m.sulf,
     T: string[] = [],
     F: string[] = [],
-    sT = new Set(),
-    sF = new Set(),
+    sT = new Set<string>(),
+    sF = new Set<string>(),
     t = (x: string, k?: string) => {
       T.push(x);
       k && sT.add(k);
@@ -191,8 +191,8 @@ const ON: Record<string, string> = {
   saude: 'ter mais saúde',
   musculo: 'ganhar músculo',
 };
-let lugar: any = null;
-const onde: any = (d = sel) => {
+let lugar: string | null = null;
+const onde = (d = sel): string => {
   const l = pf().local;
   return l == 'ambos'
     ? (d == sel && lugar) || (pf().acad.map(Number).includes(+d) ? 'academia' : 'casa')
@@ -200,19 +200,19 @@ const onde: any = (d = sel) => {
 };
 const KEY = 'passo-prato-v1',
   local = () => Guardado.gravarJson(KEY, { prof, docs });
-const queue: Record<string, any> = {},
+const queue: Record<string, { val: Registro | Partial<Perfil> | null }> = {},
   busy: Record<string, number> = {};
-function save(id: string, val: any) {
+function save(id: string, val: Registro | Partial<Perfil> | null) {
   const antes = id == 'perfil' ? prof : docs[id];
-  if (id == 'perfil') prof = val;
-  else if (val) docs[id] = val;
+  if (id == 'perfil') prof = val as Perfil | null;
+  else if (val) docs[id] = val as Registro;
   else delete docs[id];
   render();
   if (!col) {
     if (local()) return;
     // sem espaço no aparelho: volta como estava, para a tela não mostrar o que não foi salvo
-    if (id == 'perfil') prof = antes;
-    else if (antes) docs[id] = antes;
+    if (id == 'perfil') prof = antes as Perfil | null;
+    else if (antes) docs[id] = antes as Registro;
     else delete docs[id];
     render();
     toast('Não consegui salvar. Libere espaço no celular ou saia da aba anônima.');
@@ -245,7 +245,7 @@ const ready = () => {
   return false;
 };
 let tt: number;
-function toast(m: string, label?: string, fn?: any) {
+function toast(m: string, label?: string, fn?: () => void) {
   const b = $('toast');
   b.textContent = '';
   const s = document.createElement('span');
@@ -257,7 +257,7 @@ function toast(m: string, label?: string, fn?: any) {
     k.textContent = label;
     k.onclick = () => {
       b.hidden = true;
-      fn();
+      fn!();
     };
     b.append(k);
   }

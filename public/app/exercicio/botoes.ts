@@ -84,7 +84,7 @@ function remarcarNaTela({ p, W }: DiaEx) {
     ),
     antes = rm && treinosFeitos().some(t => t.date! < rm.de),
     rb = $('remarca');
-  rb.hidden = !antes || p.care.block;
+  rb.hidden = (!antes || p.care.block) as boolean;
   if (!rb.hidden) {
     const nome = (x: string) => DN[new Date(x + 'T12:00Z').getUTCDay()];
     rb.innerHTML = rm!.para
@@ -123,7 +123,7 @@ function marcarDia({ dt, d, ids, M }: DiaEx) {
   $('unmark') &&
     ($('unmark').onclick = (e: MouseEvent) =>
       confirmar(
-        e.target,
+        e.target as HTMLElement,
         'Toque de novo para apagar',
         () => ready() && save('treino-' + dt, null),
       ));

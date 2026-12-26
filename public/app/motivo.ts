@@ -30,13 +30,13 @@ function painelMotivo(de: string) {
       '<button type="button" class="ghost" id="motDepois">Deixar para o próximo treino</button>' +
       '<button type="button" class="link" id="motFora">Tirar da minha rotina</button>',
   );
-  $('mot').onchange = (e: any) => motivo(de, e.target.value);
+  $('mot').onchange = (e: Event) => motivo(de, e.target!.value);
   /* a troca em si é feita pelo treino; aqui só se guarda a preferência */
   caixa!.querySelectorAll('[data-x]').forEach(b =>
     b.addEventListener('click', () => {
       if (sempre && ready()) {
         /* se o atual já é um substituto, a troca vale para o exercício original */
-        const t: Record<string, any> = { ...base().troca },
+        const t: Record<string, string> = { ...base().troca },
           origem = Object.keys(t).find(k => t[k] == de) || de;
         if (origem == b.dataset.x) delete t[origem];
         else t[origem] = b.dataset.x;
@@ -45,7 +45,7 @@ function painelMotivo(de: string) {
     }),
   );
   let sempre = false;
-  $('motSempre').onchange = (e: any) => (sempre = e.target.checked);
+  $('motSempre').onchange = (e: Event) => (sempre = e.target!.checked);
   const guardar = (campo: string, texto: string) => {
     if (!ready()) return;
     save('perfil', { ...(prof || {}), [campo]: [...new Set([...pf()[campo], de])] });

@@ -2,14 +2,14 @@
 /* Um único ajuste, escolhido pelo que mais pesa: dor, faltas, esforço, caminhada */
 function ajusteDaSemana(feitos: Registro[], planejados: number, andou: number, meta: number) {
   const p = pf();
-  if (feitos.some((t: any) => t.fb == 'dor') || semanaDocs('dor').length) {
+  if (feitos.some(t => t.fb == 'dor') || semanaDocs('dor').length) {
     return { txt: 'Houve dor. Na próxima semana, use a versão mais fácil do que doeu.' };
   }
   if (feitos.length < Math.ceil(planejados / 2) && p.dias.length > 2) {
     const dias = p.dias.length - 1;
     return { txt: `Treine força em ${dias} dias, para caber na sua rotina.`, dias };
   }
-  if (feitos.filter((t: any) => t.fb == 'dificil' && semanaPuxada(t)).length >= 2) {
+  if (feitos.filter(t => t.fb == 'dificil' && semanaPuxada(t)).length >= 2) {
     return { txt: 'A semana foi puxada. Repita as cargas e repetições, sem aumentar.' };
   }
   if (meta && andou < meta * 0.7) {

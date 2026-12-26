@@ -4,7 +4,7 @@
 function historico(id: string | number) {
   return treinosFeitos()
     .filter(t => t.kind == 'forca' && t.ids?.includes(id))
-    .sort((a, b: any) => a.date!.localeCompare(b.date) || a.at! - b.at!);
+    .sort((a, b) => a.date!.localeCompare(b.date!) || a.at! - b.at!);
 }
 const achouDificil = (t: Registro | undefined, id: string | number) =>
   !!t && pesou(t) && (!t.dif || t.dif.includes(id));
@@ -18,7 +18,13 @@ function caiu(id: string | number) {
 }
 const Ajuste = {
   de(id: string | number) {
-    const r = { rest: 0, reps: 0, sec: 0, linhas: [] as any[], versao: 0 };
+    const r = {
+      rest: 0,
+      reps: 0,
+      sec: 0,
+      linhas: [] as { o: string; porque: string }[],
+      versao: 0,
+    };
     if (pf().pend) return r;
     const h = historico(id);
     const u = h.at(-1);
@@ -56,7 +62,7 @@ const Ajuste = {
     return r;
   },
   /* uma linha por mudança; o porquê abre com um toque */
-  html(id: any, ids: any) {
+  html(id: string, ids: string[]) {
     const r = Ajuste.de(id);
     const para = r.versao ? viz(id, r.versao, ids) : '';
     const linhas = r.linhas.map(

@@ -1,6 +1,6 @@
 /* ---------- Caminhada guiada ---------- */
 /* Avisos por voz no tempo certo, respeitando o que a saúde da pessoa permite */
-function roteiroCaminhada(min: number) {
+function roteiroCaminhada(min: number): [number, string][] {
   const p = pf();
   const c = p.care;
   const cuidado = !!(
@@ -30,7 +30,7 @@ function roteiroCaminhada(min: number) {
     [total, 'Caminhada concluída. Bom trabalho.'],
   ];
 }
-let andando: any = null;
+let andando: CaminhadaEmCurso | null = null;
 /* Avisa a música para baixar enquanto a voz fala (mesmo evento do treino por voz) */
 const avisarVoz = (on: boolean) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
 function dizer(texto: string) {
@@ -76,7 +76,7 @@ function telaCaminhada(dt: string, min: number) {
     '<button class="ghost" id="camPausa">Pausar</button></div></div>';
   if (!$('dlg').open) $('dlg').showModal();
   andando = { dt, min, feito: 0, desde: Date.now(), passo: 0, roteiro: roteiroCaminhada(min) };
-  andando.relogio = setInterval(marcar, 500);
+  andando!.relogio = setInterval(marcar, 500);
   $('quit').onclick = () => {
     pararCaminhada();
     $('dlg').close();
@@ -87,7 +87,7 @@ function telaCaminhada(dt: string, min: number) {
   window.Extra?.acordar(true);
   marcar();
 }
-const decorrido: any = () =>
+const decorrido = () =>
   andando!.feito + (andando!.desde ? Math.floor((Date.now() - andando!.desde) / 1000) : 0);
 function marcar() {
   if (!andando) return;
@@ -116,7 +116,7 @@ function pausarCaminhada() {
 }
 /* Menos de 5 minutos não vira treino registrado */
 function encerrar(completa: boolean) {
-  const { dt, min }: any = andando;
+  const { dt, min } = andando!;
   const feitos = completa ? min : Math.round(decorrido() / 60);
   pararCaminhada(completa);
   $('dlg').close();

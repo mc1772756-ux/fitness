@@ -8,7 +8,7 @@ const BPM: Record<string, number> = {
   bicicleta: 100,
   escalador: 120,
 };
-const bpmDe = (id: any) => BPM[id] || 160;
+const bpmDe = (id: string) => BPM[id] || 160;
 /* Estilos inspirados na energia do rock clássico, com riffs próprios (nada copiado de música existente).
    r: nota de cada colcheia sobre o tom (null = pausa); g: colcheias em galope; bu e cx: tempos do bumbo e da caixa */
 const ESTILOS = [
@@ -54,10 +54,17 @@ function faixa(id: string) {
   };
 }
 const Hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
-let RUIDO: any = null,
+let RUIDO: AudioBuffer | null = null,
   SUJO: Float32Array<ArrayBuffer> | null = null;
 /* Agenda um compasso de 4 tempos a partir de t. calmo = descanso */
-function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: number) {
+function compasso(
+  c: BaseAudioContext,
+  saida: AudioNode,
+  t: number,
+  id: string,
+  calmo: boolean | undefined,
+  n: number,
+) {
   const f = faixa(id),
     b = 60 / (calmo ? bpmDe(id) / 2 : bpmDe(id)),
     col = b / 2;
@@ -67,22 +74,22 @@ function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: numb
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
   SUJO ??= Float32Array.from({ length: 1024 }, (_, i) => Math.tanh((i / 511.5 - 1) * 6));
-  const env = (no: any, q: number, v: number, d: number, a = 0.005) => {
+  const env = (no: AudioNode, q: number, v: number, d: number, a = 0.005) => {
     const g = c.createGain();
     g.gain.setValueAtTime(0.0001, q);
     g.gain.exponentialRampToValueAtTime(v, q + a);
     g.gain.exponentialRampToValueAtTime(0.0001, q + d);
     no.connect(g).connect(saida);
   };
-  const nota: any = (
+  const nota = (
     m: number,
-    q: any,
+    q: number,
     d: number,
     v: number,
-    tipo: string,
+    tipo: OscillatorType,
     corte: number,
-    sujo: any,
-    a: any,
+    sujo?: boolean,
+    a?: number,
   ) => {
     const o = c.createOscillator(),
       lp = c.createBiquadFilter();
@@ -99,7 +106,7 @@ function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: numb
     o.start(q);
     o.stop(q + d + 0.05);
   };
-  const ruido: any = (q: any, d: number, v: number, tipo: string, hz: number) => {
+  const ruido = (q: number, d: number, v: number, tipo: BiquadFilterType, hz: number) => {
     const o = c.createBufferSource(),
       fl = c.createBiquadFilter();
     o.buffer = RUIDO;
@@ -169,22 +176,22 @@ function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: numb
   if (!n) ruido(t, 1, 0.18, 'highpass', 4000);
   return b * 4;
 }
-let rockLig: any = true;
+let rockLig = true;
 rockLig = Guardado.ler('passo-prato-rock') != '0';
-let rk: any = null,
+let rk: RockTocando | null = null,
   voz = false;
 /* A música fica sempre abaixo da voz, e abaixa mais enquanto a voz fala */
 const volRock = () => (voz ? 0.13 : 0.45) * (window.Extra?.vol('musica') ?? 1);
 addEventListener('passo:voz', e => {
   voz = !!e.detail;
-  if (rk) rk.g.gain.setTargetAtTime(volRock(), AC.currentTime, 0.08);
+  if (rk) rk.g.gain.setTargetAtTime(volRock(), AC!.currentTime, 0.08);
 });
 function parar() {
   window.Aviso?.calar();
   if (!rk) return;
-  clearInterval(rk.iv);
+  clearInterval(rk.iv!);
   const { g, cp } = rk,
-    t: any = AC.currentTime;
+    t = AC!.currentTime;
   g.gain.cancelScheduledValues(t);
   g.gain.setValueAtTime(g.gain.value, t);
   g.gain.linearRampToValueAtTime(0, t + 0.08);
@@ -196,7 +203,7 @@ function parar() {
 }
 /* Toca a música do trecho atual e põe a figura no mesmo ponto de partida */
 /* o: {calmo, ordem no treino, resta: segundos do descanso, voltas: compassos já tocados deste exercício} */
-function tocar(id: string, o: any) {
+function tocar(id: string, o: PedidoRock) {
   const { calmo, ordem = 0, dia = today(), resta = 0, voltas = {} } = o;
   /* com a tela apagada a música segue de um trecho para o outro, mas não começa do zero */
   const emCurso = !!rk;
@@ -227,11 +234,11 @@ function tocar(id: string, o: any) {
     let t = 0,
       n = voltas[chave] || 0;
     const enche = () => {
-      if (t < AC.currentTime) t = AC.currentTime + 0.05;
-      while (t < AC.currentTime + (document.hidden ? 3 : 1.2)) {
+      if (t < AC!.currentTime) t = AC!.currentTime + 0.05;
+      while (t < AC!.currentTime + (document.hidden ? 3 : 1.2)) {
         const durC = 240 / (calmo ? bpm / 2 : bpm);
         t += window.Banda?.pronta?.()
-          ? Banda.compasso(AC, g, t, {
+          ? Banda.compasso(AC!, g, t, {
               id,
               dia,
               ordem,
@@ -242,23 +249,23 @@ function tocar(id: string, o: any) {
               final: !!o.final?.(),
               ultimo: !!fim && t + 2 * durC > fim && t + durC <= fim,
             })
-          : compasso(AC, g, t, id, calmo, n);
+          : compasso(AC!, g, t, id, calmo, n);
         n++;
         voltas[chave] = n;
       }
     };
-    rk = { g, cp, iv: null as any, id, calmo, contar: o.contar };
+    rk = { g, cp, iv: null, id, calmo, contar: o.contar };
     /* Espera os instrumentos abrirem, para não começar no som sintetizado e trocar no meio */
     const comecar = () => {
       if (rk?.g !== g || rk.iv) return;
-      t = AC.currentTime + 0.05;
-      if (rk.contar && window.Extra) t = Extra.contagem(AC, g, t);
+      t = AC!.currentTime + 0.05;
+      if (rk.contar && window.Extra) t = Extra.contagem(AC!, g, t);
       if (figPausa == null)
-        figT0 = performance.now() + (t - AC.currentTime + (AC.outputLatency || 0)) * 1000;
+        figT0 = performance.now() + (t - AC!.currentTime + (AC!.outputLatency || 0)) * 1000;
       rk.iv = setInterval(enche, 250);
       enche();
     };
-    window.Banda && !Banda.pronta() ? Banda.carregar(AC).then(comecar) : comecar();
+    window.Banda && !Banda.pronta() ? Banda.carregar(AC!).then(comecar) : comecar();
   } catch (e) {
     Erros.anotar('rock.tocar', e);
   }
@@ -273,5 +280,5 @@ const PLAYLISTS = {
   ultima: ['Última Série', 'Garra e orgulho de terminar.'],
   calmaria: ['Calmaria', 'Paz e recuperação.'],
 };
-const playlistDe = (dt: string, curto: any) =>
+const playlistDe = (dt: string, curto: boolean | OpcoesCurto | undefined) =>
   curto ? 'ultima' : weekPlan().o[new Date(dt + 'T12:00').getDay()]?.v == 'B' ? 'mare' : 'raiz';
