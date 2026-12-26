@@ -115,8 +115,13 @@ function pouparPernas(lista: any, cs: boolean, l: number) {
     const serve = podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 2;
     if (r.length < 5 && serve && !r.includes(x)) r.push(x);
   }
+  /* sem tronco que sirva, volta com pernas leves (já sem dor) para completar 4 */
+  for (const x of lista) if (r.length < 4 && !r.includes(x)) r.push(x);
   return r.length >= 3 ? r : lista;
 }
+/* movimentos que completam o treino quando a dor ou o aparelho tiram outros */
+const ENCHER = ['ponte', 'perdigueiro', 'inseto', 'marcha', 'cadeira', 'panturrilha', 'remadabaixa', 'puxada'];
+
 function session(v: string, d = sel) {
   const p: any = pf(),
     l = L[p.nivel],
@@ -225,11 +230,10 @@ function session(v: string, d = sel) {
     }
   }
   /* ao poupar o que doeu, completa com movimentos leves para o treino não ficar curto */
-  if (poupados.length) {
-    for (const x of ['ponte', 'perdigueiro', 'inseto', 'marcha', 'cadeira', 'panturrilha']) {
-      if (out.length >= 4) break;
-      if (!out.includes(x) && !r.includes(x) && !sai(x) && podeEx(x) && temEq(x, cs)) out.push(x);
-    }
+  /* sem as trocas da lista, completa com movimentos leves: 4 é o mínimo do treino */
+  for (const x of ENCHER) {
+    if (out.length >= 4) break;
+    if (!out.includes(x) && !sai(x) && podeEx(x) && temEq(x, cs)) out.push(x);
   }
   if (!out.length)
     out.push(
