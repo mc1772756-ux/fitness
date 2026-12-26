@@ -1,7 +1,8 @@
-// Limite diário de uso, guardado no D1. O dia vira à meia-noite UTC (21h em Brasília),
-// junto com a cota grátis da IA.
-// Nada de IP em claro: cada chave é embaralhada com um sal sorteado por dia, e o sal e as
-// contagens dos dias anteriores são apagados no primeiro uso do dia seguinte.
+// Limite diário de uso, guardado no mesmo espaço (KV) das fotos doadas, que já existe na conta.
+// O dia vira à meia-noite UTC (21h em Brasília), junto com a cota grátis da IA.
+// Nada de IP em claro: cada chave é embaralhada com um sal sorteado por dia, e tudo se apaga
+// sozinho em dois dias. A contagem é aproximada: o KV não é um banco com trava.
+
 // Usos por dia. A rede tem folga para uma casa com várias pessoas no mesmo wi-fi.
 export const POR_APARELHO = 20;
 export const POR_REDE = 60;
@@ -9,13 +10,9 @@ export const DOACOES_POR_REDE = 20;
 export const DOACOES_NO_TOTAL = 50;
 export const APAGADAS_POR_REDE = 100;
 
-interface Comando {
-  bind(...valores: unknown[]): Comando;
-}
-
-export interface Banco {
-  prepare(sql: string): Comando;
-  batch(comandos: Comando[]): Promise<{ results?: any[] }[]>;
+export interface Espaco {
+  get(chave: string): Promise<string | null>;
+  put(chave: string, valor: string, opcoes?: { expirationTtl: number }): Promise<void>;
 }
 
 export interface Conta {
@@ -48,45 +45,42 @@ async function embaralhar(sal: string, texto: string) {
   return [...new Uint8Array(soma)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
 
-async function salDoDia(db: Banco, dia: string) {
-  const sql = (s: string) => db.prepare(s).bind(dia);
-  const res = await db.batch([
-    db.prepare(
-      'CREATE TABLE IF NOT EXISTS uso (dia TEXT, chave TEXT, n INTEGER, ' +
-        'PRIMARY KEY (dia, chave)) WITHOUT ROWID',
-    ),
-    db.prepare('CREATE TABLE IF NOT EXISTS sal (dia TEXT PRIMARY KEY, valor TEXT) WITHOUT ROWID'),
-    sql('DELETE FROM uso WHERE dia < ?1'),
-    sql('DELETE FROM sal WHERE dia < ?1'),
-    sql('INSERT OR IGNORE INTO sal VALUES (?1, lower(hex(randomblob(16))))'),
-    sql('SELECT valor FROM sal WHERE dia = ?1'),
-  ]);
-  return String(res[res.length - 1].results?.[0]?.valor);
+const DOIS_DIAS = { expirationTtl: 2 * 24 * 60 * 60 };
+
+async function salDoDia(kv: Espaco, dia: string) {
+  const salvo = await kv.get(`sal:${dia}`);
+  if (salvo) return salvo;
+  const sal = crypto.randomUUID();
+  await kv.put(`sal:${dia}`, sal, DOIS_DIAS);
+  return sal;
 }
 
-// Soma um uso em todas as contas, ou em nenhuma se alguma já chegou ao máximo.
-// Devolve a posição da primeira conta cheia, ou -1 se o uso foi contado.
-export async function consumir(db: Banco, contas: Conta[], agora = new Date()) {
+export const LIVRE = -1;
+export const OCUPADO = -2;
+
+async function somar(kv: Espaco, grupo: string, contas: Conta[], agora: Date) {
   const dia = agora.toISOString().slice(0, 10);
-  const sal = await salDoDia(db, dia);
+  const sal = await salDoDia(kv, dia);
+  const registro = `uso:${dia}:${await embaralhar(sal, grupo)}`;
+  const usos: Record<string, number> = JSON.parse((await kv.get(registro)) || '{}');
   const chaves = await Promise.all(contas.map(c => embaralhar(sal, c.chave)));
-  const linhas = contas.map(() => 'SELECT ? AS chave, ? AS maximo').join(' UNION ALL ');
-  const valores = contas.flatMap((c, i) => [chaves[i], c.maximo]);
-  // Uma instrução só: dois pedidos ao mesmo tempo não passam juntos do máximo.
-  const somar = db
-    .prepare(
-      `WITH c AS (${linhas}) INSERT INTO uso (dia, chave, n) ` +
-        `SELECT ?, chave, 1 FROM c WHERE NOT EXISTS ` +
-        `(SELECT 1 FROM uso u JOIN c x ON u.chave = x.chave WHERE u.dia = ? AND u.n >= x.maximo) ` +
-        `ON CONFLICT (dia, chave) DO UPDATE SET n = n + 1 RETURNING chave`,
-    )
-    .bind(...valores, dia, dia);
-  const ver = db.prepare('SELECT chave, n FROM uso WHERE dia = ?').bind(dia);
-  const [somou, uso] = await db.batch([somar, ver]);
-  if (somou.results?.length) return -1;
-  const n = new Map((uso.results || []).map(l => [l.chave, l.n]));
-  return Math.max(
-    0,
-    contas.findIndex((c, i) => (n.get(chaves[i]) || 0) >= c.maximo),
-  );
+  const cheia = contas.findIndex((c, i) => (usos[chaves[i]] || 0) >= c.maximo);
+  if (cheia >= 0) return cheia;
+  for (const chave of chaves) usos[chave] = (usos[chave] || 0) + 1;
+  await kv.put(registro, JSON.stringify(usos), DOIS_DIAS);
+  return LIVRE;
+}
+
+// Soma um uso em todas as contas do grupo, ou em nenhuma se alguma já chegou ao máximo.
+// Devolve LIVRE (contou), a posição da primeira conta cheia, ou OCUPADO quando outro pedido
+// do mesmo grupo está sendo contado agora. As contas de um grupo ficam num registro só,
+// para gastar uma gravação por pedido (o plano grátis tem 1.000 por dia).
+export async function consumir(kv: Espaco, grupo: string, contas: Conta[], agora = new Date()) {
+  try {
+    return await somar(kv, grupo, contas, agora);
+  } catch (e) {
+    // o KV aceita uma gravação por segundo na mesma chave: rajada não passa sem contar
+    if (String((e as Error)?.message || e).includes('429')) return OCUPADO;
+    throw e;
+  }
 }

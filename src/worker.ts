@@ -1,6 +1,6 @@
 // Recebe a foto (ou a descrição) do prato e devolve a estimativa de calorias e proteínas.
 // O prompt fica aqui para que o endereço não sirva como IA de uso geral.
-import { consumir, idValido, rede, type Banco, type Conta } from './limite.ts';
+import { consumir, idValido, rede, LIVRE, OCUPADO, type Conta } from './limite.ts';
 import {
   APAGADAS_POR_REDE,
   DOACOES_NO_TOTAL,
@@ -18,7 +18,6 @@ interface Env {
     put(chave: string, valor: string, opcoes?: { expirationTtl: number }): Promise<void>;
     delete(chave: string): Promise<void>;
   };
-  COTA?: Banco;
   LIMITE?: { limit(opcoes: { key: string }): Promise<{ success: boolean }> };
   ASSETS: { fetch(request: Request): Promise<Response> };
 }
@@ -123,15 +122,14 @@ async function barrar(request: Request, env: Env) {
   return null;
 }
 
-// Posição da conta que estourou o dia, ou -1. Se o banco falhar, deixa passar:
+// Conta o uso do dia e devolve como em consumir(). Se o armazenamento falhar, deixa passar:
 // o limite por minuto e a cota da própria IA continuam valendo.
-async function cheia(env: Env, contas: Conta[]) {
-  if (!env.COTA) return -1;
+async function contar(env: Env, grupo: string, contas: Conta[]) {
   try {
-    return await consumir(env.COTA, contas);
+    return await consumir(env.FOTOS, grupo, contas);
   } catch (e) {
     console.error('falha no limite diário:', String((e as Error)?.message || e).slice(0, 300));
-    return -1;
+    return LIVRE;
   }
 }
 
@@ -171,11 +169,12 @@ async function guardarFoto(request: Request, env: Env) {
   if (!idValido(body.id) || !ehJpeg(body.imagem) || !itens.length)
     return json({ erro: 'invalido' }, 400);
   if (await env.FOTOS.get(`foto:${body.id}`)) return json({ erro: 'repetida' }, 409);
-  const lotado = await cheia(env, [
+  const lotado = await contar(env, 'doar', [
     { chave: `doar:${redeDe(request)}`, maximo: DOACOES_POR_REDE },
     { chave: 'doar:total', maximo: DOACOES_NO_TOTAL },
   ]);
-  if (lotado >= 0) return json({ erro: 'limite_dia' }, 429);
+  if (lotado === OCUPADO) return json({ erro: 'rate_limited' }, 429);
+  if (lotado !== LIVRE) return json({ erro: 'limite_dia' }, 429);
   const registro = {
     data: new Date().toISOString().slice(0, 10),
     imagem: body.imagem,
@@ -193,7 +192,8 @@ async function apagarFoto(request: Request, env: Env, id: string) {
   if (!idValido(id)) return json({ erro: 'invalido' }, 400);
   // O plano grátis tem poucas exclusões por dia: uma rede só não pode gastar todas.
   const conta = { chave: `apagar:${redeDe(request)}`, maximo: APAGADAS_POR_REDE };
-  if ((await cheia(env, [conta])) >= 0) return json({ erro: 'limite_dia' }, 429);
+  const usado = await contar(env, conta.chave, [conta]);
+  if (usado !== LIVRE) return json({ erro: 'limite_dia' }, 429);
   await env.FOTOS.delete(`foto:${id}`);
   return json({ ok: true });
 }
@@ -212,11 +212,12 @@ async function analisar(request: Request, env: Env) {
   // Só pedido válido conta. Sem código do aparelho, todos da rede dividem uma conta só.
   const casa = redeDe(request);
   const aparelho = idValido(body.aparelho) ? body.aparelho : `sem:${casa}`;
-  const estourou = await cheia(env, [
+  const estourou = await contar(env, `prato:${casa}`, [
     { chave: `prato:aparelho:${aparelho}`, maximo: POR_APARELHO },
     { chave: `prato:rede:${casa}`, maximo: POR_REDE },
   ]);
-  if (estourou >= 0) return json({ erro: ['limite_dia', 'limite_rede'][estourou] }, 429);
+  if (estourou === OCUPADO) return json({ erro: 'rate_limited' }, 429);
+  if (estourou !== LIVRE) return json({ erro: ['limite_dia', 'limite_rede'][estourou] }, 429);
 
   const content: unknown[] = [
     { type: 'text', text: buildPrompt({ ...body, temFoto: !!imagem, texto }) },
