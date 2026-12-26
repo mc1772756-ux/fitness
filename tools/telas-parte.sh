@@ -9,7 +9,7 @@ falhou=0
 rodar() {
   echo "== $1"
   local saida
-  if saida=$(timeout 600 node "$1" 2>&1); then
+  if saida=$(timeout "${LIMITE:-600}" node "$1" 2>&1); then
     echo "$saida" | tail -3
   else
     echo "$saida" | tail -40
@@ -20,7 +20,7 @@ rodar() {
 
 case $parte in
   estalos) rodar tests/navegador/estalos.cjs ;;
-  layout) rodar tests/telas.cjs ;;
+  layout) LIMITE=1500 rodar tests/telas.cjs ;; # 96 telas, a parte lenta
   *)
     i=0
     for f in tests/navegador/*.cjs; do
