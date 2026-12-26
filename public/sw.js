@@ -237,6 +237,7 @@ const FILES = [
   'app/treino.js',
   'app/guiado/fim.js',
   'app/guiado/musica.js',
+  'app/guiado/alongar.js',
   'app/guiado/sessao.js',
   'app/guiado/passo.js',
   'app/guiado/cronometro.js',

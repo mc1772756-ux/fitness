@@ -29,22 +29,21 @@ function textoDoPasso(g: Guiado, { s, n, e, q }: Visto) {
   const vez = g.par && s.s ? `<b>${n.par ? 'Vez de ' + par : 'Sua vez'}.</b> ` : '';
   if (s.leve) return vez + textoLeve(s, q);
   if (s.warm) return vez + `Aqueça por ${s.sec / 60} minutos.`;
-  if (s.cool) {
-    return vez + `Feche com ${s.sec / 60} ${s.sec > 60 ? 'minutos' : 'minuto'} de alongamento.`;
-  }
+  if (s.cool) return textoAlongar(g, s);
   const quanto = s.sec ? s.sec + ' segundos' : q.reps + ' repetições';
   return `${vez}Série ${s.s} de ${q.sets}: ${quanto}${e.side ? ' de cada lado' : ''}`;
 }
-function rotuloSeguir(s: Passo) {
+function rotuloSeguir(s: Passo, ultimo: boolean) {
   if (s.troca) return 'Começar já';
   if (s.rest) return 'Pular descanso';
   if (s.warm) return 'Já aqueci';
-  if (s.cool) return 'Concluir treino';
+  if (s.cool) return ultimo ? 'Concluir treino' : 'Próximo alongamento';
   return s.leve ? 'Concluí a série leve' : 'Concluí a série';
 }
 function htmlDoPasso(g: Guiado, v: Visto) {
   const { s, e, cam } = v;
   const serie = s.s || s.leve;
+  const ultimo = g.i == g.steps.length - 1;
   return (
     '<div class="row" style="justify-content:space-between;flex-wrap:nowrap">' +
     `<div class="bar" style="flex:1"><i style="width:${(g.i / g.steps.length) * 100}%"></i></div>` +
@@ -52,16 +51,17 @@ function htmlDoPasso(g: Guiado, v: Visto) {
     '<svg class="stage" data-live id="pf" role="img"></svg>' +
     `<div class="in"><h2>${s.troca ? 'Troquem' : s.rest ? 'Descanse' : e.n}</h2>` +
     `<p>${textoDoPasso(g, v)}</p>` +
-    (serie ? '<button class="ghost" id="pre" hidden></button>' : '') +
+    (serie || s.cool ? '<button class="ghost" id="pre" hidden></button>' : '') +
     (s.sec
       ? '<div class="clock" id="clk" role="timer"></div>'
       : `<p class="small">${e.s[1]} ${e.s[2]}</p>`) +
     '<p class="small" id="faixa"></p>' +
-    `<div class="row"><button class="btn" id="nx">${rotuloSeguir(s)}</button>` +
+    `<div class="row"><button class="btn" id="nx">${rotuloSeguir(s, ultimo)}</button>` +
     (s.sec ? '<button class="ghost" id="ps">Pausar</button>' : '') +
     (cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : '') +
     (serie ? '<button class="link" id="tr">Trocar ou pular</button>' : '') +
     (g.i ? '<button class="link" id="bk">Voltar</button>' : '') +
+    (s.cool && !ultimo ? '<button class="link" id="fim">Concluir treino</button>' : '') +
     `<button class="link" id="rk" aria-pressed="${rockLig}">` +
     `${rockLig ? 'Desligar música' : 'Ligar música'}</button></div></div>`
   );
@@ -80,6 +80,7 @@ function mostrarPasso(g: Guiado) {
   /* cada passo tem a sua pausa */
   const pausa = { ligada: false };
   $('play').innerHTML = htmlDoPasso(g, v);
+  $('play').classList.toggle('calma', !!s.cool);
   ligarMusica(g, v, pausa);
   setFig($('pf'), n.id!);
   if (!s.par) painelSerie(s, q, $('play').querySelector('.in > p.small'));
@@ -94,7 +95,7 @@ function mostrarPasso(g: Guiado) {
 function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
   const lista = s.warm ? 'ignicao' : s.cool ? 'calmaria' : playlistDe(g.dt, g.curto);
   const [pl, ideia] = PLAYLISTS[lista];
-  const mu = window.Banda?.faixaDe(n.id!, g.dt);
+  const mu = window.Banda?.faixaDe(s.cool ? 'alongar' : n.id!, g.dt);
   $('faixa').innerHTML =
     `♪ <b>${pl}</b>${mu ? ` · ${esc(mu.nome)}<br>${esc(mu.frase)}` : `<br>${ideia}`}`;
   $('faixa').hidden = !rockLig;
@@ -119,6 +120,7 @@ function ligarBotoes(g: Guiado) {
       : sairDoGuiado();
   $('nx').onclick = () => proximoPasso(g);
   $('nx').focus();
+  if ($('fim')) $('fim').onclick = () => concluirGuiado(g);
   if ($('bk'))
     $('bk').onclick = () => {
       g.i--;
@@ -168,10 +170,11 @@ function avisarPasso(g: Guiado, { s, n, q }: Visto, pausa: { ligada: boolean }) 
   let comeco = null;
   if (s.leve || aqueceu) comeco = '_primeiro';
   else if (s.rest && n.s == q.sets && q.sets > 1) comeco = '_ultima';
+  else if (s.cool) comeco = '_proximo';
   window.Aviso?.passo({
     linha: $('nx').parentNode as Element,
     ctx: somLig ? AC : null,
-    id: s.rest || s.leve || (s.s == 1 && aqueceu) ? n.id : null,
+    id: s.rest || s.leve || s.cool || (s.s == 1 && aqueceu) ? n.id : null,
     comeco,
     pausado: () => pausa.ligada,
   });

@@ -164,7 +164,7 @@ novo(
       { t: -90, h: 102, s: 254, h2: 90, s2: 90, a: 108, b: 108, a2: 30, b2: -10, fa: 134, fa2: 22 },
     ],
     s: [
-      'Apoie uma mão na parede.',
+      'Se precisar, apoie uma mão na parede.',
       'Segure o pé de trás com a outra.',
       'Joelhos juntos.',
       'Segure e troque de lado.',
