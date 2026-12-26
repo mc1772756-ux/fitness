@@ -91,11 +91,28 @@
       [8, 42, 0.88],
       [-39, 25, 0.85],
     ],
+    6: [
+      [-26, -40, 0.75],
+      [26, -40, 0.75],
+      [47, 2, 0.75],
+      [26, 41, 0.75],
+      [-26, 41, 0.75],
+      [-47, 2, 0.75],
+    ],
+    7: [
+      [-26, -40, 0.72],
+      [26, -40, 0.72],
+      [47, 2, 0.72],
+      [26, 41, 0.72],
+      [-26, 41, 0.72],
+      [-47, 2, 0.72],
+      [0, 0, 0.72],
+    ],
   };
   const porcoes = (lista: any, r: any, escala = 1) => {
-    const lugares: any = LUGARES[Math.min(lista.length, 5)] || [];
+    const lugares: any = LUGARES[Math.min(lista.length, 7)] || [];
     return lista
-      .slice(0, 5)
+      .slice(0, 7)
       .map((k: string | number, i: string | number) => [lugares[i], (peca[k] || peca.salada)(r)])
       .map(([[x, y, s], d]: any) => em(x * escala * 0.97, y * escala * 0.97, d, s * escala * 1.3))
       .join('');
@@ -197,9 +214,9 @@
     );
     const base =
       massa === 'tapioca' ? em(0, -18, peca.tapioca(r), 1.75) : em(-6, -10, peca.disco(r), 1.9);
-    const passo = recheio.length > 2 ? 40 : 48;
-    const itens = recheio.slice(0, 4).map((k: string | number, i: number) => {
-      const x = (i - (Math.min(recheio.length, 4) - 1) / 2) * passo;
+    const passo = recheio.length > 4 ? 34 : recheio.length > 2 ? 40 : 48;
+    const itens = recheio.slice(0, 5).map((k: string | number, i: number) => {
+      const x = (i - (Math.min(recheio.length, 5) - 1) / 2) * passo;
       return em(x, 30 + (i % 2) * 12, peca[k](r), 1.05);
     });
     return louca(84) + comida(base + itens.join(''));
@@ -207,19 +224,30 @@
 
   const assadeira = (x: number, y: number, w: number, h: number, raio: number, cor: string) =>
     `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${raio}" fill="${cor}"/>`;
-  const forno = (f: any, r: any) =>
-    apoiado(assadeira(-86, -64, 172, 128, 34, '#b4440f')) +
-    comida(
-      assadeira(-72, -50, 144, 100, 24, '#ffc94a') +
-        espalha(20, 56, r, (x: any, y: any) => oval(x, y, 9, 5, '#e58c12', r() * 180, '')) +
-        em(
-          36,
-          16,
-          peca[f.find((k: any) => CARNES.includes(k.split('~')[0])) || 'desfiado'](r),
-          0.8,
-        ) +
-        em(-34, -12, peca.tomate(r), 0.7),
+  /* o purê já é a cor da travessa; o acompanhamento vai num pratinho ao lado */
+  const AO_LADO = ['arroz', 'integral', 'feijao', 'preto', 'salada'];
+  const travessa = (f: any, r: any) => {
+    const dentro = f.filter((k: any) => {
+      const base = k.split('~')[0];
+      return !AO_LADO.includes(base) && !['mandioca', 'abobora', 'leite'].includes(base);
+    });
+    return (
+      apoiado(assadeira(-86, -64, 172, 128, 34, '#b4440f')) +
+      comida(
+        assadeira(-72, -50, 144, 100, 24, '#ffc94a') +
+          espalha(20, 56, r, (x: any, y: any) => oval(x, y, 9, 5, '#e58c12', r() * 180, '')) +
+          porcoes(dentro, r, 0.85),
+      )
     );
+  };
+  const forno = (f: any, r: any) => {
+    const lado = f.filter((k: any) => AO_LADO.includes(k.split('~')[0]));
+    if (!lado.length) return travessa(f, r);
+    return (
+      `<g transform="translate(24 8) scale(.76)">${travessa(f, r)}</g>` +
+      `<g transform="translate(-62 -38) scale(.46)">${prato(lado, r)}</g>`
+    );
+  };
 
   const DESENHO = {
     prato: (f: any, r: any) => prato(f, r),

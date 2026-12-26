@@ -952,6 +952,8 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
         `<path d="${contorno([[c, 4.6]])}" fill="${K}" stroke="${B}" stroke-width=".8"/>`,
       );
   };
+  /* a mão apoiada num móvel não segura peso */
+  const naMao = (livre: boolean) => e.w && e.um != 'meio' && livre && peso;
   const maos = Corpo.montar({
     limpo: id == '_mapa',
     por,
@@ -970,10 +972,15 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
       { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2] - lz2, abreP: -A[3] - 2 * lz2 },
     ],
     bracos: [
-      { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },
-      { a: a2, s: -1, abreC: A[0] + az2, abreM: A[1] + 2 * az2, peso: e.w && !e.um && peso },
+      { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: naMao(!e.hand) },
+      { a: a2, s: -1, abreC: A[0] + az2, abreM: A[1] + 2 * az2, peso: naMao(!e.um && !e.hand2) },
     ],
   });
+  /* o mesmo peso nas duas mãos fica no meio delas */
+  if (e.w && e.um == 'meio') {
+    const [a, b] = maos;
+    peso([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], (a[2] + b[2]) / 2);
+  }
   /* aparelhos */
   const m3 = (a: any, b: any, u: any) => [
     lerp(a[0], b[0], u),
