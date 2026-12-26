@@ -35,6 +35,8 @@ Em `public/app/novos/`. Cada um registra em `INFO` o nível, os músculos, o apa
 
 Uma pergunta por dia (como dormiu e, se quiser, quantas horas). Noite ruim (resposta "mal" ou menos de 6 horas) deixa o treino do dia mais leve: uma série a menos e caminhada mais curta, e a pessoa pode pedir o treino normal. Os registros ficam com os outros dados, em `docs['sono-AAAA-MM-DD']`. Código em `public/sono.js`.
 
+A aba também guarda os horários de cada noite e o que houve na véspera, mostra regularidade, padrão das noites ruins e sono x treino, e tem plano de 2 semanas, cochilo de 20 minutos e sons de fundo (`sono-analise.js` e `sono-sons.js`). O horário de acordar fica no perfil (`hacorda`).
+
 ## Modo jogo
 
 Opcional, ligado no Perfil. `public/jogo.js` calcula nível, missões e capítulos só a partir dos treinos registrados. `public/historia.js` é a campanha (8 capítulos com desafios) e toca a banda do app quando ela existe.

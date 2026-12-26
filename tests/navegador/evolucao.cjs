@@ -287,7 +287,8 @@ rodar({
       ),
     };
     await com({ docs }, async p => {
-      confere(await doses(p), I, { todos: { sets: 3, n: 14 } });
+      /* semana puxada: 1 série a menos (pausa.js) */
+      confere(await doses(p), I, { todos: { sets: 2, n: 14 } });
     });
   },
 
@@ -333,7 +334,8 @@ rodar({
   '23 dez dias parado desce um degrau': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-12-10', 4), I) }, async p => {
-      confere(await doses(p), I, { todos: { sets: 3, n: 14 } });
+      /* volta depois de parar: 1 série a menos (pausa.js) */
+      confere(await doses(p), I, { todos: { sets: 2, n: 14 } });
     });
   },
 
@@ -347,7 +349,8 @@ rodar({
   '25 vinte e um dias parado recomeça do zero': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-11-29', 4), I) }, async p => {
-      confere(await doses(p), I, DIA3);
+      /* volta depois de parar: 1 série a menos (pausa.js) */
+      confere(await doses(p), I, { todos: { sets: 2, n: 12 } });
     });
   },
 

@@ -195,6 +195,7 @@ rodar({
   }, {}),
   'sem voz-treino, o anúncio usa a voz do celular': t(
     async p => {
+      await p.route('**/voz-treino.*', r => r.fulfill({ status: 404, body: '' }));
       await p.click('#go');
       await espera(p, 50);
       const f = await fala(p);

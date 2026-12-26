@@ -58,6 +58,7 @@ const Tabela = {
       `<div id="tabSalva" hidden><label>Refeição<select id="tabQual">${refeicoes}</select></label>` +
       `<button class="btn" id="tabSalvar">Salvar refeição</button></div>` +
       `<p class="dim small">Valores aproximados.</p>`;
+    window.FalaTela?.montar(box);
     $('tabQual').value = guess();
     $('tabBusca').oninput = e => this.mostrar(e.target.value);
     $('tabSalvar').onclick = () => this.salvar();
@@ -115,14 +116,30 @@ const Tabela = {
     $('tabPrevia').textContent = item ? this.resumo([item]) : 'Digite uma quantidade válida.';
   },
 
+  /* nome curto para a lista: "Ovo, de galinha, inteiro, cozido/10minutos (100 g)" → "Ovo cozido (100 g)" */
+  curto(n) {
+    const corte = n.lastIndexOf(' (');
+    const nome = corte < 0 ? n : n.slice(0, corte);
+    const sobra = /^(de galinha|inteiro|tipo \d|bovina|sem gordura|carioca|pêra)$/i;
+    const partes = nome
+      .replace(/\/\d+ ?minutos/, '')
+      .split(', ')
+      .filter((x, i) => !i || !sobra.test(x));
+    const texto =
+      partes.length == 2 && partes[1] == 'suco'
+        ? `Suco de ${partes[0].toLowerCase()}`
+        : partes.join(' ');
+    return texto + (corte < 0 ? '' : n.slice(corte));
+  },
+
   desenharPrato() {
     $('tabSalva').hidden = !this.lista.length;
     $('tabPrato').innerHTML = this.lista.length
       ? this.lista
           .map(
             (x, i) =>
-              `<div class="item"><span>${esc(x.n)}</span>` +
-              `<button class="x" data-tira="${i}" aria-label="Tirar ${esc(x.n)}">×</button></div>`,
+              `<div class="item"><span>${esc(this.curto(x.n))}</span>` +
+              `<button class="x" data-tira="${i}" aria-label="Tirar ${esc(this.curto(x.n))}">×</button></div>`,
           )
           .join('') + `<p><b>${this.resumo(this.lista)}</b></p>`
       : '';
@@ -151,3 +168,4 @@ const Tabela = {
   },
 };
 $('abreTabela').onclick = () => Tabela.abrir();
+$('abreFala').onclick = () => window.FalaTela?.abrir();

@@ -77,6 +77,12 @@
         num(v.a) &&
         (v.b === undefined || num(v.b))
       );
+    if (v.type === 'remedios')
+      return (
+        Array.isArray(v.lista) &&
+        v.lista.every(x => objeto(x) && typeof x.n === 'string' && /^\d\d:\d\d$/.test(x.h))
+      );
+    if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
     if (v.type === 'carga')
       return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
@@ -108,7 +114,7 @@
     const FAIXA = { idade: [12, 110], peso: [25, 350], altura: [100, 230] };
     for (const [k, [a, b]] of Object.entries(FAIXA))
       if (o[k] && !(+o[k] >= a && +o[k] <= b)) delete o[k];
-    for (const k of ['hcafe', 'halm', 'hlan', 'hjan', 'hdorme', 'hora'])
+    for (const k of ['hcafe', 'halm', 'hlan', 'hjan', 'hdorme', 'hacorda', 'hora'])
       if (o[k] && !/^([01]\d|2[0-3]):[0-5]\d$/.test(o[k])) delete o[k];
     if (o.orc && !(+o.orc >= 0)) delete o.orc;
     if (o.meta == 'eu' && !(+o.mkcal >= (o.sexo == 'm' ? 1500 : 1200) && +o.mkcal <= 6000))

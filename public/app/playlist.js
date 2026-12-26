@@ -62,7 +62,8 @@ function botoesDoDia(p, d, { done, fut, isT }) {
       '<button class="btn" id="go">Começar treino</button>' +
       '<button class="ghost" id="pouco" aria-expanded="false">Tenho pouco tempo</button>' +
       '<div class="row" id="poucoOp" hidden><button class="ghost" id="rapido">Treino de ' +
-      `15 min</button>${Viagem.botoes()}</div>`;
+      `15 min</button>${Viagem.botoes()}</div>` +
+      Dupla.botoes();
     return (p.care.block ? '' : treinar) + '<button class="ghost" id="mark">Já fiz</button>';
   }
   const guiada = d.k == 'caminhada' && isT && !p.care.block;
@@ -161,6 +162,13 @@ function renderEx() {
         }),
     );
   $('go') && ($('go').onclick = () => (p.care.check ? precheck(ids, dt) : play(ids, dt)));
+  Dupla.ligar(armar => {
+    const comecar = () => {
+      armar();
+      play(ids, dt);
+    };
+    p.care.check ? precheck(ids, dt, undefined, comecar) : comecar();
+  });
   $('rapido') &&
     ($('rapido').onclick = () =>
       p.care.check ? precheck(ids.slice(0, 3), dt, true) : play(ids.slice(0, 3), dt, true));
@@ -213,6 +221,7 @@ function renderEx() {
       ));
   renderMus(dt, d.k);
   renderResumo();
+  Pausa.render();
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]
     .map(w => {

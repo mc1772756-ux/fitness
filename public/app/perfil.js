@@ -117,6 +117,7 @@ $('f').innerHTML =
           ['hlan', 'Lanche'],
           ['hjan', 'Jantar'],
           ['hdorme', 'Dormir'],
+          ['hacorda', 'Acordar'],
         ]
           .map(([i, l]) => `<label>${l}<input type="time" id="${i}" name="${i}"></label>`)
           .join('')}</div>`,
@@ -175,6 +176,7 @@ $('f').innerHTML =
         ]),
       )}</div>` +
       tx('outrem', 'Outros remédios', 'Ex.: levotiroxina') +
+      chips('semrem', 'checkbox', [['1', 'Não uso nenhum remédio']]) +
       `<div id="libBox" hidden>${fs(
         'Seu médico já liberou exercícios?',
         chips('lib', 'radio', [
@@ -186,9 +188,18 @@ $('f').innerHTML =
   sec(
     'Comida',
     fs(
-      'Toque uma vez no que gosta, duas vezes no que não come',
-      '<div class="row flist" id="fpref"></div>',
+      'Quais refeições você faz?',
+      chips('refeicoes', 'checkbox', [
+        ['0', 'Café da manhã'],
+        ['1', 'Almoço'],
+        ['2', 'Lanche'],
+        ['3', 'Jantar'],
+      ]),
     ) +
+      fs(
+        'Toque uma vez no que gosta, duas vezes no que não come',
+        '<div class="row flist" id="fpref"></div>',
+      ) +
       tx('evitar', 'Outros alimentos que não come', 'Ex.: berinjela, camarão') +
       fs(
         'Quanto quer gastar com comida?',
@@ -275,7 +286,20 @@ $('fpref').onclick = e => {
   $('fpref').querySelector(`[data-k="${k}"]`).focus();
 };
 const F = $('f'),
-  MULTI = ['dias', 'lim', 'dieta', 'acad', 'eqcasa', 'eqacad', 'doe', 'rem', 'gi', 'ok'];
+  MULTI = [
+    'dias',
+    'lim',
+    'dieta',
+    'acad',
+    'eqcasa',
+    'eqacad',
+    'doe',
+    'rem',
+    'gi',
+    'ok',
+    'semrem',
+    'refeicoes',
+  ];
 function readF() {
   const d = new FormData(F),
     o = {};
@@ -287,6 +311,7 @@ function readF() {
   /* a data do prazo só muda quando o prazo muda */
   o.prazoIni = !o.prazo ? '' : (o.prazo == base().prazo && base().prazoIni) || today();
   o.manual = base().manual;
+  o.planoSono = base().planoSono;
   o.ajuste = base().ajuste;
   o.fora = base().fora;
   o.depois = base().depois;

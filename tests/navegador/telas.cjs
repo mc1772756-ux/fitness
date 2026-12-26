@@ -12,7 +12,10 @@ const com = async (opts, fn) => {
 };
 const ver = (p, s) => p.locator(s).first().isVisible();
 const guiado = async p => {
-  await p.evaluate(() => (window.poucoOp.hidden = false));
+  await p.evaluate(() => {
+    for (const id of ['outrasOp', 'poucoOp'])
+      document.getElementById(id)?.removeAttribute('hidden');
+  });
   await p.click('#rapido');
   for (let i = 0; i < 40 && (await p.locator('#dlg[open] #nx').count()); i++) {
     await p.click('#nx');
@@ -241,6 +244,69 @@ const casos = {
       A.ok(fig.includes('sol-manha.svg'), fig);
       A.ok(!fig.includes('estrelas'), fig);
     }),
+  'jeitos extras de treinar ficam recolhidos num botão': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#go'), true);
+      A.equal(await ver(p, '#mark'), true);
+      A.equal(await ver(p, '#dupla'), false);
+      await p.click('#outras');
+      A.equal(await ver(p, '#dupla'), true);
+      await p.click('#pouco');
+      A.equal(await ver(p, '#rapido'), true);
+    }),
+  'volta com calma vem em uma linha, com o aviso de saúde à mostra': () =>
+    com(
+      { docs: { 'treino-2026-11-10': { type: 'treino', date: '2026-11-10', kind: 'forca' } } },
+      async p => {
+        A.match(await p.textContent('#alivio summary'), /Volta com calma: 1 série a menos/);
+        A.equal(await ver(p, '#alivio p.small'), true);
+        A.equal(await p.locator('#alivio details[open]').count(), 0);
+      },
+    ),
+  'lista do que comi usa nomes curtos': () =>
+    com({ aba: 'dieta' }, async p => {
+      await p.click('#abreFala');
+      await p.fill('#falaTexto', 'dois ovos e arroz');
+      await p.click('#falaOk');
+      const t = await p.innerText('#tabPrato');
+      A.match(t, /Ovo cozido/);
+      A.ok(!t.includes('de galinha'), t);
+    }),
+  'blocos do sono abrem com um toque no título': () =>
+    com({ aba: 'dormir' }, async p => {
+      A.equal(await ver(p, '#snCocIr'), false);
+      A.equal(await ver(p, '#snH'), false);
+      A.equal(await ver(p, '#snHoje [data-como="bem"]'), true);
+      await p.click('#dormir h2:has-text("Cochilo")');
+      A.equal(await ver(p, '#snCocIr'), true);
+      await p.click('#snMais');
+      A.equal(await ver(p, '#snH'), true);
+      await p.click('#snHoje [data-como="bem"]');
+      A.equal(await ver(p, '#snH'), true);
+      A.equal(await p.locator('#snMais').count(), 1);
+    }),
+  'remédios recolhidos mostram o conflito e a quantidade': () =>
+    com(
+      {
+        aba: 'dieta',
+        docs: {
+          remedios: {
+            type: 'remedios',
+            lista: [
+              { n: 'Puran T4', h: '06:50', r: '' },
+              { n: 'Cálcio', h: '08:00', r: '' },
+            ],
+          },
+        },
+      },
+      async p => {
+        A.equal(await ver(p, '#remForm'), false);
+        A.equal(await ver(p, '#remConflitos .tip'), true);
+        A.equal(await p.locator('#remSec h2').getAttribute('data-resumo'), '2 cadastrados');
+        await p.click('#remSec h2');
+        A.equal(await ver(p, '#remForm'), true);
+      },
+    ),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(regioes|receitas|repetir|corpo|sono|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;
+  /^(regioes|receitas|repetir|corpo|sono|sono-analise|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
