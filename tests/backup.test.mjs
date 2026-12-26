@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../public/backup.js');
+await import('../gerado/backup.js');
 const { ler, montar, juntarCodigos } = globalThis.Backup;
 const ctx = {
   def: { peso: '', dias: [], food: {}, plano: null },

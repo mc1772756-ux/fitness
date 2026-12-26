@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../public/rotina.js');
+await import('../gerado/rotina.js');
 const { ocupado, livre, refeicao, estimar } = globalThis.Rotina;
 
 const aula = [{ n: 'Aula', dias: [1], de: '08:00', ate: '18:00', ida: '30' }];

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-await import('../public/guarda-roupa.js');
+await import('../gerado/guarda-roupa.js');
 const { ITENS, PARTES, liberados, proximo, novos, vestido } = globalThis.Guarda;
 
 test('sem treinos nada é liberado', () => {

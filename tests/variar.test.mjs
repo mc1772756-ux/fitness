@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { carregar } from './simulador/app.mjs';
 
-const app = carregar(fileURLToPath(new URL('../public/index.html', import.meta.url)));
+const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)));
 const { Variar } = app;
 const PERFIS = [{}, { gasto: 'eco' }, { doe: ['dm2'] }, { regiao: 'ne' }, { dieta: ['e'] }];
 const BASE = { ...app.DEF, sexo: 'f', idade: '40', peso: '70', altura: '165' };

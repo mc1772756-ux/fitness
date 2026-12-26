@@ -52,7 +52,7 @@ rodar({
     try {
       const ids = await p.evaluate(() => Object.keys(EX));
       A.ok(ids.length >= 24);
-      const tabela = require('../../public/vozes/voz-treino.json');
+      const tabela = require('../../gerado/vozes/voz-treino.json');
       A.deepEqual(
         ids.filter(i => !tabela[i]),
         [],

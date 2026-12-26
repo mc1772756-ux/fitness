@@ -9,7 +9,7 @@ const { chromium, rodar } = { ...require('playwright'), ...require('./lib.cjs') 
 
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
 const pasta = fs.mkdtempSync(path.join(os.tmpdir(), 'app-'));
-const origem = process.env.PASTA || path.join(__dirname, '../../public');
+const origem = process.env.PASTA || path.join(__dirname, '../../gerado');
 fs.cpSync(origem, pasta, { recursive: true });
 const ferramenta = path.join(__dirname, '../../tools/versao-sw.mjs');
 

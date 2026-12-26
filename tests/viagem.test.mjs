@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import '../public/viagem.js';
+import '../gerado/viagem.js';
 
 const EX = new Proxy(
   {},

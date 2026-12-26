@@ -8,7 +8,7 @@ const A = require('assert'),
   os = require('os'),
   path = require('path'),
   url = require('url');
-const PUB = path.join(__dirname, '../../public');
+const PUB = path.join(__dirname, '../../gerado');
 const TIPOS = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',

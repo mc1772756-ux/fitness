@@ -1,11 +1,11 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-475f798b13';
+const CACHE = 'passo-prato';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
 // Malhas do boneco 3D: num cache à parte, que só muda quando elas mudam
-const DADOS = 'passo-prato-3d-c59ccea690';
+const DADOS = 'passo-prato-3d';
 // Vozes e instrumentos: guardados à parte, com a soma do arquivo no endereço (SOMAS, em somas.js).
 // Só baixam de novo quando mudam. Quem os adianta é o app/baixar.js.
 const SONS_CACHE = 'passo-prato-sons';

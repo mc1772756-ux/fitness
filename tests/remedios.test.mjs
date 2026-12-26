@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL('../public/remedios/' + f, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL('../gerado/remedios/' + f, import.meta.url), 'utf8');
 const window = {};
 new Function('window', ler('lista.js') + ler('regras.js'))(window);
 const { achar, analisar } = window.Encaixe;

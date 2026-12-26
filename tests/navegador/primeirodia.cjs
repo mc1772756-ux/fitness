@@ -6,7 +6,7 @@ const http = require('http');
 const path = require('path');
 const { chromium, rodar } = { ...require('playwright'), ...require('./lib.cjs') };
 
-const pasta = process.env.PASTA || path.join(__dirname, '../../public');
+const pasta = process.env.PASTA || path.join(__dirname, '../../gerado');
 const TIPOS = {
   '.html': 'text/html',
   '.js': 'text/javascript',
@@ -71,7 +71,7 @@ rodar({
       (s, f) => s + fs.statSync(path.join(pasta, 'passos', f.arq)).size,
       0,
     );
-    const codigo = fs.readFileSync(path.join(__dirname, '../../public/app/baixar.js'), 'utf8');
+    const codigo = fs.readFileSync(path.join(__dirname, '../../gerado/app/baixar.js'), 'utf8');
     const dito = Number(/MB_MUSICAS = (\d+)/.exec(codigo)[1]);
     assert.ok(Math.abs(bytes / 1024 / 1024 - dito) < 2, `${bytes} bytes, dito ${dito} MB`);
   },

@@ -1,4 +1,5 @@
 node_modules
 .wrangler
+gerado/
 tests/imagens-saida/
 medicao/saida/

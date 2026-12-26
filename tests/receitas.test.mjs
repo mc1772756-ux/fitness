@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { carregar } from './simulador/app.mjs';
 
-const app = carregar(fileURLToPath(new URL('../public/index.html', import.meta.url)));
+const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)));
 const receitas = app.MENU.flatMap(([, lista]) => lista).filter(x => x[6] && x[5]);
 const erradas = f => Array.from(receitas.filter(f), x => `${x[0]}: ${x[6]}`);
 

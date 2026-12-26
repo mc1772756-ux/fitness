@@ -5,11 +5,11 @@
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
-    "versao": "node tools/versao-sw.mjs",
+    "gerar": "node tools/gerar.mjs",
+    "pretest": "node tools/gerar.mjs",
     "test": "node --test",
-    "formatar": "prettier --write \"public/**/*.{js,mjs,html,css}\" \"tests/**/*.{js,mjs,cjs}\" \"src/**/*.ts\"",
-    "tipos": "tsc",
-    "tipos:app": "node tools/tipos-app.mjs"
+    "formatar": "prettier --write \"public/**/*.{js,mjs,ts,html,css}\" \"tests/**/*.{js,mjs,cjs}\" \"src/**/*.ts\"",
+    "tipos": "tsc && tsc -p tsconfig.app.json"
   },
   "devDependencies": {
     "wrangler": "4.177.0",

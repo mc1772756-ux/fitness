@@ -24,7 +24,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 ## Como o código funciona
 
-- Sem framework nem empacotador: scripts clássicos com escopo global.
+- Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
 - Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
 - Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.js`); preferências `passo-prato-*`.
@@ -63,7 +63,11 @@ Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tool
 ## Cuidados ao mudar
 
 - Arquivo novo em `public/`: pôr a tag no `index.html` e o nome em `FILES` no `sw.js`.
-- Depois de mexer em `public/`: `npm run versao`.
+- O app está passando de JavaScript para TypeScript: `.js` e `.ts` convivem em `public/`.
+  No `index.html` e no `sw.js` o nome é sempre `.js`. Código novo: em `.ts`.
+- `node tools/gerar.mjs` cria `gerado/` (fora do git): copia `public/`, tira os tipos e dá a
+  versão do cache. A Cloudflare publica essa pasta, com os scripts juntos (`--junto`).
+  Os testes também leem `gerado/`: gere de novo antes de rodar um teste sozinho.
 - CSP (`_headers`) só deixa carregar do próprio site. Recurso novo precisa ser local.
 - `tests/fonte.mjs` lista quais scripts os testes juntam; script novo fora de `app/` pode
   precisar entrar ali.
@@ -76,9 +80,8 @@ Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tool
 
 ```sh
 npm ci          # versões travadas no package-lock.json
-npm test        # lógica, sem internet (perto de 1 minuto)
-npm run tipos   # confere o TypeScript do worker
-npm run tipos:app   # só lista avisos no código do app
+npm test        # gera o app e testa a lógica, sem internet (perto de 1 minuto)
+npm run tipos   # confere os tipos do worker e dos .ts do app
 ```
 
 `npm test` e `npm run tipos` rodam sozinhos no GitHub a cada envio (`.github/workflows/testes.yml`).

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLIC = fileURLToPath(new URL('../../public/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
   /^(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|repetir|corpo|sono|sono-analise|foco|inteligente)\.js$|^objetivos\/(corrida|forca|posparto|lesao|barriga|regras)\.js$/;

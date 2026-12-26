@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
-const raiz = new URL('../public/', import.meta.url);
+const raiz = new URL('../gerado/', import.meta.url);
 const ler = nome => readFileSync(new URL(nome, raiz), 'utf8');
 const app = [...ler('index.html').matchAll(/<script src="(app\/[^"]+)"><\/script>/g)]
   .map(m => m[1])
@@ -67,7 +67,6 @@ function quadro({ c, k }, s, id, t, encaixar) {
 }
 
 const ciclo = id => EX[id].ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500);
-
 
 for (const s of ['m', 'f'])
   test(`boneco 3D ${s}: juntas no lado certo e sem saltos em todos os exercícios`, () => {

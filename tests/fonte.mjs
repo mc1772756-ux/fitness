@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+const PUBLIC = fileURLToPath(new URL('../gerado/', import.meta.url));
 
 export function codigoDoApp(index = join(PUBLIC, 'index.html')) {
   const html = readFileSync(index, 'utf8');

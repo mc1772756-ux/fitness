@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-new Function(readFileSync(new URL('../public/camera/contagem.js', import.meta.url), 'utf8'))();
+new Function(readFileSync(new URL('../gerado/camera/contagem.js', import.meta.url), 'utf8'))();
 const C = globalThis.Contagem;
 
 const L = 0.2; // comprimento de cada osso (braço, antebraço, coxa, canela)

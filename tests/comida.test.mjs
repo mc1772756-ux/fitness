@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = f => readFileSync(new URL('../public/' + f, import.meta.url), 'utf8');
+const ler = f => readFileSync(new URL('../gerado/' + f, import.meta.url), 'utf8');
 const window = {
   FOOD: {
     macarrao: ['Macarrão', 150, 5],

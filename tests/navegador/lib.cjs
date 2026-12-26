@@ -31,13 +31,13 @@ const BASE = {
 // Os testes rodam com os mesmos cabeçalhos de segurança do site publicado.
 const CABECALHOS = Object.fromEntries(
   require('fs')
-    .readFileSync(__dirname + '/../../public/_headers', 'utf8')
+    .readFileSync(__dirname + '/../../gerado/_headers', 'utf8')
     .split('\n')
     .filter(l => l.startsWith('  '))
     .map(l => [l.slice(2, l.indexOf(':')), l.slice(l.indexOf(':') + 2)]),
 );
 // PASTA=<cópia juntada por tools/juntar.mjs> testa a versão que vai ao ar
-const PUBLICO = process.env.PASTA || __dirname + '/../../public';
+const PUBLICO = process.env.PASTA || __dirname + '/../../gerado';
 let b;
 // abrir({prof, docs, agora:'2026-12-23T10:00', aba, largura}) -> page (perfil BASE por padrão; prof:null = pessoa nova)
 async function abrir({
@@ -116,7 +116,7 @@ async function abrir({
   await p.goto(
     http
       ? 'http://localhost:8199/#' + aba
-      : require('url').pathToFileURL(__dirname + '/../../public/index.html') + '#' + aba,
+      : require('url').pathToFileURL(require('path').resolve(PUBLICO, 'index.html')) + '#' + aba,
     { timeout: 30000 },
   );
   await p.waitForTimeout(250);
@@ -166,5 +166,5 @@ function espiar(tabela) {
   };
 }
 
-const espiarVoz = p => p.evaluate(espiar, require('../../public/vozes/voz-treino.json'));
+const espiarVoz = p => p.evaluate(espiar, require('../../gerado/vozes/voz-treino.json'));
 module.exports = { abrir, rodar, BASE, espiarVoz };

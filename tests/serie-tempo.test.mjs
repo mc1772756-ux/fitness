@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const codigo = readFileSync(new URL('../public/app/serie-tempo.js', import.meta.url), 'utf8');
+const codigo = readFileSync(new URL('../gerado/app/serie-tempo.js', import.meta.url), 'utf8');
 
 function carregar() {
   const guardado = {};

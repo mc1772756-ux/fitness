@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const ler = nome => readFileSync(new URL(`../public/${nome}`, import.meta.url), 'utf8');
+const ler = nome => readFileSync(new URL(`../gerado/${nome}`, import.meta.url), 'utf8');
 const win = {};
 new Function('window', ler('frase-fim.js'))(win);
 const { situacao, escolher } = win.FraseFim;

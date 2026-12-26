@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'barriga', 'regras', 'relogio']) {
-  await import(`../public/objetivos/${f}.js`);
+  await import(`../gerado/objetivos/${f}.js`);
 }
 const R = globalThis.ObjRegras;
 const P = globalThis.ObjPlanos;

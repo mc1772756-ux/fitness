@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 
-const ler = caminho => readFileSync(new URL(`../public/${caminho}`, import.meta.url), 'utf8');
+const ler = caminho => readFileSync(new URL(`../gerado/${caminho}`, import.meta.url), 'utf8');
 const win = {};
 const contexto = vm.createContext({
   window: win,

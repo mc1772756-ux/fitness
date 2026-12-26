@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 globalThis.window = globalThis.window || {};
-await import('../public/musculos.js');
+await import('../gerado/musculos.js');
 const M = globalThis.window.Musculos;
 
 const base = { sexo: 'm', idade: '30', peso: '70', altura: '175', doe: [], rem: [], lim: [] };
