@@ -24,6 +24,13 @@ const Fora = (() => {
     return !(p.care.d.gest && m.includes('cru'));
   }
 
+  /* "atum" no "não como" tira o sashimi de atum, que só tem a marca peixe */
+  const escrito = (p, nome) =>
+    p.evitar
+      .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
+      .map(s => semAcento(s.trim()).replace(/s$/, ''))
+      .some(s => s.length > 2 && semAcento(nome).includes(s));
+
   function avisos(p) {
     const c = p.care,
       a = [];
@@ -48,7 +55,7 @@ const Fora = (() => {
 
   function pratos(p, l) {
     return l.pratos
-      .filter(([, , marcas]) => pode(p, marcas))
+      .filter(([nome, , marcas]) => pode(p, marcas) && !escrito(p, nome))
       .map(([nome, ing]) => ({ nome, ...valores(ing) }))
       .sort((a, b) => b.p / (b.kcal || 1) - a.p / (a.kcal || 1));
   }

@@ -80,3 +80,9 @@ test('omeprazol antes de comer, sem adiar o café; a caneta não mexe na refeiç
   assert.match(a.notas[0].join(), /omeprazol às 06:45, antes desta refeição/);
   assert.deepEqual(a.conflitos, []);
 });
+test('remédios perto da meia-noite também são comparados', () => {
+  const perto = (...l) => ver(...l).conflitos.filter(c => c.texto.includes('perto demais')).length;
+  assert.equal(perto(['ciprofloxacino', '00:00'], ['cálcio', '19:30']), 1);
+  assert.equal(perto(['cálcio', '23:30'], ['atenolol', '00:30']), 1);
+  assert.equal(perto(['ciprofloxacino', '02:00'], ['cálcio', '19:30']), 0);
+});

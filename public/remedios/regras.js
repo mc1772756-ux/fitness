@@ -41,9 +41,11 @@ const Encaixe = (() => {
     const geral = a.info?.longe?.todos || [0, (a.info?.so || 0) / 60];
     return e ? [...e, true] : [...geral, false];
   }
+  /* minutos de um horário ao outro pelo lado mais curto: de 23:30 a 01:00 são 90 */
+  const distancia = (de, ate) => ((((ate - de + 720) % 1440) + 1440) % 1440) - 720;
   const colide = (a, b, t) => {
     const [antes, depois] = faixa(a, b);
-    const d = t - a.t;
+    const d = distancia(a.t, t);
     return d >= 0 ? d < depois * 60 : -d < antes * 60;
   };
   /* primeiro horário, a partir de "de", que respeita todos os outros; nunca de madrugada.
@@ -133,7 +135,7 @@ const Encaixe = (() => {
         if (a === b || !a.info) continue;
         if (a.info.com2?.[b.info?.nome]) conflitos.push({ texto: a.info.com2[b.info.nome] });
         const [antes, depois, especifica] = faixa(a, b);
-        const d = b.t - a.t;
+        const d = distancia(a.t, b.t);
         const junto = d >= 0 ? d < depois * 60 : -d < antes * 60;
         /* regra geral não repete o par que uma regra específica já cobre */
         if (!junto || (!especifica && faixa(b, a)[2])) continue;

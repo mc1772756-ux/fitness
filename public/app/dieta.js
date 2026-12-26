@@ -68,7 +68,7 @@ function goals() {
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
   const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
-    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj, f)) || 0,
     /* aos 65+ nenhum corte guardado vale */
     ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
     kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
@@ -399,7 +399,7 @@ const SIN = [
   [/^ovo/, 'ovo ovof'],
   [/^(leite|lacteo|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
   [/^queijo/, 'queijo mussarela ricota'],
-  [/^(peixe|frutos do mar|pescado)/, 'peixe atum sardinha'],
+  [/^(peixe|frutos do mar|pescado)/, 'peixe pintado atum sardinha'],
   [/^carne( (vermelha|bovina|de boi))?$/, 'carne moida porco linguica'],
   [/^(carne (de )?)?(porco|suin[oa])/, 'porco linguica'],
   [/^(ave|galinha)( |$)/, 'frango coxa'],
@@ -410,6 +410,9 @@ const SIN = [
   [/^(noz|oleaginosa|castanha)/, 'castanha'],
   [/^(verdura|folha)/, 'salada couve'],
   [/^soja/, 'tofu'],
+  [/^amendoi/, 'amendoim'],
+  [/^milho/, 'milho cuscuz polenta'],
+  [/^(mandioca|aipim|macaxeira)/, 'mandioca tapioca farofa tucupi'],
 ];
 function vetados(termos) {
   const out = new Set();
@@ -422,7 +425,10 @@ function vetados(termos) {
     SIN.forEach(([re, ks]) => re.test(w) && ks.split(' ').forEach(k => out.add(k)));
     Object.entries(FOOD).forEach(
       ([k, f]) =>
-        (nome(f[0]).split(' ')[0] == w.split(' ')[0] || nome(f[0]) == w) &&
+        (nome(f[0]).split(' ')[0] == w.split(' ')[0] ||
+          nome(f[0]) == w ||
+          /* "Pasta de amendoim" também é amendoim */
+          nome(f[0]).endsWith(' de ' + w)) &&
         !/ de porco/.test(w) &&
         out.add(k),
     );
@@ -442,6 +448,7 @@ const opts = (i, usados) => {
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
       .map(s => s.trim())
       .filter(s => s.length > 2),
+    semMilho = bad.some(b => /^milho/.test(semAcento(b))),
     day = new Date().getDate(),
     veto = vetados(bad),
     fora = window.Prato?.recusados();
@@ -498,6 +505,7 @@ const opts = (i, usados) => {
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
+        !(semMilho && /pipoca/i.test(o.x[0])) &&
         !bad.some(b => semAcento(o.x[0]).includes(semAcento(b).replace(/s$/, ''))),
     )
     .sort((a, b) => b.sc - a.sc);
@@ -690,12 +698,14 @@ function renderMenu() {
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
+/* pratos sem gramas em que a porção leva 2 ovos */
+const DOIS_OVOS = /2 ovos|omelete/i;
 const custoX = x =>
   x
     .slice(4, 5)[0]
     .split(' ')
     .reduce((s, k) => s + CP[k][0] * (x[5] ? x[5][k] / FOOD[k][4] : 1), 0) *
-  (!x[5] && /2 ovos/.test(x[0]) ? 1.2 : 1);
+  (!x[5] && DOIS_OVOS.test(x[0]) ? 1.2 : 1);
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 /* a refeição fixa não entra no custo nem nas compras */
 const custo = o => (o.fixa ? 0 : custoX(o.x) * fatorRegiao());
@@ -826,7 +836,7 @@ function compras(dias, planos) {
         const id = k == 'ovof' ? 'ovo' : k;
         q[id] =
           (q[id] || 0) +
-          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && /2 ovos/.test(o.x[0]) ? 2 : 1) * f;
+          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && DOIS_OVOS.test(o.x[0]) ? 2 : 1) * f;
       });
       FORA.forEach(([re, n]) => re.test(o.x[0]) && fora.add(n));
     });
