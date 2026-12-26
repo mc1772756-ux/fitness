@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(cardapio\/(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|repetir)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
+  /^(cardapio\/(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|compra|compra-tela|repetir)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -114,6 +114,9 @@ export function carregar(caminho) {
     compras: (dias, planos) => compras(dias, planos),
     semana: () => semana(),
     escolha: i => pickOf(i)[2],
+    guardar: (k, v) => localStorage.setItem(k, v),
+    Compra, CompraTela, virarSemana: () => Compra.semana(),
+    trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),
   };`;
   vm.runInContext(script + ponte, ctx, { filename: 'index.js' });

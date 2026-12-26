@@ -40,6 +40,8 @@ const FILES = [
   'cardapio/repetir.js',
   'cardapio/porcoes.js',
   'cardapio/variar.js',
+  'cardapio/compra.js',
+  'cardapio/compra-tela.js',
   'cardapio/receitas.js',
   'cardapio/receitas-mais.js',
   'remedios/lista.js',

@@ -225,13 +225,16 @@
         <section class="b" id="semSec">
           <h2>Semana e lista de compras</h2>
           <p class="dim" id="semSub" style="margin-top: 6px"></p>
+          <div id="compraAviso"></div>
           <div id="semDias"></div>
           <h3 style="margin-top: 22px">Lista de compras</h3>
           <ul id="compras"></ul>
           <p class="dim small" id="comprasNota"></p>
           <div class="row" style="margin-top: 12px">
             <button class="ghost" id="copiaLista">Copiar lista</button>
+            <button class="link" id="refazLista" hidden>Refazer a lista</button>
           </div>
+          <div id="proxCompra" style="margin-top: 12px"></div>
           <textarea
             id="listaTxt"
             rows="10"
@@ -481,6 +484,8 @@
     <script src="cardapio/regioes.js"></script>
     <script src="cardapio/porcoes.js"></script>
     <script src="cardapio/variar.js"></script>
+    <script src="cardapio/compra.js"></script>
+    <script src="cardapio/compra-tela.js"></script>
     <script src="cardapio/receitas.js"></script>
     <script src="cardapio/receitas-mais.js"></script>
     <script src="cardapio/regioes-mais.js"></script>

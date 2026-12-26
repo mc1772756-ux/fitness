@@ -516,6 +516,7 @@ const opts = (i: number, usados?: any) => {
     if (L1.length) L0.splice(0, L0.length, ...L1);
   }
   if (!L0.length) return L0;
+  if (window.Compra?.ativa()) return Compra.ordenar(L0, i, antes);
   /* roda entre os melhores, alternando o tipo, para o mesmo prato não voltar todo dia */
   const top = Variar.melhores(paraRodar(L0), i);
   const L = [...Variar.doDia(top, day), ...L0.filter((o: any) => !top.includes(o))];
@@ -563,11 +564,15 @@ function planoDia(dia: any, casa?: any) {
   const protBase = soma(2, false);
   if (!sintomas && base) {
     const resto = G.kcal * 0.9 - fixoK;
-    o.f = clamp(Math.round((resto / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+    /* a porção só encolhe quando os pratos passam 10% da meta */
+    const menor =
+      !p.care.noDef && base + fixoK > G.kcal * 1.1 && base * 0.75 + fixoK > G.kcal * 0.8 ? 0.75 : 1;
+    o.f = clamp(Math.round((resto / base) * 4) / 4, menor, p.care.m.glp1 ? 1.25 : 1.5);
     if (protBase && G.p) {
       const cabem = G.p * teto() - fixoP;
       o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
     }
+    if (window.Compra?.ativa()) o.f = Compra.porcao(dia, o.f);
   }
   let k = fixoK + base * o.f,
     pr = fixoP + protBase * o.f;
@@ -579,8 +584,9 @@ function planoDia(dia: any, casa?: any) {
     (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
-    const falta = pr < G.p * 0.85,
-      c = saudaveis(opts(2, dia).filter(cabe));
+    const falta = pr < G.p * 0.85;
+    let c = saudaveis(opts(2, dia).filter(cabe));
+    if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);
     if (!c.length) break;
     const e = Variar.reforco(
       c,
@@ -640,6 +646,7 @@ function renderMenu() {
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
       : '') +
     (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
+  Compra.virar();
   const hoje = planoHoje(),
     rem = window.Remedios?.analise(p, true);
   $('menu').innerHTML = MENU.map(([n], i) => {
@@ -677,7 +684,11 @@ function renderMenu() {
             p.nums == 'nao'
               ? ''
               : `<span class="dim">${R(x[1] * hoje.f)} kcal, ${R(x[2] * hoje.f)} g de ` +
-                `proteína${hoje.f > 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`
+                `proteína${hoje.f != 1 ? `, porção ${vezes(hoje.f)}×` : ''}</span>`
+          }${
+            o.falta?.length
+              ? `<p class="tip small">Falta comprar: ${o.falta.map(CompraTela.nome).join(', ')}.</p>`
+              : ''
           }<span ` +
           `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
           `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
@@ -727,15 +738,18 @@ const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 /* a refeição fixa não entra no custo nem nas compras */
 const custo = (o: any) => (o.fixa ? 0 : custoX(o.x) * fatorRegiao());
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
-   e varia o preparo usando, sempre que dá, os mesmos ingredientes. */
-function semana() {
+   e varia o preparo usando, sempre que dá, os mesmos ingredientes. `antes` é a compra anterior: o
+   que já estava nela não conta como novo. */
+function semana({ antes = null as any, inicio = 0 } = {}) {
   const p = pf(),
     c = p.care,
     uso: Record<string, any> = {},
-    dias = [MENU.map((_, i) => pickOf(i)[2] || null)],
+    /* a semana que começa depois de hoje não usa as trocas de hoje */
+    dias: any[] = inicio ? [] : [MENU.map((_, i) => pickOf(i)[2] || null)],
+    primeiro = dias.length,
     pools: any = [];
   /* os pratos reaproveitam o que já vai ser comprado: cada ingrediente novo tira pontos */
-  const comprados = new Set(),
+  const comprados = new Set(Object.keys(antes || {})),
     ingredientes = (o: any) => o.f.map((k: any) => k.replace('ovof', 'ovo')),
     novos = (o: any) => ingredientes(o).filter((k: any) => !comprados.has(k)).length,
     conta = (o: any) => {
@@ -750,12 +764,13 @@ function semana() {
       for (const t of Variar.tipos(o.f, i))
         vezesTipo[(i % 2) + t] = (vezesTipo[(i % 2) + t] || 0) + 1;
     };
-  dias[0].forEach(conta);
-  dias[0].forEach(contaTipo);
-  for (let d = 1; d < 7; d++) {
+  dias[0]?.forEach(conta);
+  dias[0]?.forEach(contaTipo);
+  for (let d = primeiro; d < 7; d++) {
+    const ontem = dias[d - 1] || [];
     const dia: any = [];
     MENU.forEach((_, i) => {
-      const wd = (new Date().getDay() + d) % 7;
+      const wd = (new Date().getDay() + inicio + d) % 7;
       if (window.Remedios && !Remedios.faz(p, i, wd)) return dia.push(null);
       const fixa = window.fixaDe?.(p, i, wd);
       if (fixa) {
@@ -766,10 +781,10 @@ function semana() {
       (pools[d] ??= [])[i] = P;
       const nota = (o: any) =>
         o.sc -
-        3 * novos(o) -
+        (antes ? 6 : 3) * novos(o) -
         3 * (uso[o.x[0]] || 0) -
-        Variar.semana(o, i, vezesTipo, dias[d - 1][i]) -
-        (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+        Variar.semana(o, i, vezesTipo, ontem[i]) -
+        (ontem[i]?.x[0] == o.x[0] ? 20 : 0);
       const o = P.length ? P.reduce((a: any, b: any) => (nota(b) > nota(a) ? b : a)) : null;
       conta(o);
       contaTipo(o, i);
@@ -786,14 +801,14 @@ function semana() {
       extras.reduce((s, o) => s + o.x[2], 0)
     );
   };
-  for (let d = 1; limite && d < 7; d++) {
+  for (let d = primeiro; limite && d < 7; d++) {
     const dia = dias[d];
     for (let n = 0; n < 8 && proteina(dia) > limite; n++) {
-      const usados = new Set(dia.map(o => o?.x[0]));
+      const usados = new Set(dia.map((o: any) => o?.x[0]));
       const porProteina = dia
-        .map((o, i) => i)
-        .filter(i => dia[i])
-        .sort((a, b) => dia[b].x[2] - dia[a].x[2]);
+        .map((o: any, i: number) => i)
+        .filter((i: number) => dia[i])
+        .sort((a: number, b: number) => dia[b].x[2] - dia[a].x[2]);
       let trocou = false;
       for (const i of porProteina) {
         const menos: any = pools[d][i].filter(
@@ -801,7 +816,7 @@ function semana() {
         );
         if (!menos.length) continue;
         const nota = (o: any) =>
-          o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+          o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1]?.[i]?.x[0] == o.x[0] ? 20 : 0);
         const nova = menos.reduce((a: any, b: any) => (nota(b) > nota(a) ? b : a));
         uso[dia[i].x[0]]--;
         conta(nova);
@@ -825,8 +840,8 @@ function semana() {
   if (orc)
     for (let n = 0; n < 100 && total() > orc; n++) {
       let m: any = null;
-      for (let d = 1; d < 7; d++)
-        dias[d].forEach((o, i) => {
+      for (let d = primeiro; d < 7; d++)
+        dias[d].forEach((o: any, i: number) => {
           if (!o) return;
           const alt: any = pools[d][i]
             .filter((a: any) => custo(a) < custo(o) - 0.01 && (uso[a.x[0]] || 0) < 3)
@@ -845,7 +860,7 @@ function semana() {
     }
   return {
     dias,
-    planos: dias.map((d, n) => (n ? planoDia(d, comprados) : planoHoje())),
+    planos: dias.map((d, n) => (n || inicio ? planoDia(d, comprados) : planoHoje())),
     total: total(),
     orc,
   };
@@ -887,42 +902,47 @@ const FORA = [
   [/legumes/i, 'Legumes variados'],
   [/cebolad/i, 'Cebola'],
 ];
-function compras(dias: any, planos: any) {
-  const q: Record<string, any> = {},
+/* gramas prontas de cada ingrediente e o que entra "a gosto" */
+function quantidades(dias: any, planos: any) {
+  const gramas: Record<string, number> = {},
     fora = new Set();
-  dias
-    .flatMap((d: any, n: string | number) => [
-      ...d.map((o: any) => [o, planos[n].f]),
-      ...planos[n].extras.map((o: any) => [o, 1]),
-    ])
-    .forEach(([o, f]: any) => {
-      if (!o || o.fixa) return;
-      o.f.forEach((k: any) => {
-        const id = k == 'ovof' ? 'ovo' : k;
-        q[id] =
-          (q[id] || 0) +
-          (o.x[5] ? o.x[5][k] / FOOD[k][4] : id == 'ovo' && /2 ovos/.test(o.x[0]) ? 2 : 1) * f;
-      });
-      FORA.forEach(([re, n]: any) => re.test(o.x[0]) && fora.add(n));
-    });
-  const peso = (g: number) =>
-    g >= 1000
-      ? (g / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' kg'
-      : Math.ceil(g / 10) * 10 + ' g';
-  const itens = Object.entries(q)
-    .map(([k, n]: any) => {
-      const [nome, , , , g] = FOOD[k];
-      const u = Math.ceil(n),
-        t = UNID[k]
-          ? `${u} ${u == 1 ? 'unidade' : 'unidades'}`
-          : LIQ.includes(k)
-            ? ((n * g) / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' L'
-            : peso((n * g) / (CRU[k] || 1)) + rotuloCru(k);
-      return [k == 'ovo' ? 'Ovos' : nome, t];
-    })
-    .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
-  return [...itens, ...[...fora].sort().map(n => [n, 'a gosto'])];
+  const contar = (o: any, f: number) => {
+    if (!o || o.fixa) return;
+    Compra.somar(gramas, o.x, f);
+    FORA.forEach(([re, n]: any) => re.test(o.x[0]) && fora.add(n));
+  };
+  dias.forEach((d: any, n: number) => {
+    d.forEach((o: any) => contar(o, planos[n].f));
+    planos[n].extras.forEach((o: any) => contar(o, 1));
+  });
+  return { gramas, fora: [...fora].sort() };
 }
+/* quanto comprar, na medida do mercado */
+function medida(k: string, g: number) {
+  const mil = (v: number) => (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const peso = (v: number) => (v >= 1000 ? mil(v) + ' kg' : Math.ceil(v / 10) * 10 + ' g');
+  const u = Math.ceil(g / FOOD[k][4] - 1e-6);
+  if (UNID[k]) return `${u} ${u == 1 ? 'unidade' : 'unidades'}`;
+  if (LIQ.includes(k)) return mil(g) + ' L';
+  return peso(g / (CRU[k] || 1)) + rotuloCru(k);
+}
+function listar(gramas: any, fora: any) {
+  const itens = Object.entries(gramas)
+    .filter(([k]) => FOOD[k])
+    .map(([k, g]: any) => [k == 'ovo' ? 'Ovos' : FOOD[k][0], medida(k, g)])
+    .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
+  const conhecidos = FORA.map(([, n]) => n);
+  return [
+    ...itens,
+    ...fora.filter((n: any) => conhecidos.includes(n)).map((n: any) => [n, 'a gosto']),
+  ];
+}
+function compras(dias: any, planos: any) {
+  const { gramas, fora } = quantidades(dias, planos);
+  return listar(gramas, fora);
+}
+const textoLista = (titulo: string, L: any) =>
+  titulo + '\n' + L.map(([n, t]: any) => `- ${n}: ${t}`).join('\n');
 let listaAtual = '';
 let semSig = '',
   semMemo: any = null;
@@ -932,13 +952,17 @@ function renderSemana() {
   const sig = JSON.stringify([prof, menuPick, today(), docs.remedios, docs['pula-' + today()]]);
   if (sig != semSig) {
     semSig = sig;
-    semMemo = semana();
+    semMemo = Compra.semana();
   }
-  const { dias, planos, total, orc }: any = semMemo,
+  const { dias, planos, total, orc, r }: any = semMemo,
     hj = new Date().getDay(),
     abertos = [...$('semDias').querySelectorAll('details[open]')].map(x => x.dataset.d);
   $('semSub').textContent =
-    `Próximos 7 dias para uma pessoa. Custo estimado: R$ ${R(total)} na semana.` +
+    (r
+      ? `Compra de ${CompraTela.data(r.de)} a ${CompraTela.data(r.ate)}, para uma pessoa. O ` +
+        `cardápio se ajusta todo dia com os mesmos ingredientes.`
+      : 'Próximos 7 dias para uma pessoa.') +
+    ` Custo estimado: R$ ${R(total)} na semana.` +
     (orc
       ? total <= orc
         ? ` Cabe no seu orçamento de R$ ${R(orc)}.`
@@ -963,29 +987,61 @@ function renderSemana() {
           )
           .join('')}` +
         `${planos[n].extras.map((e: any) => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
-        `${planos[n].f > 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
+        `${planos[n].f != 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
         `</details>`
       );
     })
     .join('');
-  const L = compras(dias, planos);
+  const L = r ? listar(Compra.comprar(r), r.fora) : compras(dias, planos);
+  $('compraAviso').innerHTML = r ? CompraTela.avisos(semMemo) : '';
+  $('proxCompra').innerHTML = CompraTela.bloco(r);
+  $('refazLista').hidden = !Compra.ativa();
+  $('refazLista').textContent = 'Refazer a lista';
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
     'Temperos como sal, alho e cheiro-verde não entram na conta.';
-  listaAtual = 'Lista de compras (7 dias)\n' + L.map(([n, t]) => `- ${n}: ${t}`).join('\n');
+  listaAtual = textoLista('Lista de compras (7 dias)', L);
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
-$('copiaLista').onclick = async () => {
+async function copiarTexto(texto: string) {
   try {
-    await navigator.clipboard.writeText(listaAtual);
+    await navigator.clipboard.writeText(texto);
     toast('Lista copiada.');
   } catch {
     $('listaTxt').hidden = false;
-    $('listaTxt').value = listaAtual;
+    $('listaTxt').value = texto;
     $('listaTxt').select();
     toast('Selecione e copie a lista.');
   }
+}
+$('copiaLista').onclick = async () => {
+  await copiarTexto(listaAtual);
+  /* quem copia vai às compras: a lista para de mudar */
+  Compra.fixar();
+  redesenharSemana();
+};
+function redesenharSemana() {
+  semSig = '';
+  renderMenu();
+}
+$('proxCompra').onclick = (e: any) => {
+  const compra = Compra.ler(),
+    r = compra?.prox;
+  if (!r || !e.target.closest('[data-prox]')) return;
+  Compra.gravar({ ...compra, prox: { ...r, copiada: true } });
+  copiarTexto(textoLista('Próxima compra (7 dias)', listar(Compra.comprar(r), r.fora)));
+};
+/* refazer troca a lista guardada: pede um segundo toque */
+$('refazLista').onclick = () => {
+  const b = $('refazLista');
+  if (b.textContent != 'Toque de novo para refazer') {
+    b.textContent = 'Toque de novo para refazer';
+    return;
+  }
+  Compra.refazer();
+  redesenharSemana();
+  toast('Lista refeita a partir de hoje.');
 };
 /* quem tem risco ao ficar sem comer lê o aviso e confirma */
 let pulando: any = null;

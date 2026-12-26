@@ -76,6 +76,8 @@ interface Window {
   B3D: any;
   Casar: any;
   Corpo: any;
+  Compra: any;
+  CompraTela: any;
   Correcoes: any;
   Despensa: any;
   Dupla: any;

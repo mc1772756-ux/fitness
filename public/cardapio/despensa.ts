@@ -33,7 +33,7 @@ const Despensa: any = {
     const prontas: any = [],
       quase: any = [];
     MENU.forEach((_, i) => {
-      for (const { x } of opts(i, [])) {
+      for (const { x } of Compra.livre(() => opts(i, []))) {
         const usa = this.precisa(x),
           falta = usa.filter((k: any) => !tem.has(k));
         if (!falta.length) prontas.push({ x, i });
