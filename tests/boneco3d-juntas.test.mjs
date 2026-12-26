@@ -61,7 +61,9 @@ function quadro({ c, k }, s, id, t, encaixar) {
       const certo = V.vezes(V.uni(V.cruz(u, M.em(c.r.pelvis, [1, 0, 0]))), sinal);
       errado[i] = Math.max(errado[i], -V.ponto(fora, certo));
     });
-  return { pontos, errado };
+  /* o ponto mais baixo da pele: abaixo de zero, está dentro do chão ou do colchonete */
+  const fundo = encaixar ? Math.min(...B3D.contato.pele(c, k, k.g.tudo).map(p => p[1])) : 0;
+  return { pontos, errado, fundo };
 }
 
 const ciclo = id => EX[id].ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500);
@@ -76,13 +78,15 @@ for (const s of ['m', 'f'])
       const salto = [0, 0],
         antes = [null, null];
       let joelho = 0,
-        cotovelo = 0;
+        cotovelo = 0,
+        fundo = 0;
       for (let t = 0; t <= ciclo(id) * EX[id].k.length; t += passo)
         [false, true].forEach((encaixar, i) => {
           const q = quadro(boneco, s, id, t, encaixar);
           if (encaixar) {
             joelho = Math.max(joelho, q.errado[0]);
             cotovelo = Math.max(cotovelo, q.errado[1]);
+            fundo = Math.min(fundo, q.fundo);
           }
           q.pontos.forEach((p, j) => {
             if (antes[i]) salto[i] = Math.max(salto[i], V.tam(V.sub(p, antes[i][j])));
@@ -91,6 +95,7 @@ for (const s of ['m', 'f'])
         });
       if (joelho > 0.15) falhas.push(`${id}: joelho ao contrário ${joelho.toFixed(2)}`);
       if (cotovelo > 0.5) falhas.push(`${id}: cotovelo ao contrário ${cotovelo.toFixed(2)}`);
+      if (fundo < -0.35) falhas.push(`${id}: afunda no chão ${fundo.toFixed(2)}`);
       /* o movimento do próprio exercício pode ser rápido; o encaixe não pode piorar muito */
       if (salto[1] > Math.max(1.3, salto[0] + 0.7))
         falhas.push(`${id}: salto ${salto[1].toFixed(2)} (sem encaixe ${salto[0].toFixed(2)})`);

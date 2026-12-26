@@ -207,7 +207,7 @@ B3D.Visor = class {
       gl.uniform3fv(u('solta'), x.cor);
       this.soltosDesenhar(x.pos, x.nor, Array((x.pos.length / 3) * 2).fill(0), 7, x.osso);
     }
-    const c = B3D.cenario.fazer(o.art, pegadas);
+    const c = B3D.cenario.fazer(o.art, pegadas, o.colchao);
     gl.uniform1i(u('sombra'), 0);
     if (c.pos.length) this.soltosDesenhar(c.pos, c.nor, c.cor, 6, 54);
     gl.bindVertexArray(p.vao);
@@ -232,38 +232,40 @@ B3D.Visor = class {
     gl.disable(gl.BLEND);
   }
 
-  /* quadro justo no movimento inteiro, para o boneco aparecer maior sem pular */
+  /* quadro justo no movimento inteiro, para o boneco aparecer maior sem pular.
+     O colchonete ganha o tamanho do corpo e entra inteiro no quadro */
   justa(o, instantes) {
     const p = this.corpos[o.sexo],
       { V, mov } = B3D,
       { dir, cima } = this.eixos(o.giro);
-    let x0 = Infinity,
-      x1 = -Infinity,
-      y0 = Infinity,
-      y1 = -Infinity;
+    const pts = [];
+    let z0 = Infinity,
+      z1 = -Infinity;
     for (const art of instantes) {
       const pegadas = this.posar(p, { ...o, art });
-      const pts = B3D.contato.pele(p.esqueleto, p.contato, p.contato.g.tudo);
-      const cena = B3D.cenario.fazer({ ...art, e: { ...art.e, prop: semColchao(art) } }, pegadas);
+      const corpo = B3D.contato.pele(p.esqueleto, p.contato, p.contato.g.tudo);
+      for (const q of corpo) {
+        z0 = Math.min(z0, q[2]);
+        z1 = Math.max(z1, q[2]);
+        pts.push(q);
+      }
+      const prop = art.e.prop == 'mat' ? undefined : art.e.prop;
+      const cena = B3D.cenario.fazer({ ...art, e: { ...art.e, prop } }, pegadas);
       /* aparelho longe do corpo (roldana, poste) pode sair do quadro */
-      const [de, ate] = limites(pts);
+      const [de, ate] = limites(corpo);
       for (let i = 0; i < cena.pos.length; i += 3) {
         const q = cena.pos.slice(i, i + 3);
         if (q.every((v, j) => v > de[j] - 1.5 && v < ate[j] + 1.5)) pts.push(q);
       }
-      for (const q of pts) {
-        const x = 100 + V.ponto(q, dir) / mov.S,
-          y = 141.5 - V.ponto(q, cima) / mov.S;
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
-        y0 = Math.min(y0, y);
-        y1 = Math.max(y1, y);
-      }
     }
+    const colchao = [z0 - 0.8, z1 + 0.8];
+    if (instantes[0].e.prop == 'mat') for (const z of colchao) pts.push([-4, 0, z], [4, -0.2, z]);
+    const na = pts.map(q => [100 + V.ponto(q, dir) / mov.S, 141.5 - V.ponto(q, cima) / mov.S, 0]);
+    const [[x0, y0], [x1, y1]] = limites(na);
     const [, , larg, alt] = o.caixa;
     const l = Math.max((x1 - x0) * 1.12, larg / 1.6),
       a = Math.max((y1 - y0) * 1.12, alt / 1.6);
-    return [(x0 + x1 - l) / 2, (y0 + y1 - a) / 2, l, a];
+    return { caixa: [(x0 + x1 - l) / 2, (y0 + y1 - a) / 2, l, a], colchao };
   }
 
   eixos(giro) {
@@ -298,9 +300,6 @@ B3D.Visor = class {
     gl.uniform3fv(lugarOlhar, olhar);
   }
 };
-
-/* o colchonete pode ser cortado pela borda: não entra na conta do quadro */
-const semColchao = art => (art.e.prop == 'mat' ? undefined : art.e.prop);
 
 const limites = pts =>
   [Math.min, Math.max].map(f => [0, 1, 2].map(j => pts.reduce((m, q) => f(m, q[j]), pts[0][j])));

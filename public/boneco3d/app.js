@@ -165,7 +165,7 @@ window.Boneco3D = (() => {
       w: Math.round(w * x),
       h: Math.round(h * x),
       giro,
-      caixa: justa(id, giro, caixa),
+      ...justa(id, giro, caixa),
       cores: cores(),
       musculos: HL[id] || '',
       usando: window.Guarda?.usando() || {},

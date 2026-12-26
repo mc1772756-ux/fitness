@@ -55,7 +55,7 @@ B3D.cenario = (() => {
   }
 
   /* `art` do desenho e as pegadas das mãos do boneco 3D já posado */
-  function fazer(art, maos) {
+  function fazer(art, maos, colchao = [-11, 11]) {
     const { e } = art;
     const m = montar();
     const { ponto, dePonto, S } = B3D.mov;
@@ -104,7 +104,8 @@ B3D.cenario = (() => {
       }
     if (e.prop == 'mat') {
       const q = (x, z) => [x, -0.1, z];
-      m.placa([q(-4, -11), q(-4, 11), q(4, 11), q(4, -11)], 0.2, COLCHONETE);
+      const [de, ate] = colchao;
+      m.placa([q(-4, de), q(-4, ate), q(4, ate), q(4, de)], 0.2, COLCHONETE);
     }
     return m;
   }
