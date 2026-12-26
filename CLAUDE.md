@@ -29,7 +29,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 - Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
 - Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.js`); preferências `passo-prato-*`.
   Fotos de progresso em IndexedDB (`fotos.js`).
-- Servidor: só `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas).
+- Servidor: `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas) e
+  `src/instrucoes.ts` (o pedido feito à IA). Mudou o pedido: medir antes (`medicao/README.md`).
 
 ## Onde fica cada assunto (dentro de `public/`)
 
@@ -45,7 +46,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `foco.js` |
 | Dieta | `app/dieta.js`, `receitas*.js`, `regioes*.js`, `tabela/`, `despensa.js`, `proteina.js` |
-| Outros registros de comida | `app/foto.js`, `fala/`, `fora/`, `codigo/`, `repetir.js`, `prato.js` |
+| Foto do prato | `app/foto.js` (tela), `foto/` (valores da TACO e costume da pessoa) |
+| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `repetir.js`, `prato.js` |
 | Desenhos de preparo | `pratos/` |
 | Saúde e remédios | `app/saude.js`, `remedios/`, `app/energia.js`, `energia.js`, `corpo.js` |
 | Perfil e relatório | `app/perfil.js`, `relatorio/`, `evolucao/`, `backup.js` |

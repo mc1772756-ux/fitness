@@ -1,0 +1,192 @@
+[
+  {
+    "id": "dish_1563998323",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563998323/rgb.png",
+    "gramas": 574,
+    "kcal": 635,
+    "proteina": 53.0,
+    "principais": [
+      "cauliflower 278 g",
+      "steak 92 g",
+      "roasted potatoes 79 g",
+      "chicken 71 g",
+      "brown rice 18 g",
+      "wheat berry 7 g",
+      "tatsoi 5 g"
+    ]
+  },
+  {
+    "id": "dish_1565898158",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565898158/rgb.png",
+    "gramas": 194,
+    "kcal": 240,
+    "proteina": 25.3,
+    "principais": [
+      "salmon 97 g",
+      "green beans 58 g",
+      "brown rice 19 g",
+      "spinach (raw) 5 g",
+      "shallots 3 g",
+      "garlic 3 g",
+      "olive oil 2 g"
+    ]
+  },
+  {
+    "id": "dish_1565811061",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565811061/rgb.png",
+    "gramas": 324,
+    "kcal": 380,
+    "proteina": 65.8,
+    "principais": ["chicken 205 g", "broccoli 52 g", "carrot 47 g", "spinach (raw) 20 g"]
+  },
+  {
+    "id": "dish_1561393764",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561393764/rgb.png",
+    "gramas": 182,
+    "kcal": 281,
+    "proteina": 19.1,
+    "principais": ["scrambled eggs 116 g", "broccoli 49 g", "bacon 17 g"]
+  },
+  {
+    "id": "dish_1565035830",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565035830/rgb.png",
+    "gramas": 414,
+    "kcal": 340,
+    "proteina": 54.7,
+    "principais": [
+      "chicken breast 164 g",
+      "cauliflower 110 g",
+      "cherry tomatoes 65 g",
+      "onions 39 g",
+      "bell peppers 36 g"
+    ]
+  },
+  {
+    "id": "dish_1563221086",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563221086/rgb.png",
+    "gramas": 254,
+    "kcal": 328,
+    "proteina": 28.9,
+    "principais": [
+      "pork 84 g",
+      "broccoli 84 g",
+      "spinach (raw) 30 g",
+      "white rice 11 g",
+      "chicken breast 11 g",
+      "onions 9 g",
+      "zucchini 6 g"
+    ]
+  },
+  {
+    "id": "dish_1557862783",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1557862783/rgb.png",
+    "gramas": 258,
+    "kcal": 443,
+    "proteina": 50.4,
+    "principais": ["steak 118 g", "cauliflower 77 g", "chicken 63 g"]
+  },
+  {
+    "id": "dish_1565030391",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565030391/rgb.png",
+    "gramas": 313,
+    "kcal": 609,
+    "proteina": 52.6,
+    "principais": [
+      "beef 193 g",
+      "white rice 26 g",
+      "mixed greens 22 g",
+      "lettuce 14 g",
+      "broccoli 13 g",
+      "olive oil 8 g",
+      "cucumbers 7 g"
+    ]
+  },
+  {
+    "id": "dish_1566328745",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1566328745/rgb.png",
+    "gramas": 203,
+    "kcal": 282,
+    "proteina": 52.1,
+    "principais": ["chicken 167 g", "cherry tomatoes 36 g"]
+  },
+  {
+    "id": "dish_1561663606",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1561663606/rgb.png",
+    "gramas": 347,
+    "kcal": 475,
+    "proteina": 52.7,
+    "principais": [
+      "chicken 154 g",
+      "brown rice 127 g",
+      "corn on the cob 40 g",
+      "carrot 15 g",
+      "chard 4 g",
+      "olive oil 3 g",
+      "garlic 1 g"
+    ]
+  },
+  {
+    "id": "dish_1560456370",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1560456370/rgb.png",
+    "gramas": 186,
+    "kcal": 258,
+    "proteina": 30.9,
+    "principais": [
+      "chicken 92 g",
+      "white rice 37 g",
+      "green beans 11 g",
+      "wheat berry 9 g",
+      "arugula 7 g",
+      "mixed greens 5 g",
+      "zucchini 5 g"
+    ]
+  },
+  {
+    "id": "dish_1565638550",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565638550/rgb.png",
+    "gramas": 215,
+    "kcal": 278,
+    "proteina": 30.1,
+    "principais": [
+      "green beans 89 g",
+      "pork 57 g",
+      "chicken breast 41 g",
+      "white rice 8 g",
+      "wheat berry 4 g",
+      "zucchini 4 g",
+      "olive oil 3 g"
+    ]
+  },
+  {
+    "id": "dish_1565898402",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1565898402/rgb.png",
+    "gramas": 229,
+    "kcal": 385,
+    "proteina": 39.4,
+    "principais": [
+      "beef 78 g",
+      "salmon 73 g",
+      "green beans 26 g",
+      "brown rice 15 g",
+      "millet 10 g",
+      "shallots 7 g",
+      "onions 4 g"
+    ]
+  },
+  {
+    "id": "dish_1563909550",
+    "url": "https://storage.googleapis.com/nutrition5k_dataset/nutrition5k_dataset/imagery/realsense_overhead/dish_1563909550/rgb.png",
+    "gramas": 273,
+    "kcal": 310,
+    "proteina": 8.6,
+    "principais": [
+      "fried rice 122 g",
+      "green beans 85 g",
+      "spinach (raw) 33 g",
+      "olive oil 9 g",
+      "mustard greens 8 g",
+      "cucumbers 7 g",
+      "tomatoes 4 g"
+    ]
+  }
+]

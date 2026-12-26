@@ -99,6 +99,9 @@ function renderScan() {
                       R(x.p * x.q) +
                       ' g de proteína') +
                   `</span>`) +
+                (x.costume
+                  ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia)} g)</span>`
+                  : '') +
                 (x.gr
                   ? `<label class="gramas">Gramas<input type="number" inputmode="numeric" ` +
                     `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
@@ -170,6 +173,7 @@ function renderScan() {
               : 'Ex.: 4 colheres de arroz, 1 concha de feijão, 1 bife') +
             `">`) +
           `</textarea></label>${s.err ? `<p class="tip" role="alert">${esc(s.err)}</p>` : ''}` +
+          `${s.noteBtn ? '<div><button class="ghost" id="scanMao">Anotar à mão</button></div>' : ''}` +
           `${
             sampleState == 'none'
               ? '<p>A análise automática não está disponível aqui. Abra o app pelo ' +
@@ -190,9 +194,10 @@ function renderScan() {
             `>`) +
           `<button class="link" id="scanX">Cancelar</button></div>` +
           `${
-            s.url
-              ? '<p class="dim small">A foto é enviada ' +
-                (sample?.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
+            sample
+              ? '<p class="dim small">' +
+                (s.url ? 'A foto é enviada ' : 'O texto é enviado ') +
+                (sample.web ? 'a um serviço de IA da Cloudflare' : 'ao Claude') +
                 (' só para a análise, junto com seu objetivo e restrições alimentares. ' +
                   'Suas doenças e remédios não são enviados.</p>')
               : ''
@@ -203,6 +208,7 @@ function renderScan() {
     $('scanTxt').value = s.txt;
     $('scanTxt').oninput = e => (s.txt = e.target.value);
     $('scanGo').onclick = analyze;
+    if ($('scanMao')) $('scanMao').onclick = aMao;
     $('scanX').onclick = () => {
       clearScan();
       renderScan();
@@ -257,6 +263,7 @@ function renderScan() {
       if (!ready()) return;
       const it = s.items.map(({ n, gr, kcal, p, q }) => ({ n, gr: gr || 0, kcal, p, q })),
         m = MENU[s.meal][0];
+      if (s.blob && s.est !== false) Leitura.aprender(s.items);
       if (s.doa && s.blob) donate(s.blob, it, s.orig);
       clearScan();
       renderScan();
@@ -337,6 +344,7 @@ async function analyze() {
   }
   s.busy = true;
   s.err = '';
+  s.noteBtn = false;
   s.ac = new AbortController();
   renderScan();
   const p = pf(),
@@ -389,31 +397,31 @@ Respond` +
     }
     const r = await sample.json(ask, o, s);
     if (scan !== s) return;
-    const N = (v, m) => clamp(Number(v) || 0, 0, m),
-      it = (Array.isArray(r?.itens) ? r.itens : []).slice(0, 20).map(x => ({
-        n: String(x?.nome || 'Alimento').slice(0, 80),
-        gr: N(x?.gramas, 3000),
-        kcal: N(x?.kcal, 5000),
-        p: N(x?.proteina, 500),
-        q: 1,
-      }));
+    const it = Leitura.itens(r, !!s.blob);
     if (!r?.comida || !it.length)
       s.err = 'Não identifiquei comida. Tente uma foto de cima, com boa luz, ou descreva o prato.';
     else {
       s.items = it;
-      s.orig = it.map(({ n, gr }) => ({ n, gr }));
+      s.orig = it.map(({ n, ia }) => ({ n, gr: ia }));
       s.dica = String(r.dica || '').slice(0, 300);
     }
   } catch (e) {
     if (scan !== s) return;
+    s.noteBtn = ['limite_dia', 'limite_rede', 'cota'].includes(e?.code);
     s.err =
       {
+        limite_dia:
+          'Você já usou as análises de hoje. Elas voltam às 21h, no horário de ' +
+          'Brasília. Até lá, anote o prato à mão.',
+        limite_rede:
+          'Esta rede de internet já fez muitas análises hoje. Elas voltam às 21h, ' +
+          'no horário de Brasília. Até lá, anote o prato à mão.',
         not_granted:
           'Você precisa permitir o uso do Claude para analisar o prato. Toque de novo e aceite.',
         rate_limited: 'Muitas análises seguidas. Espere alguns minutos e tente de novo.',
         cota:
           'O limite gratuito de análises de hoje acabou. Ele volta às 21h, no ' +
-          'horário de Brasília. Até lá, marque os alimentos na lista.',
+          'horário de Brasília. Até lá, anote o prato à mão.',
         no_images:
           'A análise de fotos não está disponível aqui. Descreva o prato no ' +
           'campo acima e remova a foto.',
@@ -430,6 +438,26 @@ const b64 = b =>
     f.onerror = j;
     f.readAsDataURL(b);
   });
+/* Código sorteado a cada dia, só para contar o limite de análises deste aparelho.
+   Fica fora do backup e sai junto com "Apagar todos os meus dados". */
+function codigoDoDia() {
+  const dia = new Date().toISOString().slice(0, 10);
+  try {
+    const g = JSON.parse(localStorage.getItem('passo-cota') || 'null');
+    if (g?.dia === dia) return g.id;
+    const id = crypto.randomUUID();
+    localStorage.setItem('passo-cota', JSON.stringify({ dia, id }));
+    return id;
+  } catch {
+    return undefined;
+  }
+}
+/* Sem análise automática: monta o prato na lista, mantendo a foto na tela */
+function aMao() {
+  Object.assign(scan, { items: [], est: false, add: true, err: '', noteBtn: false });
+  renderScan();
+  $('fq').focus();
+}
 const webSample = {
   web: 1,
   json: async (_, o, s) => {
@@ -443,6 +471,7 @@ const webSample = {
           texto: s.txt.trim().slice(0, 500),
           objetivo: p.obj,
           dieta: p.dieta,
+          aparelho: codigoDoDia(),
           semNumeros: p.nums == 'nao',
         }),
       });
@@ -487,6 +516,8 @@ async function donate(blob, it, orig) {
         sugestao: (orig || []).map(x => ({ nome: x.n, gramas: Math.round(x.gr || 0) })),
       }),
     });
+    // recusada pelo limite: nada foi guardado, então não há o que apagar depois
+    if (q.status === 429) setDoa(doadas().filter(x => x != id));
     if (!q.ok) throw 0;
     toast('Refeição salva e foto doada. Obrigado!');
   } catch {
