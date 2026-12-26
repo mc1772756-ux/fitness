@@ -7,17 +7,11 @@
     passo = 0,
     visto = false;
   const lido = () => {
-    try {
-      return localStorage.getItem(CHAVE);
-    } catch {
-      return null;
-    }
+    return Guardado.ler(CHAVE);
   };
   const marcar = () => {
     visto = true;
-    try {
-      localStorage.setItem(CHAVE, '1');
-    } catch {}
+    Guardado.gravar(CHAVE, '1');
   };
   const q: any = (s: any) => dlg.querySelector(s);
 

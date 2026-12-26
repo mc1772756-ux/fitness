@@ -260,9 +260,7 @@ function play(ids: any, dt: string, curto?: any) {
     };
     $('rk').onclick = () => {
       rockLig = !rockLig;
-      try {
-        localStorage.setItem('passo-prato-rock', rockLig ? '1' : '0');
-      } catch {}
+      Guardado.gravar('passo-prato-rock', rockLig ? '1' : '0');
       $('rk').textContent = rockLig ? 'Desligar música' : 'Ligar música';
       $('rk').setAttribute('aria-pressed', rockLig);
       $('faixa').hidden = !rockLig;
@@ -319,7 +317,9 @@ function play(ids: any, dt: string, curto?: any) {
     if (!preparar) musica();
     try {
       if (somLig) AC ??= new (window.AudioContext || webkitAudioContext)();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('treino.show', e);
+    }
     window.Aviso?.passo({
       linha: $('nx').parentNode,
       ctx: somLig ? AC : null,
@@ -490,7 +490,9 @@ function play(ids: any, dt: string, curto?: any) {
       AC ??= new (window.AudioContext || webkitAudioContext)();
       window.Banda?.carregar(AC);
     }
-  } catch {}
+  } catch (e) {
+    Erros.anotar('treino.play', e);
+  }
   window.Extra?.acordar(true);
   $('dlg').showModal();
   anunciar();

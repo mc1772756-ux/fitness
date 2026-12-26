@@ -342,17 +342,13 @@ $('ics').onclick = () => {
   document.querySelector('#cor input'))!.checked = true;
 $('cor').onchange = (e: any) => {
   corFixa = e.target.value;
-  try {
-    localStorage.setItem('passo-prato-cor', corFixa);
-  } catch {}
+  Guardado.gravar('passo-prato-cor', corFixa);
   pintar();
 };
 $('somOn').checked = somLig;
 $('somOn').onchange = (e: any) => {
   somLig = e.target.checked;
-  try {
-    localStorage.setItem('passo-prato-som', somLig ? '1' : '0');
-  } catch {}
+  Guardado.gravar('passo-prato-som', somLig ? '1' : '0');
   if (somLig) som('marca');
 };
 $('modoJogoS').hidden = !window.Jogo;

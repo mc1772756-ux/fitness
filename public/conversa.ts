@@ -125,7 +125,9 @@
     rec = null;
     try {
       r?.abort();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('conversa.desligar', e);
+    }
   }
 
   function fechar() {
@@ -458,7 +460,9 @@
     try {
       const date = today();
       save('gosto-' + date, { type: 'gosto', date, gostou, at: Date.now() });
-    } catch {}
+    } catch (e) {
+      Erros.anotar('conversa.salvarDieta', e);
+    }
   }
 
   // Espera a frase final (e a fanfarra) acabar antes de perguntar.

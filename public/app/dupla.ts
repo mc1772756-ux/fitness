@@ -8,11 +8,7 @@ const Dupla = {
     return n;
   },
   salvo() {
-    try {
-      return localStorage.getItem('passo-prato-dupla') || '';
-    } catch {
-      return '';
-    }
+    return Guardado.ler('passo-prato-dupla') || '';
   },
   botoes: () =>
     '<button class="ghost" id="dupla" aria-expanded="false">Treinar em dupla</button>' +
@@ -31,9 +27,7 @@ const Dupla = {
     };
     $('duplaIr').onclick = () => {
       const nome = $('duplaNome').value.trim() || 'Parceiro';
-      try {
-        localStorage.setItem('passo-prato-dupla', nome);
-      } catch {}
+      Guardado.gravar('passo-prato-dupla', nome);
       comecar(() => (Dupla.nome = nome));
     };
   },

@@ -91,7 +91,7 @@
   function tocar(audio: any, blob: Blob) {
     if (audio.src) URL.revokeObjectURL(audio.src);
     audio.src = URL.createObjectURL(blob);
-    return audio.play()?.catch(() => {});
+    return audio.play()?.catch((e: any) => Erros.anotar('sono-sons.tocar', e));
   }
 
   function sons(caixa: any) {

@@ -79,7 +79,9 @@
     rec = null;
     try {
       r?.abort();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('comecar.fechar', e);
+    }
     if (botoes) mostrar(recado, false);
   }
 
@@ -90,12 +92,16 @@
     try {
       AC ??= new (window.AudioContext || window.webkitAudioContext)();
       if (AC.state !== 'running') AC.resume();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('comecar.liberarSom', e);
+    }
     try {
       const u = new SpeechSynthesisUtterance(' ');
       u.volume = 0;
       speechSynthesis.speak(u);
-    } catch {}
+    } catch (e) {
+      Erros.anotar('comecar.liberarSom', e);
+    }
   }
 
   function iniciar() {
@@ -201,7 +207,7 @@
         resta = 30;
         contagem();
       })
-      .catch(() => {});
+      .catch((e: any) => Erros.anotar('comecar.esperarPermissao', e));
   }
 
   /* Chamado cada vez que a tela do dia é desenhada. */

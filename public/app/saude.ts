@@ -199,14 +199,7 @@ const onde: any = (d = sel) => {
     : l;
 };
 const KEY = 'passo-prato-v1',
-  local = () => {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({ prof, docs }));
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  local = () => Guardado.gravarJson(KEY, { prof, docs });
 const queue: Record<string, any> = {},
   busy: Record<string, any> = {};
 function save(id: string, val: any) {

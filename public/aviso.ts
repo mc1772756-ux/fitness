@@ -14,9 +14,7 @@
   let ligado: any = true;
   let vez = 0;
   let doCelular = false; // a voz do celular está falando um aviso
-  try {
-    ligado = localStorage.getItem(CHAVE) !== '0';
-  } catch {}
+  ligado = Guardado.ler(CHAVE) !== '0';
 
   function evento(on: boolean) {
     const e: any = new CustomEvent('passo:voz', { detail: on });
@@ -83,9 +81,7 @@
 
   function mudar(valor: boolean) {
     ligado = valor;
-    try {
-      localStorage.setItem(CHAVE, valor ? '1' : '0');
-    } catch {}
+    Guardado.gravar(CHAVE, valor ? '1' : '0');
     if (!valor) calar();
   }
 

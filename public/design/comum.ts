@@ -2,18 +2,10 @@
 (() => {
   const ouvintes: any = [];
   const ler = (k: string, v = '') => {
-    try {
-      return localStorage.getItem('passo-prato-' + k) ?? v;
-    } catch {
-      return v;
-    }
+    return Guardado.ler('passo-prato-' + k) ?? v;
   };
   const gravar = (k: string, v: string) => {
-    try {
-      localStorage.setItem('passo-prato-' + k, v);
-    } catch {
-      /* sem armazenamento */
-    }
+    Guardado.gravar('passo-prato-' + k, v);
   };
   const repintar: any = () => {
     for (const f of ouvintes) {

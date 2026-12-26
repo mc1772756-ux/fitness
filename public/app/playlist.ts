@@ -29,12 +29,9 @@ const MUS: Record<string, string> = {
     caminhada: ['para caminhada', 'animado para caminhar', 'para correr leve'],
     descanso: ['relaxante', 'calmo para alongar', 'acústico tranquilo'],
   };
-let gostos: any = [];
-try {
-  gostos = JSON.parse(localStorage.getItem('passo-prato-musica') || '[]').filter((k: any) =>
-    Object.hasOwn(MUS, k),
-  );
-} catch {}
+let gostos: any = Guardado.lerJson<string[]>('passo-prato-musica', []).filter(k =>
+  Object.hasOwn(MUS, k),
+);
 /* O estilo e o clima saem do número do dia, então a sugestão fica igual o dia todo e muda no seguinte */
 function musicaDe(data: string, tipo: string | number, marcados: any) {
   const n =
@@ -67,9 +64,7 @@ function renderMus(dt: string, tipo: any) {
 }
 $('mus').onchange = () => {
   gostos = [...$('mus').querySelectorAll(':checked')].map(x => x.value);
-  try {
-    localStorage.setItem('passo-prato-musica', JSON.stringify(gostos));
-  } catch {}
+  Guardado.gravarJson('passo-prato-musica', gostos);
   renderEx();
 };
 /* Botões do dia: um principal; os treinos curtos ficam atrás de "Tenho pouco tempo" */

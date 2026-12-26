@@ -15,16 +15,10 @@ window.Boneco3D = (() => {
   const fotos = new Map();
 
   const ler = (k: string) => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
+    return Guardado.ler(k);
   };
   const gravar = (k: string, v: string) => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {}
+    Guardado.gravar(k, v);
   };
   /* 'lento' era gravado para sempre por versões antigas: agora vale como automático */
   const escolha = () => (ler(CHAVE) == 'lento' ? 'auto' : ler(CHAVE) || 'auto');

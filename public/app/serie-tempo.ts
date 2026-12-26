@@ -8,11 +8,7 @@
   const CHAVE = 'passo-prato-tempos';
 
   function ler() {
-    try {
-      return JSON.parse(localStorage.getItem(CHAVE)!) || {};
-    } catch {
-      return {};
-    }
+    return Guardado.lerJson<any>(CHAVE, {});
   }
 
   /* Fora de 1,2 a 8 s por repetição: toque para pular ou celular esquecido */
@@ -21,9 +17,7 @@
     if (!(porRep >= 1.2 && porRep <= 8)) return;
     const tudo = ler();
     tudo[id] = [...(tudo[id] || []), Math.round(porRep * 100) / 100].slice(-GUARDAR);
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(tudo));
-    } catch {}
+    Guardado.gravarJson(CHAVE, tudo);
   }
 
   /* Mediana das medidas: uma série fora do comum quase não pesa */

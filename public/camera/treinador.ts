@@ -257,7 +257,7 @@
         if (vivo()) s.trava = w;
         else w.release();
       })
-      .catch(() => {});
+      .catch((e: any) => Erros.anotar('camera/treinador.abrir', e));
 
     try {
       await ligar();
@@ -296,7 +296,7 @@
     cancelAnimationFrame(s.quadro);
     clearTimeout(s.fimEm);
     s.stream?.getTracks().forEach((t: any) => t.stop());
-    s.trava?.release().catch(() => {});
+    s.trava?.release().catch((e: any) => Erros.anotar('camera/treinador.fechar', e));
     s.aoFechar?.();
     window.speechSynthesis?.cancel();
     // fala cancelada nem sempre avisa o fim: solta a música aqui

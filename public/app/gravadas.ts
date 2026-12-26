@@ -36,7 +36,7 @@
     .then(dados => {
       listas = dados;
     })
-    .catch(() => {});
+    .catch((e: any) => Erros.anotar('gravadas', e));
 
   const tem = (tipo: any) => !!listas[tipo]?.length;
 
@@ -78,7 +78,7 @@
       if (atual !== pausada) return;
       /* no iPhone, com a voz falando, quem religa é o fim da fala */
       if (voz && !temVolume) pausadaPelaVoz = true;
-      else audio.play().catch(() => {});
+      else audio.play().catch((e: any) => Erros.anotar('gravadas.suspender', e));
     };
   }
 
@@ -87,7 +87,7 @@
     audio.src = `passos/${arq}${v ? `?v=${v}` : ''}`;
     audio.volume = atual.cruzando ? 0 : volume();
     /* arquivo que não abre é tratado em onerror */
-    audio.play().catch(() => {});
+    audio.play().catch((e: any) => Erros.anotar('gravadas.tocarFaixa', e));
     Musicas.pintar();
   }
 
@@ -164,7 +164,7 @@
       audio.pause();
     } else if (!voz && pausadaPelaVoz) {
       pausadaPelaVoz = false;
-      audio.play().catch(() => {});
+      audio.play().catch((e: any) => Erros.anotar('gravadas', e));
     }
   });
 

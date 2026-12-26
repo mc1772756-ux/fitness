@@ -7,7 +7,7 @@
   const objeto = (v: any) => !!v && typeof v === 'object' && !Array.isArray(v);
   const num = (v: any) => typeof v === 'number' && Number.isFinite(v);
   const dia = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
-  // Todo o localStorage do app entra no backup, inclusive o que outras partes criarem com
+  // Tudo o que o app guarda no aparelho entra no backup, inclusive o que outras partes criarem com
   // este prefixo.
   const preferencia = (k: any) =>
     /^passo-prato-[\w-]+$/.test(k) && k !== 'passo-prato-v1' && k !== 'passo-prato-instalar';
@@ -214,12 +214,7 @@
   const $ = (id: string) => document.getElementById(id);
   const preferencias = () => {
     const o: Record<string, any> = {};
-    try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const k: any = localStorage.key(i);
-        if (preferencia(k)) o[k] = localStorage.getItem(k);
-      }
-    } catch {}
+    for (const k of Guardado.chaves()) if (preferencia(k)) o[k] = Guardado.ler(k);
     return o;
   };
   const hoje = () => new Date().toLocaleDateString('sv');
@@ -234,16 +229,10 @@
   let adiado = false,
     pediu = false;
   const ler1 = () => {
-    try {
-      return localStorage.getItem(CHAVE) || '';
-    } catch {
-      return '';
-    }
+    return Guardado.ler(CHAVE) || '';
   };
   const anotar = () => {
-    try {
-      localStorage.setItem(CHAVE, hoje());
-    } catch {}
+    Guardado.gravar(CHAVE, hoje());
   };
   const dias = (de: string, ate: string) => Math.round((Date.parse(ate) - Date.parse(de)) / 864e5);
 
@@ -264,7 +253,7 @@
     // pede ao navegador para não apagar os dados quando faltar espaço
     if (!pediu && Object.keys(docs).length) {
       pediu = true;
-      navigator.storage?.persist?.().catch(() => {});
+      navigator.storage?.persist?.().catch((e: any) => Erros.anotar('backup.lembrar', e));
     }
     const mostrar = !adiado && vencido(docs, ler1(), hoje());
     caixa.hidden = !mostrar;
@@ -378,13 +367,12 @@
     let mudou = false;
     for (const [k, v] of Object.entries(r.local)) {
       try {
-        const atual = localStorage.getItem(k),
+        const atual = Guardado.ler(k),
           novo = juntar(k, atual, v);
-        if (atual !== novo) {
-          localStorage.setItem(k, novo);
-          mudou = true;
-        }
-      } catch {}
+        if (atual !== novo && Guardado.gravar(k, novo)) mudou = true;
+      } catch (e) {
+        Erros.anotar('backup.restaurar', e);
+      }
     }
     const fim = 'Dados restaurados.' + aviso;
     // As preferências (sons, cores, música) só são lidas na abertura do app.
@@ -393,7 +381,9 @@
         sessionStorage.setItem('passo-prato-restaurado', fim);
         location.reload();
         return;
-      } catch {}
+      } catch (e) {
+        Erros.anotar('backup.restaurar', e);
+      }
     }
     msg(fim);
   }
@@ -449,7 +439,9 @@
         msg(t);
         api.toast(t);
       }
-    } catch {}
+    } catch (e) {
+      Erros.anotar('backup.iniciar', e);
+    }
     lembrar();
   }
 

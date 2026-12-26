@@ -12,14 +12,9 @@
   let aberto: any = null; // termina a espera de quem está tocando
 
   function ligado() {
-    try {
-      return (
-        localStorage.getItem('passo-prato-gravadas') !== '0' &&
-        localStorage.getItem('passo-prato-aviso') !== '0'
-      );
-    } catch {
-      return true;
-    }
+    return (
+      Guardado.ler('passo-prato-gravadas') !== '0' && Guardado.ler('passo-prato-aviso') !== '0'
+    );
   }
 
   const contexto = () => {

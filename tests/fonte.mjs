@@ -6,6 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 const PUBLIC = fileURLToPath(new URL('../gerado/', import.meta.url));
 
+// o que lê e grava no aparelho e anota os erros: quase todo arquivo usa
+export const nucleo = () =>
+  ['erros', 'guardado'].map(f => readFileSync(join(PUBLIC, `nucleo/${f}.js`), 'utf8')).join('\n');
+
 export function codigoDoApp(index = join(PUBLIC, 'index.html')) {
   const html = readFileSync(index, 'utf8');
   return [

@@ -12,11 +12,7 @@
   let espera = 0;
 
   function ativo() {
-    try {
-      return localStorage.getItem(CHAVE) !== '0';
-    } catch {
-      return true;
-    }
+    return Guardado.ler(CHAVE) !== '0';
   }
 
   const evento = (on: boolean) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
@@ -119,9 +115,7 @@
     $('rpular')!.onclick = ir;
     $('rpular')!.focus();
     $('rcalar')!.onclick = () => {
-      try {
-        localStorage.setItem(CHAVE, '0');
-      } catch {}
+      Guardado.gravar(CHAVE, '0');
       ir();
     };
     anunciar(itens, () => {

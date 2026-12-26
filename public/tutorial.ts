@@ -32,16 +32,10 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     esperando = false;
 
   const lido = () => {
-    try {
-      return localStorage.getItem(CHAVE);
-    } catch {
-      return '1';
-    }
+    return Guardado.ler(CHAVE, '1');
   };
   const marcar = () => {
-    try {
-      localStorage.setItem(CHAVE, '1');
-    } catch {}
+    Guardado.gravar(CHAVE, '1');
   };
   const q: any = (s: any) => dlg.querySelector(s);
   // Só as abas visíveis: o modo simples esconde a Agenda.

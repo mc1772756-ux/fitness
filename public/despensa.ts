@@ -6,17 +6,11 @@ const Despensa: any = {
   BASICOS: ['azeite'],
 
   ler() {
-    try {
-      return new Set(JSON.parse(localStorage.getItem(this.CHAVE) || '[]'));
-    } catch {
-      return new Set();
-    }
+    return new Set(Guardado.lerJson(this.CHAVE, []));
   },
 
   gravar(tem: any) {
-    try {
-      localStorage.setItem(this.CHAVE, JSON.stringify([...tem]));
-    } catch {}
+    Guardado.gravarJson(this.CHAVE, [...tem]);
   },
 
   chave(k: string) {

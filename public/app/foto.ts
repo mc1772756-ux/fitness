@@ -454,13 +454,13 @@ const b64 = (b: any) =>
    Fica fora do backup e sai junto com "Apagar todos os meus dados". */
 function codigoDoDia() {
   const dia = new Date().toISOString().slice(0, 10);
+  const g = Guardado.lerJson<any>('passo-cota', null);
+  if (g?.dia === dia) return g.id;
   try {
-    const g = JSON.parse(localStorage.getItem('passo-cota') || 'null');
-    if (g?.dia === dia) return g.id;
     const id = crypto.randomUUID();
-    localStorage.setItem('passo-cota', JSON.stringify({ dia, id }));
-    return id;
-  } catch {
+    return Guardado.gravarJson('passo-cota', { dia, id }) ? id : undefined;
+  } catch (e) {
+    Erros.anotar('foto.codigoDoDia', e);
     return undefined;
   }
 }
@@ -495,20 +495,9 @@ const webSample = {
 /* Fotos doadas: o código de cada uma fica só neste aparelho e serve para apagá-la */
 const DK = 'passo-prato-fotos',
   doadas = () => {
-    try {
-      return JSON.parse(localStorage.getItem(DK) || '[]');
-    } catch {
-      return [];
-    }
+    return Guardado.lerJson<any>(DK, []);
   },
-  setDoa = (v: any) => {
-    try {
-      localStorage.setItem(DK, JSON.stringify(v));
-      return true;
-    } catch {
-      return false;
-    }
-  };
+  setDoa = (v: any) => Guardado.gravarJson(DK, v);
 async function donate(blob: any, it: any, orig: any) {
   if (!setDoa(doadas())) {
     toast('A foto não foi doada, porque este navegador não guarda o código para apagá-la.');

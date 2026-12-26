@@ -10,22 +10,13 @@ const Correcoes = (() => {
     Array.isArray(x) && x.length == 2 && x.every(n => n > 0 && n <= 3000);
 
   function ler() {
-    try {
-      const o = JSON.parse(localStorage.getItem(CHAVE) || '{}');
-      const pares = Object.entries(o).filter(([, v]) => Array.isArray(v));
-      return new Map(pares.map(([k, v]: any) => [k, v.filter(par).slice(-GUARDA)]));
-    } catch {
-      return new Map();
-    }
+    const pares = Object.entries(Guardado.lerJson(CHAVE, {})).filter(([, v]) => Array.isArray(v));
+    return new Map(pares.map(([k, v]: any) => [k, v.filter(par).slice(-GUARDA)]));
   }
 
   function gravar(mapa: any) {
-    try {
-      const recentes = [...mapa].slice(-ALIMENTOS);
-      localStorage.setItem(CHAVE, JSON.stringify(Object.fromEntries(recentes)));
-    } catch {
-      // sem espaço no aparelho: a refeição é salva do mesmo jeito, só não aprende
-    }
+    // sem espaço no aparelho: a refeição é salva do mesmo jeito, só não aprende
+    Guardado.gravarJson(CHAVE, Object.fromEntries([...mapa].slice(-ALIMENTOS)));
   }
 
   /* itens: [{chave, ia, gramas}], com ia = o que a IA disse antes de qualquer ajuste */

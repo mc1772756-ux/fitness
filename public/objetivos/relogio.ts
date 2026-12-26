@@ -20,7 +20,7 @@
   function avisar() {
     navigator.vibrate?.([300, 150, 300]);
     try {
-      if (localStorage.getItem('passo-prato-som') === '0') return;
+      if (Guardado.ler('passo-prato-som') === '0') return;
       som ??= new AudioContext();
       som.resume();
       const o = som.createOscillator(),
@@ -36,7 +36,9 @@
       o.connect(g).connect(som.destination);
       o.start(t);
       o.stop(t + 0.52);
-    } catch {}
+    } catch (e) {
+      Erros.anotar('objetivos/relogio.avisar', e);
+    }
   }
 
   async function telaAcesa() {
@@ -44,16 +46,19 @@
     try {
       const nova = await navigator.wakeLock?.request('screen');
       // Se o cronômetro parou enquanto o pedido esperava, solta na hora.
-      if (minha !== vez) nova?.release().catch(() => {});
+      if (minha !== vez)
+        nova?.release().catch((e: any) => Erros.anotar('objetivos/relogio.telaAcesa', e));
       else trava = nova;
-    } catch {}
+    } catch (e) {
+      Erros.anotar('objetivos/relogio.telaAcesa', e);
+    }
   }
 
   function parar() {
     clearInterval(t);
     t = null;
     vez++;
-    trava?.release().catch(() => {});
+    trava?.release().catch((e: any) => Erros.anotar('objetivos/relogio.parar', e));
     trava = null;
   }
 
@@ -102,7 +107,9 @@
     };
     try {
       som ??= new AudioContext();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('objetivos/relogio.montar', e);
+    }
     telaAcesa();
     t = setInterval(tic, 250);
     tic();

@@ -170,9 +170,7 @@ function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: numb
   return b * 4;
 }
 let rockLig: any = true;
-try {
-  rockLig = localStorage.getItem('passo-prato-rock') != '0';
-} catch {}
+rockLig = Guardado.ler('passo-prato-rock') != '0';
 let rk: any = null,
   voz = false;
 /* A música fica sempre abaixo da voz, e abaixa mais enquanto a voz fala */
@@ -261,7 +259,9 @@ function tocar(id: string, o: any) {
       enche();
     };
     window.Banda && !Banda.pronta() ? Banda.carregar(AC).then(comecar) : comecar();
-  } catch {}
+  } catch (e) {
+    Erros.anotar('rock.tocar', e);
+  }
 }
 
 /* Uma playlist por série de exercícios. A música de cada exercício está em musicas/ */

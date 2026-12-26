@@ -152,7 +152,9 @@ const Leitor = {
       const imagem = await createImageBitmap(arquivo, { imageOrientation: 'from-image' });
       const codigo = this.decodificar(this.desenhar(imagem, imagem.width, imagem.height));
       if (codigo) return this.buscar(codigo);
-    } catch {}
+    } catch (e) {
+      Erros.anotar('codigo/leitor.deFoto', e);
+    }
     this.avisar('Não achei o código na foto. Tente mais perto, ou digite o número.');
   },
 
@@ -178,22 +180,13 @@ const Leitor = {
   MAXIMO: 200,
 
   guardados() {
-    try {
-      return JSON.parse(localStorage.getItem(this.GUARDADOS)!) || {};
-    } catch {
-      return {};
-    }
+    return Guardado.lerJson<any>(this.GUARDADOS, {});
   },
 
   guardar(codigo: string, produto: any) {
     const todos = Object.entries(this.guardados()).filter(([c]) => c != codigo);
     todos.push([codigo, produto]);
-    try {
-      localStorage.setItem(
-        this.GUARDADOS,
-        JSON.stringify(Object.fromEntries(todos.slice(-this.MAXIMO))),
-      );
-    } catch {}
+    Guardado.gravarJson(this.GUARDADOS, Object.fromEntries(todos.slice(-this.MAXIMO)));
   },
 
   /* o produto, ou null se a base não o tem; só o cadastro completo é guardado */

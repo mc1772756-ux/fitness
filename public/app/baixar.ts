@@ -101,9 +101,7 @@
     const tipo = navigator.connection?.type;
     if (tipo === 'wifi') return true;
     let escolha = null;
-    try {
-      escolha = localStorage.getItem(ESCOLHA);
-    } catch {}
+    escolha = Guardado.ler(ESCOLHA);
     if (escolha) return escolha === 'sim';
     if (tipo) return false; /* rede do celular: espera o Wi-Fi */
     for (const url of urls) if (!(await guardado(url))) return perguntar();
@@ -111,9 +109,7 @@
   }
   async function perguntar() {
     const sim = await window.AvisoBaixar.perguntar(MB_MUSICAS);
-    try {
-      localStorage.setItem(ESCOLHA, sim ? 'sim' : 'nao');
-    } catch {}
+    Guardado.gravar(ESCOLHA, sim ? 'sim' : 'nao');
     return sim;
   }
 

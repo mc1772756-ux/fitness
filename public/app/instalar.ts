@@ -47,17 +47,11 @@ const IK = 'passo-prato-instalar',
     (navigator.platform == 'MacIntel' && navigator.maxTouchPoints > 1),
   CEL = () => IOS() || /Android/.test(navigator.userAgent);
 const adiada = () => {
-    try {
-      const v = localStorage.getItem(IK);
-      return !!v && Date.now() - Date.parse(v) < 6048e5;
-    } catch {
-      return false;
-    }
+    const v = Guardado.ler(IK);
+    return !!v && Date.now() - Date.parse(v) < 6048e5;
   },
   adia = () => {
-    try {
-      localStorage.setItem(IK, new Date().toISOString());
-    } catch {}
+    Guardado.gravar(IK, new Date().toISOString());
   };
 function ajustaBarra() {
   if ($('dlg').open) return;

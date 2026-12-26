@@ -82,11 +82,9 @@ function render() {
   }[status]!;
 }
 function useLocal() {
-  try {
-    const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    prof = s.prof || null;
-    docs = s.docs || {};
-  } catch {}
+  const s = Guardado.lerJson<any>(KEY, {});
+  prof = s.prof || null;
+  docs = s.docs || {};
   status = 'local';
   loaded = true;
   render();
@@ -94,7 +92,10 @@ function useLocal() {
 /* espera a página carregar, para a cópia do aparelho não disputar a internet com a abertura */
 function guardarNoAparelho() {
   if (!('serviceWorker' in navigator)) return;
-  const registrar = () => navigator.serviceWorker.register('sw.js').catch(() => {});
+  const registrar = () =>
+    navigator.serviceWorker
+      .register('sw.js')
+      .catch((e: any) => Erros.anotar('inicio.registrar', e));
   if (document.readyState == 'complete') registrar();
   else addEventListener('load', registrar);
 }

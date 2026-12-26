@@ -12,15 +12,10 @@
     curtidas: [] as any[],
     puladas: [] as any[],
   };
-  let cfg: Record<string, any> = { ...PADRAO };
-  try {
-    cfg = { ...PADRAO, ...JSON.parse(localStorage.getItem(CHAVE) || '{}') };
-  } catch {}
+  const cfg: Record<string, any> = { ...PADRAO, ...Guardado.lerJson(CHAVE, {}) };
 
   function guardar() {
-    try {
-      localStorage.setItem(CHAVE, JSON.stringify(cfg));
-    } catch {}
+    Guardado.gravarJson(CHAVE, cfg);
   }
 
   const ritmo = () => Number(cfg.ritmo) || 1;
@@ -101,17 +96,19 @@
   async function acordar(ligar: boolean) {
     quero = ligar;
     if (!ligar) {
-      trava?.release().catch(() => {});
+      trava?.release().catch((e: any) => Erros.anotar('musica-extra.acordar', e));
       trava = null;
       return;
     }
     try {
       const nova = await navigator.wakeLock?.request('screen');
       if (quero && nova) {
-        trava?.release().catch(() => {});
+        trava?.release().catch((e: any) => Erros.anotar('musica-extra.acordar', e));
         trava = nova;
       } else nova?.release();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('musica-extra.acordar', e);
+    }
   }
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && quero) acordar(true);
@@ -121,7 +118,9 @@
   function sessao() {
     try {
       if (navigator.audioSession) navigator.audioSession.type = 'playback';
-    } catch {}
+    } catch (e) {
+      Erros.anotar('musica-extra.sessao', e);
+    }
   }
 
   /* Botões Curtir e Pular abaixo do nome da música */
@@ -250,7 +249,7 @@
             artist: 'Passo e Prato',
           });
         }
-        await audio.play().catch(() => {});
+        await audio.play().catch((e: any) => Erros.anotar('musica-extra.dormir', e));
       } catch {
         botao.disabled = false;
         botao.textContent = 'Não consegui preparar. Tentar de novo';
@@ -388,9 +387,7 @@
     'pointerdown',
     () => {
       let ligado = true;
-      try {
-        ligado = localStorage.getItem('passo-prato-som') !== '0';
-      } catch {}
+      ligado = Guardado.ler('passo-prato-som') !== '0';
       if (!ligado || !window.Banda || document.getElementById('dlg')?.open) {
         return;
       }

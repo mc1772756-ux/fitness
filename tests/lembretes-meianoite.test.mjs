@@ -3,8 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
+import { nucleo } from './fonte.mjs';
 
-const codigo = readFileSync(new URL('../gerado/lembretes.js', import.meta.url), 'utf8');
+const codigo = nucleo() + readFileSync(new URL('../gerado/lembretes.js', import.meta.url), 'utf8');
 const janela = {};
 vm.runInNewContext(codigo, {
   window: janela,

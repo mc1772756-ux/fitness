@@ -508,9 +508,7 @@ const legivel = (h: string, f: string) => {
 /* @fim */
 let corFixa = 'hora',
   treinando = false;
-try {
-  corFixa = localStorage.getItem('passo-prato-cor') || 'hora';
-} catch {}
+corFixa = Guardado.ler('passo-prato-cor') || 'hora';
 const emMin = (h: string) => {
   const [a, b] = (h || '').split(':').map(Number);
   return a * 60 + b || 0;

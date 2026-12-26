@@ -1,0 +1,58 @@
+// O lugar único que lê e grava no aparelho, e a lista de erros que o app contorna.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const ler = f => readFileSync(new URL(`../gerado/nucleo/${f}.js`, import.meta.url), 'utf8');
+const criar = localStorage =>
+  new Function('localStorage', `${ler('erros')}${ler('guardado')}return { Erros, Guardado };`)(
+    localStorage,
+  );
+const memoria = (inicio = {}) => {
+  const m = new Map(Object.entries(inicio));
+  return {
+    m,
+    getItem: k => m.get(k) ?? null,
+    setItem: (k, v) => void m.set(k, v),
+    removeItem: k => void m.delete(k),
+  };
+};
+
+test('lê os dados no formato que as versões antigas gravaram', () => {
+  const velho = { prof: { peso: '80' }, docs: { a: { type: 'treino', date: '2026-01-02' } } };
+  const { Guardado, Erros } = criar(memoria({ 'passo-prato-v1': JSON.stringify(velho) }));
+  assert.deepEqual(Guardado.lerJson('passo-prato-v1', {}), velho);
+  assert.deepEqual(Guardado.lerJson('nada', []), []);
+  assert.equal(Guardado.ler('nada'), null);
+  assert.deepEqual(Erros.lista(), []);
+});
+
+test('texto estragado vale o padrão, e o erro é anotado sem o conteúdo', () => {
+  const l = memoria({ 'passo-prato-v1': '{"peso": 80kg' });
+  const { Guardado, Erros } = criar(l);
+  assert.deepEqual(Guardado.lerJson('passo-prato-v1', {}), {});
+  Guardado.lerJson('passo-prato-v1', {});
+  const [e] = Erros.lista();
+  assert.equal(e.tipo, 'SyntaxError');
+  assert.equal(e.vezes, 2);
+  assert.ok(!l.m.get('passo-erros').includes('80kg'));
+});
+
+test('sem espaço, gravar devolve false; sem permissão, ler devolve o padrão', () => {
+  const falha = () => {
+    throw new DOMException('cheio', 'QuotaExceededError');
+  };
+  const { Guardado } = criar({ getItem: falha, setItem: falha, removeItem: falha });
+  assert.equal(Guardado.gravar('a', '1'), false);
+  assert.equal(Guardado.gravarJson('a', {}), false);
+  assert.equal(Guardado.ler('a', '1'), '1');
+  assert.deepEqual(Guardado.lerJson('a', []), []);
+  Guardado.apagar('a');
+});
+
+test('guarda no máximo 50 erros, os mais novos', () => {
+  const { Erros } = criar(memoria());
+  for (let i = 0; i < 60; i++) Erros.anotar('lugar' + i, new Error('x'));
+  assert.equal(Erros.lista().length, 50);
+  assert.equal(Erros.lista().at(-1).onde, 'lugar59');
+});

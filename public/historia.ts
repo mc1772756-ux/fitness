@@ -147,18 +147,14 @@
   function parar() {
     if (!som) return;
     clearInterval(som.timer);
-    som.ac.close().catch(() => {});
+    som.ac.close().catch((e: any) => Erros.anotar('historia.parar', e));
     som.botao.textContent = 'Ouvir a trilha';
     som.botao.setAttribute('aria-pressed', 'false');
     som = null;
   }
 
   const mudo = () => {
-    try {
-      return localStorage.getItem('passo-prato-som') === '0';
-    } catch {
-      return false;
-    }
+    return Guardado.ler('passo-prato-som') === '0';
   };
 
   async function tocar(c: any, botao: Element, hoje: any, avisar: any) {

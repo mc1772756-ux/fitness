@@ -671,10 +671,8 @@ $('wipe').onclick = () => {
   // Preferências que contam algo da pessoa (horários, músicas, conquistas) saem também.
   // Ficam os códigos das fotos doadas (servem para apagá-las) e os avisos já vistos.
   const ficam = ['v1', 'fotos', 'instalar', 'bv'].map(k => 'passo-prato-' + k);
-  try {
-    for (const k of Object.keys(localStorage))
-      if (k.startsWith('passo-') && !ficam.includes(k)) localStorage.removeItem(k);
-  } catch {}
+  for (const k of Guardado.chaves())
+    if (k.startsWith('passo-') && !ficam.includes(k)) Guardado.apagar(k);
   for (const id of Object.keys(docs)) save(id, null);
   save('perfil', null);
   $('rep').value = '';

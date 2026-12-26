@@ -27,7 +27,10 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 - Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
 - Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
-- Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.ts`); preferências `passo-prato-*`.
+- Dados: só por `nucleo/guardado.ts` (`Guardado.ler`, `gravar`, `lerJson`…), nunca
+  `localStorage` direto. Erro que o app contorna: `Erros.anotar('arquivo.função', e)`, sem
+  `catch {}` vazio (fica em `passo-erros`, só no aparelho).
+- Principal: `passo-prato-v1` (`app/dados.ts`); preferências `passo-prato-*`.
   Fotos de progresso em IndexedDB (`fotos.ts`).
 - Servidor: `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas) e
   `src/instrucoes.ts` (o pedido feito à IA). Mudou o pedido: medir antes (`medicao/README.md`).
@@ -55,6 +58,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Voz | `voz.ts`, `falas.ts`, `vozes/`, `aviso*.ts`, `conversa.ts`, `comecar.ts`, `roteiro.ts` |
 | Músicas | `banda.ts`, `musicas/`, `faixas*`, `passos/`, `app/musicas.ts`, `app/rock.ts` |
 | Modo jogo (opcional) | `jogo.ts`, `historia.ts`, `guarda-roupa.ts` |
+| Base comum | `nucleo/guardado.ts`, `nucleo/erros.ts` |
 | Offline e versão | `sw.js`, `app/baixar*.ts`, `versao.ts` |
 | Segurança (CSP) | `_headers` |
 

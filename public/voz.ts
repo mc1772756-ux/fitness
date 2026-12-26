@@ -7,16 +7,10 @@
   const synth = window.speechSynthesis;
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
   const ler = (k: string) => {
-    try {
-      return localStorage.getItem('passo-prato-voz' + k);
-    } catch {
-      return null;
-    }
+    return Guardado.ler('passo-prato-voz' + k);
   };
   const gravar = (k: string, v: any) => {
-    try {
-      localStorage.setItem('passo-prato-voz' + k, v);
-    } catch {}
+    Guardado.gravar('passo-prato-voz' + k, v);
   };
 
   let ligada = ler('') === '1',
@@ -235,7 +229,9 @@
     rec = null;
     try {
       r?.abort();
-    } catch {}
+    } catch (e) {
+      Erros.anotar('voz.desligarMic', e);
+    }
   }
   function ligarMic() {
     if (!Rec || !ouvir || !passo || rec || document.hidden) return;
@@ -312,17 +308,19 @@
     try {
       const t = await navigator.wakeLock.request('screen');
       if (!ligada || !passo || trava) {
-        t.release().catch(() => {});
+        t.release().catch((e: any) => Erros.anotar('voz.acordada', e));
         return;
       }
       trava = t;
       t.addEventListener('release', () => {
         if (trava === t) trava = null;
       });
-    } catch {}
+    } catch (e) {
+      Erros.anotar('voz.acordada', e);
+    }
   }
   const soltar: any = () => {
-    trava?.release().catch(() => {});
+    trava?.release().catch((e: any) => Erros.anotar('voz.soltar', e));
     trava = null;
   };
 

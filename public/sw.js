@@ -177,6 +177,8 @@ const FILES = [
   'relatorio/relatorio.js',
   'relatorio/app.js',
   'app/aparencia.js',
+  'nucleo/erros.js',
+  'nucleo/guardado.js',
   'app/base.js',
   'app/figuras.js',
   'app/novos/registro.js',

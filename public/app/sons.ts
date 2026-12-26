@@ -1,9 +1,7 @@
 /* ---------- Sons, gerados no aparelho ---------- */
 let AC: any = null,
   somLig = true;
-try {
-  somLig = localStorage.getItem('passo-prato-som') != '0';
-} catch {}
+somLig = Guardado.ler('passo-prato-som') != '0';
 /* [frequência, início, duração, volume, tipo, frequência final] */
 const SOM: Record<string, any> = {
   /* todo botão: o mesmo toque, baixo e simples */
@@ -61,7 +59,9 @@ function som(n: string) {
       o.start(t + i);
       o.stop(t + i + d + 0.02);
     }
-  } catch {}
+  } catch (e) {
+    Erros.anotar('sons.som', e);
+  }
 }
 addEventListener(
   'click',

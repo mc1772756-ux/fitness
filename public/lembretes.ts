@@ -22,11 +22,7 @@
   };
 
   const lerEscolha = () => {
-    try {
-      return JSON.parse(localStorage.getItem(CHAVE)!) || {};
-    } catch {
-      return {};
-    }
+    return Guardado.lerJson<any>(CHAVE, {});
   };
 
   const horariosDeAgua = (perfil: any) => {
@@ -88,7 +84,7 @@
     caixa.checked = !!lerEscolha()[nome];
     caixa.addEventListener('change', () => {
       const escolha = { ...lerEscolha(), [nome]: caixa.checked };
-      localStorage.setItem(CHAVE, JSON.stringify(escolha));
+      Guardado.gravarJson(CHAVE, escolha);
     });
     rotulo.textContent = texto;
     label.append(caixa, rotulo);
