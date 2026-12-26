@@ -740,8 +740,8 @@ function semana() {
   const vezesTipo = {},
     contaTipo = (o, i) => {
       if (!o || o.fixa) return;
-      const t = (i % 2) + Variar.tipo(o.f, i);
-      vezesTipo[t] = (vezesTipo[t] || 0) + 1;
+      for (const t of Variar.tipos(o.f, i))
+        vezesTipo[(i % 2) + t] = (vezesTipo[(i % 2) + t] || 0) + 1;
     };
   dias[0].forEach(conta);
   dias[0].forEach(contaTipo);

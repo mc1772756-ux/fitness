@@ -60,9 +60,15 @@ window.Variar = {
   },
   /* pontos tirados na semana: o mesmo tipo muitas vezes ou dois dias seguidos */
   semana(o, refeicao, vezes, ontem) {
-    const t = this.tipo(o.f, refeicao);
-    const seguido = ontem && !ontem.fixa && this.tipo(ontem.f, refeicao) === t;
-    return 2 * Math.max(0, (vezes[(refeicao % 2) + t] || 0) - 1) + (seguido ? 4 : 0);
+    const tipos = this.tipos(o.f, refeicao);
+    const seguido = ontem && !ontem.fixa && this.tipos(ontem.f, refeicao).includes(tipos[0]);
+    const demais = tipos.reduce((s, t) => s + Math.max(0, (vezes[(refeicao % 2) + t] || 0) - 1), 0);
+    return 2 * demais + (seguido ? 4 : 0);
+  },
+  /* o tipo do prato e, no almoço e no jantar, também a massa ou a raiz */
+  tipos(f, refeicao) {
+    const base = refeicao % 2 ? f.map(k => this.nome(k)).filter(k => this.BASES.includes(k)) : [];
+    return [...new Set([this.tipo(f, refeicao), ...base])];
   },
   /* Reforço do lanche: serve o que cobre a proteína que falta (ou chega perto do maior) e, entre
      esses, a parte das calorias que cabe a cada reforço. Na semana, dá preferência ao que já está
@@ -73,7 +79,7 @@ window.Variar = {
       return L.filter(o => o.x[n] >= Math.min(falta, maior * 0.9));
     };
     const servem = cobre(cobre(lista, 2, proteina), 1, kcal / (3 - extras.length));
-    const comidos = new Set([dia[2], ...extras].filter(Boolean).map(o => this.tipo(o.f, 1)));
+    const comidos = new Set([...dia, ...extras].filter(Boolean).map(o => this.tipo(o.f, 1)));
     const novos = servem.filter(o => !comidos.has(this.tipo(o.f, 1)));
     const faltam = o => (casa ? o.f.filter(k => !casa.has(k.replace('ovof', 'ovo'))).length : 0);
     const menos = L => L.filter(o => faltam(o) === Math.min(...L.map(faltam)));
