@@ -18,9 +18,9 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
-          # o projeto não guarda package-lock
-          package-manager-cache: false
-      - run: npm install --no-package-lock --no-audit --no-fund
+          cache: npm
+      # instala exatamente as versões do package-lock.json
+      - run: npm ci --no-audit --no-fund
       - name: Lógica do app
         run: npm test
       - name: Tipos do worker

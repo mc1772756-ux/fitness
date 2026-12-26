@@ -68,7 +68,7 @@ Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tool
 ## Testar
 
 ```sh
-npm install
+npm ci          # versões travadas no package-lock.json
 npm test        # lógica, sem internet (perto de 1 minuto)
 npm run tipos   # confere o TypeScript do worker
 ```
@@ -82,6 +82,8 @@ NODE_PATH=$(npm root -g) node tests/telas.cjs
 NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
 ```
 
+- `tests/imagens.cjs` avisa quando o visual muda: `--salvar` grava as referências
+  (`tests/imagens-ref/`, depois de conferir as telas); sem nada, compara.
 - A bateria de `tests/navegador/` leva uns 9 minutos com 4 em paralelo.
 - `estalos.cjs` (som) roda sozinho.
 - iPhone: workflow `iphone.yml`, à mão, grátis (a câmera não roda lá).
@@ -89,4 +91,5 @@ NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
 ## Publicar
 
 Só com ordem do dono: push na `main`, depois conferir o build na Cloudflare.
+Depois de publicar, marcar a versão (`v1.1`, `v1.2`…) no commit publicado.
 Voltar atrás: publicar de novo o commit anterior, também com ordem.
