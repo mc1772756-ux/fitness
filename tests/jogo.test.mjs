@@ -36,7 +36,7 @@ test('semanas paradas não tiram pontos', () => {
   const d = dias('2026-10-05');
   assert.equal(calc(d, '2026-10-06').xp, calc(d, '2026-12-23').xp);
 });
-test('data futura e outros registros não contam; dor vale como resposta', () => {
+test('data futura e outros registros não contam; dor conta o treino, mas sem bônus', () => {
   const d = {
     ...dias('2026-12-30'),
     x: { type: 'meal', date: '2026-12-22' },
@@ -44,7 +44,7 @@ test('data futura e outros registros não contam; dor vale como resposta', () =>
   };
   const g = calc(d, '2026-12-23');
   assert.equal(g.sessoes, 1);
-  assert.equal(g.missoes[2].ok, true);
+  assert.equal(g.missoes[2].ok, false);
 });
 test('domingo pertence à semana anterior', () => {
   assert.equal(calc(dias('2026-12-20'), '2026-12-21').missoes[0].ok, false);

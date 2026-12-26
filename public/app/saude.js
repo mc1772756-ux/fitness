@@ -206,12 +206,19 @@ const KEY = 'passo-prato-v1',
 const queue = {},
   busy = {};
 function save(id, val) {
+  const antes = id == 'perfil' ? prof : docs[id];
   if (id == 'perfil') prof = val;
   else if (val) docs[id] = val;
   else delete docs[id];
   render();
   if (!col) {
-    if (!local()) toast('Não foi possível salvar neste navegador.');
+    if (local()) return;
+    // sem espaço no aparelho: volta como estava, para a tela não mostrar o que não foi salvo
+    if (id == 'perfil') prof = antes;
+    else if (antes) docs[id] = antes;
+    else delete docs[id];
+    render();
+    toast('Não foi possível salvar neste navegador. Libere espaço e tente de novo.');
     return;
   }
   queue[id] = { val };
@@ -226,11 +233,15 @@ async function flush(id) {
     try {
       val ? await col.doc(id).set(val) : await col.doc(id).delete();
     } catch (e) {
+      // guarda de novo: sem conexão, tenta quando a internet voltar (ver 'online' abaixo)
+      queue[id] ??= { val };
       toast('Não consegui salvar. Confira a conexão e tente de novo.');
+      break;
     }
   }
   delete busy[id];
 }
+addEventListener('online', () => Object.keys(queue).forEach(flush));
 const ready = () => {
   if (loaded) return true;
   toast('Seus dados ainda estão carregando. Tente em alguns segundos.');

@@ -1,6 +1,6 @@
 // O app abre pela cópia do aparelho, sem esperar a rede, e funciona sem internet. O nome do cache
 // muda a cada publicação (tools/versao-sw.mjs): a versão nova baixa em segundo plano.
-const CACHE = 'passo-prato-ed4e117d56';
+const CACHE = 'passo-prato-8fd70ed7cc';
 // O treinador pela câmera tem arquivos grandes, na pasta com a versão: ficam num cache à parte, que
 // não some quando o CACHE muda.
 const CAMERA = 'passo-prato-camera-0.10.21';
@@ -236,6 +236,24 @@ const AUDIO = 'passo-prato-audio';
 // caches que não somem quando sai uma versão nova
 const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE];
 
+// Uma faixa pedida duas vezes ao mesmo tempo baixa uma vez só (o iPhone pede em pedaços)
+const baixandoFaixa = new Map();
+function baixarFaixa(url) {
+  if (!baixandoFaixa.has(url)) {
+    const pedido = (async () => {
+      const res = await fetch(new Request(url, { cache: 'no-cache' }));
+      if (res.status === 200)
+        await caches
+          .open(AUDIO)
+          .then(c => c.put(url, res.clone()))
+          .catch(() => {}); // sem espaço: toca mesmo assim
+      return res;
+    })().finally(() => baixandoFaixa.delete(url));
+    baixandoFaixa.set(url, pedido);
+  }
+  return baixandoFaixa.get(url).then(res => res.clone());
+}
+
 // O iPhone pede o áudio em pedaços: do que está guardado, devolve só o pedaço pedido
 async function pedaco(pedido, salvo) {
   const faixa = /bytes=(\d+)-(\d*)/.exec(pedido.headers.get('range') || '');
@@ -307,11 +325,22 @@ async function guardarSons(antigos) {
   }
 }
 
+// O leitor de código (ZXing, 0,5 MB) fica guardado na instalação, para abrir sem internet
+const LEITOR = 'codigo/vendor-zxing-0.21.3/zxing.min.js';
+async function guardarLeitor() {
+  const c = await caches.open(CAMERA);
+  const pedido = new Request(endereco(LEITOR));
+  if (await c.match(pedido)) return;
+  const res = await fetch(new Request(endereco(LEITOR), { cache: 'no-cache' }));
+  if (res.ok) await c.put(pedido, res);
+}
+
 async function instalar() {
   const nomes = (await caches.keys()).filter(k => k !== CACHE && !FIXOS.includes(k));
   const antigos = await Promise.all(nomes.map(k => caches.open(k)));
   await guardarApp(antigos);
   await guardarSons(antigos).catch(() => {});
+  await guardarLeitor().catch(() => {});
   await guardarDados();
   await self.skipWaiting();
 }
@@ -388,7 +417,10 @@ self.addEventListener('fetch', e => {
     e.respondWith(
       caches.open(AUDIO).then(async c => {
         const salvo = await c.match(e.request.url);
-        return salvo ? pedaco(e.request, salvo) : fetch(e.request);
+        if (salvo) return pedaco(e.request, salvo);
+        // tocou sem estar guardada (sem Wi-Fi): baixa inteira, guarda e toca dela
+        const res = await baixarFaixa(e.request.url);
+        return res.ok ? pedaco(e.request, res) : res;
       }),
     );
     return;
