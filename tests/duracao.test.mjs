@@ -7,7 +7,7 @@ const series = Array.from({ length: 10 }, () => ({ lado: false, descanso: 60 }))
 const treino = (ritmo, at) => ({ type: 'treino', ritmo, at });
 
 test('previsto soma o tempo fixo, as séries e os descansos', () => {
-  assert.equal(previsto(series), 360 + 10 * 107);
+  assert.equal(previsto(series), 360 + 10 * 100);
   assert.equal(previsto([{ lado: true, descanso: 30 }]), 465);
 });
 
