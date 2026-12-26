@@ -3,6 +3,9 @@
    usa a voz do celular. */
 (() => {
   const grupos = {};
+  /* as gravações têm picos de até 0,88: acima de 1,14 o som estoura */
+  const GANHO = 1.14;
+  const volume = () => GANHO * (window.Extra?.vol('voz') ?? 1);
   let fontes = [];
   let vez = 0;
   let daVez = false; // a fala atual é o aviso do descanso
@@ -100,7 +103,7 @@
         const f = ctx.createBufferSource();
         const ganho = ctx.createGain();
         f.buffer = g.som;
-        ganho.gain.value = 1.3;
+        ganho.gain.value = volume();
         f.connect(ganho).connect(ctx.destination);
         f.start(quando, inicio, dura);
         quando += dura + 0.1;
@@ -117,5 +120,5 @@
     });
   }
 
-  window.Falas = { carregar, tocar, calar, ligado };
+  window.Falas = { carregar, tocar, calar, ligado, volume };
 })();

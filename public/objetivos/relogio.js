@@ -26,10 +26,16 @@
       const o = som.createOscillator(),
         g = som.createGain();
       o.frequency.value = 880;
-      g.gain.value = 0.3;
+      /* sobe e desce aos poucos: ligar e cortar no volume cheio estala */
+      const t = som.currentTime;
+      const alto = 0.3 * (window.Extra?.vol('avisos') ?? 1);
+      g.gain.setValueAtTime(0, t);
+      g.gain.linearRampToValueAtTime(alto, t + 0.01);
+      g.gain.setValueAtTime(alto, t + 0.42);
+      g.gain.linearRampToValueAtTime(0, t + 0.5);
       o.connect(g).connect(som.destination);
-      o.start();
-      o.stop(som.currentTime + 0.5);
+      o.start(t);
+      o.stop(t + 0.52);
     } catch {}
   }
 

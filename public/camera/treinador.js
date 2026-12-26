@@ -117,6 +117,7 @@
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(texto);
       u.lang = 'pt-BR';
+      u.volume = window.Extra?.vol('voz') ?? 1;
       // Avisa o treino por voz para a música baixar enquanto a câmera fala
       const avisa = on => () => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
       u.onstart = avisa(true);

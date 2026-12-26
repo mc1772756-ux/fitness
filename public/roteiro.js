@@ -41,6 +41,7 @@
     };
     const u = new SpeechSynthesisUtterance(texto);
     u.lang = 'pt-BR';
+    u.volume = window.Extra?.vol('voz') ?? 1;
     u.onend = u.onerror = fim;
     // Alguns navegadores não avisam o fim da fala.
     espera = setTimeout(fim, 3000 + texto.length * 100);

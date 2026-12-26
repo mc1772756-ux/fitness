@@ -217,6 +217,19 @@ rodar({
     },
     { anuncio: true, voz: false },
   ),
+  'voz gravada não estoura e segue o volume da voz': t(async p => {
+    const [cheio, mudo] = await p.evaluate(() => {
+      const cheio = Falas.volume();
+      const antes = Extra.vol;
+      Extra.vol = () => 0;
+      const mudo = Falas.volume();
+      Extra.vol = antes;
+      return [cheio, mudo];
+    });
+    // o pico das gravações é 0,876: o produto não pode passar de 1
+    A.ok(cheio * 0.876 <= 1 && cheio > 1, 'ganho ' + cheio);
+    A.equal(mudo, 0);
+  }),
   'Pular cala a gravação do anúncio': t(
     async p => {
       await vozTreino(p);

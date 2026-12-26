@@ -204,6 +204,8 @@ rodar({
     await espera(p, 4200);
     await ouve(p, 'foi difícil');
     await espera(p, 2000);
+    await ouve(p, 'perdigueiro');
+    await espera(p, 2000);
     await ouve(p, 'não gostei');
     await espera(p, 4000);
     A.equal((await dados(p)).docs['treino-' + DIA].fb, 'dificil');
