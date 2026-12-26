@@ -158,9 +158,14 @@ function precheck(
     };
   const sick = () => {
     if ($('pcX').checked) {
+      /* com risco de hipoglicemia, o mal-estar pode ser açúcar baixo: a orientação vem junto */
+      const G = +($('pcG')?.value || 0);
       say(
-        'Não treine agora. Descanse e procure atendimento se não melhorar. ' +
-          'Com dor no peito, ligue 192.',
+        c.hipo && G >= 20 && G < 70
+          ? judge(0, 0, G) + ' Com dor no peito, ligue 192.'
+          : 'Não treine agora. Descanse e procure atendimento se não melhorar. ' +
+              'Com dor no peito, ligue 192.' +
+              (c.hipo ? ' Meça a glicemia: o mal-estar pode ser açúcar baixo.' : ''),
       );
       return true;
     }
@@ -235,6 +240,17 @@ function aten(S: number, D: number, G: number) {
   return '';
 }
 function judge(S: number, D: number, G: number) {
+  /* açúcar baixo é o mais urgente: não pode ficar escondido atrás do aviso de pressão */
+  if (G && G < 70)
+    return (
+      'Glicemia baixa (' +
+      G +
+      (' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco ou uma ' +
+        'colher de sopa de açúcar, e meça de novo em 15 minutos. Se não ' +
+        'subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a ' +
+        'pessoa não conseguir engolir ou estiver desmaiada, não dê comida ' +
+        'nem bebida e ligue 192. Não treine agora.')
+    );
   if (S >= 180 || D >= 120)
     return (
       'Pressão muito alta. Descanse 5 minutos e meça de novo. Se continuar ' +
@@ -245,16 +261,6 @@ function judge(S: number, D: number, G: number) {
     return (
       'Não treine com a pressão acima de 160 por 100. Descanse, meça de ' +
       'novo mais tarde e avise seu médico se repetir.'
-    );
-  if (G && G < 70)
-    return (
-      'Glicemia baixa (' +
-      G +
-      (' mg/dL). Tome 15 g de açúcar rápido, como meio copo de suco ou uma ' +
-        'colher de sopa de açúcar, e meça de novo em 15 minutos. Se não ' +
-        'subir, ou houver confusão, sonolência ou desmaio, ligue 192. Se a ' +
-        'pessoa não conseguir engolir ou estiver desmaiada, não dê comida ' +
-        'nem bebida e ligue 192. Não treine agora.')
     );
   if (G && G < 90)
     return (
