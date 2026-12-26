@@ -163,12 +163,14 @@
     [-78, 66],
     [78, 66],
   ];
-  const temperos = (texto: any, r: any) =>
+  /* de = primeiro canto livre (a jarra ocupa o canto 0) */
+  const temperos = (texto: any, r: any, de = 0) =>
     TEMPEROS.filter(([re]: any) => re.test(texto))
       .slice(0, 4)
       .map(([, fazer]: any, i) => {
         const pote = circ(0, 0, 22, '#f4f1ea', '') + circ(0, 0, 17, '#ded7c9', '');
-        return em(CANTOS[i][0], CANTOS[i][1], apoiado(pote) + fazer(r));
+        const [x, y] = CANTOS[(i + de) % 4];
+        return em(x, y, apoiado(pote) + fazer(r));
       })
       .join('');
 

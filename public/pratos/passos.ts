@@ -111,6 +111,8 @@
     [/^lave e (corte|pique)/, 'fatie'],
     [/geladeira|véspera/, 'geladeira'],
     [/^hidrate/, 'hidrate'],
+    /* "bata com a água do cozimento" é no liquidificador, não na panela */
+    [/^bata com\b.*água/, 'liquidificador'],
     [/pressão/, 'pressao'],
     [/semitamp/, 'semitampada'],
     [/tampe|tampad/, 'tampada'],
@@ -167,7 +169,7 @@
     });
 
   const CRUS = 'frango coxa carne moida musculo porco peixe pintado'.split(' ');
-  const COZE = /doure|grelhe|\basse\b|cozinhe|refogue|frite|pressão|salteie|ferva|^sirva/;
+  const COZE = /doure|grelhe|\bsele\b|\basse\b|cozinhe|refogue|frite|pressão|salteie|ferva|^sirva/;
   const MOLES = 'abobora batata mandioca cara banana feijao doce'.split(' ');
 
   /* carnes que entram cruas; as "já cozidas" ou de sobra não */
@@ -200,7 +202,8 @@
         citados(t, ing).filter((k: any) => MOLES.includes(k)),
         'a',
       );
-    for (const trecho of t.split(/,| e (?=o |a |os |as )/)) {
+    /* "a sardinha com o tomate picado": quem está picado é só o tomate */
+    for (const trecho of t.split(/,| (?:e|com) (?=o |a |os |as )/)) {
       if (/picad|em cubos|ralad/.test(trecho)) marcar(citados(trecho, ing), 'p');
       if (/amassad/.test(trecho)) marcar(citados(trecho, ing), 'a');
     }
@@ -304,6 +307,8 @@
   const ajustarCena = (cena: string, t: string, antes: string, s: any) => {
     const junta = /^(junte|misture)\b/.test(t);
     if (junta && antes === 'liquidificador' && !/liquidificador/.test(t)) return 'finalize';
+    /* a água já está na panela: a jarra só volta se o passo falar nela */
+    if (junta && cena === 'agua' && !/água/.test(t)) return 'cozinhe';
     if (/^junte/.test(t) && CORTADO.includes(antes)) return s.panela ? 'cozinhe' : 'monte';
     if (cena === 'monte' && /camadas/.test(t)) return 'finalize';
     if (/^bata os? ovos? .*leite/.test(t)) return 'bata';
@@ -360,7 +365,8 @@
       }
       let cena = escolher(t, antes);
       cena = ajustarCena(cena, t, antes, s);
-      if (/^amasse/.test(t) && noFogo) cena = 'finalize';
+      /* só fica na panela o que se amassa dentro do caldo */
+      if (/^amasse/.test(t) && noFogo && /parte|caldo/.test(t)) cena = 'finalize';
       /* o que foi batido vai para a forma como creme */
       if (cena === 'forma' && antes === 'liquidificador') {
         for (const k of s.dentro) s.estado[k] = 'a';
@@ -393,16 +399,20 @@
       const mostra = s.dentro.slice(0, 6);
       /* batendo, o ovo ainda aparece inteiro na tigela */
       const naTigela = BATE_OVO.test(t) && ['bata', 'liquidificador'].includes(cena);
-      const itens = preparado(mostra, como);
+      /* banana fatiada segue em rodelas nos passos seguintes */
+      s.fatiou ||= /^fatie a banana/.test(t);
+      const itens = preparado(mostra, s.fatiou ? `${como} rodelas` : como);
       const visivel = {
         ...s,
         dentro: modelados(naTigela ? itens : comOvos(itens, s, nome, /^refogue/.test(t)), s),
       };
       /* bolinhos não são mexidos com a colher */
       const desenho = s.bolo && cena === 'refogue' ? cenas.doure : cenas[cena];
+      const jarra = desenho === cenas.agua || desenho === cenas.hidrate;
+      const potes = cena === 'lave' ? '' : util.temperos(t, r, jarra ? 1 : 0);
       return {
         texto,
-        svg: moldura(desenho(visivel, r) + (cena === 'lave' ? '' : util.temperos(t, r))),
+        svg: moldura(desenho(visivel, r) + potes),
         mostra,
       };
     });

@@ -62,7 +62,7 @@ B3D.cenario = (() => {
     const [a, b] = maos;
     return [{ ...a, centro: V.vezes(V.soma(a.centro, b.centro), 0.5) }];
   };
-  function fazer(art: any, maos: any, colchao = [-11, 11]) {
+  function fazer(art: any, maos: any, colchao = [-11, 11], giro = 0) {
     const { e } = art;
     const m = montar();
     const { ponto, dePonto, S } = B3D.mov;
@@ -71,8 +71,13 @@ B3D.cenario = (() => {
       [0, 1, 2].map(i => a[i] + ((b[i] || 0) - a[i]) * t);
     const barra = (a: any, b: any, w = 5, c?: any) =>
       m.tubo(em(a), em(b), (w * S) / 2, c == 'var(--k)' ? ESCURO : METAL);
-    const chapa = (pts: any, c: string) =>
-      m.placa(pts.map(em), c == 'var(--longe)' ? 0.3 : 0.4, c == 'var(--longe)' ? PAREDE : METAL);
+    /* câmera atrás da parede: só a moldura, para o boneco continuar à vista */
+    const vazada = e.prop == 'wall' && Math.sin((giro * Math.PI) / 180) > 0.25;
+    const chapa = (pts: any, c: string) => {
+      const q = pts.map(em);
+      if (vazada) q.forEach((a: any, i: number) => m.tubo(a, q[(i + 1) % q.length], 0.2, PAREDE));
+      else m.placa(q, c == 'var(--longe)' ? 0.3 : 0.4, c == 'var(--longe)' ? PAREDE : METAL);
+    };
     const banco = (x1: any, x2: any, y: any, z = 12) =>
       m.placa(
         [

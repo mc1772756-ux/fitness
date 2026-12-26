@@ -213,7 +213,7 @@ B3D.Visor = class {
       gl.uniform3fv(u('solta'), x.cor);
       this.soltosDesenhar(x.pos, x.nor, Array((x.pos.length / 3) * 2).fill(0), 7, x.osso);
     }
-    const c = B3D.cenario.fazer(o.art, pegadas, o.colchao);
+    const c = B3D.cenario.fazer(o.art, pegadas, o.colchao, o.giro);
     gl.uniform1i(u('sombra'), 0);
     if (c.pos.length) this.soltosDesenhar(c.pos, c.nor, c.cor, 6, 54);
     gl.bindVertexArray(p.vao);

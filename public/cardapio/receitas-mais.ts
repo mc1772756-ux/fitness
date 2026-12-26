@@ -392,7 +392,7 @@
       'Omelete de tomate e cebola|ovo:150 tomate:80 cebola:30 paof:50 azeite:4|Refogue a ' +
         'cebola e o tomate no azeite. Junte os ovos batidos e tampe. Sirva com o pão francês.',
       'Omelete de brócolis com arroz|ovo:100 brocolis:100 arroz:80 tomate:60 azeite:8|Pique ' +
-        'o brócolis cozido. Bata os ovos com ele. Doure no azeite. Sirva com arroz e tomate.',
+        'o brócolis cozido. Bata os ovos com o brócolis. Doure no azeite. Sirva com arroz e tomate.',
       'Omelete de atum|ovo:100 atum:60 tomate:60 salada:80 azeite:4|Bata os ovos com o atum ' +
         'escorrido. Doure no azeite. Sirva com o tomate e a salada.',
       'Omelete de couve com mandioca|ovo:150 couve:45 mandioca:100 azeite:8|Cozinhe a ' +
