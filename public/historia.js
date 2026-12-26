@@ -182,7 +182,7 @@
       return;
     }
     const saida = ac.createGain();
-    saida.gain.value = 0.62 * (window.Extra?.vol('musica') ?? 1);
+    saida.gain.value = 0.45 * (window.Extra?.vol('musica') ?? 1);
     const limite = ac.createDynamicsCompressor(); // mesmo ajuste do treino guiado
     limite.threshold.value = -10;
     limite.ratio.value = 3;

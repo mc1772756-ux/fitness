@@ -100,7 +100,7 @@
     ac ??= new (window.AudioContext || window.webkitAudioContext)();
     if (ac.state !== 'running') ac.resume();
     saida = ac.createGain();
-    saida.gain.value = 0.62 * (window.Extra?.vol('musica') ?? 1);
+    saida.gain.value = 0.45 * (window.Extra?.vol('musica') ?? 1);
     comp = ac.createDynamicsCompressor();
     comp.threshold.value = -10;
     comp.knee.value = 12;

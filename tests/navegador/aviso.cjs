@@ -1,28 +1,8 @@
 // Aviso falado do próximo exercício no descanso. Uso: node tests/navegador/aviso.cjs
 const fs = require('fs');
 const A = require('assert');
-const { abrir, rodar } = require('./lib.cjs');
+const { abrir, rodar, espiarVoz } = require('./lib.cjs');
 
-// registra as falas tocadas (trechos de avisos.mp3) e as cortadas
-function espiar() {
-  window.FALAS = [];
-  const proto = AudioBufferSourceNode.prototype;
-  const { start, stop } = proto;
-  proto.start = function (...a) {
-    const achado = Object.entries(window.Aviso?.TRECHOS ?? {}).find(
-      ([, v]) => v[0] === a[1] && v[1] === a[2],
-    );
-    if (achado) {
-      this.aviso = achado[0];
-      window.FALAS.push(achado[0]);
-    }
-    return start.apply(this, a);
-  };
-  proto.stop = function (...a) {
-    if (this.aviso) window.FALAS.push('cortou ' + this.aviso);
-    return stop.apply(this, a);
-  };
-}
 const falas = p => p.evaluate(() => window.FALAS);
 const h2 = p => p.textContent('#play h2');
 const texto = p => p.textContent('#play .in p');
@@ -34,7 +14,7 @@ function t(fn, antes) {
   return async () => {
     const p = await abrir({});
     try {
-      await p.evaluate(espiar);
+      await espiarVoz(p);
       if (antes) await p.evaluate(antes);
       await p.click('#go');
       await fn(p);
@@ -72,8 +52,11 @@ rodar({
     try {
       const ids = await p.evaluate(() => Object.keys(EX));
       A.ok(ids.length >= 24);
-      const sem = await p.evaluate(ids => ids.filter(i => !Aviso.TRECHOS[i]), ids);
-      A.deepEqual(sem, []);
+      const tabela = require('../../public/vozes/voz-treino.json');
+      A.deepEqual(
+        ids.filter(i => !tabela[i]),
+        [],
+      );
     } finally {
       await p.context().close();
     }
@@ -87,6 +70,23 @@ rodar({
     await p.waitForTimeout(300);
     A.equal((await falas(p)).length, 1);
   }),
+  'sem o arquivo da voz, o aviso usa a voz do celular': async () => {
+    const p = await abrir({});
+    try {
+      await p.route('**/vozes/voz-treino.*', r => r.fulfill({ status: 404, body: '' }));
+      await p.evaluate(() => {
+        localStorage.setItem('passo-prato-gravadas', '1');
+        window.DITO = [];
+        speechSynthesis.speak = u => window.DITO.push(u.text);
+      });
+      await p.click('#go');
+      await descanso(p);
+      await p.waitForFunction(() => window.DITO.some(t => t.startsWith('A seguir: ')));
+      A.deepEqual(p.erros, []);
+    } finally {
+      await p.context().close();
+    }
+  },
   'pular o descanso corta a fala': t(p => cortaCom(p, () => p.click('#nx'))),
   'pausar corta a fala': t(p => cortaCom(p, () => p.click('#ps'))),
   'sair corta a fala': t(p =>

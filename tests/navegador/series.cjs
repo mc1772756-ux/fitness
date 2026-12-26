@@ -1,21 +1,8 @@
 // Preparo antes da série, troca de lado e voz do primeiro, da última série e do fim.
 // Uso: node tests/navegador/series.cjs
 const A = require('assert');
-const { abrir, rodar } = require('./lib.cjs');
+const { abrir, rodar, espiarVoz } = require('./lib.cjs');
 
-// registra as falas gravadas, pelo nome do trecho
-function espiar() {
-  window.FALAS = [];
-  const proto = AudioBufferSourceNode.prototype;
-  const { start } = proto;
-  proto.start = function (...a) {
-    for (const tabela of [window.Aviso?.TRECHOS, window.AVISOS_NOMES]) {
-      const achado = Object.entries(tabela ?? {}).find(([, v]) => v[0] === a[1] && v[1] === a[2]);
-      if (achado) window.FALAS.push(achado[0]);
-    }
-    return start.apply(this, a);
-  };
-}
 const falas = p => p.evaluate(() => window.FALAS);
 const esperar = (p, n) => p.waitForFunction(n => window.FALAS.length >= n, n);
 const h2 = p => p.textContent('#play h2');
@@ -24,7 +11,7 @@ function t(fn) {
   return async () => {
     const p = await abrir({});
     try {
-      await p.evaluate(espiar);
+      await espiarVoz(p);
       await p.click('#go');
       await fn(p);
       A.deepEqual(p.erros, []);
@@ -58,7 +45,8 @@ rodar({
     await p.clock.runFor(2500);
     A.ok(await p.isHidden('#pre'));
   }),
-  'no fim, a voz diz treino concluído': t(async p => {
+  'sem a frase de fim gravada, a voz diz treino concluído': t(async p => {
+    await p.route('**/vozes/voz-fim.*', r => r.fulfill({ status: 404, body: '' }));
     for (let k = 0; k < 60 && (await p.$('#nx')); k++) await p.click('#nx');
     await p.clock.runFor(1500);
     await p.waitForFunction(() => window.FALAS.includes('_concluido'));

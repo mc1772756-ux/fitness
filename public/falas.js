@@ -46,7 +46,10 @@
       const tabela = await (await buscar(`vozes/voz-${grupo}.json`)).json();
       const bytes = await (await buscar(`vozes/voz-${grupo}.mp3`)).arrayBuffer();
       return { tabela, som: await ctx.decodeAudioData(bytes) };
-    })().catch(() => null); // sem o arquivo, não tenta de novo até reabrir o app
+    })().catch(() => {
+      delete grupos[grupo]; // tenta de novo na próxima fala (a internet pode ter voltado)
+      return null;
+    });
     return grupos[grupo];
   }
 
