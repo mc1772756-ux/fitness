@@ -1,0 +1,106 @@
+/* Telas compactas: listas baixas e botões menores na comida por voz e no comer fora. */
+#foraLugares {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 8px;
+}
+#foraLugares button {
+  min-height: 44px;
+  padding: 4px 8px;
+  font-size: 14px;
+  justify-content: center;
+}
+#foraLista .item {
+  padding-block: 6px;
+}
+#foraLista .item p {
+  margin: 0;
+}
+#foraLista .item button {
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 13px;
+}
+#tabPrato .item {
+  padding-block: 2px;
+}
+#tabPrato .x {
+  min-width: 40px;
+  min-height: 40px;
+}
+/* avisos que abrem e fecham: só a linha de resumo à mostra */
+.note.dobra {
+  gap: 4px;
+  padding-block: 6px;
+}
+.dobra summary {
+  font-weight: 800;
+}
+/* outras formas de treinar, recolhidas */
+#outrasOp {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1 1 100%;
+}
+#outrasOp[hidden] {
+  display: none;
+}
+#outrasOp > .ghost,
+#outrasOp > #poucoOp,
+#outrasOp > #duplaOp {
+  flex: 1 1 100%;
+  justify-content: center;
+}
+#duplaOp {
+  gap: 8px;
+}
+#duplaOp:not([hidden]) {
+  display: grid;
+}
+.note.dobra {
+  padding-bottom: 12px;
+}
+#fala .row {
+  flex-wrap: nowrap;
+}
+#fala .row > button {
+  flex: 1 1 0;
+}
+/* blocos do Sono e dos remédios: só o título até tocar */
+section.recolhe > h2 {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  margin: 0;
+  font-size: 22px;
+}
+section.recolhe > h2::before {
+  content: '▸';
+}
+section.recolhe.aberta > h2::before {
+  content: '▾';
+}
+section.recolhe > h2::after {
+  content: attr(data-resumo);
+  font:
+    600 14px/1.3 system-ui,
+    sans-serif;
+  margin-left: auto;
+}
+/* !important: alguns blocos têm display no próprio elemento */
+section.recolhe:not(.aberta) > :not(h2, #remConflitos) {
+  display: none !important;
+}
+#dormir section.recolhe,
+#remSec.recolhe {
+  padding-block: 4px;
+}
+#snHoje.dobravel:not(.aberta) > label,
+#snHoje.dobravel:not(.aberta) ~ :is(.two, p.small, #snFatores) {
+  display: none !important;
+}

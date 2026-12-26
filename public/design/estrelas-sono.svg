@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="370">
+  <circle cx="0" cy="165" r="0.7" fill="#dbe6ff" opacity="0.28"/>
+  <circle cx="335" cy="151" r="0.9" fill="#dbe6ff" opacity="0.53"/>
+  <circle cx="184" cy="104" r="0.7" fill="#dbe6ff" opacity="0.68"/>
+  <circle cx="54" cy="140" r="0.9" fill="#dbe6ff" opacity="0.75"/>
+  <circle cx="149" cy="31" r="0.7" fill="#dbe6ff" opacity="0.69"/>
+  <circle cx="231" cy="205" r="0.8" fill="#dbe6ff" opacity="0.39"/>
+  <circle cx="120" cy="294" r="0.5" fill="#dbe6ff" opacity="0.37"/>
+  <circle cx="224" cy="263" r="0.5" fill="#dbe6ff" opacity="0.48"/>
+  <circle cx="345" cy="193" r="0.6" fill="#dbe6ff" opacity="0.62"/>
+  <circle cx="374" cy="118" r="1.1" fill="#dbe6ff" opacity="0.26"/>
+  <circle cx="279" cy="298" r="1.2" fill="#dbe6ff" opacity="0.42"/>
+  <circle cx="65" cy="295" r="1.2" fill="#dbe6ff" opacity="0.69"/>
+  <circle cx="389" cy="296" r="0.8" fill="#dbe6ff" opacity="0.40"/>
+  <circle cx="240" cy="8" r="1.2" fill="#dbe6ff" opacity="0.75"/>
+  <circle cx="137" cy="323" r="0.5" fill="#dbe6ff" opacity="0.65"/>
+  <circle cx="370" cy="203" r="1.0" fill="#dbe6ff" opacity="0.56"/>
+  <circle cx="332" cy="160" r="1.1" fill="#dbe6ff" opacity="0.85"/>
+  <circle cx="165" cy="300" r="0.9" fill="#dbe6ff" opacity="0.39"/>
+  <circle cx="18" cy="19" r="1.1" fill="#dbe6ff" opacity="0.32"/>
+  <circle cx="136" cy="203" r="0.8" fill="#dbe6ff" opacity="0.53"/>
+  <circle cx="41" cy="140" r="0.6" fill="#dbe6ff" opacity="0.59"/>
+  <circle cx="214" cy="342" r="0.6" fill="#dbe6ff" opacity="0.84"/>
+  <circle cx="387" cy="286" r="0.9" fill="#dbe6ff" opacity="0.47"/>
+  <circle cx="335" cy="239" r="0.9" fill="#dbe6ff" opacity="0.43"/>
+  <circle cx="207" cy="94" r="1.2" fill="#dbe6ff" opacity="0.59"/>
+  <circle cx="355" cy="54" r="0.6" fill="#dbe6ff" opacity="0.83"/>
+  <circle cx="269" cy="106" r="1.1" fill="#dbe6ff" opacity="0.47"/>
+  <circle cx="342" cy="178" r="0.9" fill="#dbe6ff" opacity="0.39"/>
+  <circle cx="39" cy="295" r="1.1" fill="#dbe6ff" opacity="0.41"/>
+  <circle cx="295" cy="125" r="1.1" fill="#dbe6ff" opacity="0.51"/>
+  <circle cx="0" cy="7" r="0.5" fill="#dbe6ff" opacity="0.58"/>
+  <circle cx="115" cy="298" r="0.7" fill="#dbe6ff" opacity="0.63"/>
+  <circle cx="386" cy="182" r="1.0" fill="#dbe6ff" opacity="0.35"/>
+  <circle cx="254" cy="183" r="0.7" fill="#dbe6ff" opacity="0.41"/>
+  <circle cx="193" cy="230" r="0.8" fill="#dbe6ff" opacity="0.43"/>
+  <path d="M52 61Q52 70 61 70Q52 70 52 79Q52 70 43 70Q52 70 52 61Z" fill="#d9b765" opacity="0.55"/>
+  <path d="M330 108Q330 120 342 120Q330 120 330 132Q330 120 318 120Q330 120 330 108Z" fill="#d9b765" opacity="0.55"/>
+  <path d="M60 243Q60 250 67 250Q60 250 60 257Q60 250 53 250Q60 250 60 243Z" fill="#d9b765" opacity="0.55"/>
+  <path d="M306 292Q306 300 314 300Q306 300 306 308Q306 300 298 300Q306 300 306 292Z" fill="#d9b765" opacity="0.55"/>
+  <path d="M220 42Q220 48 226 48Q220 48 220 54Q220 48 214 48Q220 48 220 42Z" fill="#d9b765" opacity="0.55"/>
+  <path d="M356 346Q356 352 362 352Q356 352 356 358Q356 352 350 352Q356 352 356 346Z" fill="#d9b765" opacity="0.55"/>
+</svg>

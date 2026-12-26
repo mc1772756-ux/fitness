@@ -31,7 +31,15 @@ function render() {
     semPeso: pf().nums == 'nao',
     nomes: id => EX[id]?.n || id,
   });
-  window.Sono?.pintar({ docs, hoje: today(), prof: base(), save, ready });
+  window.Sono?.pintar({
+    docs,
+    hoje: today(),
+    prof: base(),
+    save,
+    ready,
+    temPerfil: !!prof,
+    perfil: campos => save('perfil', { ...(prof || {}), ...campos }),
+  });
   window.BoasVindas?.talvez({
     loaded,
     prof,
@@ -44,6 +52,14 @@ function render() {
     },
   });
   window.Tutorial?.talvez({ loaded });
+  const pr = base();
+  window.Foco?.pintar({
+    docs,
+    hoje: today(),
+    plano: id => window.ObjRegras?.achar(id),
+    dias: pr.dias.map(Number),
+    reavaliar: pr.prazo && pr.prazoIni ? somaD(pr.prazoIni, pr.prazo * 7) : '',
+  });
   window.Objetivos?.pintar({
     docs,
     hoje: today(),

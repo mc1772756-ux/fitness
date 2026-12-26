@@ -1,0 +1,169 @@
+/* Transforma "dois ovos, arroz, feijão e um bife" em itens com gramas.
+   Só contas: não lê nem escreve na tela. Valores vêm da TACO (tabela/dados.js) ou do FOOD. */
+const Fala = (() => {
+  const limpo = s =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+
+  /* [o que a pessoa diz, alimento, gramas de uma unidade ou porção, gramas por medida]
+     "F:chave" usa o FOOD do cardápio para o que a TACO não tem pronto. */
+  const APELIDOS = [
+    ['arroz integral', 'Arroz, integral, cozido', 100, { colher: 25 }],
+    ['arroz', 'Arroz, tipo 1, cozido', 100, { colher: 25 }],
+    ['feijao preto', 'Feijão, preto, cozido', 100, { colher: 17 }],
+    ['feijao', 'Feijão, carioca, cozido', 100, { colher: 17 }],
+    ['feijoada', 'Feijoada', 250, { colher: 30 }],
+    ['lentilha', 'Lentilha, cozida', 100, { colher: 18 }],
+    ['macarrao', 'F:macarrao', 110, { colher: 25, prato: 220 }],
+    ['farofa', 'Mandioca, farofa, temperada', 40, { colher: 15 }],
+    ['cuscuz', 'Cuscuz, de milho, cozido com sal', 120, {}],
+    ['tapioca', 'F:tapioca', 80, {}],
+    ['aveia', 'Aveia, flocos, crua', 30, { colher: 15 }],
+    ['batata doce', 'Batata, doce, cozida', 100, {}],
+    ['batata frita', 'Batata, inglesa, frita', 100, { porcao: 100 }],
+    ['batata', 'Batata, inglesa, cozida', 130, {}],
+    ['mandioca frita', 'Mandioca, frita', 100, {}],
+    ['mandioca', 'Mandioca, cozida', 100, {}],
+    ['ovo frito', 'Ovo, de galinha, inteiro, frito', 50, {}],
+    ['ovo', 'Ovo, de galinha, inteiro, cozido/10minutos', 50, {}],
+    ['frango', 'Frango, peito, sem pele, grelhado', 100, { colher: 25 }],
+    ['carne moida', 'Carne, bovina, acém, moído, cozido', 90, { colher: 30 }],
+    ['bife', 'Carne, bovina, contra-filé, sem gordura, grelhado', 100, {}],
+    ['carne', 'Carne, bovina, patinho, sem gordura, grelhado', 100, { colher: 30 }],
+    ['picanha', 'Carne, bovina, picanha, com gordura, grelhada', 100, {}],
+    ['lombo', 'Porco, lombo, assado', 90, {}],
+    ['linguica', 'Lingüiça, porco, grelhada', 60, {}],
+    ['peixe frito', 'Merluza, filé, frito', 120, {}],
+    ['peixe', 'Merluza, filé, assado', 120, {}],
+    ['salmao', 'Salmão, sem pele, fresco, grelhado', 120, {}],
+    ['sardinha', 'Sardinha, conserva em óleo', 60, {}],
+    ['atum', 'Atum, conserva em óleo', 60, {}],
+    ['pao integral', 'Pão, trigo, forma, integral', 25, {}],
+    ['pao', 'Pão, trigo, francês', 50, {}],
+    ['manteiga', 'Manteiga, com sal', 10, { colher: 10 }],
+    ['queijo', 'Queijo, minas, frescal', 30, {}],
+    ['mussarela', 'Queijo, mozarela', 20, {}],
+    ['requeijao', 'Queijo, requeijão, cremoso', 30, { colher: 30 }],
+    ['iogurte', 'Iogurte, natural', 170, {}],
+    ['leite', 'F:leite', 200, { copo: 200, xicara: 200 }],
+    ['cafe', 'Café, infusão 10%', 50, { copo: 150, xicara: 50 }],
+    ['refrigerante', 'Refrigerante, tipo cola', 350, { copo: 240, lata: 350 }],
+    ['suco laranja', 'Laranja, pêra, suco', 240, { copo: 240 }],
+    ['suco', 'Laranja, pêra, suco', 240, { copo: 240 }],
+    ['pera', 'Pêra, Williams, crua', 130, {}],
+    ['salada tomate', 'Tomate, com semente, cru', 80, {}],
+    /* não está na tabela: melhor dizer que não entendeu do que chamar de queijo */
+    ['pao queijo', null, 0, {}],
+    ['banana', 'Banana, prata, crua', 75, {}],
+    ['maca', 'Maçã, Fuji, com casca, crua', 130, {}],
+    ['laranja', 'Laranja, pêra, crua', 130, {}],
+    ['mamao', 'Mamão, Papaia, cru', 150, {}],
+    ['alface', 'Alface, crespa, crua', 30, {}],
+    ['salada', 'Alface, crespa, crua', 80, {}],
+    ['tomate', 'Tomate, com semente, cru', 60, { fatia: 20 }],
+    ['chocolate', 'Chocolate, ao leite', 25, {}],
+    ['biscoito', 'Biscoito, salgado, cream cracker', 7, {}],
+  ];
+  /* gramas de uma medida quando o alimento não diz outra */
+  const MEDIDAS = {
+    colher: 20,
+    concha: 100,
+    copo: 200,
+    xicara: 150,
+    fatia: 30,
+    lata: 350,
+    prato: 250,
+  };
+  const NUMEROS = {
+    um: 1,
+    uma: 1,
+    dois: 2,
+    duas: 2,
+    tres: 3,
+    quatro: 4,
+    cinco: 5,
+    seis: 6,
+    sete: 7,
+    oito: 8,
+    nove: 9,
+    dez: 10,
+    meio: 0.5,
+    meia: 0.5,
+  };
+  /* unidade dita: não muda o peso de uma unidade do alimento */
+  const UNIDADE = 'unidades?|pedacos?|bifes?|files?|gomos?|porc(?:ao|oes)|potes?';
+  const MEDIDA = 'colher(?:es)?|conchas?|copos?|xicaras?|fatias?|latas?|pratos?|gramas?|g';
+
+  function alimento(nome) {
+    if (!nome.startsWith('F:')) return window.TABELA.find(a => a[0] == nome);
+    const f = window.FOOD[nome.slice(2)];
+    return [f[0], f[1], f[2], []];
+  }
+
+  /* o apelido mais comprido que aparece no trecho, no singular ou no plural */
+  function achar(trecho) {
+    const t = ` ${trecho.replace(/(\S)(es|s)\b/g, '$1$2')} `;
+    const bate = a =>
+      new RegExp(` ${a.split(' ').join('(?:s|es)? ')}(?:s|es)? `).test(t) ||
+      (a == 'pao' && / paes /.test(t));
+    return APELIDOS.filter(([a]) => bate(a)).sort((x, y) => y[0].length - x[0].length)[0];
+  }
+
+  function quantidade(trecho) {
+    const n = trecho.match(/\d+(?:[.,]\d+)?/);
+    let q = n ? +n[0].replace(',', '.') : null;
+    if (q === null) {
+      const palavra = trecho.split(' ').find(p => p in NUMEROS);
+      q = palavra ? NUMEROS[palavra] : 1;
+    }
+    return /\be (meio|meia)\b/.test(trecho) && q >= 1 ? q + 0.5 : q;
+  }
+
+  /* um trecho vira {alimento, gramas} ou null */
+  function item(trecho) {
+    const achado = achar(trecho);
+    if (!achado?.[1]) return null;
+    const [, nome, porcao, proprias] = achado;
+    const med = trecho.match(new RegExp(`\\b(?:${MEDIDA})\\b`))?.[0];
+    const q = quantidade(trecho);
+    let um = porcao;
+    if (med) {
+      if (/^g/.test(med)) um = 1;
+      else {
+        const base = med.replace(/^colheres$/, 'colher').replace(/s$/, '');
+        um = proprias[base] ?? MEDIDAS[base];
+      }
+    }
+    const gramas = Math.round(um * q);
+    if (!(gramas > 0 && gramas <= 3000)) return null;
+    return { alimento: alimento(nome), gramas };
+  }
+
+  function interpretar(frase) {
+    const itens = [],
+      naoAchei = [];
+    const trechos = limpo(frase)
+      /* "sem leite" e "não comi carne" não entram */
+      .replace(/\bsem\b/g, ', sem')
+      .replace(/(\d),(\d)/g, '$1.$2')
+      .split(/\s*(?:[,;+]|\.(?!\d)|\be\b(?! (?:meio|meia)\b)|\bmais\b|\bcom\b)\s*/);
+    for (const t of trechos) {
+      /* palavras de conversa que sobram: "comi", "no almoço" */
+      const util = t
+        .replace(/\b(eu|comi|almocei|jantei|tomei|bebi|hoje|agora|no|na|de|do|da)\b/g, ' ')
+        .replace(/\b(cafe da manha|almoco|jantar|lanche)\b/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!util || /^(nao|sem|nunca)\b/.test(t)) continue;
+      const x = item(util);
+      if (x) itens.push(x);
+      // sobra só número e medida? (apagar em vez de casar tudo evita travar em texto longo)
+      else if (util.replace(new RegExp(`${UNIDADE}|\\d+| `, 'g'), '')) naoAchei.push(t);
+    }
+    return { itens, naoAchei };
+  }
+  return { interpretar, APELIDOS, alimento };
+})();
+window.Fala = Fala;

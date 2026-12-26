@@ -51,3 +51,31 @@ test('com obesidade, ganhar músculo não aumenta as calorias', () => {
   app.ver(1);
   assert.equal(ganhar, app.metas().kcal);
 });
+
+test('no plano de 12 semanas as séries sobem 1 de cada vez, sem contar a volta da semana leve', () => {
+  const inicio = Date.parse('2026-01-05T12:00:00');
+  for (const nivel of ['ini', 'int', 'adv']) {
+    const pessoa = perfil({ nivel, plano: { ini: '2026-01-05' } }),
+      docs = {},
+      recentes = []; // séries dos últimos 14 dias
+    for (let dia = 0; dia < 84; dia += 2) {
+      app.relogio(inicio + dia * 864e5);
+      app.estado(pessoa, docs);
+      const hoje = app.hoje();
+      app.ver(1);
+      const series = app.ver(1).doses[0]?.sets ?? app.ver(3).doses[0].sets;
+      const maior = Math.max(...recentes.slice(-7));
+      if (recentes.length)
+        assert.ok(series - maior <= 1, `${nivel}, dia ${dia}: ${maior} para ${series}`);
+      recentes.push(series);
+      docs['treino-' + hoje] = {
+        type: 'treino',
+        date: hoje,
+        kind: 'forca',
+        ids: app.ver(1).ids,
+        fb: 'facil',
+        at: inicio + dia * 864e5,
+      };
+    }
+  }
+});

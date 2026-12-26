@@ -1,0 +1,34 @@
+/* Período de sono: pouca cor, pouco contraste e nada claro, para a tela não despertar.
+   O texto continua legível (bem acima de 4,5:1). O tema de alto contraste não muda. */
+html[data-momento='sono']:not([data-contraste]) {
+  --pbg: #10151f;
+  --pink: #d6cfbf;
+  --pdim: #a49e90;
+  --pline: #333b4a;
+  --pleaf: #8fb3a0;
+  --soft: #1a2130;
+  --pele: #cfc8b8;
+  --longe: #8c8a84;
+}
+/* apaga laranja, verde e vermelho (anéis, botões, músculos do boneco) sem acinzentar
+   o azul-noite do fundo, que já é calmo */
+html[data-momento='sono']:not([data-contraste])
+  :is(main > .field > *, main > :not(.field), footer, dialog:not(#dlg)) {
+  filter: saturate(0.45);
+}
+/* o desenho do prato é quase todo branco */
+html[data-momento='sono']:not([data-contraste]) #plate {
+  filter: saturate(0.45) brightness(0.72);
+}
+/* desenhos com fundo branco escurecem junto com o resto */
+html[data-momento='sono']:not([data-contraste]) :is(.fig, .mini) {
+  background: #cfc8b8;
+}
+html[data-momento='sono']:not([data-contraste]) #lupa {
+  border-color: #8c8a84;
+  color: #d6cfbf;
+}
+/* sem luzes de festa na hora de dormir */
+html[data-momento='sono'][data-epoca] main > .field:first-child {
+  background-image: none;
+}

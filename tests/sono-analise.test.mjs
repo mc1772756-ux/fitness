@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+await import('../public/sono-analise.js');
+const A = globalThis.SonoAnalise;
+const ruim = r => r.como === 'mal' || r.h < 6;
+const noite = (date, o) => ({ ['sono-' + date]: { type: 'sono', date, ...o } });
+
+test('horas entre deitar e levantar, passando da meia-noite', () => {
+  assert.equal(A.horas('23:00', '07:00'), 8);
+  assert.equal(A.horas('01:30', '07:00'), 5);
+  assert.equal(A.horas('02:30', '07:00'), 4);
+  assert.equal(A.horas('21:00', '08:00'), 9);
+  assert.equal(A.horas('07:00', '07:00'), undefined);
+  assert.equal(A.horas('', '07:00'), undefined);
+});
+
+test('regularidade trata 23:50 e 00:10 como horários próximos', () => {
+  const docs = {
+    ...noite('2026-12-23', { deitou: '23:50' }),
+    ...noite('2026-12-22', { deitou: '00:10' }),
+    ...noite('2026-12-21', { deitou: '00:00' }),
+  };
+  const r = A.regularidade(docs, '2026-12-23');
+  assert.equal(r.deitar.media, '00:00');
+  assert.equal(r.deitar.varia, 7);
+  assert.equal(r.levantar, null);
+});
+
+test('o que atrapalhou só aparece com 3 noites marcadas', () => {
+  const docs = {};
+  for (let d = 10; d < 16; d++)
+    Object.assign(
+      docs,
+      noite('2026-12-' + d, { como: d < 13 ? 'mal' : 'bem', fatores: d < 13 ? ['cafe'] : [] }),
+    );
+  Object.assign(docs, noite('2026-12-16', { como: 'mal', fatores: ['tela'] }));
+  const f = A.fatores(docs, '2026-12-16', ruim);
+  assert.deepEqual(
+    f.map(x => x.k),
+    ['cafe'],
+  );
+  assert.deepEqual(f[0].com, { ruins: 3, total: 3 });
+  assert.deepEqual(f[0].sem, { ruins: 1, total: 4 });
+});
+
+test('sono e treino separa noites boas e ruins', () => {
+  const t = (date, fb) => ({ ['treino-' + date]: { type: 'treino', date, fb } });
+  const docs = {
+    ...noite('2026-12-01', { como: 'bem' }),
+    ...noite('2026-12-02', { h: 4 }),
+    ...t('2026-12-01', 'facil'),
+    ...t('2026-12-02', 'dor'),
+    ...t('2026-12-03', 'bom'),
+  };
+  const g = A.treinos(docs, ruim);
+  assert.deepEqual(g.boa, { total: 1, bem: 1, pesado: 0, dor: 0 });
+  assert.deepEqual(g.ruim, { total: 1, bem: 0, pesado: 0, dor: 1 });
+});
+
+test('plano anda 15 minutos a cada 2 dias, no sentido mais curto', () => {
+  const plano = { ini: '2026-12-01', de: ['01:00', '09:00'], para: ['23:00', '07:00'] };
+  assert.equal(A.planoDia(plano, '2026-12-01').deitar, '00:45');
+  assert.equal(A.planoDia(plano, '2026-12-03').deitar, '00:30');
+  const fim = A.planoDia(plano, '2026-12-14');
+  assert.equal(fim.deitar, '23:15');
+  assert.equal(fim.chegou, false);
+  assert.equal(A.planoDia(plano, '2026-12-15').fim, true);
+  assert.equal(A.planoDia({ ...plano, para: ['x', '07:00'] }, '2026-12-01'), null);
+});

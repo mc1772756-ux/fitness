@@ -40,6 +40,7 @@ const EX = {
     n: 'Flexão na parede',
     m: 'Peito, ombros e braços',
     prop: 'wall',
+    giro: 5,
     pin: ['f', 90, 134],
     hand: [146, 46],
     hand2: [146, 49],
@@ -856,25 +857,33 @@ function articular(id, time) {
   const S = P(H, p.t, T),
     hd = P(S, p.hd ?? p.t, 17);
   const leg = (h, s, f) => (f ? ik(H, f, L, 1) : [P(H, h, L), P(P(H, h, L), s, L)]),
-    arm = (a, b, h) => (h ? ik(S, h, 20, -1) : [P(S, a, 20), P(P(S, a, 20), b, 20)]);
+    arm = (a, b, h, c = cu) => (h ? ik(S, h, 20, -1) : [P(S, a, 20 * c), P(P(S, a, 20 * c), b, 20 * c)]);
+  /* cu e cp2: braço ou perna "encurtados" no desenho porque abrem para o lado */
+  const cu = p.cu ?? 1,
+    cu2 = p.cu2 ?? cu,
+    cp2 = p.cp2 ?? 1;
   const l1 = leg(p.h, p.s, ft),
-    l2 = leg(p.h2, p.s2, p.foot2 || e.foot2),
+    l2 =
+      p.foot2 || e.foot2
+        ? leg(p.h2, p.s2, p.foot2 || e.foot2)
+        : [P(H, p.h2, L * cp2), P(P(H, p.h2, L * cp2), p.s2, L * cp2)],
     a1 = arm(p.a, p.b, e.hand),
-    a2 = arm(p.a2, p.b2, e.hand2);
+    a2 = arm(p.a2, p.b2, e.hand2, cu2);
   const ab = ABRE[id],
     A = [0, 1, 2, 3].map(j =>
       ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
     );
-  return { e, p, H, S, hd, l1, l2, a1, a2, A };
+  /* lz2 e az2: afastamento extra da perna e do braço de trás (um lado só) */
+  return { e, p, H, S, hd, l1, l2, a1, a2, A, lz2: p.lz2 || 0, az2: p.az2 || 0 };
 }
-function draw(id, time, giro = GIRO) {
+function draw(id, time, giro = EX[id].giro ?? GIRO) {
   const mas = corpo == 'm',
     K = 'var(--k)',
     G = 'var(--longe)',
     V = 'var(--musc)',
     B = 'var(--pele)',
     hl = HL[id] || '';
-  const { e, p, H, S, hd, l1, l2, a1, a2, A } = articular(id, time),
+  const { e, p, H, S, hd, l1, l2, a1, a2, A, lz2, az2 } = articular(id, time),
     T = 40;
   const QU = mas ? 5.6 : 6.4;
   /* câmera: levemente de cima, para o chão ter profundidade */
@@ -935,11 +944,11 @@ function draw(id, time, giro = GIRO) {
     ang: ((p.hd ?? p.t) * Math.PI) / 180,
     pernas: [
       { l: l1, z: QU, pe: p.fa, abreJ: A[2], abreP: A[3] },
-      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2], abreP: -A[3] },
+      { l: l2, z: -QU, pe: p.fa2, abreJ: -A[2] - lz2, abreP: -A[3] - 2 * lz2 },
     ],
     bracos: [
       { a: a1, s: 1, abreC: A[0], abreM: A[1], peso: e.w && peso },
-      { a: a2, s: -1, abreC: A[0], abreM: A[1], peso: e.w && peso },
+      { a: a2, s: -1, abreC: A[0] + az2, abreM: A[1] + 2 * az2, peso: e.w && peso },
     ],
   });
   /* aparelhos */
@@ -1033,7 +1042,7 @@ function daVez(vis) {
   rodizio = (rodizio + TETO_3D) % vis.length;
   return Array.from({ length: TETO_3D }, (_, i) => vis[(rodizio + i) % vis.length]);
 }
-const giroDe = el => +(el.dataset.giro ?? GIRO),
+const giroDe = el => +(el.dataset.giro ?? EX[el.dataset.fig]?.giro ?? GIRO),
   pintaFig = el => {
     const t = +el.dataset.t || 0;
     if (window.Boneco3D?.pintar(el, el.dataset.fig, t, giroDe(el))) return;

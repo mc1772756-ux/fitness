@@ -2,9 +2,6 @@
    Cada frase com fonte diz só o que o estudo sustenta. O que é escolha do app
    fica dito como escolha do app, em LIMITES. Fontes conferidas no PubMed em 2026-12-23. */
 (() => {
-  const link = ([nome, doi]) =>
-    `<a href="https://doi.org/${doi}" target="_blank" rel="noopener">${nome}</a>`;
-
   const TREINO = [
     {
       t: 'Por que fazer força?',
@@ -69,6 +66,15 @@
     },
   ];
 
+  // Só para pressão alta ou doença do coração.
+  const PRESSAO = {
+    t: 'Por que descansar 90 segundos com pressão alta?',
+    x:
+      'A diretriz brasileira de hipertensão indica pausas paradas de 90 a 120 segundos ' +
+      'entre as séries, com 10 a 15 repetições.',
+    f: [['Diretriz Brasileira de Hipertensão 2025', '10.36660/abc.20250624']],
+  };
+
   const DIETA = [
     {
       t: 'Como a meta de calorias é calculada?',
@@ -78,6 +84,28 @@
       f: [
         ['Mifflin e colegas, 1990', '10.1093/ajcn/51.2.241'],
         ['Frankenfield e colegas, 2005', '10.1016/j.jada.2005.02.005'],
+      ],
+    },
+    {
+      t: 'E o gasto com a rotina e os treinos?',
+      x:
+        'Se você disser como é o seu dia, somamos a rotina (faixas da FAO/OMS) e os treinos ' +
+        'do plano (valores do Compêndio de Atividades Físicas). É uma estimativa: quem acerta ' +
+        'o resto é o seu peso, pesado algumas vezes ao longo de 3 semanas ou mais.',
+      f: [
+        ['Herrmann e colegas, 2024', '10.1016/j.jshs.2023.10.010'],
+        ['Hall e colegas, 2011', '10.1016/S0140-6736(11)60812-X'],
+      ],
+    },
+    {
+      t: 'Existe um mínimo de calorias?',
+      x:
+        'O app não desce de 1.200 para mulheres e 1.500 para homens. É o começo da faixa ' +
+        'que uma diretriz americana usa para perder peso com acompanhamento. Com ' +
+        'semaglutida e similares, o mínimo para homens sobe para 1.800.',
+      f: [
+        ['AHA, ACC e TOS, 2013', '10.1161/01.cir.0000437739.71477.ee'],
+        ['Consenso sobre semaglutida e similares, 2025', '10.1002/oby.24336'],
       ],
     },
     {
@@ -108,29 +136,23 @@
   const LIMITES = [
     'Tirar um exercício que doeu 2 vezes em 60 dias.',
     'Prazos de 10 e 21 dias para aliviar o treino depois de uma pausa.',
-    'Descanso de 90 segundos para quem tem pressão alta ou doença do coração.',
-    'Mínimo de calorias que o app aceita.',
     'Água calculada em 35 ml por quilo e os fatores de atividade das calorias.',
-    'Não treinar com a pressão abaixo de 90 por 60.',
+    'Avisar antes do treino com a pressão abaixo de 90 por 60.',
     'Começar pelas versões fáceis aos 70 anos ou com IMC de 40 ou mais.',
     'Mandar ao médico ou nutricionista em doença renal e em IMC abaixo de 18,5.',
   ];
 
-  const item = i =>
-    `<details><summary>${i.t}</summary><p>${i.x}</p>` +
-    `<p class="dim small">Fonte: ${i.f.map(link).join('; ')}.</p></details>`;
+  const item = i => `<details><summary>${i.t}</summary><p>${i.x}</p></details>`;
 
   // Parte que abre e fecha dentro da seção.
   const grupo = (titulo, corpo) =>
     `<details class="grupo"><summary><h3>${titulo}</h3></summary>${corpo}</details>`;
 
-  // fontes: pares [nome, endereço] dos cuidados de saúde mostrados a esta pessoa.
-  function montar(perfil, fontes) {
-    const treino = perfil.care?.m?.betab ? [...TREINO, FALA] : TREINO;
-    const links = fontes
-      .map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`)
-      .join('');
-    const suas = fontes.length ? grupo('Cuidados da sua saúde', `<ul>${links}</ul>`) : '';
+  function montar(perfil) {
+    const c = perfil.care;
+    const treino = [...TREINO];
+    if (c?.d?.has || c?.d?.cardio) treino.push(PRESSAO);
+    if (c?.m?.betab) treino.push(FALA);
     const escolhas =
       '<p class="small">Não achamos estudo que fixe estes números. Ficamos do lado ' +
       'cauteloso:</p><ul class="small">' +
@@ -140,16 +162,16 @@
       '<details class="tudo"><summary><h2>Por que esse treino?</h2></summary>' +
       treino.map(item).join('') +
       grupo('De onde vêm as metas de comida', DIETA.map(item).join('')) +
-      suas +
       grupo('O que é escolha do app', escolhas) +
-      '<p class="dim small">Isto não substitui médico, nutricionista ou professor.</p></details>'
+      '<p class="dim small">Os estudos ficam no Perfil, em Fontes científicas. ' +
+      'Isto não substitui médico, nutricionista ou professor.</p></details>'
     );
   }
 
   let ultimo = '';
-  function mostrar(caixa, perfil, fontes) {
+  function mostrar(caixa, perfil) {
     if (!caixa) return;
-    const html = montar(perfil, fontes);
+    const html = montar(perfil);
     if (html === ultimo) return; // não fecha o que a pessoa abriu
     ultimo = html;
     const aberta = caixa.querySelector?.('.tudo')?.open;
@@ -158,5 +180,5 @@
     caixa.hidden = false;
   }
 
-  window.Porque = { montar, mostrar, TREINO, DIETA, FALA };
+  window.Porque = { montar, mostrar, TREINO, DIETA, FALA, PRESSAO };
 })();

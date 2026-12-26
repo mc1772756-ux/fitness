@@ -12,7 +12,10 @@ const com = async (opts, fn) => {
 };
 const ver = (p, s) => p.locator(s).first().isVisible();
 const guiado = async p => {
-  await p.evaluate(() => (window.poucoOp.hidden = false));
+  await p.evaluate(() => {
+    for (const id of ['outrasOp', 'poucoOp'])
+      document.getElementById(id)?.removeAttribute('hidden');
+  });
   await p.click('#rapido');
   for (let i = 0; i < 40 && (await p.locator('#dlg[open] #nx').count()); i++) {
     await p.click('#nx');
@@ -114,6 +117,196 @@ const casos = {
       );
       quadro.forEach((v, i) => A.ok(Math.abs(v - tela[i]) <= 4, `${quadro} != ${tela}`));
     }),
+  'dia já feito não repete o convite para treinar': () =>
+    com({}, async p => {
+      await p.click('#mark');
+      await p.click('[data-fb="bom"]');
+      A.match(await p.textContent('#exSub'), /^Já está registrado\. Bom descanso\./);
+    }),
+  'a barra do Android no app instalado é da cor da barra de abas': () =>
+    com({}, async p => {
+      const cor = await p.evaluate(
+        async () => (await (await fetch('manifest.webmanifest')).json()).theme_color,
+      );
+      A.equal(cor, '#0d0f14');
+    }),
+  'à noite há estrelas paradas, fora da área do texto': () =>
+    com(
+      {
+        agora: '2026-12-23T21:11',
+        docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
+      },
+      async p => {
+        const v = await p.evaluate(() => {
+          const campo = document.querySelector('#exercicio .field');
+          const antes = getComputedStyle(campo, '::before');
+          return {
+            momento: document.documentElement.dataset.momento,
+            faixa: parseFloat(antes.height),
+            titulo: document.querySelector('#exTitle').getBoundingClientRect().top,
+            fig: getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+            animado: antes.animationName,
+          };
+        });
+        A.equal(v.momento, 'noite');
+        A.ok(v.fig.includes('estrelas.svg'));
+        A.ok(v.faixa < v.titulo, `${v.faixa} x ${v.titulo}`);
+        A.equal(v.animado, 'none');
+      },
+    ),
+  'na hora do sono o céu é o azul-noite, com brilhos': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const v = await p.evaluate(() => [
+        document.documentElement.dataset.momento,
+        document.documentElement.style.getPropertyValue('--field'),
+        getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+      ]);
+      A.deepEqual(v.slice(0, 2), ['sono', '#172544']);
+      A.ok(v[2].includes('estrelas-sono.svg'));
+    }),
+  'na hora do sono as cores ficam suaves e sem luzes de festa': () =>
+    com({ agora: '2026-12-23T23:30', aba: 'agenda' }, async p => {
+      const v = await p.evaluate(() => {
+        const e = document.documentElement;
+        const campo = document.querySelector('#agenda .field');
+        const lum = c => {
+          const [r, g, b] = c.match(/\d+/g).map(n => {
+            const x = n / 255;
+            return x <= 0.04045 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+          });
+          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        };
+        const razao = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        const corpo = getComputedStyle(document.body);
+        const topo = getComputedStyle(campo);
+        return {
+          letra: e.style.getPropertyValue('--fon'),
+          filtro: getComputedStyle(document.querySelector('#agenda > .wrap')).filter,
+          luzes: topo.backgroundImage,
+          fundo: lum(corpo.backgroundColor),
+          texto: razao(lum(corpo.color), lum(corpo.backgroundColor)),
+          topo: razao(lum(topo.color), lum(topo.backgroundColor)),
+        };
+      });
+      A.equal(v.letra, '#dcd4c2');
+      A.equal(v.filtro, 'saturate(0.45)');
+      A.equal(v.luzes, 'none');
+      A.ok(v.fundo < 0.05, `fundo ${v.fundo}`);
+      A.ok(v.texto >= 4.5 && v.topo >= 4.5, `${v.texto} ${v.topo}`);
+    }),
+  'alto contraste não é apagado na hora do sono': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const f = await p.evaluate(() => {
+        document.documentElement.toggleAttribute('data-contraste', true);
+        return getComputedStyle(document.querySelector('#exercicio > .wrap')).filter;
+      });
+      A.equal(f, 'none');
+    }),
+  'nascer e pôr do sol têm o sol atrás do boneco': async () => {
+    for (const [hora, momento, arquivo] of [
+      ['07:00', 'nascer', 'sol-nascer.svg'],
+      ['15:00', 'tarde', 'sol-tarde.svg'],
+      ['18:00', 'por', 'sol-por.svg'],
+    ])
+      // treino de hoje já feito: a cor de treino não passa na frente
+      await com(
+        {
+          agora: `2026-12-23T${hora}`,
+          docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
+        },
+        async p => {
+          const v = await p.evaluate(() => [
+            document.documentElement.dataset.momento,
+            getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+          ]);
+          A.equal(v[0], momento);
+          A.ok(v[1].includes(arquivo), v[1]);
+        },
+      );
+  },
+  'no alto contraste não há estrelas': () =>
+    com({ agora: '2026-12-23T23:30' }, async p => {
+      const v = await p.evaluate(() => {
+        document.documentElement.toggleAttribute('data-contraste', true);
+        const campo = document.querySelector('#exercicio .field');
+        return [
+          getComputedStyle(campo, '::before').backgroundImage,
+          getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+        ];
+      });
+      A.deepEqual(v, ['none', 'none']);
+    }),
+  'de manhã e à tarde há um sol liso, sem estrelas': () =>
+    com({ agora: '2026-12-23T09:00' }, async p => {
+      const fig = await p.evaluate(
+        () => getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
+      );
+      A.ok(fig.includes('sol-manha.svg'), fig);
+      A.ok(!fig.includes('estrelas'), fig);
+    }),
+  'jeitos extras de treinar ficam recolhidos num botão': () =>
+    com({}, async p => {
+      A.equal(await ver(p, '#go'), true);
+      A.equal(await ver(p, '#mark'), true);
+      A.equal(await ver(p, '#dupla'), false);
+      await p.click('#outras');
+      A.equal(await ver(p, '#dupla'), true);
+      await p.click('#pouco');
+      A.equal(await ver(p, '#rapido'), true);
+    }),
+  'volta com calma vem em uma linha, com o aviso de saúde à mostra': () =>
+    com(
+      { docs: { 'treino-2026-11-10': { type: 'treino', date: '2026-11-10', kind: 'forca' } } },
+      async p => {
+        A.match(await p.textContent('#alivio summary'), /Volta com calma: 1 série a menos/);
+        A.equal(await ver(p, '#alivio p.small'), true);
+        A.equal(await p.locator('#alivio details[open]').count(), 0);
+      },
+    ),
+  'lista do que comi usa nomes curtos': () =>
+    com({ aba: 'dieta' }, async p => {
+      await p.click('#abreFala');
+      await p.fill('#falaTexto', 'dois ovos e arroz');
+      await p.click('#falaOk');
+      const t = await p.innerText('#tabPrato');
+      A.match(t, /Ovo cozido/);
+      A.ok(!t.includes('de galinha'), t);
+    }),
+  'blocos do sono abrem com um toque no título': () =>
+    com({ aba: 'dormir' }, async p => {
+      A.equal(await ver(p, '#snCocIr'), false);
+      A.equal(await ver(p, '#snH'), false);
+      A.equal(await ver(p, '#snHoje [data-como="bem"]'), true);
+      await p.click('#dormir h2:has-text("Cochilo")');
+      A.equal(await ver(p, '#snCocIr'), true);
+      await p.click('#snMais');
+      A.equal(await ver(p, '#snH'), true);
+      await p.click('#snHoje [data-como="bem"]');
+      A.equal(await ver(p, '#snH'), true);
+      A.equal(await p.locator('#snMais').count(), 1);
+    }),
+  'remédios recolhidos mostram o conflito e a quantidade': () =>
+    com(
+      {
+        aba: 'dieta',
+        docs: {
+          remedios: {
+            type: 'remedios',
+            lista: [
+              { n: 'Puran T4', h: '06:50', r: '' },
+              { n: 'Cálcio', h: '08:00', r: '' },
+            ],
+          },
+        },
+      },
+      async p => {
+        A.equal(await ver(p, '#remForm'), false);
+        A.equal(await ver(p, '#remConflitos .tip'), true);
+        A.equal(await p.locator('#remSec h2').getAttribute('data-resumo'), '2 cadastrados');
+        await p.click('#remSec h2');
+        A.equal(await ver(p, '#remForm'), true);
+      },
+    ),
   'as cinco abas têm ícone e nome': () =>
     com({}, async p => {
       A.equal(await p.locator('nav a svg').count(), 5);

@@ -180,7 +180,8 @@
     if (marcou && !d.get('ok'))
       return erro('Para usar os dados de saúde, marque a autorização acima.');
     marcar();
-    ctx.salvar({ ...o, ...saude, ok: marcou ? ['1'] : [], pendente: '' });
+    const semrem = d.get('nada') ? ['1'] : [];
+    ctx.salvar({ ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' });
     dlg.close();
   }
 

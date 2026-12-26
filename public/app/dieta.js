@@ -12,8 +12,11 @@ function goals() {
   if (p.nums == 'nao') return { water };
   const bmi = w / (h / 100) ** 2,
     bmr = 10 * w + 6.25 * h - 5 * a + (p.sexo == 'm' ? 5 : -161),
-    tdee = bmr * [1.4, 1.5, 1.6][L[p.nivel]];
-  let f = { emagrecer: 0.85, saude: 1, musculo: 1.1 }[p.obj],
+    semana = window.Energia && p.trab ? gastoSemana(p) : 0,
+    antigo = [1.4, 1.5, 1.6][L[p.nivel]],
+    atividade = window.Energia?.fator({ trabalho: p.trab, antigo, semana, bmr }) ?? antigo,
+    tdee = bmr * atividade;
+  let f = window.Foco?.fator(p) ?? { emagrecer: 0.85, saude: 1, musculo: 1.1 }[p.obj],
     why = p.sug ? 'Metas sugeridas para ' + ON[p.obj] : 'Metas diárias aproximadas';
   if (p.obj == 'emagrecer' && bmi < 20) {
     f = 1;
@@ -64,12 +67,24 @@ function goals() {
       'redução de calorias com seu médico.';
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
-  const kcal =
-      Math.round(
-        Math.max(tdee * f, glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200) / 50,
-      ) * 50,
+  const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    /* aos 65+ nenhum corte guardado vale */
+    ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
+    kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
     pr = glp ? piso : Math.round((ref * (p.obj == 'saude' ? 1.2 : 1.6)) / 5) * 5;
-  return { kcal, p: pr, water, why };
+  /* se o mínimo de calorias anulou o ajuste, não dizer que ele está incluído */
+  if (ajuste && tdee * f + ajuste >= minimo)
+    why += `. Inclui ${ajuste > 0 ? '+' : '−'}${Math.abs(ajuste)} kcal pelo seu peso`;
+  const gasto = {
+    repouso: Math.round(bmr),
+    total: Math.round(tdee),
+    treino: p.trab ? Math.round(semana / 7) : 0,
+    trabalho: !!p.trab,
+    piso: minimo,
+    f,
+  };
+  return { kcal, p: pr, water, why: why.replace(/\.\./g, '.'), gasto };
 }
 const sum = it =>
   it.reduce(
@@ -88,24 +103,12 @@ function renderDiet() {
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
   window.Proteina?.render(G, T.p);
+  window.Fora?.render(pf());
+  renderGasto(G);
   const C = pf().care;
-  careBox('careF', C.F, C, 'Cuidados na sua alimentação');
+  careBox('careF', C.F, 'Cuidados na sua alimentação');
   $('nut').hidden = hide;
-  const calc = !hide && G.p && pf().meta != 'eu',
-    L2 = (n, d) => `<a href="https://doi.org/${d}">${n}</a>`;
-  $('nutSrc').hidden = !calc;
-  $('nutSrc').innerHTML = calc
-    ? `São estimativas, não uma prescrição. Fontes: ` +
-      (`` +
-        [
-          G.kcal && L2('gasto de energia, Mifflin-St Jeor', '10.1093/ajcn/51.2.241'),
-          L2('proteína e musculação', '10.1136/bjsports-2017-097608'),
-          pf().care.m.glp1 && L2('semaglutida e similares', '10.1002/oby.24336'),
-        ]
-          .filter(Boolean)
-          .join('; ') +
-        `.`)
-    : '';
+  $('nutSrc').hidden = !(!hide && G.p && pf().meta != 'eu');
   $('nut').innerHTML = [
     ['Calorias', 'kcal', 'kcal'],
     ['Proteína', 'p', 'g'],
@@ -166,6 +169,7 @@ const water = x => {
 $('wPlus').onclick = () => water(1);
 $('wMinus').onclick = () => water(-1);
 /* id:[nome, kcal/100 g, proteína/100 g, porção, gramas]. Médias aproximadas para comida pronta. */
+/* "falar o que comi" (fala/interpretar.js) também lê daqui */
 const FOOD = {
   arroz: ['Arroz branco', 128, 2.5, '4 colheres de sopa', 100],
   integral: ['Arroz integral', 124, 2.6, '4 colheres de sopa', 100],
@@ -222,6 +226,7 @@ const FOOD = {
   suco: ['Suco de laranja', 37, 0.7, '1 copo', 240],
   cerveja: ['Cerveja', 41, 0.6, '1 lata', 350],
 };
+window.FOOD = FOOD;
 /* Custo aproximado da porção em reais e popularidade: 1 comum no país, 2 conhecido, 3 pouco comum */
 const CP = Object.fromEntries(
   (
@@ -441,6 +446,8 @@ const opts = (i, usados) => {
     veto = vetados(bad);
   /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
+  /* remédio perto desta refeição tira alguns alimentos dela */
+  const semRemedio = window.Remedios?.analise(p, false).sem[i];
   const ja = new Set();
   for (let j = 0; j < i; j++)
     (usados ? usados[j] : pickOf(j)[2])?.f?.forEach(k =>
@@ -461,6 +468,7 @@ const opts = (i, usados) => {
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
           (x[7] ? 5 : 0) -
           excesso(x[2]) +
+          (window.Foco?.nota(p, x[1], x[2]) || 0) +
           (c.dm && x[3].includes('d') ? 6 : 0) +
           ((c.d.has || c.d.dislip || c.d.cardio) && x[3].includes('h') ? 6 : 0) +
           (c.m.glp1 && x[3].includes('s') ? 6 : 0) -
@@ -491,9 +499,18 @@ const opts = (i, usados) => {
         !bad.some(b => semAcento(o.x[0]).includes(semAcento(b).replace(/s$/, ''))),
     )
     .sort((a, b) => b.sc - a.sc);
+  if (semRemedio) {
+    const L1 = L0.filter(
+      o => !o.f.some(k => semRemedio.comidas.includes(k)) && !semRemedio.nome.test(o.x[0]),
+    );
+    if (L1.length) L0.splice(0, L0.length, ...L1);
+  }
   if (!L0.length) return L0;
-  const top = L0.filter(o => o.sc >= L0[0].sc - 1),
-    k = day % top.length;
+  /* roda entre os melhores para o mesmo prato não se repetir todo dia: quando só um ou dois se
+     destacam, entram os seguintes que ficam perto na pontuação (a marca de saúde vale 6 e pesa mais) */
+  let top = L0.filter(o => o.sc >= L0[0].sc - 1);
+  if (top.length < 4) top = L0.filter(o => o.sc >= L0[0].sc - 4).slice(0, 4);
+  const k = day % top.length;
   return [...top.slice(k), ...top.slice(0, k), ...L0.slice(top.length)];
 };
 /* Fica com as opções que atendem mais necessidades de saúde; se for só uma, aceita também o nível
@@ -530,11 +547,11 @@ function planoDia(dia) {
   let k = base * o.f,
     pr = protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
-  /* passado o teto de proteína, só entra lanche quase sem proteína, como fruta */
+  /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
   const cabe = x =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= G.kcal * 1.1 &&
-    (x.x[2] <= 5 || pr + x.x[2] <= G.p * teto()) &&
+    (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   while (o.extras.length < 3 && (k < G.kcal * 0.85 || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85,
@@ -551,7 +568,14 @@ function planoDia(dia) {
 const vezes = f => f.toLocaleString('pt-BR');
 const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
   CON = ['', 'Bem comum', 'Conhecido', 'Menos comum'];
+/* o dia de hoje: pulando refeição com risco de hipoglicemia, as outras não crescem */
+const planoHoje = () =>
+  window.Remedios?.travado(pf())
+    ? { f: 1, extras: [] }
+    : planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
 const pickOf = i => {
+  if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
+    return [null, 0, null];
   const a = opts(i),
     o = a.length && a[menuPick[i] % a.length];
   return [o && o.x, a.length, o];
@@ -559,6 +583,7 @@ const pickOf = i => {
 function renderMenu() {
   const p = pf(),
     c = p.care;
+  window.Remedios?.render(p);
   $('menuSec').hidden = $('semSec').hidden = !!c.d.renal;
   if (c.d.renal) return;
   const why = [
@@ -578,10 +603,25 @@ function renderMenu() {
       ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
       : '') +
     (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
-  const hoje = planoDia(MENU.map((_, i) => pickOf(i)[2] || null));
+  const hoje = planoHoje(),
+    rem = window.Remedios?.analise(p, true);
   $('menu').innerHTML = MENU.map(([n], i) => {
+    if (window.Remedios && !Remedios.faz(p, i)) return '';
+    if (window.Remedios?.puladas().includes(i))
+      return (
+        `<article><h3>${n}</h3><p class="dim">Você não vai comer esta hoje.</p>` +
+        `<button class="link" data-volta="${i}">Desfazer</button></article>`
+      );
     const [x, k, o] = pickOf(i);
-    return `<article><h3>${n}</h3>${
+    const avisos =
+      pulando === i
+        ? `<div class="tip" role="alert">${Remedios.riscos(p, i)
+            .map(t => `<p>${esc(t)}</p>`)
+            .join('')}<div class="row"><button class="ghost" data-pula="${i}">Pular mesmo ` +
+          `assim</button><button class="link" data-fica="${i}">Cancelar</button></div></div>`
+        : '';
+    const notas = (rem?.notas[i] || []).map(t => `<p class="tip small">${esc(t)}</p>`).join('');
+    return `<article><h3>${n}</h3>${notas}${
       x
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
@@ -601,10 +641,16 @@ function renderMenu() {
               : ''
           }<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
-          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}</div>`
+          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
+          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
   }).join('');
+  if (window.Remedios?.travado(p))
+    $('menu').insertAdjacentHTML(
+      'beforeend',
+      '<p class="tip">Como há risco de hipoglicemia, as outras porções não aumentaram.</p>',
+    );
   $('reforco').innerHTML = hoje.extras.length
     ? `<h3>Reforço para chegar à meta</h3>` +
       `${hoje.extras
@@ -629,26 +675,65 @@ const custoX = x =>
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 const custo = o => custoX(o.x) * fatorRegiao();
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
-   e varia os pratos. */
+   e varia o preparo usando, sempre que dá, os mesmos ingredientes. */
 function semana() {
   const p = pf(),
     c = p.care,
     uso = {},
     dias = [MENU.map((_, i) => pickOf(i)[2] || null)],
     pools = [];
-  const conta = o => o && (uso[o.x[0]] = (uso[o.x[0]] || 0) + 1);
+  /* os pratos reaproveitam o que já vai ser comprado: cada ingrediente novo tira pontos */
+  const comprados = new Set(),
+    ingredientes = o => o.f.map(k => k.replace('ovof', 'ovo')),
+    novos = o => ingredientes(o).filter(k => !comprados.has(k)).length,
+    conta = o => {
+      if (!o) return;
+      uso[o.x[0]] = (uso[o.x[0]] || 0) + 1;
+      ingredientes(o).forEach(k => comprados.add(k));
+    };
   dias[0].forEach(conta);
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
+      if (window.Remedios && !Remedios.faz(p, i)) return dia.push(null);
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
-      const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+      const nota = o =>
+        o.sc - 2 * novos(o) - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
       const o = P.length ? P.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : null;
       conta(o);
       dia.push(o);
     });
     dias.push(dia);
+  }
+  /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
+  const limite = goals().p * teto();
+  const proteina = d => {
+    const { f, extras } = planoDia(d);
+    return d.reduce((s, o) => s + (o ? o.x[2] * f : 0), 0) + extras.reduce((s, o) => s + o.x[2], 0);
+  };
+  for (let d = 1; limite && d < 7; d++) {
+    const dia = dias[d];
+    for (let n = 0; n < 8 && proteina(dia) > limite; n++) {
+      const usados = new Set(dia.map(o => o?.x[0]));
+      const porProteina = dia
+        .map((o, i) => i)
+        .filter(i => dia[i])
+        .sort((a, b) => dia[b].x[2] - dia[a].x[2]);
+      let trocou = false;
+      for (const i of porProteina) {
+        const menos = pools[d][i].filter(o => o.x[2] < dia[i].x[2] - 3 && !usados.has(o.x[0]));
+        if (!menos.length) continue;
+        const nota = o => o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1][i]?.x[0] == o.x[0] ? 20 : 0);
+        const nova = menos.reduce((a, b) => (nota(b) > nota(a) ? b : a));
+        uso[dia[i].x[0]]--;
+        conta(nova);
+        dia[i] = nova;
+        trocou = true;
+        break;
+      }
+      if (!trocou) break;
+    }
   }
   const diaCusto = d => {
       const { f, extras } = planoDia(d);
@@ -678,7 +763,7 @@ function semana() {
       conta(m.alt);
       dias[m.d][m.i] = m.alt;
     }
-  return { dias, planos: dias.map(planoDia), total: total(), orc };
+  return { dias, planos: dias.map((d, n) => (n ? planoDia(d) : planoHoje())), total: total(), orc };
 }
 /* gramas cozidos / CRU = gramas para comprar */
 const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, macarrao: 2.2 },
@@ -738,7 +823,7 @@ let semSig = '',
 function renderSemana() {
   const p = pf();
   if (p.care.d.renal) return;
-  const sig = JSON.stringify([prof, menuPick, today()]);
+  const sig = JSON.stringify([prof, menuPick, today(), docs.remedios, docs['pula-' + today()]]);
   if (sig != semSig) {
     semSig = sig;
     semMemo = semana();
@@ -761,13 +846,14 @@ function renderSemana() {
         `<details data-d="${n}"${abertos.includes(String(n)) ? ' open' : ''}>` +
         `<summary><b>${nome[0].toUpperCase() + nome.slice(1)}</b></summary>` +
         `<ul>${d
-          .map(
-            (o, i) =>
-              `<li><b>` +
-              MENU[i][0] +
-              `:</b> ` +
-              (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
-              `</li>`,
+          .map((o, i) =>
+            window.Remedios && !Remedios.faz(p, i)
+              ? ''
+              : `<li><b>` +
+                MENU[i][0] +
+                `:</b> ` +
+                (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
+                `</li>`,
           )
           .join('')}` +
         `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
@@ -795,6 +881,14 @@ $('copiaLista').onclick = async () => {
     toast('Selecione e copie a lista.');
   }
 };
+/* quem tem risco ao ficar sem comer lê o aviso e confirma */
+let pulando = null;
+function pularClique(b, i) {
+  const pede = b.dataset.pular !== undefined && Remedios.riscos(pf(), i).length;
+  pulando = pede ? i : null;
+  if (pede || b.dataset.fica !== undefined) return renderMenu();
+  Remedios.pular(i, b.dataset.volta === undefined);
+}
 $('menu').onclick = e => {
   const b = e.target.closest('button');
   if (!b) return;
@@ -804,16 +898,18 @@ $('menu').onclick = e => {
     $('menu').querySelector(`[data-swap="${b.dataset.swap}"]`)?.focus();
     return;
   }
+  const alvo = b.dataset.pular ?? b.dataset.pula ?? b.dataset.volta ?? b.dataset.fica;
+  if (alvo !== undefined) return pularClique(b, +alvo);
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x] = pickOf(i),
-    q = planoDia(MENU.map((_, j) => pickOf(j)[2] || null)).f;
+    q = planoHoje().f;
   addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q }]);
 };
 $('reforco').onclick = e => {
   const n = e.target.closest('[data-extra]')?.dataset.extra;
   if (n === undefined || !ready()) return;
-  const x = planoDia(MENU.map((_, j) => pickOf(j)[2] || null)).extras[+n].x;
+  const x = planoHoje().extras[+n].x;
   addMeal('Reforço', [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
 };
 function addMeal(name, items) {

@@ -27,6 +27,7 @@ $('f').innerHTML =
         ['naosei', 'Não sei, sugira para mim'],
       ]),
     ) +
+      (window.Foco?.html(chips, fs) || '') +
       (`<div class="two">` +
         (num('idade', 'Idade') +
           num('peso', 'Peso (kg)', 'decimal') +
@@ -61,6 +62,14 @@ $('f').innerHTML =
         ['adv', 'Quase todo dia'],
       ]),
     ) +
+      fs(
+        'Fora do treino, como é o seu dia? (opcional)',
+        chips('trab', 'radio', [
+          ['sentado', 'Mais sentado'],
+          ['pe', 'Em pé ou andando'],
+          ['pesado', 'Trabalho pesado'],
+        ]),
+      ) +
       fs(
         'E antes?',
         chips('hist', 'radio', [
@@ -108,6 +117,7 @@ $('f').innerHTML =
           ['hlan', 'Lanche'],
           ['hjan', 'Jantar'],
           ['hdorme', 'Dormir'],
+          ['hacorda', 'Acordar'],
         ]
           .map(([i, l]) => `<label>${l}<input type="time" id="${i}" name="${i}"></label>`)
           .join('')}</div>`,
@@ -166,6 +176,7 @@ $('f').innerHTML =
         ]),
       )}</div>` +
       tx('outrem', 'Outros remédios', 'Ex.: levotiroxina') +
+      chips('semrem', 'checkbox', [['1', 'Não uso nenhum remédio']]) +
       `<div id="libBox" hidden>${fs(
         'Seu médico já liberou exercícios?',
         chips('lib', 'radio', [
@@ -177,9 +188,18 @@ $('f').innerHTML =
   sec(
     'Comida',
     fs(
-      'Toque uma vez no que gosta, duas vezes no que não come',
-      '<div class="row flist" id="fpref"></div>',
+      'Quais refeições você faz?',
+      chips('refeicoes', 'checkbox', [
+        ['0', 'Café da manhã'],
+        ['1', 'Almoço'],
+        ['2', 'Lanche'],
+        ['3', 'Jantar'],
+      ]),
     ) +
+      fs(
+        'Toque uma vez no que gosta, duas vezes no que não come',
+        '<div class="row flist" id="fpref"></div>',
+      ) +
       tx('evitar', 'Outros alimentos que não come', 'Ex.: berinjela, camarão') +
       fs(
         'Quanto quer gastar com comida?',
@@ -266,7 +286,20 @@ $('fpref').onclick = e => {
   $('fpref').querySelector(`[data-k="${k}"]`).focus();
 };
 const F = $('f'),
-  MULTI = ['dias', 'lim', 'dieta', 'acad', 'eqcasa', 'eqacad', 'doe', 'rem', 'gi', 'ok'];
+  MULTI = [
+    'dias',
+    'lim',
+    'dieta',
+    'acad',
+    'eqcasa',
+    'eqacad',
+    'doe',
+    'rem',
+    'gi',
+    'ok',
+    'semrem',
+    'refeicoes',
+  ];
 function readF() {
   const d = new FormData(F),
     o = {};
@@ -275,7 +308,11 @@ function readF() {
   o.food = { ...fp };
   o.zera = { ...base().zera };
   o.plano = base().plano;
+  /* a data do prazo só muda quando o prazo muda */
+  o.prazoIni = !o.prazo ? '' : (o.prazo == base().prazo && base().prazoIni) || today();
   o.manual = base().manual;
+  o.planoSono = base().planoSono;
+  o.ajuste = base().ajuste;
   o.fora = base().fora;
   o.depois = base().depois;
   if (base().prioridade) o.prioridade = base().prioridade;
@@ -313,6 +350,8 @@ function vis(q) {
   const p = { ...q, doe: doencas(q) },
     c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
+  const dica = $('focoDica');
+  if (dica) dica.textContent = window.Foco.dica({ ...p, pend: !p.idade, care: c });
   $('doe-gest').closest('label').hidden = p.sexo == 'm';
   $('mBox').hidden = p.meta != 'eu' || (+p.idade && +p.idade < 18);
   $('acBox').hidden = p.local != 'ambos';

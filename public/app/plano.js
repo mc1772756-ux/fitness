@@ -25,7 +25,8 @@ function weekPlan() {
     w = free.filter(d => d !== rest),
     goal =
       (p.nivel == 'ini' ? metaIniciante() : [100, 150, 200][L[p.nivel]]) +
-      (window.Musculos?.minutosExtra(p) || 0),
+      (window.Musculos?.minutosExtra(p) || 0) +
+      (window.Foco?.minutos(p) || 0),
     min = w.length
       ? p.pend
         ? 15
@@ -175,9 +176,13 @@ function session(v, d = sel) {
           ];
   }
   const meu = manualDe(v, p);
+  /* ganhar músculo: divide por dias ou acrescenta braços e ombros */
+  const serveDia = x => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
+  if (!meu && window.Inteligente) a = window.Inteligente.dividir(a, v, cs, serveDia);
+  const dividiu = !!window.Inteligente?.dividido(p, cs, serveDia);
   if (meu) a = meu.map(x => x.id).filter(x => EX[x] && podeEx(x));
   /* quem tem extensora ou flexora ganha o exercício no treino B; o que falta vira uma alternativa possível */
-  if (cs && !p.care.d.gest && v == 'B' && !meu) {
+  if (cs && !p.care.d.gest && v == 'B' && !meu && !dividiu) {
     const x = ['extensora', 'flexora'].find(x => temEq(x, true) && podeEx(x));
     if (x) a[2] = x;
   }
@@ -218,14 +223,26 @@ function session(v, d = sel) {
           NV[x] == 1 && !doeu(x) && podeEx(x) && temEq(x, cs) && x != 'caminhada' && x != 'alongar',
       ) || 'alongar',
     );
-  const meus = !meu && pernasDescansam(d) ? pouparPernas(out, cs, l) : out;
-  return ajustarRotina(meus, p, cs);
+  /* na divisão superior e inferior as pernas já descansam entre um dia e outro */
+  const poupa = !meu && !dividiu && pernasDescansam(d);
+  const meus = poupa ? pouparPernas(out, cs, l) : out;
+  const rotina = ajustarRotina(meus, p, cs);
+  if (meu) return rotina;
+  const serveVar = x =>
+    EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
+  const lista = window.Inteligente?.ajustar(rotina, serveVar, today()) || rotina;
+  if (!window.Foco) return lista;
+  /* área em foco: entra um exercício que a pessoa possa fazer com o que tem */
+  const cabeNoFoco = x =>
+    EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
+  return window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL);
 }
 /* Tira o que a pessoa não quer e inclui o que ficou para este treino */
 function ajustarRotina(lista, p, cs) {
   const r = lista.filter(x => !p.fora.includes(x));
   for (const x of p.depois) {
-    if (EX[x] && !r.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x)) r.push(x);
+    if (EX[x] && !r.includes(x) && !p.fora.includes(x) && podeEx(x) && temEq(x, cs) && !doeu(x))
+      r.push(x);
   }
   return r.length ? r : ['alongar'];
 }
@@ -322,7 +339,7 @@ const dose = () => {
     sets: h ? Math.min(3, l + 2) : Math.min(p.care.d.gest ? 3 : 4, [2, 3, 4][l]),
     reps: [10, 12, 12][l],
     sec: h ? 20 : [20, 30, 45][l],
-    rest: h ? 90 : [60, 60, 75][l],
+    rest: (h ? 90 : [60, 60, 75][l]) + (window.Foco?.descanso(p) || 0),
   };
 };
 /* @evolucao: função pura, testada em tests/.
@@ -382,18 +399,23 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
 /* Momento do dia, em minutos: o treino vem primeiro, depois o sono */
 const PAL = {
   manha: '#ffc21a',
-  tarde: '#00bd96',
+  tarde: '#8ccff5',
+  nascer: '#f7b6a6',
+  por: '#9c2f62',
   treino: '#ff4a1c',
-  noite: '#5546d2',
-  sono: '#164a70',
+  noite: '#2c3166',
+  sono: '#172544',
 };
 function momento(t, { treino = null, cafe = 420, almoco = 750, jantar = 1170, dorme = 1380 } = {}) {
   const dentro = (a, b) => (((t - a) % 1440) + 1440) % 1440 < (((b - a) % 1440) + 1440) % 1440;
   t = ((t % 1440) + 1440) % 1440;
   if (treino != null && dentro(treino - 60, treino + 90)) return 'treino';
+  /* nascer do sol: meia hora antes e depois do café */
+  if (dentro(cafe - 30, cafe + 30)) return 'nascer';
   if (dentro(dorme - 60, cafe)) return 'sono';
   if (dentro(cafe, almoco)) return 'manha';
-  if (dentro(almoco, jantar - 60)) return 'tarde';
+  /* pôr do sol: a última hora da tarde, antes da noite */
+  if (dentro(almoco, jantar - 60)) return dentro(jantar - 120, jantar - 60) ? 'por' : 'tarde';
   return 'noite';
 }
 const oklab = h => {
@@ -635,7 +657,9 @@ function pintar() {
     c = treinando || corFixa != 'hora' ? PAL[m] : corDe(t, o),
     e = document.documentElement,
     P = '#0d0f14',
-    f = contraste(c, P) >= contraste(c, '#ffffff') ? P : '#ffffff',
+    /* na hora do sono o branco puro vira um tom quente e suave (design/sono-suave.css) */
+    claro = m == 'sono' ? '#dcd4c2' : '#ffffff',
+    f = contraste(c, P) >= contraste(c, claro) ? P : claro,
     set = (k, v) => e.style.setProperty(k, v);
   set('--field', c);
   set('--fon', f);
@@ -670,20 +694,26 @@ const poupar = dt =>
       c = pf().care,
       max = c.d.has || c.d.cardio || c.d.gest ? 3 : 5,
       pl = plano(),
-      teto = !pl || pl.fim ? 9 : pl.leve ? Math.max(1, d.sets - 1) : pl.semana <= 4 ? 2 : 9,
+      noPlano = pl && !pl.fim,
+      /* depois das 4 semanas de adaptação o teto sobe 1 série por semana, sem saltar de 2 para 4 */
+      teto = !noPlano ? 9 : pl.semana <= 4 ? 2 : pl.semana <= 6 ? pl.semana - 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),
       k = st >= 3 ? (up ? st - 3 : 2) : st;
     return {
       ...d,
       sets: Math.max(
         1,
-        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id)) - (poupar(dt) ? 1 : 0),
+        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
+          /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
+          ((noPlano && pl.leve) || window.Pausa?.alivia(dt) ? 1 : 0) -
+          (poupar(dt) ? 1 : 0),
       ),
       reps: d.reps + 2 * k,
       sec: d.sec + 5 * k,
       st,
     };
   };
+const extraRitmo = () => window.Foco?.series(pf()) || 0;
 /* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
 const atrasado = id =>
   [...(HL[id] || '')].some(g => pf().prioridade?.includes(g)) && !pf().care.d.gest ? 1 : 0;

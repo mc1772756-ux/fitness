@@ -62,7 +62,8 @@ function botoesDoDia(p, d, { done, fut, isT }) {
       '<button class="btn" id="go">Começar treino</button>' +
       '<button class="ghost" id="pouco" aria-expanded="false">Tenho pouco tempo</button>' +
       '<div class="row" id="poucoOp" hidden><button class="ghost" id="rapido">Treino de ' +
-      `15 min</button>${Viagem.botoes()}</div>`;
+      `15 min</button>${Viagem.botoes()}</div>` +
+      Dupla.botoes();
     return (p.care.block ? '' : treinar) + '<button class="ghost" id="mark">Já fiz</button>';
   }
   const guiada = d.k == 'caminhada' && isT && !p.care.block;
@@ -102,8 +103,9 @@ function renderEx() {
         .replace('na domingo', 'no domingo')
         .replace('na sábado', 'no sábado')
     : pre + { forca: 'força, treino ' + d.v, caminhada: 'caminhada', descanso: 'descanso' }[d.k];
-  $('exSub').textContent =
-    d.k == 'forca'
+  $('exSub').textContent = done
+    ? 'Já está registrado.' + (isT ? ' Bom descanso.' : '')
+    : d.k == 'forca'
       ? `Cerca de ${M} minutos às ${p.hora}, com ${ids.length} exercícios` +
         (`` +
           (p.lim.length
@@ -116,6 +118,8 @@ function renderEx() {
       : d.k == 'caminhada'
         ? `${M} minutos em ritmo firme, às ${p.hora} ou quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
+  const gasto = gastoTreino(p, d.k, d.k == 'descanso' ? 0 : M);
+  if (gasto) $('exSub').textContent += ` Gasto estimado: perto de ${gasto} kcal.`;
   $('exBtns').innerHTML =
     botoesDoDia(p, d, { done, fut, isT }) +
     (prof?.idade || !loaded ? '' : '<a class="link" href="#perfil">Ajustar para mim</a>');
@@ -158,6 +162,13 @@ function renderEx() {
         }),
     );
   $('go') && ($('go').onclick = () => (p.care.check ? precheck(ids, dt) : play(ids, dt)));
+  Dupla.ligar(armar => {
+    const comecar = () => {
+      armar();
+      play(ids, dt);
+    };
+    p.care.check ? precheck(ids, dt, undefined, comecar) : comecar();
+  });
   $('rapido') &&
     ($('rapido').onclick = () =>
       p.care.check ? precheck(ids.slice(0, 3), dt, true) : play(ids.slice(0, 3), dt, true));
@@ -197,7 +208,6 @@ function renderEx() {
             '. Se a dor continuar, procure um profissional.',
         ]
       : p.care.T,
-    p.care,
     'Cuidados no seu treino',
   );
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
@@ -211,6 +221,7 @@ function renderEx() {
       ));
   renderMus(dt, d.k);
   renderResumo();
+  Pausa.render();
   const f = document.activeElement?.dataset?.wd;
   $('week').innerHTML = [1, 2, 3, 4, 5, 6, 0]
     .map(w => {
@@ -281,7 +292,7 @@ function renderEx() {
           `na figura mostra onde trabalha. Arraste ou toque na figura para ` +
           `girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b ` +
           `class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ` +
-          `${e.l}</p>${
+          `${e.l}</p>${e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : ''}${
             d.k == 'forca' && !p.care.block && window.Treinador?.suporta(id)
               ? `<div class="row"><button class="ghost" data-cam="${id}">Contar com ` +
                 `a câmera</button></div>`
@@ -324,11 +335,7 @@ function renderEx() {
       .map(x => DN[x]),
     eqW =
       p.local == 'casa' ? p.eqcasa : p.local == 'academia' ? p.eqacad : [...p.eqcasa, ...p.eqacad];
-  window.Porque?.mostrar(
-    $('porque'),
-    p,
-    [...new Set([...p.care.srcT, ...p.care.srcF])].map(k => SRC[k]),
-  );
+  window.Porque?.mostrar($('porque'), p);
   $('facts').innerHTML = [
     ['Força', `${days.length} vezes por semana (${days.join(', ')}), às ${p.hora}.`],
     [

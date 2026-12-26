@@ -8,6 +8,12 @@ const DEF = {
   pendente: '',
   /* vazio até a pessoa informar: as contas usam o valor mais baixo, o feminino */
   sexo: '',
+  /* refinamento do objetivo (opcional; ver foco.js) */
+  obj2: '',
+  foco: '',
+  ritmo: '',
+  prazo: '',
+  prazoIni: '',
   idade: '',
   peso: '',
   altura: '',
@@ -38,6 +44,8 @@ const DEF = {
   doe: [],
   outra: '',
   rem: [],
+  semrem: [],
+  refeicoes: ['0', '1', '2', '3'],
   outrem: '',
   gi: [],
   lib: '',
@@ -55,9 +63,15 @@ const DEF = {
   hlan: '16:00',
   hjan: '19:30',
   hdorme: '23:00',
+  hacorda: '',
+  planoSono: null,
   gasto: 'medio',
   estilo: 'comum',
   nivel: 'ini',
+  /* como é o dia fora do treino: '', sentado, pe ou pesado */
+  trab: '',
+  /* correção da meta pelo peso: { obj, date, kcal } */
+  ajuste: null,
   dias: [1, 3, 5],
   hora: '18:30',
   lim: [],
@@ -116,5 +130,6 @@ const pf = () => {
             ? 'musculo'
             : 'saude';
   }
+  window.Foco?.aplicar(p, docs);
   return p;
 };

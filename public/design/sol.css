@@ -1,0 +1,57 @@
+/* O céu do dia: um degradê no alto, um sol liso atrás do boneco e a linha do chão.
+   O desenho fica só na área do boneco, para não passar por cima de texto ou botão. */
+html:is(
+    [data-momento='nascer'],
+    [data-momento='manha'],
+    [data-momento='tarde'],
+    [data-momento='por']
+  )
+  main
+  > .field:first-child {
+  position: relative;
+  isolation: isolate;
+}
+html:is(
+    [data-momento='nascer'],
+    [data-momento='manha'],
+    [data-momento='tarde'],
+    [data-momento='por']
+  )
+  main
+  > .field:first-child::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(180deg, transparent, var(--ceu) 32%, transparent 68%);
+}
+html[data-momento='nascer'] {
+  --ceu: #ffe7b8a6;
+}
+html[data-momento='manha'] {
+  --ceu: #fff0b8b3;
+}
+html[data-momento='tarde'] {
+  --ceu: #e8f7ffb3;
+}
+html[data-momento='por'] {
+  --ceu: #3a1f6ea6;
+}
+html[data-momento='nascer'] #heroFig {
+  background: url(sol-nascer.svg) bottom center / contain no-repeat;
+}
+html[data-momento='manha'] #heroFig {
+  background: url(sol-manha.svg) bottom center / contain no-repeat;
+}
+html[data-momento='tarde'] #heroFig {
+  background: url(sol-tarde.svg) bottom center / contain no-repeat;
+}
+html[data-momento='por'] #heroFig {
+  background: url(sol-por.svg) bottom center / contain no-repeat;
+}
+/* no alto contraste o fundo fica liso */
+html[data-contraste] main > .field:first-child::before,
+html[data-contraste] #heroFig {
+  background-image: none !important;
+}

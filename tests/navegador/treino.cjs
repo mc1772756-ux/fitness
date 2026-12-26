@@ -171,7 +171,7 @@ rodar({
     A.ok(d, 'treino não salvo');
     A.equal(d.kind, 'forca');
     A.equal(d.fb, 'bom');
-    A.equal(d.ids.length, 5);
+    A.equal(d.ids.length, 7); // ganhar músculo: mais rosca e ombro lateral
     await p.waitForTimeout(50);
     A.equal(await dlgAberto(p), false, 'dialog continua aberto');
     A.equal(await q(p, '#exTitle'), 'Feito por hoje');
@@ -201,7 +201,7 @@ rodar({
         await p.click('#nx');
         n++;
       }
-      A.ok(n >= 28 && n <= 36, 'passos ' + n);
+      A.ok(n >= 40 && n <= 50, 'passos ' + n);
       A.ok(vistos.has('Descanse'), 'sem descanso');
       A.ok(vistos.has('Alongamento leve'), 'sem alongamento final');
       const d = (await p.dados()).docs['treino-2026-12-23'];
@@ -379,9 +379,13 @@ rodar({
     async p => {
       await p.click('[data-wd="1"]');
       await p.click('details[data-ex="cadeira"] summary');
-      A.equal(
-        await p.locator('details[data-ex="cadeira"] button[data-para]').count(),
-        0,
+      const ids = await p
+        .locator('details[data-ex="cadeira"] button[data-para]')
+        .evaluateAll(l => l.map(b => b.dataset.para));
+      /* panturrilha sentado não usa o joelho e pode ser oferecida */
+      A.deepEqual(
+        ids.filter(id => id != 'pantsentado'),
+        [],
         'ofereceu troca proibida',
       );
     },

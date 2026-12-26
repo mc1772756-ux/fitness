@@ -53,6 +53,19 @@ const ingredientes = p =>
   });
 
 rodar({
+  'semana varia o prato sem inchar a lista de compras': () =>
+    com({}, async p => {
+      const r = await p.evaluate(() => {
+        const s = semana(),
+          nomes = s.dias
+            .flat()
+            .filter(Boolean)
+            .map(o => o.x[0]);
+        return { pratos: new Set(nomes).size, itens: compras(s.dias, s.planos).length };
+      });
+      A.ok(r.pratos >= 24, `só ${r.pratos} pratos diferentes`);
+      A.ok(r.itens <= 29, `lista com ${r.itens} itens`);
+    }),
   'glp1 com enjoo: porção não cresce e os reforços são pequenos': () =>
     com({ prof: { rem: ['glp1'], gi: ['enjoo'] } }, async p => {
       const planos = await p.evaluate(() => semana().planos);
