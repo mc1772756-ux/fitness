@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
-import worker, { POR_APARELHO, POR_REDE, DOACOES_NO_TOTAL } from '../src/worker.ts';
-import { consumir, rede } from '../src/limite.ts';
+import worker from '../src/worker.ts';
+import { consumir, rede, POR_APARELHO, POR_REDE, DOACOES_NO_TOTAL } from '../src/limite.ts';
 
 // D1 de mentira em cima de um SQLite de verdade: testa as instruções como elas são.
 function banco() {
@@ -54,6 +54,12 @@ const post = (rota, corpo, ip = '203.0.113.7') =>
 const pedir = (env, aparelho, ip) =>
   worker.fetch(post('/api/prato', { texto: 'feijão', aparelho }, ip), env);
 const erroDe = async r => (await r.json()).erro;
+
+test('o arquivo principal só exporta funções (a Cloudflare recusa o resto)', async () => {
+  const modulo = await import('../src/worker.ts');
+  for (const [nome, v] of Object.entries(modulo))
+    assert.ok(typeof v === 'function' || nome === 'default', nome);
+});
 
 test('cada aparelho tem o seu limite diário, e a casa não fica bloqueada', async () => {
   const env = ambiente();
