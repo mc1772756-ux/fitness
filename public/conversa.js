@@ -53,8 +53,7 @@
   const tem = (t, palavras) => new RegExp(` (${palavras}) `).test(t);
   const MAL =
     'tontura|tonto|tonta|passando mal|passei mal|falta de ar|dor no peito|desmaiei|enjoo|nausea';
-  const NEGA_SENTIR =
-    'nao( (senti|sinto|tive|tenho|estou com|to com|deu))?( (nenhuma|nenhum))?';
+  const NEGA_SENTIR = 'nao( (senti|sinto|tive|tenho|estou com|to com|deu))?( (nenhuma|nenhum))?';
   const DOR_MAL = 'dor|tontura|enjoo|falta de ar|passei mal';
   const SEM_DOR = new RegExp(
     ` (sem|nenhuma|nenhum|nada de|zero|${NEGA_SENTIR}) (${DOR_MAL})(?= )`,
