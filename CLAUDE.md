@@ -94,6 +94,7 @@ NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
 - `estalos.cjs` (som) roda sozinho.
 - No GitHub: commit com `[telas]` na mensagem roda tudo em partes paralelas
   (`.github/workflows/telas.yml`; `estalos.cjs` e `tests/telas.cjs` em máquinas separadas).
+  Com `[estalos]`, roda só a medição de som.
 - iPhone: workflow `iphone.yml`, à mão, grátis (a câmera não roda lá).
 
 ## Publicar

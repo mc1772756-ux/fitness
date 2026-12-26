@@ -1,13 +1,16 @@
 # Bateria de telas no Chromium, em partes paralelas, para a revisão antes de publicar.
 # Roda quando o último commit enviado tem [telas] na mensagem, ou à mão (depois de estar na main).
-# Não publica nada. Repositório público: as máquinas comuns do GitHub não gastam cota.
+# [estalos] na mensagem roda só a medição de som. Não publica nada. Repositório público: as máquinas comuns do GitHub não gastam cota.
 name: telas
 on:
   push:
   workflow_dispatch:
 jobs:
   partes:
-    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[telas]')
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[telas]') ||
+      contains(github.event.head_commit.message, '[estalos]')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -16,7 +19,9 @@ jobs:
       fail-fast: false
       matrix:
         # estalos e layout rodam sozinhos, cada um numa máquina
-        parte: [0, 1, 2, 3, 4, 5, estalos, layout]
+        parte: >-
+          ${{ fromJSON(contains(github.event.head_commit.message, '[estalos]')
+          && '["estalos"]' || '[0,1,2,3,4,5,"estalos","layout"]') }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
