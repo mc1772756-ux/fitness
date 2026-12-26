@@ -3,7 +3,7 @@ novo(
   'flexaoinclinada',
   {
     nivel: 1,
-    musc: 'pb',
+    musc: 'pbs',
     eq: [],
     evitar: ['ombro'],
     abre: [
@@ -40,7 +40,7 @@ novo(
   'supinochao',
   {
     nivel: 2,
-    musc: 'pb',
+    musc: 'pbs',
     eq: ['halteres'],
     evitar: ['ombro', 'gest'],
     abre: [

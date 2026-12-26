@@ -263,6 +263,7 @@ const EX = {
     n: 'Agachamento com peso',
     m: 'Pernas, glúteos e abdômen',
     w: 1,
+    um: 'meio',
     pin: ['f', 95, 134],
     k: [
       { ...UP, a: 62, b: -58, a2: 66, b2: -54 },
@@ -648,16 +649,16 @@ const HL = {
   legpress: 'tg',
   extensora: 't',
   flexora: 't',
-  parede: 'pb',
-  joelhos: 'pb',
-  flexao: 'pb',
-  supino: 'pb',
+  parede: 'pbs',
+  joelhos: 'pbs',
+  flexao: 'pbs',
+  supino: 'pbs',
   remada: 'cb',
   remadabaixa: 'cb',
   puxada: 'cb',
-  ponte: 'g',
-  ponte1: 'g',
-  terra: 'gc',
+  ponte: 'gt',
+  ponte1: 'gt',
+  terra: 'gct',
   desenvolvimento: 'sb',
   prancha: 'a',
   pranchaj: 'a',
@@ -768,8 +769,9 @@ const RODA = Array.from({ length: 14 }, (_, i) => [
   Math.cos((i * Math.PI) / 7),
   Math.sin((i * Math.PI) / 7),
 ]);
-/* marcas de um exercício: `w` pesos nas mãos, `um` só na mão direita, `liso` movimento contínuo,
-   `volta` braço em círculo, `toca` os dois pés no chão, `apoia: 'joelho'` peso no joelho */
+/* marcas de um exercício: `w` pesos nas mãos, `um` um peso só (1 numa mão, 'meio' nas duas),
+   `liso` movimento contínuo, `volta` braço em círculo, `toca` os dois pés no chão, `apoia:
+   'joelho'` peso no joelho */
 /* aparelhos de cada exercício: quem chama diz como desenhar barra, placa e banco */
 function aparelhos(e, f) {
   const { barra, par, placa, banco, G, K, tela, se, por, l1, maos, m3, PR } = f;
