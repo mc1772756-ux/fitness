@@ -20,8 +20,7 @@ rodar({
   'a mesma música durante o dia inteiro': async () => {
     const p = await abrir();
     const n = await p.evaluate(
-      () =>
-        new Set([1, 2, 3].map(() => Banda.faixaDe('agachamento', '2026-12-28').nome)).size,
+      () => new Set([1, 2, 3].map(() => Banda.faixaDe('agachamento', '2026-12-28').nome)).size,
     );
     A.equal(n, 1);
     await p.context().close();
