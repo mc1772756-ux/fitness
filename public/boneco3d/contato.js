@@ -11,6 +11,7 @@ B3D.contato = (() => {
   /* escolhe, uma vez por corpo, os vértices que podem encostar em alguma coisa */
   function preparar(nomes, d) {
     const g = { tudo: [], tronco: [], pe_l: [], pe_r: [], mao_l: [], mao_r: [], solto: [] };
+    Object.assign(g, { perna: [], ante: [] });
     for (let i = 0; i < d.peca.length; i++) {
       let dono = 0;
       for (let k = 1; k < 4; k++) if (d.peso[4 * i + k] > d.peso[4 * i + dono]) dono = k;
@@ -21,6 +22,8 @@ B3D.contato = (() => {
       else if (DA_MAO.test(nome)) g[`mao_${lado}`].push(i);
       else if (i % 3 == 0) {
         g.solto.push(i);
+        if (/^(thigh|calf)/.test(nome)) g.perna.push(i);
+        if (/^lowerarm/.test(nome)) g.ante.push(i);
         if (/^(pelvis|spine|thigh|clavicle|breast|neck|head)/.test(nome)) g.tronco.push(i);
       }
     }
@@ -198,8 +201,16 @@ B3D.contato = (() => {
     let sobe = dy * vale;
     /* sem banco embaixo, quem está em pé encosta no chão */
     const fora = id == 'bicicleta' || art.e.prop == 'press' || art.e.alto;
-    if (!fora && vale < 1) {
-      const joelho = (art.p.pin || art.e.pin)[0] == 'k';
+    const [pino] = art.p.pin || art.e.pin;
+    const joelho = pino == 'k' || art.e.apoia == 'joelho';
+    const deitado = pino == 'h' || (pino == 'sh' && !art.e.hand);
+    if (art.e.toca) {
+      /* passo para o lado: o quadril desce até o pé mais alto também encostar */
+      sobe = -Math.max(...['l', 'r'].map(s => baixo(pele(c, k, k.g[`pe_${s}`]))));
+    } else if (art.e.prop == 'mat' && (joelho || deitado)) {
+      /* no colchonete, quem apoia é o tronco ou o joelho: mão e pé no ar não erguem o corpo */
+      sobe = -baixo(pele(c, k, joelho ? k.g.solto : k.g.tronco));
+    } else if (!fora && vale < 1) {
       /* de joelhos, o apoio são joelhos e antebraços; mãos e pés se ajustam depois */
       const pts = pele(c, k, joelho ? k.g.solto : k.g.tudo);
       const y = baixo(pts);
@@ -207,6 +218,63 @@ B3D.contato = (() => {
       sobe += -y * peso(Math.abs(y), limite * 0.6, limite) * (1 - vale);
     }
     c.mudou[1] += sobe;
+  }
+
+  /* prancha e flexão: 'mao' ou 'antebraco' na frente, pé ou joelho atrás, corpo reto no meio */
+  function apoioFrente(art) {
+    const { e, S, l1, a1, H } = art;
+    if (e.prop != 'mat' || S[0] < H[0]) return null;
+    const pino = (art.p.pin || e.pin)[0];
+    const [cot, mao] = a1;
+    if (pino == 'h') return null;
+    if (pino == 'k') {
+      /* de quatro apoios a coxa fica em pé: não é prancha */
+      const coxa = Math.atan2(l1[0][1] - H[1], H[0] - l1[0][0]);
+      if (coxa > 1) return null;
+    }
+    if (e.hand && e.hand2) return 'mao';
+    const noChao = Math.abs(cot[1] - mao[1]) < 3 && cot[1] > 120 && S[1] < cot[1] - 12;
+    return noChao ? 'antebraco' : null;
+  }
+
+  /* inclina o corpo inteiro até a frente e a parte de trás encostarem juntas */
+  function equilibrar(c, k, art, lista, frente) {
+    const pino = (art.p.pin || art.e.pin)[0];
+    const atras = pino == 'k' ? [k.g.perna] : [k.g.pe_l, k.g.pe_r];
+    const fixo = { f: 'foot_r', k: 'calf_r', sh: 'upperarm_r' }[pino];
+    const z = c.onde(fixo)[2];
+    /* pés no chão ou em cima de um banco */
+    const pe = B3D.mov.ponto((pino == 'f' && art.e.pin.slice(1)) || [0, 141.5]);
+    const banco = lista.find(b => pe[2] > b.de && pe[2] < b.ate && pe[1] > b.topo);
+    const topo = banco ? banco.topo : 0;
+    const assenta = () => {
+      /* o pé que vem para a frente não é o de apoio: só conta se estiver lá atrás */
+      const partes = atras.map(g => pele(c, k, g));
+      const fundo = partes.map(pts => pts.reduce((m, p) => Math.min(m, p[2]), Infinity));
+      const ultimo = Math.min(...fundo);
+      const folga = partes.map(
+        (pts, i) => baixo(pts) - topo + 8 * Math.max(0, fundo[i] - ultimo - 0.7),
+      );
+      c.mudou[1] -= Math.min(...folga);
+      c.mudou[2] += z - c.onde(fixo)[2];
+    };
+    /* braço tão esticado quanto no desenho */
+    const q = art.e.hand;
+    const estica = q && Math.min(Math.hypot(q[0] - art.S[0], q[1] - art.S[1]) / 40, 0.985);
+    const sobra = () =>
+      frente == 'mao' ? falta(c, art, 'r', estica) : baixo(pele(c, k, k.g.ante));
+    for (let volta = 0; volta < 6; volta++) {
+      assenta();
+      const erro = sobra();
+      if (Math.abs(erro) < 0.03) break;
+      /* a alavanca vai até o apoio de trás, não até a perna que se mexe */
+      const nomes = atras[1] ? ['foot_l', 'foot_r'] : ['calf_l', 'calf_r'];
+      const apoioTras = Math.min(...nomes.map(n => c.onde(n)[2]));
+      const braco = Math.abs(c.onde('upperarm_r')[2] - apoioTras);
+      const ang = erro / Math.max(braco, 3);
+      c.tombar(Math.min(0.2, Math.max(-0.2, ang)), /arm|hand|foot/);
+    }
+    assenta();
   }
 
   /* leva a mão ou o pé ao apoio. O quanto vale é medido uma vez só, antes de mexer: assim quem
@@ -230,7 +298,7 @@ B3D.contato = (() => {
     for (const s of ['l', 'r']) {
       const fixo = (s == 'r' ? art.p.foot || art.e.foot : art.p.foot2 || art.e.foot2) || null;
       /* pé no ar só desce se estiver quase no apoio, ou preso num ponto do chão */
-      const limite = fixo && fixo[1] >= 130 ? ALCANCE : 0.7;
+      const limite = art.e.toca || (fixo && fixo[1] >= 130) ? ALCANCE : 0.7;
       encostar(c, k, lista, k.g[`pe_${s}`], perna(s), 1, h => peso(h, limite * 0.4, limite));
     }
   }
@@ -277,7 +345,7 @@ B3D.contato = (() => {
   }
 
   /* quanto falta para o braço chegar ao ponto preso */
-  function falta(c, art, s) {
+  function falta(c, art, s, estica = 0.995) {
     const [cima, meio, fim] = braco(s);
     const { ponto } = B3D.mov;
     const q = ponto(presa(art, s));
@@ -285,7 +353,7 @@ B3D.contato = (() => {
     const alvo = [k * (q[1] < 1.8 ? 2.2 : 2.1), Math.max(q[1], 0.55), q[2]];
     const ombro = V.soma(c.inicio(cima), c.mudou);
     const braco3d = V.tam(c.dir(cima, meio)) + V.tam(c.dir(meio, fim));
-    return V.tam(V.sub(alvo, ombro)) - braco3d * 0.995;
+    return V.tam(V.sub(alvo, ombro)) - braco3d * estica;
   }
 
   /* se a mão não alcança o apoio, o tronco se inclina um pouco até ela */
@@ -318,13 +386,16 @@ B3D.contato = (() => {
   function ajustar(c, k, art, id, mas) {
     const lista = bancos(art);
     const antes = c.mudou[1];
-    assentar(c, k, art, id, lista);
-    if (c.mudou[1] !== antes) B3D.mov.refazer(c, art, mas);
-    inclinar(c, art, mas);
+    const frente = apoioFrente(art);
+    if (frente) equilibrar(c, k, art, lista, frente);
+    else assentar(c, k, art, id, lista);
+    if (frente || c.mudou[1] !== antes) B3D.mov.refazer(c, art, mas);
+    if (!frente) inclinar(c, art, mas);
     for (const s of ['l', 'r']) {
       const alvo = presa(art, s);
       const noApoio = alvo || (art.e.prop == 'mat' && !art.e.w);
-      if (segura(art, id) && !(alvo && art.e.w)) dedos(c, s, 'fecha');
+      const livre = art.e.um && s == 'l';
+      if (segura(art, id) && !livre && !(alvo && art.e.w)) dedos(c, s, 'fecha');
       else if (noApoio) dedos(c, s, 'reto');
     }
     pes(c, k, art, lista);

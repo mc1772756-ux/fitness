@@ -96,7 +96,7 @@ B3D.cenario = (() => {
     });
     if (e.cable) m.tubo(ponto(e.cable, -3), ponto(e.cable, 3), 4 * S, ESCURO);
     if (e.w)
-      for (const { centro, eixo, presa } of maos) {
+      for (const { centro, eixo, presa } of e.um ? maos.slice(0, 1) : maos) {
         if (presa) continue;
         const em = d => V.soma(centro, V.vezes(eixo, d));
         m.tubo(em(-0.72), em(0.72), 0.17, METAL);

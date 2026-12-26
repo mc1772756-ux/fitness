@@ -143,7 +143,7 @@ novo(
     evitar: ['ombro'],
     abre: [
       [16, 17],
-      [17, 12],
+      [11, 13],
     ],
   },
   {
@@ -162,7 +162,11 @@ novo(
         -90,
         0.5,
       ),
-    k: [emPe({ a: 60, b: -90, a2: 60, b2: -90 }), emPe({ a: -68, b: -90, a2: -68, b2: -90 })],
+    giro: 60,
+    k: [
+      emPe({ a: -90, b: -90, a2: -90, b2: -90, cu: -0.3, cb: 1 }),
+      emPe({ a: -90, b: -90, a2: -90, b2: -90, cu: 0.8, cb: 1 }),
+    ],
     s: [
       'Encoste as costas e a cabeça na parede.',
       'Abra os braços com os cotovelos dobrados.',
@@ -231,10 +235,10 @@ novo(
     hand2: [134, 135],
     ms: 500,
     k: [
-      escala(158, 158, 158, 158),
-      escala(65, 160, 158, 158),
-      escala(158, 158, 158, 158),
-      escala(158, 158, 65, 160),
+      { t: -22, pin: ['sh', 129, 93], h: 158, s: 158, h2: 158, s2: 158, fa: 75, fa2: 75 },
+      { t: -17, pin: ['sh', 129, 93], h: 35, s: 188, h2: 154, s2: 154, fa: 75, fa2: 75 },
+      { t: -22, pin: ['sh', 129, 93], h: 158, s: 158, h2: 158, s2: 158, fa: 75, fa2: 75 },
+      { t: -17, pin: ['sh', 129, 93], h: 154, s: 154, h2: 35, s2: 188, fa: 75, fa2: 75 },
     ],
     s: [
       'Comece na prancha com os braços esticados.',

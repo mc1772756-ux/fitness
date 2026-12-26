@@ -108,6 +108,15 @@ B3D.Esqueleto = class {
     this.esquecer(nome);
   }
 
+  /* gira o corpo inteiro para a frente ou para trás; os ossos de `menos` mantêm a direção */
+  tombar(ang, menos) {
+    const g = B3D.M.x(ang);
+    for (const n of Object.keys(this.r))
+      if (!this.fixo[n]) delete this.r[n];
+      else if (!menos.test(n)) this.r[n] = B3D.M.vezes(g, this.r[n]);
+    this.h = {};
+  }
+
   /* dois ossos até o alvo; `dobra` = para onde o joelho ou cotovelo aponta */
   alcancar(cima, baixo, fim, alvo, dobra, sinal) {
     const { V, M } = B3D;

@@ -99,6 +99,12 @@ B3D.mov = (() => {
     let dy, dz;
     if (alto) {
       const quadril = ponto(art.H);
+      /* em cima do degrau, a perna fica tão esticada quanto no desenho */
+      if (e.foot && !e.prop) {
+        const pe = ponto(e.foot);
+        const perna = V.tam(c.dir('thigh_r', 'calf_r')) + V.tam(c.dir('calf_r', 'foot_r'));
+        quadril[1] = pe[1] + (quadril[1] - pe[1]) * (perna / (56 * S)) - 0.25;
+      }
       const coxas = V.vezes(V.soma(c.onde('thigh_l'), c.onde('thigh_r')), 0.5);
       dy = quadril[1] - coxas[1] + 0.25;
       dz = quadril[2] - coxas[2];
