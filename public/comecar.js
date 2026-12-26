@@ -29,10 +29,12 @@
   // Só frases curtas: conversa e letra de música não começam o treino.
   function entender(texto) {
     const t = ' ' + norm(texto) + ' ';
-    if (/ (dor|tontura|tonto|tonta|passando mal|falta de ar) /.test(t)) return 'alerta';
+    const mal = / (dor|doendo|tontura|tonto|tonta|passando mal|falta de ar|enjoo|enjoado|enjoada) /;
+    if (mal.test(t)) return 'alerta';
     if (t.trim().split(' ').length > 4) return null;
-    if (/ (nao|cancelar|cancela) /.test(t)) return 'cancelar';
-    if (/ (comecar|comeca|iniciar|inicia) /.test(t)) return 'comecar';
+    if (/ (nao|cancelar|cancela|parar|fechar|sair|depois) /.test(t)) return 'cancelar';
+    const vamos = / (comecar|comeca|iniciar|inicia|bora|vamos la|pode ir|manda ver) /;
+    if (vamos.test(t)) return 'comecar';
     return null;
   }
 

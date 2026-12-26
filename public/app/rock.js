@@ -160,8 +160,8 @@ try {
 } catch {}
 let rk = null,
   voz = false;
-/* O treinador por voz avisa quando fala: a música abaixa para dar para ouvir */
-const volRock = () => (voz ? 0.18 : 0.62) * (window.Extra?.vol('musica') ?? 1);
+/* A música fica sempre abaixo da voz, e abaixa mais enquanto a voz fala */
+const volRock = () => (voz ? 0.13 : 0.45) * (window.Extra?.vol('musica') ?? 1);
 addEventListener('passo:voz', e => {
   voz = !!e.detail;
   if (rk) rk.g.gain.setTargetAtTime(volRock(), AC.currentTime, 0.08);

@@ -28,7 +28,7 @@
       o.frequency.value = 880;
       /* sobe e desce aos poucos: ligar e cortar no volume cheio estala */
       const t = som.currentTime;
-      const alto = 0.3 * (window.Extra?.vol('avisos') ?? 1);
+      const alto = 0.16 * (window.Extra?.vol('avisos') ?? 1);
       g.gain.setValueAtTime(0, t);
       g.gain.linearRampToValueAtTime(alto, t + 0.01);
       g.gain.setValueAtTime(alto, t + 0.42);
