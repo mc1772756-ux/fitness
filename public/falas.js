@@ -72,11 +72,17 @@
     const minha = vez;
     const ctx = contexto();
     if (!ctx || !ligado()) return false;
-    // avisa antes de carregar, para ninguém falar por cima enquanto o arquivo chega
+    // avisa antes de carregar, para ninguém falar por cima enquanto o arquivo chega;
+    // se outra fala cortar esta durante o carregamento, o evento de fim também sai
     evento(true, doAviso);
+    aberto = () => {
+      aberto = null;
+      evento(false, doAviso);
+    };
     const g = await carregar(grupo);
     if (minha !== vez) return null;
     if (!g || !ids.length || !ids.every(id => g.tabela[id])) {
+      aberto = null;
       evento(false, doAviso);
       return false;
     }
