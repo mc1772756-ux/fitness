@@ -1,7 +1,7 @@
 /* Quadril e glúteos. */
 novo(
   'romeno',
-  { nivel: 2, musc: 'gc', eq: ['halteres'], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'gct', eq: ['halteres'], evitar: ['coluna', 'gest'] },
   {
     n: 'Terra com pesos rente às pernas',
     m: 'Parte de trás da coxa e glúteos',
@@ -29,9 +29,10 @@ novo(
     n: 'Terra com pernas abertas',
     m: 'Glúteos, parte de trás da coxa e pernas',
     w: 1,
+    um: 'meio',
     abre: [
-      [1, 1, 3, 8],
-      [1, 1, 9, 9],
+      [1, -7, 6, 13],
+      [1, -7, 12, 14],
     ],
     pin: ['f', 92, 134],
     k: [
@@ -51,11 +52,12 @@ novo(
 );
 novo(
   'bomdiapeso',
-  { nivel: 3, musc: 'gc', eq: ['halteres'], evitar: ['coluna', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'gct', eq: ['halteres'], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Inclinar o tronco com peso no peito',
     m: 'Parte de trás da coxa e costas',
     w: 1,
+    um: 'meio',
     pin: ['f', 92, 134],
     k: [
       emPe({ a: 62, b: -58, a2: 66, b2: -54 }),
@@ -74,11 +76,12 @@ novo(
 );
 novo(
   'balanco',
-  { nivel: 3, musc: 'gca', eq: ['halteres'], evitar: ['coluna', 'ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'gcat', eq: ['halteres'], evitar: ['coluna', 'ombro', 'gest', 'pressao'] },
   {
     n: 'Balanço com peso',
     m: 'Glúteos, parte de trás da coxa e coração',
     w: 1,
+    um: 'meio',
     ms: 900,
     pin: ['f', 94, 134],
     k: [
@@ -98,14 +101,19 @@ novo(
 );
 novo(
   'dobradica',
-  { nivel: 1, musc: 'gc', eq: [], evitar: ['gest'] },
+  { nivel: 1, musc: 'gct', eq: [], evitar: ['gest'] },
   {
     n: 'Dobrar o quadril em pé',
     m: 'Parte de trás da coxa e glúteos',
+    /* mãos juntas sobre o peito */
+    abre: [
+      [2, -9],
+      [2, -9],
+    ],
     pin: ['f', 92, 134],
     k: [
-      emPe({ a: 55, b: -55, a2: 58, b2: -52 }),
-      { t: -35, a: 55, b: -55, a2: 58, b2: -52, h: 76, s: 94, h2: 79, s2: 96, fa: 22, fa2: 22 },
+      emPe({ a: 95, b: -65, a2: 98, b2: -62 }),
+      { t: -35, a: 150, b: -10, a2: 153, b2: -7, h: 76, s: 94, h2: 79, s2: 96, fa: 22, fa2: 22 },
     ],
     s: [
       'Mãos cruzadas no peito.',
@@ -168,7 +176,7 @@ novo(
       { t: 153, a: 10, b: 2, a2: 10, b2: 2, hd: 180, fa: 10, fa2: 10 },
     ],
     s: [
-      'Deite e junte as solas mais perto.',
+      'Deite com os joelhos dobrados e os pés no chão.',
       'Deixe os joelhos abertos.',
       'Suba o quadril.',
       'Desça sem fechar os joelhos.',
@@ -180,7 +188,7 @@ novo(
 );
 novo(
   'pontecadeira',
-  { nivel: 2, musc: 'g', eq: [], evitar: ['gest', 'pressao'] },
+  { nivel: 2, musc: 'gt', eq: [], evitar: ['gest', 'pressao'] },
   {
     n: 'Ponte com os pés na cadeira',
     m: 'Glúteos e parte de trás da coxa',

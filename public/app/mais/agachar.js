@@ -6,9 +6,10 @@ novo(
     n: 'Agachamento aberto com peso',
     m: 'Pernas e glúteos',
     w: 1,
+    um: 'meio',
     abre: [
-      [9, -5, 3, 6],
-      [10, -5, 11, 9],
+      [9, -5, 6, 12],
+      [10, -5, 13, 14],
     ],
     pin: ['f', 95, 134],
     k: [
