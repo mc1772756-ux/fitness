@@ -882,6 +882,50 @@ body.ib #versaoNova {
     bottom: 24px;
   }
 }
+/* pergunta das músicas e aviso de falta de espaço (app/baixar-aviso.js) */
+#baixarAviso {
+  position: fixed;
+  z-index: 9;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 14px;
+  right: 14px;
+  max-width: 460px;
+  margin: auto;
+  padding: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  background: #0d0f14;
+  color: #fff;
+  border: 2px solid #fff;
+  border-radius: 4px;
+}
+#baixarAviso p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+#baixarAviso button {
+  flex: 1;
+  min-height: 44px;
+  font: inherit;
+  font-weight: 600;
+  background: none;
+  color: inherit;
+  border: 2px solid #fff;
+  border-radius: 4px;
+}
+#baixarAviso button:first-of-type {
+  background: #fff;
+  color: #0d0f14;
+}
+body.ib #baixarAviso {
+  bottom: calc(var(--ib, 0px) + 80px + env(safe-area-inset-bottom));
+}
+@media (min-width: 820px) {
+  #baixarAviso {
+    bottom: 24px;
+  }
+}
 .drop {
   display: inline-flex;
   align-items: center;

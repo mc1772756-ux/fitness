@@ -1,7 +1,7 @@
 // Gerado por tools/versao-sw.mjs. Não editar: rode `npm run versao`.
 self.SOMAS = {
-  './': '6fdf850b896adae5',
-  'estilo.css': '26293f7e0f1e999c',
+  './': '45f0c4b1ba14c9e7',
+  'estilo.css': '095e44fad4c4816b',
   'fontes/archivo-latin.woff2': 'e3a28eade21a900c',
   'fontes/archivo-latin-ext.woff2': '5717f37059660ca5',
   'lembretes.js': '68e3731ec940d0f0',
@@ -29,7 +29,7 @@ self.SOMAS = {
   'fora/tela.js': '264b14696d388536',
   'despensa.js': '460e970d1d14709f',
   'proteina.js': '5670fb5c51dc163a',
-  'codigo/leitor.js': '4653f6f4bfeb56c6',
+  'codigo/leitor.js': 'e001078859586dbe',
   'regioes.js': '30f06ae76e5a7027',
   'fotos.js': '244a19460b705ff0',
   'backup.js': 'fb48b86a92cbe398',
@@ -183,7 +183,8 @@ self.SOMAS = {
   'app/musicas.js': '2f993e0c8865bb5d',
   'app/roteiros.js': 'd53543dda3e09c42',
   'app/gravadas.js': '809c79ff3522921f',
-  'app/baixar.js': '7e0524b2910798b9',
+  'app/baixar-aviso.js': 'd6fc482012f09c5a',
+  'app/baixar.js': '178ab6248dc9c22b',
   'passos/lista.json': '0c549d480658751f',
   'app/treino.js': '43a378458d407256',
   'app/caminhada.js': '8fd5079902e8e43a',
