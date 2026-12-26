@@ -123,7 +123,7 @@ function play(ids, dt, curto) {
                 ritmo(),
                 !!curto,
               ))
-            : toast('Nenhuma série feita, então o treino não foi registrado.'));
+            : toast('Nenhuma série feita, então o treino não foi anotado.'));
     },
     sair = () => {
       iniciarSeries(); // o que foi abandonado não entra no "Já fiz"

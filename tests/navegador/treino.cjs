@@ -175,7 +175,7 @@ rodar({
     await p.waitForTimeout(50);
     A.equal(await dlgAberto(p), false, 'dialog continua aberto');
     A.equal(await q(p, '#exTitle'), 'Feito por hoje');
-    A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
     A.equal(await p.locator('#unmark').count(), 1);
   }),
   '11 Desmarcar remove o registro e volta o botão Começar': t({}, async p => {
@@ -185,7 +185,7 @@ rodar({
     await p.click('#unmark');
     A.equal((await p.dados()).docs['treino-2026-12-23'], undefined);
     A.equal(await p.locator('#go').count(), 1);
-    A.equal(await q(p, '#weekSum'), '0 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '0 de 6 treinos feitos');
   }),
   '12 treino guiado completo: aquecimento, séries, descanso, alongamento e registro': t(
     {},
@@ -264,7 +264,7 @@ rodar({
     await p.clock.fastForward(200000);
     await p.waitForTimeout(30);
     A.equal((await p.dados()).docs['treino-2026-12-23'], undefined, 'Sair registrou treino');
-    A.equal(await q(p, '#weekSum'), '0 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '0 de 6 treinos feitos');
   }),
   '18 Escape no treino guiado fecha, para o cronômetro e não registra': t({}, async p => {
     await p.click('#go');
@@ -289,18 +289,18 @@ rodar({
       A.equal(await p.locator('#play #pc').count(), 1, 'checagem sumiu');
     },
   ),
-  '20 dias de caminhada: Registrar caminhada grava minutos do plano e conta na semana': t(
+  '20 dias de caminhada: Anotar caminhada grava minutos do plano e conta na semana': t(
     {},
     async p => {
       await p.click('[data-wd="2"]');
-      A.equal(await p.textContent('#mark'), 'Registrar caminhada');
+      A.equal(await p.textContent('#mark'), 'Anotar caminhada');
       await p.click('#mark');
       await p.click('[data-fb="bom"]');
       const d = (await p.dados()).docs['treino-2026-12-22'];
       A.equal(d.kind, 'caminhada');
       A.equal(d.min, 50, 'minutos');
       A.deepEqual(d.ids, ['caminhada']);
-      A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+      A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
       A.equal(await q(p, '#exTitle'), 'Feito na terça');
     },
   ),
@@ -314,11 +314,11 @@ rodar({
     await p.click('[data-wd="1"]');
     await p.click('#mark');
     await p.click('[data-fb="bom"]');
-    A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
     await p.click('[data-wd="3"]');
     await p.click('#mark');
     await p.click('[data-fb="bom"]');
-    A.equal(await q(p, '#weekSum'), '2 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '2 de 6 treinos feitos');
     A.equal(await p.getAttribute('[data-wd="1"]', 'aria-label').then(s => /feito/.test(s)), true);
   }),
   '23 perfil iniciante: cadeira no lugar do agachamento e 2 séries de 10': t(
@@ -408,7 +408,7 @@ rodar({
     await p.reload();
     await p.waitForTimeout(200);
     A.equal(await q(p, '#exTitle'), 'Feito por hoje');
-    A.equal(await q(p, '#weekSum'), '1 de 6 sessões feitas');
+    A.equal(await q(p, '#weekSum'), '1 de 6 treinos feitos');
     A.equal((await p.dados()).docs['treino-2026-12-23'].fb, 'bom');
   }),
   '30 dois treinos fáceis seguidos evoluem o exercício (3 x 14 repetições)': t(

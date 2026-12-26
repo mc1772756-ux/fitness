@@ -41,12 +41,12 @@ function renderAg() {
   if (na(w)) sg++;
   while (na((w = soma(w, -7)))) sg++;
   $('agSub').textContent = tr.length
-    ? `${tr.length} ${tr.length == 1 ? 'sessão registrada' : 'sessões registradas'}. ` +
+    ? `${tr.length} ${tr.length == 1 ? 'treino anotado' : 'treinos anotados'}. ` +
       (`` +
         (sg > 1
           ? `Você treinou em ${sg} semanas seguidas.`
           : 'Continue marcando para montar seu histórico.'))
-    : 'Seu plano já está no calendário. Cada sessão feita ganha um ✓.';
+    : 'Seu plano já está no calendário. Cada treino feito ganha um ✓.';
   const [a, m] = mes.split('-').map(Number),
     n = new Date(a, m, 0).getDate(),
     ini = (new Date(a, m - 1, 1).getDay() + 6) % 7;
@@ -154,7 +154,7 @@ function renderAg() {
       .map(([h, t]) => `<li><time>${h}</time><div>${t}</div></li>`)
       .join('') +
       (ag ? `<li><time>Água</time><div>${ag.n} ${ag.n == 1 ? 'copo' : 'copos'}</div></li>` : '') ||
-    '<li><time>–</time><div>Nada registrado neste dia.</div></li>';
+    '<li><time>–</time><div>Nada anotado neste dia.</div></li>';
   $('sem').innerHTML = Array.from({ length: 6 }, (_, i) => {
     const x = soma(seg0(hj), -7 * i),
       f = na(x),

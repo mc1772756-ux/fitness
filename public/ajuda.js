@@ -44,7 +44,7 @@
       [
         'Suas respostas definem o treino e a meta de comida.',
         '<b>Letras grandes</b> e <b>Modo simples</b> deixam a tela mais fácil.',
-        'Registre medidas e gere o <b>Relatório do mês</b> para o médico.',
+        'Anote medidas e gere o <b>Relatório do mês</b> para o médico.',
         'Cores, tema, boneco, sons e modo jogo são do seu gosto.',
         'Fotos de progresso ficam só no seu aparelho.',
       ],

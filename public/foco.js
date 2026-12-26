@@ -211,7 +211,7 @@
       const datas = proximas(prog, a.estado, hoje, dias);
       h +=
         `<h2>Seu programa: ${prog.nome}</h2>` +
-        `<p>${Math.min(a.estado.passo, total)} de ${total} sessões feitas.</p>` +
+        `<p>${Math.min(a.estado.passo, total)} de ${total} treinos feitos.</p>` +
         `<progress max="${total}" value="${a.estado.passo}" style="width:100%" ` +
         'aria-label="Progresso no programa"></progress>' +
         (datas.length

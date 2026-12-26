@@ -228,7 +228,7 @@ rodar({
       await p.click('#menu [data-eat="2"]');
       await p.click('#meals [data-del]');
       A.ok(
-        (await p.textContent('#meals')).includes('Nenhuma refeição registrada'),
+        (await p.textContent('#meals')).includes('Nenhuma refeição anotada'),
         'refeicao nao foi apagada',
       );
       A.equal(
@@ -384,7 +384,7 @@ rodar({
       await p.clock.fastForward(31000);
       await p.waitForTimeout(100);
       A.ok(
-        (await p.textContent('#meals')).includes('Nenhuma refeição registrada'),
+        (await p.textContent('#meals')).includes('Nenhuma refeição anotada'),
         'refeicao de ontem ainda aparece',
       );
       (A.ok(

@@ -139,7 +139,7 @@ function renderDiet() {
           );
         })
         .join('')
-    : '<p style="margin-top:10px">Nenhuma refeição registrada. Fotografe o ' +
+    : '<p style="margin-top:10px">Nenhuma refeição anotada. Fotografe o ' +
       'próximo prato ou use uma sugestão do cardápio abaixo.</p>';
   const n = docs['agua-' + d]?.n || 0,
     g = G.water || 0;

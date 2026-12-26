@@ -34,12 +34,13 @@ $('f').innerHTML =
           num('altura', 'Altura (cm)')) +
         `</div>`) +
       num('cintura', 'Cintura (cm), se quiser', 'decimal') +
-      ('<p class="note">Para medir: em pé, passe a fita na horizontal em ' +
-        'volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
-        'ao soltar o ar normalmente, sem apertar a fita.</p>') +
+      ('<details class="ajuda"><summary>Como medir a cintura</summary><p>Em pé, passe a fita na ' +
+        'horizontal em volta da barriga, sem roupa, logo acima do osso do quadril. Anote ' +
+        'ao soltar o ar normalmente, sem apertar a fita.</p></details>') +
       num('magra', 'Massa magra (%) da bioimpedância, se souber', 'decimal') +
-      '<p class="note">Medidas dos músculos, se quiser (cm, no ponto mais grosso, sem apertar ' +
-      'a fita). Só a panturrilha muda o treino: braço e coxa não têm referência confiável.</p>' +
+      '<details class="ajuda"><summary>Medidas dos músculos (opcional)</summary><p>Em cm, no ' +
+      'ponto mais grosso, sem apertar a fita. Só a panturrilha muda o treino: braço e coxa não ' +
+      'têm referência confiável.</p></details>' +
       num('panturrilha', 'Panturrilha (cm)', 'decimal') +
       num('braco', 'Braço (cm)', 'decimal') +
       num('coxa', 'Coxa (cm)', 'decimal') +
@@ -573,7 +574,7 @@ $('mAdd').onclick = () => {
         : k == 'gli' && a > 270
           ? 'Glicemia alta. Siga a orientação do seu médico. Com vômitos, ' +
             'sonolência ou falta de ar, procure atendimento agora.'
-          : 'Medida registrada.';
+          : 'Medida anotada.';
 };
 $('mList').onclick = e => {
   const id = e.target.closest('[data-md]')?.dataset.md;
@@ -597,7 +598,7 @@ function report() {
     'Remédios: ' + lb('rem', p.rem) + (p.outrem ? '; ' + p.outrem : ''),
     'Lesões ou cirurgias: ' + (p.lesao || 'não informado'),
     'Atividade atual: ' + lb('nivel', [p.nivel]) + '; antes: ' + lb('hist', [p.hist]),
-    'Treinos registrados: ' + tr,
+    'Treinos anotados:  ' + tr,
     'Medidas recentes:',
     ...meds()
       .slice(0, 20)

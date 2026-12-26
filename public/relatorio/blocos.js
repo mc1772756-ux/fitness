@@ -45,7 +45,7 @@
     const texto = [
       total
         ? `${m.forca} de força e ${m.caminhadas} de caminhada, ${m.minutos} minutos no total.`
-        : 'Nenhum treino registrado neste mês.',
+        : 'Nenhum treino anotado neste mês.',
     ];
     if (total)
       texto.push(`Por semana do mês: ${m.semanas.filter((s, i) => i < 4 || s).join(', ')}.`);

@@ -1,0 +1,113 @@
+/* Acabamento igual em todas as telas. Vem por último para valer sobre as outras folhas. */
+
+/* Dieta: botão principal em cima, os outros jeitos de anotar em duas colunas */
+#dieta .hero .row.modos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#dieta .hero .row.modos > .btn {
+  grid-column: 1 / -1;
+}
+#dieta .hero .row.modos > .ghost {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  min-height: 48px;
+  padding: 6px 8px;
+  font-size: 14px;
+  line-height: 1.2;
+}
+
+/* títulos que abrem e fecham: mesmo tamanho e mesma seta */
+:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-height: 52px;
+  padding-block: 8px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 24px;
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 1.1;
+}
+:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary::-webkit-details-marker {
+  display: none;
+}
+:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary::before {
+  content: '▸';
+}
+:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda))[open] > summary::before {
+  content: '▾';
+}
+:is(.tudo, .quanto, #foraSec, #despensa) > summary :is(h2, b) {
+  display: inline;
+  font: inherit;
+  font-stretch: inherit;
+}
+section.recolhe > h2 {
+  font-size: 24px;
+  min-height: 52px;
+}
+
+/* explicações recolhidas */
+details.ajuda {
+  border-block: 1px solid var(--line);
+}
+details.ajuda > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+details.ajuda > :not(summary) {
+  margin-bottom: 12px;
+}
+
+/* escolhas (marca e desmarca) com o mesmo formato das opções do Perfil */
+:is([data-como], [data-fator], [data-lugar], [data-som], #despensaItens button)[aria-pressed] {
+  border: 2px solid var(--dim);
+  border-radius: 26px;
+  font-weight: 600;
+}
+:is(
+  [data-como],
+  [data-fator],
+  [data-lugar],
+  [data-som],
+  #despensaItens button
+)[aria-pressed='true'] {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on);
+}
+:is([data-como], [data-fator], [data-som], #despensaItens button)[aria-pressed='true']::after {
+  content: ' ✓';
+}
+
+/* leitura: rótulos das abas e botão de cenário */
+nav a {
+  font-size: 14px;
+}
+#dlg #cen {
+  min-width: 44px;
+}
+
+/* tela estreita: nome do exercício sem partir e semana em uma linha só */
+@media (max-width: 359px) {
+  .ex summary {
+    grid-template-columns: 56px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .mini {
+    width: 56px;
+    height: 52px;
+  }
+  .sem i {
+    width: 15px;
+    height: 15px;
+    margin-right: 3px;
+  }
+}
