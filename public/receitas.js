@@ -13,6 +13,7 @@ window.RECEITAS = {
     beterraba: ['Beterraba', 32, 1.3, '4 fatias', 80, 0.4, 1],
     vagem: ['Vagem', 25, 1.8, '1 xícara', 80, 0.9, 2],
     milho: ['Milho verde', 98, 3.2, '3 colheres de sopa', 60, 0.8, 1],
+    pipoca: ['Milho de pipoca', 448, 9.9, '1 porção', 30, 0.5, 1],
     ervilha: ['Ervilha', 74, 4.6, '3 colheres de sopa', 60, 0.8, 1],
     cebola: ['Cebola', 39, 1.7, 'meia unidade', 50, 0.3, 1],
   },

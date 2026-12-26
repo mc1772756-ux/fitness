@@ -8,7 +8,8 @@
     "versao": "node tools/versao-sw.mjs",
     "test": "node --test",
     "formatar": "prettier --write \"public/**/*.{js,mjs,html,css}\" \"tests/**/*.{js,mjs,cjs}\" \"src/**/*.ts\"",
-    "tipos": "tsc"
+    "tipos": "tsc",
+    "tipos:app": "node tools/tipos-app.mjs"
   },
   "devDependencies": {
     "wrangler": "4.177.0",

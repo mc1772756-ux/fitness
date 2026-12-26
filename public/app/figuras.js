@@ -1034,17 +1034,27 @@ let ultimo = 0;
 let figT0 = 0,
   figPausa = null,
   retomar = null;
+/* desenho que alguém está vendo: fora de um "Ver como fazer" fechado, dentro da tela e, com uma
+   janela aberta, dentro dela */
+function aVista(el, janelas) {
+  if (janelas.length && !janelas.some(j => j.contains(el))) return false;
+  if (el.checkVisibility?.() === false) return false;
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+}
+/* sem nada para animar, o laço dorme em vez de acordar o aparelho a cada quadro */
+const SONO = 250;
+const dormir = () => setTimeout(() => requestAnimationFrame(tick), SONO);
 function tick(t) {
-  requestAnimationFrame(tick);
-  if (still.matches || document.hidden || t - ultimo < 30) return;
+  if (still.matches || document.hidden || $('treino-camera')?.open) return dormir();
+  if (t - ultimo < 30) return requestAnimationFrame(tick);
   ultimo = t;
-  if ($('treino-camera')?.open) return;
-  const aberto = $('dlg').open;
-  const vis = [...document.querySelectorAll('svg[data-live][data-fig]')].filter(el => {
-    if (aberto && !$('dlg').contains(el)) return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 0 && r.bottom > 0 && r.top < innerHeight;
-  });
+  const janelas = [...document.querySelectorAll('dialog:modal')];
+  const vis = [...document.querySelectorAll('svg[data-live][data-fig]')].filter(el =>
+    aVista(el, janelas),
+  );
+  if (!vis.length) return dormir();
+  requestAnimationFrame(tick);
   for (const el of daVez(vis)) {
     if (el.id == 'pf' && figPausa != null && +el.dataset.t == figPausa) continue;
     el.dataset.t =

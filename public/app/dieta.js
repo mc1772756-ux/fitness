@@ -68,7 +68,7 @@ function goals() {
   }
   if (glp && f <= 1) why = 'Tente chegar a estes valores, mesmo com pouca fome.';
   const minimo = glp ? (p.sexo == 'm' ? 1800 : 1200) : p.sexo == 'm' ? 1500 : 1200,
-    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj)) || 0,
+    guardado = (window.Energia && podeAjustar(p) && Energia.atual(p.ajuste, p.obj, f)) || 0,
     /* aos 65+ nenhum corte guardado vale */
     ajuste = +p.idade >= 65 ? Math.max(0, guardado) : guardado,
     kcal = Math.round(Math.max(tdee * f + ajuste, minimo) / 50) * 50,
@@ -399,7 +399,7 @@ const SIN = [
   [/^ovo/, 'ovo ovof'],
   [/^(leite|lacteo|lactose|laticinio|derivado)/, 'leite iogurte queijo mussarela ricota whey'],
   [/^queijo/, 'queijo mussarela ricota'],
-  [/^(peixe|frutos do mar|pescado)/, 'peixe atum sardinha'],
+  [/^(peixe|frutos do mar|pescado)/, 'peixe pintado atum sardinha'],
   [/^carne( (vermelha|bovina|de boi))?$/, 'carne moida porco linguica'],
   [/^(carne (de )?)?(porco|suin[oa])/, 'porco linguica'],
   [/^(ave|galinha)( |$)/, 'frango coxa'],
@@ -410,6 +410,9 @@ const SIN = [
   [/^(noz|oleaginosa|castanha)/, 'castanha'],
   [/^(verdura|folha)/, 'salada couve'],
   [/^soja/, 'tofu'],
+  [/^amendoi/, 'amendoim'],
+  [/^milho/, 'milho cuscuz polenta'],
+  [/^(mandioca|aipim|macaxeira)/, 'mandioca tapioca farofa tucupi'],
 ];
 function vetados(termos) {
   const out = new Set();
@@ -422,7 +425,10 @@ function vetados(termos) {
     SIN.forEach(([re, ks]) => re.test(w) && ks.split(' ').forEach(k => out.add(k)));
     Object.entries(FOOD).forEach(
       ([k, f]) =>
-        (nome(f[0]).split(' ')[0] == w.split(' ')[0] || nome(f[0]) == w) &&
+        (nome(f[0]).split(' ')[0] == w.split(' ')[0] ||
+          nome(f[0]) == w ||
+          /* "Pasta de amendoim" também é amendoim */
+          nome(f[0]).endsWith(' de ' + w)) &&
         !/ de porco/.test(w) &&
         out.add(k),
     );
@@ -529,6 +535,7 @@ function saudaveis(L) {
   return b.length > 1 ? b : L.filter(o => n(o) >= Math.max(1, max - 1));
 }
 window.RECEITAS?.juntar(FOOD, CP, MENU);
+window.PORCOES?.aplicar(FOOD, MENU);
 /* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
    das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
    entram só lanches pequenos, para comer ao longo do dia. */
@@ -657,7 +664,7 @@ function renderMenu() {
           `class="nv" data-n="${o.pr}" style="margin:0">${PRN[o.pr]}<span ` +
           `class="dim" style="font-weight:500">, ${CON[o.co].toLowerCase()}</span>` +
           `</span>${
-            x[5]
+            x[6]
               ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries(x[5])
                   .map(([k, g]) => `${FOOD[k][0]} ${Math.round((g * hoje.f) / 5) * 5} g`)
@@ -809,8 +816,6 @@ const CRU = { arroz: 2.5, integral: 2.5, feijao: 2.5, lentilha: 2.5, grao: 2, ma
   LIQ = ['leite'];
 const FORA = [
   [/café(?! sem)|café sem/i, 'Café'],
-  [/milho cozido/i, 'Milho verde (espigas)'],
-  [/pipoca/i, 'Milho de pipoca'],
   [/espinafre/i, 'Espinafre'],
   [/legumes/i, 'Legumes variados'],
   [/cebolad/i, 'Cebola'],
