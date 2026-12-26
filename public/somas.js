@@ -149,7 +149,7 @@ self.SOMAS = {
   'relatorio/app.js': '6e97975c8082b1e1',
   'app/aparencia.js': 'd176ec22301832b4',
   'app/base.js': '81dccaad03a88035',
-  'app/figuras.js': 'd2cf1a71d72c2381',
+  'app/figuras.js': '51bf0e9f7c43df3c',
   'app/novos/registro.js': '385ef93686061ab1',
   'app/novos/pernas.js': '918be52947c0fe8e',
   'app/novos/bracos.js': 'e84ef6135bb50064',
