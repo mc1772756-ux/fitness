@@ -26,23 +26,28 @@ const semanas = n =>
 const series = p => p.evaluate(() => doseDe('ponte', evo(), today()).sets);
 
 rodar({
-  'volta depois de 30 dias: aviso e 1 série a menos': () =>
+  'volta depois de 33 dias: metade das séries e plano de 4 semanas': () =>
     teste({ docs: treinos(['2026-11-20']) }, async p => {
-      A.match(await p.textContent('#alivio'), /33 dias.*3 treinos.*80%/);
-      const leve = await series(p);
-      const normal = await p.evaluate(() => {
-        const alivia = Pausa.alivia;
-        Pausa.alivia = () => false;
-        const n = doseDe('ponte', evo(), today()).sets;
-        Pausa.alivia = alivia;
-        return n;
-      });
-      A.equal(leve, normal - 1);
+      A.match(await p.textContent('#alivio'), /33 dias.*50%.*30%, 20% e 10%.*85%/);
+      A.equal(await series(p), 1);
     }),
-  'depois de 3 treinos de volta o aviso some': () =>
-    teste({ docs: treinos(['2026-11-01', '2026-12-14', '2026-12-16', '2026-12-18']) }, async p =>
+  'pausa de 16 dias: 2 semanas e 90% do peso': () =>
+    teste({ docs: treinos(['2026-12-07']) }, async p => {
+      A.match(await p.textContent('#alivio'), /16 dias.*50%.*depois 30% menos.*90%/);
+    }),
+  'aos 65+ a volta dura 4 semanas': () =>
+    teste({ prof: { idade: 70 }, docs: treinos(['2026-12-07']) }, async p =>
+      A.match(await p.textContent('#alivio'), /30%, 20% e 10%/),
+    ),
+  '12 dias parado não é volta': () =>
+    teste({ docs: treinos(['2026-12-11']) }, async p =>
       A.equal(await p.isVisible('#alivio'), false),
     ),
+  'na 2ª semana de volta o corte é de 30%, e depois acaba': () =>
+    teste({ docs: treinos(['2026-11-30', '2026-12-15', '2026-12-22']) }, async p => {
+      A.match(await p.textContent('#alivio'), /cerca de 30% menos/);
+      A.equal(await p.evaluate(() => Pausa.volta('2026-12-30')), null);
+    }),
   'quem nunca treinou não vê aviso': () =>
     teste({}, async p => A.equal(await p.isVisible('#alivio'), false)),
   '6 semanas seguidas: semana leve, e dá para recusar': () =>

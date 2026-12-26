@@ -205,15 +205,28 @@ function session(v, d = sel) {
     usados = [],
     out = [];
   tirados = r.filter(doeu);
-  for (const x of r) {
-    if (!doeu(x)) {
+  const dia = dateOf(d);
+  const sai = x => doeu(x) || (!!window.Resposta && doeuHaPouco(x, dia));
+  poupados = r.filter(x => sai(x) && !doeu(x));
+  const fraco = window.Resposta?.forca(dia);
+  for (let x of r) {
+    if (!sai(x)) {
+      /* faltou força: a versão mais fácil, quando existe */
+      if (fraco) x = viz(x, -1, [...r, ...usados]) || x;
       out.push(x);
       continue;
     }
     const t = viz(x, -1, [...r, ...usados]);
-    if (t && !doeu(t) && temEq(t, cs)) {
+    if (t && !sai(t) && temEq(t, cs)) {
       usados.push(t);
       out.push(t);
+    }
+  }
+  /* ao poupar o que doeu, completa com movimentos leves para o treino não ficar curto */
+  if (poupados.length) {
+    for (const x of ['ponte', 'perdigueiro', 'inseto', 'marcha', 'cadeira', 'panturrilha']) {
+      if (out.length >= 4) break;
+      if (!out.includes(x) && !r.includes(x) && !sai(x) && podeEx(x) && temEq(x, cs)) out.push(x);
     }
   }
   if (!out.length)
@@ -248,6 +261,7 @@ function ajustarRotina(lista, p, cs) {
 }
 /* Exercício que doeu 2 vezes ou mais em 60 dias sai do treino, trocado por um mais fácil quando houver */
 let tirados = [];
+let poupados = [];
 const doeu = id => {
   const de = Date.parse(today()) - 60 * 864e5;
   const dias = Object.values(docs)
@@ -363,17 +377,29 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
   ))
     for (const id of t.ids || []) {
       if (zera[id] >= t.at) continue;
-      const e = (R[id] ??= { st: 0, f: 0, d: 0, dor: false, ult: t.date });
+      const e = (R[id] ??= { st: 0, f: 0, dor: false, ult: t.date });
       parado(e, t.date);
       e.ult = t.date;
       if (t.fb == 'dor') {
+        e.al = false;
         e.f = 0;
         e.dor = (t.dor || []).includes(id);
         if (e.dor) e.st = Math.max(0, e.st - 2);
         continue;
       }
-      /* treino curto não muda o degrau; a dor, acima, continua valendo */
-      if (!t.fb || t.curto) continue;
+      if (!t.fb) continue;
+      /* difícil alivia já no próximo: desce um degrau ou, no primeiro, tira 1 série (al).
+         Se a pessoa disse qual, só aquele; falta de fôlego muda o descanso, não a dificuldade */
+      if (t.fb == 'dificil' && t.falta != 'folego' && (!t.dif || t.dif.includes(id))) {
+        e.dor = false;
+        e.f = 0;
+        e.al = !e.st;
+        e.st = Math.max(0, e.st - 1);
+        continue;
+      }
+      /* treino curto não muda o degrau; dor e difícil, acima, continuam valendo */
+      if (t.curto) continue;
+      e.al = false;
       e.dor = false;
       if (t.leve && t.fb == 'facil') continue;
       if (t.fb == 'facil') {
@@ -382,16 +408,7 @@ function evoluir(treinos, { lento = false, hoje, zera = {} }) {
           e.st = Math.min(4, e.st + 1);
           e.f = 0;
         }
-      } else if (t.fb == 'bom') {
-        e.f = 0;
-        e.d = 0;
-      } else if (t.fb == 'dificil') {
-        e.f = 0;
-        if (++e.d >= 2) {
-          e.st = Math.max(0, e.st - 1);
-          e.d = 0;
-        }
-      }
+      } else e.f = 0;
     }
   for (const id in R) parado(R[id], hoje);
   return R;
@@ -572,6 +589,10 @@ function sugerirCarga(hist, alvo, opcoes = {}) {
       `repetições${n + (leve ? 1 : 0) > 1 ? ` em ${n + (leve ? 1 : 0)} treinos` : ''}.`,
   };
 }
+/* Conta para a semana leve: dor, ou difícil no treino todo (não num exercício só, nem fôlego) */
+function semanaPuxada(t) {
+  return t.fb == 'dor' || (t.fb == 'dificil' && !t.dif && t.falta != 'folego');
+}
 /* Plano de 12 semanas: a semana só avança com pelo menos metade dos treinos; cansaço ou dor deixam a semana leve */
 function plano12({ ini, hoje, treinos, porSemana }) {
   const atual = segD(hoje),
@@ -593,7 +614,7 @@ function plano12({ ini, hoje, treinos, porSemana }) {
   }
   const fim = s > 12;
   s = Math.min(s, 12);
-  const ruins = na(somaD(atual, -7)).filter(t => t.fb == 'dificil' || t.fb == 'dor').length,
+  const ruins = na(somaD(atual, -7)).filter(semanaPuxada).length,
     cansado = ruins >= 2,
     desc = s % 4 == 0;
   return {
@@ -699,17 +720,26 @@ const poupar = dt =>
       teto = !noPlano ? 9 : pl.semana <= 4 ? 2 : pl.semana <= 6 ? pl.semana - 2 : 9,
       up = st >= 3 && d.sets < Math.min(max, teto),
       k = st >= 3 ? (up ? st - 3 : 2) : st;
+    const cheio = Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo());
+    /* semana leve ou volta depois de parar: vale o maior corte, sem somar os dois */
+    const dia = dataDe(dt);
+    /* faltou fôlego: o descanso cresce, então quem faz mais de 3 séries faz uma a menos */
+    const longo = cheio > 3 && window.Resposta?.folego(dia);
+    const dificil = E[id]?.al || window.Resposta?.forca(dia) || longo ? 1 : 0;
+    const corte = Math.max(
+      noPlano && pl.leve ? 1 : 0,
+      window.Pausa?.corte(cheio, dt) || 0,
+      dificil,
+    );
+    /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
+    const aj = window.Ajuste?.de(id) || { rest: 0, reps: 0, sec: 0 };
+    const pausa = window.Resposta?.folego(dia) ? 30 : 0;
     return {
       ...d,
-      sets: Math.max(
-        1,
-        Math.min(teto, max, d.sets + (up ? 1 : 0) + atrasado(id) + extraRitmo()) -
-          /* semana leve: 1 série a menos do que a pessoa faria, nunca mais que 1 de diferença */
-          ((noPlano && pl.leve) || window.Pausa?.alivia(dt) ? 1 : 0) -
-          (poupar(dt) ? 1 : 0),
-      ),
-      reps: d.reps + 2 * k,
-      sec: d.sec + 5 * k,
+      sets: Math.max(1, cheio - corte - (poupar(dt) ? 1 : 0)),
+      reps: d.reps + 2 * k + aj.reps,
+      sec: d.sec + 5 * k + aj.sec,
+      rest: d.rest + Math.max(pausa, aj.rest),
       st,
     };
   };

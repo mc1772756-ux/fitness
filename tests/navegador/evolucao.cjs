@@ -55,7 +55,7 @@ async function ids(prof = {}, wd = 3) {
     const p = await abrir({ prof });
     try {
       await p.click(`[data-wd="${wd}"]`);
-      memo[k] = await p.$$eval('#exList details', ds => ds.map(d => d.dataset.ex));
+      memo[k] = await p.$$eval('#exList details[data-ex]', ds => ds.map(d => d.dataset.ex));
     } finally {
       await p.context().close();
     }
@@ -73,7 +73,7 @@ async function com(opts, fn) {
 }
 // Doses da lista de exercícios: id -> {sets, n (repetições ou segundos), tempo}
 async function doses(p) {
-  const r = await p.$$eval('#exList details', ds =>
+  const r = await p.$$eval('#exList details[data-ex]', ds =>
     ds.map(d => [d.dataset.ex, d.querySelector('.dose').innerText.replace(/\s+/g, ' ').trim()]),
   );
   return Object.fromEntries(
@@ -288,15 +288,15 @@ rodar({
     };
     await com({ docs }, async p => {
       /* semana puxada: 1 série a menos (pausa.js) */
-      confere(await doses(p), I, { todos: { sets: 2, n: 14 } });
+      confere(await doses(p), I, { todos: { sets: 2, n: 12 } });
     });
   },
 
-  '19 um difícil não desce o degrau': async () => {
+  '19 um difícil já desce um degrau': async () => {
     const I = await ids();
     const docs = { ...F(serie('2026-12-12', 4), I), ...H([['2026-12-16', 'dificil']], I) };
     await com({ docs }, async p => {
-      confere(await doses(p), I, { todos: { sets: 3, n: 16 } });
+      confere(await doses(p), I, { todos: { sets: 3, n: 14 } });
     });
   },
 
@@ -334,8 +334,7 @@ rodar({
   '23 dez dias parado desce um degrau': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-12-10', 4), I) }, async p => {
-      /* volta depois de parar: 1 série a menos (pausa.js) */
-      confere(await doses(p), I, { todos: { sets: 2, n: 14 } });
+      confere(await doses(p), I, { todos: { sets: 3, n: 14 } });
     });
   },
 
@@ -349,8 +348,8 @@ rodar({
   '25 vinte e um dias parado recomeça do zero': async () => {
     const I = await ids();
     await com({ docs: F(serie('2026-11-29', 4), I) }, async p => {
-      /* volta depois de parar: 1 série a menos (pausa.js) */
-      confere(await doses(p), I, { todos: { sets: 2, n: 12 } });
+      /* volta depois de parar: metade das séries (pausa.js) */
+      confere(await doses(p), I, { todos: { sets: 1, n: 12 } });
     });
   },
 

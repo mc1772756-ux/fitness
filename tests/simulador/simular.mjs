@@ -24,6 +24,15 @@ const um = l => l[Math.floor(rnd() * l.length)];
 const int = (a, b) => a + Math.floor(rnd() * (b - a + 1));
 const alguns = (l, p) => l.filter(() => rnd() < p);
 
+/* como na tela: difícil pode ser num exercício, por fôlego ou por força; às vezes anota o esforço */
+function detalhe(fb, ids) {
+  const r = rnd();
+  const rir = rnd() < 0.3 ? { rir: { [um(ids)]: um([0, 1, 2, 3]) } } : {};
+  if (fb !== 'dificil') return rir;
+  if (r < 0.4) return { ...rir, dif: [um(ids)] };
+  if (r < 0.7) return { ...rir, falta: um(['folego', 'forca']) };
+  return rir;
+}
 function pessoa() {
   const sexo = um(['f', 'm']),
     idade = rnd() < 0.08 ? int(12, 17) : rnd() < 0.2 ? int(60, 90) : int(18, 59);
@@ -594,6 +603,7 @@ for (atual = 1; atual <= PESSOAS; atual++) {
         ids,
         fb,
         dor,
+        ...detalhe(fb, ids),
         at: INICIO + n * 864e5,
       };
       treinosFeitos++;
