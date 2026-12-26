@@ -200,6 +200,8 @@ const FILES = [
   'app/resumo.js',
   'app/pausa.js',
   'app/dupla.js',
+  'app/resposta.js',
+  'app/ajuste.js',
   'app/editar.js',
   'app/motivo.js',
   'app/dieta.js',

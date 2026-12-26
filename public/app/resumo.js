@@ -9,7 +9,7 @@ function ajusteDaSemana(feitos, planejados, andou, meta) {
     const dias = p.dias.length - 1;
     return { txt: `Treine força em ${dias} dias, para caber na sua rotina.`, dias };
   }
-  if (feitos.filter(t => t.fb == 'dificil').length >= 2) {
+  if (feitos.filter(t => t.fb == 'dificil' && semanaPuxada(t)).length >= 2) {
     return { txt: 'A semana foi puxada. Repita as cargas e repetições, sem aumentar.' };
   }
   if (meta && andou < meta * 0.7) {

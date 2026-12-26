@@ -100,9 +100,7 @@ function renderEx() {
       d.k == 'forca'
         ? mins(d.v, sel, dt)
         : d.k == 'caminhada'
-          ? poupar(dt)
-            ? Math.max(10, d.min - 10)
-            : d.min
+          ? (poupar(dt) ? Math.max(10, d.min - 10) : d.min) + Resposta.minutosExtras(dt)
           : 10;
   corpo = F.querySelector('[name=sexo]:checked')?.value || p.sexo;
   if ($('heroFig').dataset.fig != ids[0] || $('heroFig').dataset.c != corpo) {
@@ -213,18 +211,17 @@ function renderEx() {
       });
   }
   const fora = d.k == 'forca' ? tirados : [];
-  careBox(
-    'careT',
-    fora.length
-      ? [
-          ...p.care.T,
-          'Tiramos do treino o que doeu 2 vezes ou mais nos últimos 60 dias: ' +
-            fora.map(x => EX[x].n.toLowerCase()).join(', ') +
-            '. Se a dor continuar, procure um profissional.',
-        ]
-      : p.care.T,
-    'Cuidados no seu treino',
-  );
+  const avisos = [...p.care.T];
+  if (fora.length) {
+    avisos.push(
+      `Tiramos do treino o que doeu 2 vezes ou mais nos últimos 60 dias: ${nomes(fora)}. ` +
+        'Se a dor continuar, procure um profissional.',
+    );
+  }
+  if (d.k == 'forca' && poupados.length) {
+    avisos.push(`Doeu há pouco, então poupamos por 2 semanas: ${nomes(poupados)}.`);
+  }
+  careBox('careT', avisos, 'Cuidados no seu treino');
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
@@ -274,6 +271,7 @@ function renderEx() {
     !!p.care.d.gest +
     JSON.stringify(D) +
     JSON.stringify(E) +
+    (d.k == 'forca' ? ids.map(x => Ajuste.html(x, ids)).join('') : '') +
     M +
     p.nivel +
     corpo +
@@ -302,7 +300,8 @@ function renderEx() {
           }</span>` +
           `</summary><div class="how"><svg class="fig" data-live data-id="${id}" ` +
           `role="img"></svg><div style="display:grid;gap:12px;` +
-          `align-content:start">${aviso(id, E, ids)}<p class="dim">${e.m}. A cor ` +
+          `align-content:start">${aviso(id, E, ids)}` +
+          `${d.k == 'forca' ? Ajuste.html(id, ids) : ''}<p class="dim">${e.m}. A cor ` +
           `na figura mostra onde trabalha. Arraste ou toque na figura para ` +
           `girar.</p><ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol><p><b ` +
           `class="tip">Erro comum:</b> ${e.e}</p><p><b>Para facilitar:</b> ` +

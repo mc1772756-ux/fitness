@@ -3,6 +3,7 @@ const cansou = id =>
   Object.values(docs)
     .filter(t => t.type == 'treino' && t.fb && t.ids?.includes(id))
     .sort((a, b) => a.date.localeCompare(b.date) || a.at - b.at)
+    .filter(t => !t.dif || t.dif.includes(id))
     .at(-1)?.fb == 'dificil';
 /* Guia de carga */
 function cargaHTML(id, E) {
@@ -297,8 +298,7 @@ function finish(dt, k, m, ids, ritmo, curto) {
 function pergunta(dt, doc) {
   treinando = true;
   pintar();
-  const antes = evo(),
-    ids = doc.ids,
+  const ids = doc.ids,
     fecha = () => $('dlg').open && $('dlg').close();
   $('play').innerHTML =
     `<div class="row" style="justify-content:flex-end"><button ` +
@@ -313,42 +313,50 @@ function pergunta(dt, doc) {
   $('quit').onclick = fecha;
   $('play')
     .querySelectorAll('[data-fb]')
-    .forEach(
-      b => (b.onclick = () => (b.dataset.fb == 'dor' ? onde1() : grava({ fb: b.dataset.fb }))),
-    );
-  const onde1 = () => {
+    .forEach(b => (b.onclick = () => responder(b.dataset.fb)));
+  const responder = fb => {
+    if (fb == 'dor') return onde('Em qual exercício doeu?', fb);
+    if (fb == 'dificil' && ids.length > 1) return onde('Qual parte foi difícil?', fb);
+    grava({ fb });
+  };
+  const onde = (titulo, fb) => {
     $('play').querySelector('.in').innerHTML =
-      `<h2>Em qual exercício doeu?</h2><div class="chips" ` +
-      `style="display:grid">${ids
-        .map(
-          id => `<label><input type="checkbox" value="${id}"><span>${EX[id].n}</span>` + `</label>`,
-        )
-        .join('')}</div>` +
-      `<button class="btn" id="dorOk" disabled>Salvar</button>`;
+      `<h2>${titulo}</h2><div class="chips" style="display:grid">` +
+      ids
+        .map(id => `<label><input type="checkbox" value="${id}"><span>${EX[id].n}</span></label>`)
+        .join('') +
+      '</div><button class="btn" id="dorOk" disabled>Salvar</button>' +
+      (fb == 'dificil' ? '<button class="ghost" id="tudo">Tudo</button>' : '');
     $('play').querySelector('.chips').onchange = () => {
       $('dorOk').disabled = !$('play').querySelector('input:checked');
     };
     $('dorOk').onclick = () =>
-      grava({ fb: 'dor', dor: [...$('play').querySelectorAll('input:checked')].map(x => x.value) });
+      grava({ fb, ids: [...$('play').querySelectorAll('input:checked')].map(x => x.value) });
+    if ($('tudo')) $('tudo').onclick = porque;
+  };
+  const porque = () => {
+    $('play').querySelector('.in').innerHTML =
+      '<h2>Faltou fôlego ou força?</h2>' +
+      '<button class="btn" data-falta="folego">Fôlego</button>' +
+      '<button class="btn" data-falta="forca">Força, ou estou começando</button>' +
+      '<button class="ghost" id="mal">Dor no peito, tontura ou falta de ar estranha</button>';
+    $('play')
+      .querySelectorAll('[data-falta]')
+      .forEach(b => (b.onclick = () => grava({ fb: 'dificil', falta: b.dataset.falta })));
+    /* sinal de alerta não vira "falta de condicionamento" */
+    $('mal').onclick = () => {
+      $('play').querySelector('.in').innerHTML =
+        '<h2 role="alert">Pare e procure atendimento</h2><p>Com dor no peito, desmaio ou ' +
+        'falta de ar que não passa, ligue 192. Só volte a treinar depois de falar com um ' +
+        'médico.</p><button class="btn" id="malOk">Entendi</button>';
+      $('malOk').onclick = fecha;
+    };
   };
   const grava = x => {
-    save('treino-' + dt, { ...doc, ...x });
+    const linha = Resposta.aplicar(dt, x);
+    if (!linha) return;
     fecha();
-    const E = evo(),
-      up = ids.filter(i => (E[i]?.st || 0) > (antes[i]?.st || 0)),
-      dn = ids.filter(i => (E[i]?.st || 0) < (antes[i]?.st || 0));
-    toast(
-      x.fb == 'dor'
-        ? 'Anotado. Vamos aliviar esse exercício. Se a dor continuar, procure um profissional.'
-        : up.length
-          ? up[0] == 'caminhada'
-            ? 'Sua caminhada vai ficar 5 minutos mais longa.'
-            : `Você evoluiu em ${up.length} ${up.length == 1 ? 'exercício' : 'exercícios'}. O ` +
-              `próximo treino já vem ajustado.`
-          : dn.length
-            ? 'O próximo treino vem um pouco mais leve.'
-            : 'Sessão registrada. Bom trabalho!',
-    );
+    toast(linha, 'Desfazer', () => Resposta.desfazer(dt));
   };
   if (!$('dlg').open) $('dlg').showModal();
   window.Conversa?.iniciar(dt);

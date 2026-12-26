@@ -262,7 +262,7 @@ rodar({
       {
         docs: {
           ...carga('remada', '2026-12-09', 10, 12),
-          ...treino('2026-12-16', 'dor', TREINO, { dor: ['remada'] }),
+          ...treino('2026-12-02', 'dor', TREINO, { dor: ['remada'] }),
         },
       },
       async p => {
