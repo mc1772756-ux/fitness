@@ -1,7 +1,7 @@
 // Aprende o ritmo de quem treina e corrige a duração prevista.
 (() => {
   const FIXO = 360; // aquecimento, alongamento e trocas, em segundos
-  const SERIE = 47; // com os 5 s de "Prepare-se"
+  const SERIE = 40; // tempo real medido de uma série por repetição
   const SERIE_POR_LADO = 75; // e os 5 s da troca de lado
   const ULTIMOS = 5; // treinos medidos que entram na conta
   const CONFIANCA = 3; // treinos para a correção valer por inteiro
