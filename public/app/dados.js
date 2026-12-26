@@ -72,6 +72,9 @@ const DEF = {
   trab: '',
   /* correção da meta pelo peso: { obj, date, kcal } */
   ajuste: null,
+  /* Minha rotina: horários ocupados e refeições fixas ou impossíveis (rotina.js) */
+  compromissos: [],
+  refrotina: [],
   dias: [1, 3, 5],
   hora: '18:30',
   lim: [],

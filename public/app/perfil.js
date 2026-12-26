@@ -313,6 +313,8 @@ function readF() {
   o.manual = base().manual;
   o.planoSono = base().planoSono;
   o.ajuste = base().ajuste;
+  o.compromissos = base().compromissos;
+  o.refrotina = base().refrotina;
   o.fora = base().fora;
   o.depois = base().depois;
   if (base().prioridade) o.prioridade = base().prioridade;

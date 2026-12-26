@@ -98,15 +98,18 @@ function renderAg() {
         }`,
     ]);
   else if (dSel >= hj && pl.k != 'descanso') {
-    if (p.care.hipo) L.push([maisMin(p.hora, -30), 'Medir a glicemia antes do treino']);
+    const dur = duracaoDo(pl, wd, dSel),
+      t = horaTreino(wd, dur),
+      quando = quandoTreino(wd, dur);
+    if (p.care.hipo && t) L.push([maisMin(t.h, -30), 'Medir a glicemia antes do treino']);
     L.push([
-      p.hora,
+      t?.h || p.hora,
       `<b>${KN[pl.k]}</b><br>${
         pl.k == 'forca'
           ? `Cerca de ${mins(pl.v, wd, dSel)} minutos` +
             `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}`
           : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'
-      }`,
+      }${quando ? `<br><span class="dim">${quando}</span>` : ''}`,
     ]);
   }
   for (const [, x] of ms) {
@@ -119,13 +122,18 @@ function renderAg() {
     ]);
   }
   if (dSel >= hj) {
+    for (const c of p.compromissos)
+      if (c.dias.map(Number).includes(wd)) L.push([c.de, `${esc(c.n)}, até ${c.ate}`]);
     [p.hcafe, p.halm, p.hlan, p.hjan].forEach((h, i) => {
-      if (h && !ms.some(([, x]) => x.name == MENU[i][0]))
+      if (h && !naoDa(p, i, wd) && !ms.some(([, x]) => x.name == MENU[i][0]))
         L.push([
           h,
           `` +
             MENU[i][0] +
-            (dSel == hj && !p.care.d.renal && pickOf(i)[0]
+            (fixaDe(p, i, wd)
+              ? `<br><span class="dim">${esc(fixaDe(p, i, wd).o || 'Refeição fixa')}</span>`
+              : '') +
+            (dSel == hj && !fixaDe(p, i, wd) && !p.care.d.renal && pickOf(i)[0]
               ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0][0] + '</span>'
               : ''),
         ]);
@@ -281,14 +289,17 @@ function calendario() {
       wd = D8(d).getDay(),
       x = W.o[wd];
     if (x.k == 'descanso') continue;
+    const dur = duracaoDo(x, wd, d),
+      t = horaTreino(wd, dur);
+    if (!t) continue; // dia sem horário livre não vai para o calendário
     ev.push(
       'BEGIN:VEVENT',
       /* UID fixo por dia da semana: baixar de novo atualiza em vez de duplicar */
       `UID:treino-${wd}@passo-e-prato`,
       `SEQUENCE:${Math.floor(Date.now() / 60000)}`,
       'DTSTAMP:' + ag,
-      `DTSTART:${z(d)}T${p.hora.replace(':', '')}00`,
-      `DURATION:PT${duracaoDo(x, wd, d)}M`,
+      `DTSTART:${z(d)}T${t.h.replace(':', '')}00`,
+      `DURATION:PT${t.curto ? 15 : dur}M`,
       'RRULE:FREQ=WEEKLY;BYDAY=' + BY[wd],
       'SUMMARY:' + (x.k == 'forca' ? 'Treino de força' : 'Caminhada'),
       'BEGIN:VALARM',

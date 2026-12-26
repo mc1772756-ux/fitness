@@ -130,6 +130,16 @@ function renderEx() {
       : d.k == 'caminhada'
         ? `${M} minutos em ritmo firme,${quando ? quando + ' ou' : ''} quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
+  if (d.k != 'descanso' && !done && p.compromissos.length) {
+    const wd = D8(dt).getDay(),
+      livre = quandoTreino(wd, M);
+    if (livre) {
+      $('exSub').textContent = $('exSub')
+        .textContent.replace(` às ${p.hora} ou quando couber no dia`, '')
+        .replace(` às ${p.hora}`, '');
+      $('exSub').textContent += ' ' + livre;
+    }
+  }
   if (d.k != 'descanso') $('exSub').textContent += atraso;
   const gasto = gastoTreino(p, d.k, d.k == 'descanso' ? 0 : M);
   if (gasto) $('exSub').textContent += ` Gasto estimado: perto de ${gasto} kcal.`;

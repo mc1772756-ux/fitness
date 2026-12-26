@@ -537,17 +537,24 @@ function planoDia(dia) {
     G = goals(),
     o = { f: 1, extras: [] };
   if (p.nums == 'nao' || !G.kcal) return o;
-  const base = dia.reduce((s, x) => s + (x ? x.x[1] : 0), 0);
-  if (!base) return o;
+  /* a refeição fixa conta no total, mas a porção dela não muda */
+  const soma = (n, fixa) => dia.reduce((s, x) => s + (x && !!x.fixa == fixa ? x.x[n] : 0), 0);
+  const base = soma(1, false),
+    fixoK = soma(1, true),
+    fixoP = soma(2, true);
+  if (!base && !fixoK) return o;
   const sintomas = p.care.m.glp1 && p.gi.length;
-  const protBase = dia.reduce((s, x) => s + (x ? x.x[2] : 0), 0);
-  if (!sintomas) {
-    o.f = clamp(Math.round(((G.kcal * 0.9) / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
-    if (protBase && G.p)
-      o.f = Math.min(o.f, Math.max(1, Math.floor(((G.p * teto()) / protBase) * 4) / 4));
+  const protBase = soma(2, false);
+  if (!sintomas && base) {
+    const resto = G.kcal * 0.9 - fixoK;
+    o.f = clamp(Math.round((resto / base) * 4) / 4, 1, p.care.m.glp1 ? 1.25 : 1.5);
+    if (protBase && G.p) {
+      const cabem = G.p * teto() - fixoP;
+      o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
+    }
   }
-  let k = base * o.f,
-    pr = protBase * o.f;
+  let k = fixoK + base * o.f,
+    pr = fixoP + protBase * o.f;
   const usados = new Set(dia.map(x => x?.x[0]));
   /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
   const cabe = x =>
@@ -578,6 +585,11 @@ const planoHoje = () =>
 const pickOf = i => {
   if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
     return [null, 0, null];
+  const fixa = window.fixaDe?.(pf(), i);
+  if (fixa) {
+    const o = pratoFixo(fixa, i);
+    return [o.x, 1, o];
+  }
   const a = opts(i),
     o = a.length && a[menuPick[i] % a.length];
   return [o && o.x, a.length, o];
@@ -623,6 +635,16 @@ function renderMenu() {
           `assim</button><button class="link" data-fica="${i}">Cancelar</button></div></div>`
         : '';
     const notas = (rem?.notas[i] || []).map(t => `<p class="tip small">${esc(t)}</p>`).join('');
+    if (o?.fixa)
+      return (
+        `<article><h3>${n}</h3>${notas}<p>${esc(x[0])}</p>` +
+        (p.nums == 'nao'
+          ? ''
+          : `<span class="dim">Sua refeição fixa: cerca de ${R(x[1])} kcal e ${R(x[2])} g de ` +
+            `proteína (estimativa)</span>`) +
+        `<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
+        `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}</article>`
+      );
     return `<article><h3>${n}</h3>${notas}${
       x
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
@@ -675,7 +697,8 @@ const custoX = x =>
     .reduce((s, k) => s + CP[k][0] * (x[5] ? x[5][k] / FOOD[k][4] : 1), 0) *
   (!x[5] && /2 ovos/.test(x[0]) ? 1.2 : 1);
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
-const custo = o => custoX(o.x) * fatorRegiao();
+/* a refeição fixa não entra no custo nem nas compras */
+const custo = o => (o.fixa ? 0 : custoX(o.x) * fatorRegiao());
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
    e varia o preparo usando, sempre que dá, os mesmos ingredientes. */
 function semana() {
@@ -689,7 +712,7 @@ function semana() {
     ingredientes = o => o.f.map(k => k.replace('ovof', 'ovo')),
     novos = o => ingredientes(o).filter(k => !comprados.has(k)).length,
     conta = o => {
-      if (!o) return;
+      if (!o || o.fixa) return;
       uso[o.x[0]] = (uso[o.x[0]] || 0) + 1;
       ingredientes(o).forEach(k => comprados.add(k));
     };
@@ -697,7 +720,13 @@ function semana() {
   for (let d = 1; d < 7; d++) {
     const dia = [];
     MENU.forEach((_, i) => {
-      if (window.Remedios && !Remedios.faz(p, i)) return dia.push(null);
+      const wd = (new Date().getDay() + d) % 7;
+      if (window.Remedios && !Remedios.faz(p, i, wd)) return dia.push(null);
+      const fixa = window.fixaDe?.(p, i, wd);
+      if (fixa) {
+        (pools[d] ??= [])[i] = [];
+        return dia.push(pratoFixo(fixa, i));
+      }
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
       const nota = o =>
@@ -792,7 +821,7 @@ function compras(dias, planos) {
   dias
     .flatMap((d, n) => [...d.map(o => [o, planos[n].f]), ...planos[n].extras.map(o => [o, 1])])
     .forEach(([o, f]) => {
-      if (!o) return;
+      if (!o || o.fixa) return;
       o.f.forEach(k => {
         const id = k == 'ovof' ? 'ovo' : k;
         q[id] =
@@ -849,7 +878,7 @@ function renderSemana() {
         `<summary><b>${nome[0].toUpperCase() + nome.slice(1)}</b></summary>` +
         `<ul>${d
           .map((o, i) =>
-            window.Remedios && !Remedios.faz(p, i)
+            window.Remedios && !Remedios.faz(p, i, (hj + n) % 7)
               ? ''
               : `<li><b>` +
                 MENU[i][0] +
@@ -904,8 +933,8 @@ $('menu').onclick = e => {
   if (alvo !== undefined) return pularClique(b, +alvo);
   const i = +b.dataset.eat;
   if (!ready()) return;
-  const [x] = pickOf(i),
-    q = planoHoje().f;
+  const [x, , o] = pickOf(i),
+    q = o?.fixa ? 1 : planoHoje().f;
   addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q }]);
 };
 $('reforco').onclick = e => {
