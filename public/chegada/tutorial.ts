@@ -60,10 +60,11 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
 </div>`;
     document.head.append(css);
     document.body.append(dlg);
-    q('#tutPula').onclick = () => dlg.close();
+    q('#tutPula').onclick = fechar;
     q('#tutVolta').onclick = () => ir(n - 1);
-    q('#tutOk').onclick = () => (n + 1 < passos.length ? ir(n + 1) : dlg.close());
+    q('#tutOk').onclick = () => (n + 1 < passos.length ? ir(n + 1) : fechar());
     // Qualquer forma de fechar (botão ou Esc) conta como visto.
+    dlg.addEventListener('cancel', marcar);
     dlg.addEventListener('close', () => {
       marcar();
       destacar(null);
@@ -77,6 +78,13 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     const i: any = passos.findIndex((p: any) => p.link.hash === location.hash);
     ir(i < 0 ? n : i);
   });
+
+  /* marca antes de fechar: o aviso de fechamento chega depois, e um redesenho da tela nesse
+     meio tempo abria o tutorial outra vez */
+  function fechar() {
+    marcar();
+    dlg.close();
+  }
 
   function ir(i: number) {
     n = i;
