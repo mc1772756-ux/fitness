@@ -1,7 +1,7 @@
 /* Panturrilhas. */
 novo(
   'pantpeso',
-  { nivel: 2, musc: 'k', eq: ['halteres'], evitar: [] as any[] },
+  { nivel: 2, musc: 'k', eq: ['halteres'], evitar: [] },
   {
     n: 'Panturrilha em pé com pesos',
     m: 'Panturrilhas',
@@ -15,7 +15,7 @@ novo(
 );
 novo(
   'pantuma',
-  { nivel: 3, musc: 'k', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 3, musc: 'k', eq: [], evitar: [] },
   {
     n: 'Panturrilha em uma perna',
     m: 'Panturrilhas',
@@ -37,7 +37,7 @@ novo(
 );
 novo(
   'pontapecima',
-  { nivel: 1, musc: 'k', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'k', eq: [], evitar: [] },
   {
     n: 'Levantar a ponta dos pés',
     m: 'Panturrilhas e canela',

@@ -1,7 +1,7 @@
 /* Braços. */
 novo(
   'roscaalterna',
-  { nivel: 1, musc: 'b', eq: ['halteres'], evitar: [] as any[] },
+  { nivel: 1, musc: 'b', eq: ['halteres'], evitar: [] },
   {
     n: 'Rosca alternada',
     m: 'Braços',
@@ -114,7 +114,7 @@ novo(
 );
 novo(
   'mergulholongo',
-  { nivel: 3, musc: 'bs', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'bs', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Tríceps na cadeira com pernas esticadas',
     m: 'Parte de trás dos braços',

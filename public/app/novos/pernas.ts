@@ -1,13 +1,13 @@
 /* Pernas, glúteos e cardio. */
 novo(
   'agachaparede',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho', 'pressao'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho', 'pressao'] },
   {
     n: 'Agachamento parado na parede',
     m: 'Pernas e glúteos',
     time: 1,
     pin: ['f', 104, 134],
-    apar: ({ placa, G }: any) =>
+    apar: ({ placa, G }) =>
       placa(
         [
           [68, 20, 24],
@@ -33,13 +33,13 @@ novo(
 
 novo(
   'degrau',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho'] },
   {
     n: 'Subida no degrau',
     m: 'Pernas e glúteos',
     side: 1,
     foot: [126, 114.5],
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(112, 156, 122);
       par(116, 122, 116, 140, 5, 9);
     },
@@ -64,7 +64,7 @@ novo(
 
 novo(
   'agachaafastado',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho', 'gest'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho', 'gest'] },
   {
     n: 'Agachamento com um pé à frente',
     m: 'Pernas, glúteos e equilíbrio',
@@ -95,7 +95,7 @@ novo(
     pin: ['sh', 68, 108],
     foot: [130, 134],
     foot2: [134, 134],
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(40, 70, 114);
       par(48, 114, 48, 140, 5, 9);
     },
@@ -116,7 +116,7 @@ novo(
 
 novo(
   'coice',
-  { nivel: 1, musc: 'g', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 1, musc: 'g', eq: [], evitar: ['gest'] },
   {
     n: 'Coice de glúteo em quatro apoios',
     m: 'Glúteos',
@@ -142,7 +142,7 @@ novo(
 
 novo(
   'flexajoelho',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 't', eq: [], evitar: [] },
   {
     n: 'Dobrar o joelho em pé',
     m: 'Parte de trás da coxa',
@@ -162,7 +162,7 @@ novo(
 
 novo(
   'extensaojoelho',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 1, musc: 't', eq: [], evitar: ['joelho'] },
   {
     n: 'Esticar o joelho sentado',
     m: 'Parte da frente da coxa',
@@ -185,7 +185,7 @@ novo(
 
 novo(
   'marchasentada',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 't', eq: [], evitar: [] },
   {
     n: 'Marcha sentada',
     m: 'Aquecimento sem impacto',
@@ -216,7 +216,7 @@ const PEDAL = [0, 1, 2, 3].map(i => {
 });
 novo(
   'bicicleta',
-  { nivel: 1, musc: 'tk', eq: ['bike'], evitar: [] as any[] },
+  { nivel: 1, musc: 'tk', eq: ['bike'], evitar: [] },
   {
     n: 'Bicicleta ergométrica',
     m: 'Coração, pulmão e pernas',
@@ -225,7 +225,7 @@ novo(
     hand: [132, 70],
     hand2: [135, 70],
     ms: 300,
-    apar: ({ barra }: any) => {
+    apar: ({ barra }) => {
       barra([72, 92, 0], [98, 92, 0], 7);
       barra([84, 92, 0], [108, 118, 0], 5);
       barra([108, 118, 0], [136, 70, 0], 5);

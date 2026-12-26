@@ -1,13 +1,13 @@
 /* ---------- Regras de saúde. Não ajustam remédio; só adaptam treino, metas e avisos ---------- */
 function care(p: Perfil) {
   const d: any = {},
-    m: any = {};
+    m: Record<string, number> = {};
   p.doe.forEach((x: any) => (d[x] = 1));
   p.rem.forEach((x: any) => (m[x] = 1));
   const dm = d.dm1 || d.dm2 || d.predm,
     hipo = d.dm1 || m.insulina || m.sulf,
-    T: any = [],
-    F: any = [],
+    T: string[] = [],
+    F: string[] = [],
     sT = new Set(),
     sF = new Set(),
     t = (x: string, k?: string) => {
@@ -201,7 +201,7 @@ const onde: any = (d = sel) => {
 const KEY = 'passo-prato-v1',
   local = () => Guardado.gravarJson(KEY, { prof, docs });
 const queue: Record<string, any> = {},
-  busy: Record<string, any> = {};
+  busy: Record<string, number> = {};
 function save(id: string, val: any) {
   const antes = id == 'perfil' ? prof : docs[id];
   if (id == 'perfil') prof = val;
@@ -244,7 +244,7 @@ const ready = () => {
   toast('Seus dados ainda estão carregando. Tente em alguns segundos.');
   return false;
 };
-let tt: any;
+let tt: number;
 function toast(m: string, label?: string, fn?: any) {
   const b = $('toast');
   b.textContent = '';
@@ -265,7 +265,7 @@ function toast(m: string, label?: string, fn?: any) {
   clearTimeout(tt);
   tt = setTimeout(() => (b.hidden = true), 6000);
 }
-const mealsOf = (d: any) =>
+const mealsOf = (d: string) =>
   Object.entries(docs)
     .filter(([, v]) => v.type == 'meal' && v.date == d)
     .sort((a, b) => a[1].at! - b[1].at!);

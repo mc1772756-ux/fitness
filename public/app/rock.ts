@@ -55,7 +55,7 @@ function faixa(id: string) {
 }
 const Hz = (m: number) => 440 * 2 ** ((m - 69) / 12);
 let RUIDO: any = null,
-  SUJO: any = null;
+  SUJO: Float32Array<ArrayBuffer> | null = null;
 /* Agenda um compasso de 4 tempos a partir de t. calmo = descanso */
 function compasso(c: any, saida: any, t: number, id: string, calmo: any, n: number) {
   const f = faixa(id),
@@ -199,7 +199,7 @@ function parar() {
 function tocar(id: string, o: any) {
   const { calmo, ordem = 0, dia = today(), resta = 0, voltas = {} } = o;
   /* com a tela apagada a música segue de um trecho para o outro, mas não começa do zero */
-  const emCurso: any = !!rk;
+  const emCurso = !!rk;
   parar();
   window.Musicas?.parar();
   figT0 = performance.now();
@@ -226,7 +226,7 @@ function tocar(id: string, o: any) {
     /* A segunda série continua a música de onde a primeira parou */
     let t = 0,
       n = voltas[chave] || 0;
-    const enche: any = () => {
+    const enche = () => {
       if (t < AC.currentTime) t = AC.currentTime + 0.05;
       while (t < AC.currentTime + (document.hidden ? 3 : 1.2)) {
         const durC = 240 / (calmo ? bpm / 2 : bpm);
@@ -249,7 +249,7 @@ function tocar(id: string, o: any) {
     };
     rk = { g, cp, iv: null as any, id, calmo, contar: o.contar };
     /* Espera os instrumentos abrirem, para não começar no som sintetizado e trocar no meio */
-    const comecar: any = () => {
+    const comecar = () => {
       if (rk?.g !== g || rk.iv) return;
       t = AC.currentTime + 0.05;
       if (rk.contar && window.Extra) t = Extra.contagem(AC, g, t);

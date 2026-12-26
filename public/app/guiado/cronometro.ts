@@ -11,7 +11,7 @@ function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) 
   if (!lista.length) return;
   /* tempo que a contagem da música leva */
   const contagem = () => (s.s && rockLig && window.Extra ? 1800 : 0);
-  const relogioNaTela = (seg: any) => {
+  const relogioNaTela = (seg: number) => {
     const min = Math.floor(seg / 60);
     if ($('clk')) $('clk').textContent = min + ':' + String(seg % 60).padStart(2, '0');
   };
@@ -26,13 +26,13 @@ function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) 
     if ($('pre')) $('pre').hidden = true;
   };
   g.relogio = SerieTempo.relogio(lista, {
-    aoEntrar: (f: any) => {
+    aoEntrar: f => {
       ult = 9;
       if (f.preparo) return;
       s.lado = f.lado;
       valer();
     },
-    aoMostrar: (f: any, seg: number, resta: number, andando: any) => {
+    aoMostrar: (f, seg, resta, andando) => {
       if (f.preparo) {
         $('pre').hidden = false;
         $('pre').textContent = `${f.preparo}: ${seg} · tocar para começar`;
@@ -51,7 +51,7 @@ function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) 
         som('conta');
       }
     },
-    aoFim: (f: any) => {
+    aoFim: f => {
       if (f.preparo) {
         valer();
         clearInterval(iv);

@@ -10,10 +10,10 @@ function trocarExercicio(g: Guiado) {
     g.steps[g.i] = { ...g.steps[g.i], falta: +m * 60 + +q };
   }
   const de = g.steps[g.i].id!,
-    usados = g.steps.map((t: any) => t.id),
+    usados = g.steps.map(t => t.id!),
     op = [[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])]
       .map(([k, t]) => [viz(de, k, usados), t])
-      .filter(([x]) => x && !(g.curto?.semPeso && comPeso(x)));
+      .filter(([x]) => x && !((g.curto as OpcoesCurto | undefined)?.semPeso && comPeso(x)));
   outras(de, usados).forEach(x => op.push([x, 'Outra opção']));
   $('play').innerHTML =
     `<div class="row" style="justify-content:flex-end"><button ` +
@@ -50,8 +50,8 @@ function trocarExercicio(g: Guiado) {
   $('pula').onclick = () => {
     const resto = g.steps
       .slice(g.i)
-      .filter((t: any) => t.id != de)
-      .filter((t: any, j: any, a: any) => !t.rest || (j > 0 && !a[j - 1].rest && !a[j + 1]?.cool));
+      .filter(t => t.id != de)
+      .filter((t, j, a) => !t.rest || (j > 0 && !a[j - 1].rest && !a[j + 1]?.cool));
     g.steps.splice(g.i, g.steps.length - g.i, ...resto);
     if (g.i > 0 && g.steps[g.i].cool && g.steps[g.i - 1].rest) {
       g.steps.splice(g.i - 1, 1);

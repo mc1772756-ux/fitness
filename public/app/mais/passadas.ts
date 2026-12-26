@@ -1,7 +1,7 @@
 /* Afundos, passadas e degrau. */
 novo(
   'afundoparado',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho'] },
   {
     n: 'Afundo parado',
     m: 'Pernas e glúteos',
@@ -107,7 +107,7 @@ novo(
 );
 novo(
   'passadajoelho',
-  { nivel: 3, musc: 'tga', eq: [] as any[], evitar: ['joelho', 'gest'] },
+  { nivel: 3, musc: 'tga', eq: [], evitar: ['joelho', 'gest'] },
   {
     n: 'Passada para trás com joelho ao alto',
     m: 'Pernas e glúteos',
@@ -244,7 +244,7 @@ novo(
 );
 novo(
   'degraujoelho',
-  { nivel: 2, musc: 'tga', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 2, musc: 'tga', eq: [], evitar: ['joelho'] },
   {
     n: 'Subir no degrau e elevar o joelho',
     m: 'Pernas e glúteos',

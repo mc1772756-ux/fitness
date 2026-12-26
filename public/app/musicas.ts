@@ -47,7 +47,7 @@
   /* Músicas de uma playlist, na ordem em que tocam */
   function faixas(chave: any, ids: any) {
     return ids.flatMap((id: any) =>
-      Banda.lista(id).map((m: any, versao: any) => ({
+      Banda.lista(id).map((m, versao) => ({
         chave,
         id,
         versao,
@@ -65,7 +65,7 @@
     const g: any = saida;
     const c: any = comp;
     const a: any = abafa;
-    g.gain.setTargetAtTime(0, ac.currentTime, 0.03);
+    g.gain.setTargetAtTime(0, ac!.currentTime, 0.03);
     setTimeout(() => {
       g.disconnect();
       c.disconnect();
@@ -81,7 +81,7 @@
     if (!atual) return null;
     const { lista, i, n, passo, leve, segundos, fim } = atual;
     /* ainda carregando: não há fim marcado, vale a duração inteira */
-    const resta: any = fim ? Math.max(1, fim - ac.currentTime) : segundos;
+    const resta: any = fim ? Math.max(1, fim - ac!.currentTime) : segundos;
     parar();
     return () => {
       /* escolheram outra música na pausa: ela continua */
@@ -131,15 +131,15 @@
       saida.gain.linearRampToValueAtTime(0, fim);
     }
     pintar();
-    const encher: any = () => {
+    const encher = () => {
       /* com a tela apagada o relógio atrasa: agenda mais longe */
       const folga = document.hidden ? 3 : 1.2;
-      if (t < ac.currentTime) t = ac.currentTime + 0.05;
-      if (ac.currentTime >= fim) {
+      if (t < ac!.currentTime) t = ac!.currentTime + 0.05;
+      if (ac!.currentTime >= fim) {
         parar();
         return;
       }
-      while (t < Math.min(ac.currentTime + folga, fim)) {
+      while (t < Math.min(ac!.currentTime + folga, fim)) {
         const f = pedido.lista[pedido.i];
         t += Banda.compasso(ac, saida, t, {
           id: f.id,
@@ -176,7 +176,7 @@
   const textoCaminhar = () =>
     tocando()?.chave === 'caminhada' ? 'Parar a música' : 'Ouvir música para caminhar';
 
-  function botao(texto: string, classe: string, aoTocar: any) {
+  function botao(texto: string, classe: string, aoTocar: () => void) {
     const b = document.createElement('button');
     b.type = 'button';
     b.className = classe;
@@ -192,7 +192,9 @@
     const agora = document.getElementById('musAgora');
     agora!.hidden = !f;
     if (f) {
-      const resta: any = atual ? atual.segundos && atual.fim - ac.currentTime : Gravadas.restante();
+      const resta: any = atual
+        ? atual.segundos && atual.fim - ac!.currentTime
+        : Gravadas.restante();
       const falta = resta > 0 ? `· faltam ${Math.ceil((resta - 1) / 60)} min ` : '';
       agora!.replaceChildren(
         `♪ Tocando: ${f.nome} ${f.id ? `(${EX[f.id]?.n ?? f.id}) ` : ''}${falta}`,
@@ -232,8 +234,8 @@
     const abrir = caixa!.hidden;
     if (abrir) montar();
     caixa!.hidden = !abrir;
-    e.target.setAttribute('aria-expanded', abrir);
-    e.target.textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
+    e.target!.setAttribute('aria-expanded', abrir);
+    e.target!.textContent = abrir ? 'Fechar a lista' : 'Ver as músicas';
   };
 
   /* trocou de estilo: a lista muda e o que tocava para */
@@ -244,7 +246,7 @@
 
   addEventListener('passo:voz', e => {
     voz = !!e.detail;
-    abafa?.gain.setTargetAtTime(voz ? COM_VOZ : 1, ac.currentTime, 0.08);
+    abafa?.gain.setTargetAtTime(voz ? COM_VOZ : 1, ac!.currentTime, 0.08);
   });
 
   window.Musicas = { parar, suspender, tocar, tocando, faixas, pintar, caminhar, textoCaminhar };

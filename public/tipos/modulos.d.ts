@@ -171,7 +171,7 @@ interface ModEnfeites {
     mas,
   }: {
     por: PorDesenho;
-    cam: any;
+    cam: CameraDesenho;
     joelho: Ponto3D;
     tornozelo: Ponto3D;
     d: number;
@@ -186,29 +186,13 @@ interface ModEnfeites {
     mas,
   }: {
     por: PorDesenho;
-    cam: any;
+    cam: CameraDesenho;
     cotovelo: Ponto3D;
     mao: Ponto3D;
     d: number;
     mas: boolean;
   }) => void;
-  peito: ({
-    por,
-    t,
-    d,
-  }: {
-    por: PorDesenho;
-    t: {
-      contorno: (cap?: number) => string;
-      ponto: (u: any, ang: any, enc?: number) => any;
-      mancha: (pts: any, enc?: number) => string;
-      faixa: (sinal: any, de: any, ate: any) => string;
-      vista: (ang: any) => number;
-      escuro: number;
-      prof: number;
-    };
-    d: number;
-  }) => void;
+  peito: ({ por, t, d }: { por: PorDesenho; t: TuboDesenho; d: number }) => void;
 }
 
 interface ModExtra {
@@ -298,7 +282,7 @@ interface ModGravadas {
   parar: () => void;
   suspender: () => (() => void) | null;
   tocando: any;
-  restante: any;
+  restante: () => number;
 }
 
 interface ModGuarda {
@@ -643,15 +627,15 @@ interface ModRotina {
 interface ModSerieTempo {
   PREPARO: number;
   anotar: (id: string | number, segundos: number, reps: number, lados: number) => void;
-  medido: (id: string | number) => any;
-  prever: (id: any, reps: number, lados: number) => number;
-  fases: ({ sec, lados, preparar, falta, lado }: any) => any;
+  medido: (id: string | number) => number | null;
+  prever: (id: string, reps: number, lados: number) => number;
+  fases: ({ sec, lados, preparar, falta, lado }: PedidoFases) => FaseSerie[];
   relogio: (
-    lista: any,
-    { aoEntrar, aoMostrar, aoFim }: any,
+    lista: FaseSerie[],
+    { aoEntrar, aoMostrar, aoFim }: AvisosRelogio,
   ) => {
     tique: () => void;
-    fase: () => any;
+    fase: () => FaseSerie;
     pausar(): void;
     seguir(): void;
     pular(sobra: number): void;
@@ -762,23 +746,23 @@ interface ModVoz {
 
 interface ModB3D {
   V: {
-    soma: (a: any, b: any) => any[];
+    soma: (a: number[], b: number[]) => number[];
     sub: (a: number[], b: number[]) => number[];
     vezes: (a: number[], k: number) => number[];
     ponto: (a: number[], b: number[]) => number;
     cruz: (a: number[], b: number[]) => number[];
-    tam: (a: any) => number;
-    uni: (a: any) => number[];
+    tam: (a: number[]) => number;
+    uni: (a: number[]) => number[];
   };
   M: {
     um: number[][];
     em: (m: number[][], v: number[]) => number[];
-    vezes: (a: any, b: any) => any;
-    x: (g: any) => number[][];
-    mirar: (d0: any, l0: any, d1: any, l1: any) => any;
-    eixo: (a: any, ang: number) => any[][];
+    vezes: (a: number[][], b: number[][]) => number[][];
+    x: (g: number) => number[][];
+    mirar: (d0: number[], l0: number[], d1: number[], l1: number[]) => number[][];
+    eixo: (a: number[], ang: number) => number[][];
   };
-  Esqueleto: any;
+  Esqueleto: new (ossos: Osso3D[]) => Esqueleto3D;
   cenario: {
     fazer: (
       art: any,
@@ -793,40 +777,50 @@ interface ModB3D {
     };
   };
   contato: {
-    preparar: (nomes: any, d: any) => { d: any; g: any };
-    pele: (c: any, { d }: any, lista: any) => any;
+    preparar: (nomes: string[], d: MalhaPele) => PeleContato;
+    pele: (c: Esqueleto3D, { d }: { d: MalhaPele }, lista: number[]) => number[][];
     ajustar: (
-      c: any,
-      k: any,
-      art: any,
-      id: any,
-      mas: any,
-    ) => { presa: boolean; centro: any; eixo: any }[];
+      c: Esqueleto3D,
+      k: PeleContato,
+      art: ArtDesenho,
+      id: string,
+      mas: boolean,
+    ) => { presa: boolean; centro: number[]; eixo: number[] }[];
   };
   enfeites: {
     preparar: (
-      ossos: any,
-      pos: any,
+      ossos: Osso3D[],
+      pos: Float32Array<ArrayBufferLike>,
       olho: number,
     ) => {
       olho: number;
-      altura: any;
+      altura: number;
       peito: number;
       testa: number;
       topo: number;
-      pulso: any[][];
-      meia: any[][];
-      cabeca: any;
-      torax: any;
+      pulso: number[][][];
+      meia: number[][][];
+      cabeca: number;
+      torax: number;
     };
-    pintar: (gl: any, u: any, e: any, usando: any, rgb: any) => void;
-    pecas: (e: any, usando: any, rgb: any) => { cor: any; osso: any; pos: any[]; nor: any[] }[];
+    pintar: (
+      gl: WebGL2RenderingContext,
+      u: (nome: string) => WebGLUniformLocation | null,
+      e: EnfeitesCorpo,
+      usando: Record<string, Roupa>,
+      rgb: CorRgb,
+    ) => void;
+    pecas: (
+      e: EnfeitesCorpo,
+      usando: Record<string, Roupa>,
+      rgb: CorRgb,
+    ) => { cor: number[]; osso: number; pos: number[]; nor: any[] }[];
   };
   mov: {
-    posar: (c: any, art: any, id: any, mas: any) => void;
-    refazer: (c: any, art: any, mas: any) => void;
+    posar: (c: Esqueleto3D, art: ArtDesenho, id: string, mas: boolean) => void;
+    refazer: (c: Esqueleto3D, art: ArtDesenho, mas: boolean) => void;
     ponto: (q: number[], z?: number) => number[];
-    dePonto: (p: any) => number[];
+    dePonto: (p: number[]) => number[];
     S: number;
   };
   VERTICE: string;

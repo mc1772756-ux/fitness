@@ -1,6 +1,6 @@
 /* ---------- Treino guiado ---------- */
 /* Afundo alterna as pernas, então a meta conta os dois lados */
-const treinar = (id: string, meta: number, aoConcluir?: any, aoFechar?: any) =>
+const treinar = (id: string, meta: number, aoConcluir?: () => void, aoFechar?: () => void) =>
   window.Treinador.abrir({
     id,
     nome: EX[id].n,
@@ -10,7 +10,7 @@ const treinar = (id: string, meta: number, aoConcluir?: any, aoFechar?: any) =>
     aoConcluir,
     aoFechar,
   });
-let iv: any;
+let iv: number;
 function play(ids: any, dt: string, curto?: any) {
   treinando = true;
   pintar();

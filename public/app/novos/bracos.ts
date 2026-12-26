@@ -4,7 +4,7 @@ novo(
   {
     nivel: 1,
     musc: 'pbs',
-    eq: [] as any[],
+    eq: [],
     evitar: ['ombro'],
     abre: [
       [5, 4],
@@ -17,7 +17,7 @@ novo(
     pin: ['f', 56, 134],
     hand: [139, 92],
     hand2: [142, 92],
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(132, 176, 95);
       par(168, 95, 168, 140, 6, 9);
     },
@@ -73,7 +73,7 @@ novo(
 
 novo(
   'mergulho',
-  { nivel: 2, musc: 'b', eq: [] as any[], evitar: ['ombro', 'pressao'] },
+  { nivel: 2, musc: 'b', eq: [], evitar: ['ombro', 'pressao'] },
   {
     n: 'Tríceps na cadeira',
     m: 'Parte de trás dos braços',
@@ -81,7 +81,7 @@ novo(
     hand2: [85, 105],
     foot: [134, 134],
     foot2: [131, 134],
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(50, 84, 108);
       par(54, 108, 54, 140, 5, 9);
     },
@@ -102,7 +102,7 @@ novo(
 
 novo(
   'rosca',
-  { nivel: 1, musc: 'b', eq: ['halteres'], evitar: [] as any[] },
+  { nivel: 1, musc: 'b', eq: ['halteres'], evitar: [] },
   {
     n: 'Rosca de bíceps',
     m: 'Braços',

@@ -1,7 +1,7 @@
 /* Alongamento e mobilidade. */
 novo(
   'gatovaca',
-  { nivel: 1, musc: 'ca', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'ca', eq: [], evitar: [] },
   {
     n: 'Gato e vaca',
     m: 'Mobilidade da coluna',
@@ -54,7 +54,7 @@ novo(
 );
 novo(
   'crianca',
-  { nivel: 1, musc: 'c', eq: [] as any[], evitar: ['gest', 'joelho'] },
+  { nivel: 1, musc: 'c', eq: [], evitar: ['gest', 'joelho'] },
   {
     n: 'Posição de descanso ajoelhado',
     m: 'Alongamento e relaxamento',
@@ -81,7 +81,7 @@ novo(
 );
 novo(
   'cobra',
-  { nivel: 1, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 1, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Alongar a barriga de bruços',
     m: 'Alongamento e relaxamento',
@@ -108,7 +108,7 @@ novo(
 );
 novo(
   'alongacoxa',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: ['coluna'] },
+  { nivel: 1, musc: 't', eq: [], evitar: ['coluna'] },
   {
     n: 'Alcançar os pés sentado',
     m: 'Alongamento e relaxamento',
@@ -146,7 +146,7 @@ novo(
 );
 novo(
   'alongaquad',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 't', eq: [], evitar: [] },
   {
     n: 'Alongar a frente da coxa em pé',
     m: 'Alongamento e relaxamento',
@@ -176,7 +176,7 @@ novo(
 );
 novo(
   'alongapant',
-  { nivel: 1, musc: 'k', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'k', eq: [], evitar: [] },
   {
     n: 'Alongar a panturrilha na parede',
     m: 'Alongamento e relaxamento',
@@ -205,7 +205,7 @@ novo(
 );
 novo(
   'alongapeito',
-  { nivel: 1, musc: 'ps', eq: [] as any[], evitar: ['ombro'] },
+  { nivel: 1, musc: 'ps', eq: [], evitar: ['ombro'] },
   {
     n: 'Abrir o peito em pé',
     m: 'Alongamento e relaxamento',
@@ -224,7 +224,7 @@ novo(
 );
 novo(
   'alongaombro',
-  { nivel: 1, musc: 'sc', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'sc', eq: [], evitar: [] },
   {
     n: 'Alongar o ombro cruzando o braço',
     m: 'Alongamento e relaxamento',
@@ -254,7 +254,7 @@ novo(
 );
 novo(
   'abrequadril',
-  { nivel: 1, musc: 't', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 1, musc: 't', eq: [], evitar: ['joelho'] },
   {
     n: 'Alongar o quadril ajoelhado',
     m: 'Alongamento e relaxamento',

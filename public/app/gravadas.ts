@@ -42,7 +42,7 @@
 
   /* segundos já tocados desde o começo da playlist */
   const tocados: any = () => atual.antes + (audio.currentTime || 0);
-  const restante: any = () => (atual ? atual.segundos - tocados() : 0);
+  const restante = () => (atual ? atual.segundos - tocados() : 0);
 
   const tocando: any = () => atual && { chave: atual.tipo, nome: atual.lista[atual.i].nome };
 

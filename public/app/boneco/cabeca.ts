@@ -1,7 +1,7 @@
 /* ---------- Boneco: cabeça, cabelo, mãos e tênis ---------- */
 const Cabeca = (() => {
   const { suave, f1 } = Forma;
-  const forma = (tela: any, pts: any, cor: string, extra = '') =>
+  const forma = (tela: CameraDesenho['tela'], pts: number[][], cor: string, extra = '') =>
     `<path d="${suave(pts.map(tela))}" fill="${cor}" ${extra}/>`;
   const traco = (cor: string, w: number) =>
     `stroke="${cor}" stroke-width="${w}" stroke-opacity=".6" stroke-linejoin="round"`;
@@ -10,7 +10,7 @@ const Cabeca = (() => {
   const PELO = 'var(--cabelo,#2a2422)';
 
   /* cab(sobe, frente, z) dá o ponto 3D; olha > 0 quando o rosto está para a câmera */
-  function cabeca({ por, tela, cab, olha, co, d, mas }: any) {
+  function cabeca({ por, tela, cab, olha, co, d, mas }: PedidoCabeca) {
     const K = 'var(--k)',
       B = 'var(--pele)';
     const lado = (s: number, fr: number, z: number) => cab(s, fr, z);
@@ -110,7 +110,16 @@ const Cabeca = (() => {
     cabelo({ por, tela, cab, olha, d, mas, deFrente, W });
   }
 
-  function cabelo({ por, tela, cab, olha, d, mas, deFrente, W }: any) {
+  function cabelo({
+    por,
+    tela,
+    cab,
+    olha,
+    d,
+    mas,
+    deFrente,
+    W,
+  }: Omit<PedidoCabeca, 'co'> & { deFrente: boolean; W: number }) {
     const K = 'var(--k)',
       borda = traco(K, 0.45);
     const costas = olha < -0.3;
@@ -196,11 +205,18 @@ const Cabeca = (() => {
   }
 
   /* desenha no plano da tela: assim mão e pé não somem de frente */
-  const plano = (pts: any, cor: string, w: number) =>
+  const plano = (pts: number[][], cor: string, w: number) =>
     `<path d="${suave(pts)}" fill="${cor}" ${traco('var(--k)', w)}/>`;
 
   /* mão fechada no fim do antebraço */
-  function mao({ por, tela, m, c, d, mas }: any) {
+  function mao({
+    por,
+    tela,
+    m,
+    c,
+    d,
+    mas,
+  }: Pick<PedidoCabeca, 'por' | 'tela' | 'd' | 'mas'> & { m: Ponto3D; c: Ponto3D }) {
     const a = tela(m),
       b = tela(c);
     const dx = a[0] - b[0],
@@ -226,7 +242,13 @@ const Cabeca = (() => {
   }
 
   /* tênis: c = tornozelo, bico = ponta do pé */
-  function tenis({ por, tela, c, bico, d }: any) {
+  function tenis({
+    por,
+    tela,
+    c,
+    bico,
+    d,
+  }: Pick<PedidoCabeca, 'por' | 'tela' | 'd'> & { c: Ponto3D; bico: Ponto3D }) {
     const o = tela(c),
       t = tela(bico);
     const dx = t[0] - o[0],

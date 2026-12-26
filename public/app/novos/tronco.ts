@@ -1,7 +1,7 @@
 /* Costas e abdômen. */
 novo(
   'superman',
-  { nivel: 1, musc: 'cg', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 1, musc: 'cg', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Extensão das costas de bruços',
     m: 'Costas e glúteos',
@@ -54,7 +54,7 @@ novo(
     nivel: 1,
     musc: 'cb',
     eq: ['halteres'],
-    evitar: [] as any[],
+    evitar: [],
     abre: [
       [3, 2],
       [9, 3],
@@ -67,7 +67,7 @@ novo(
     side: 1,
     pin: ['f', 84, 134],
     hand2: [132, 102],
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(122, 160, 105);
       par(152, 105, 152, 140, 5, 9);
     },
@@ -114,7 +114,7 @@ novo(
 
 novo(
   'bomdia',
-  { nivel: 2, musc: 'gct', eq: [] as any[], evitar: ['coluna'] },
+  { nivel: 2, musc: 'gct', eq: [], evitar: ['coluna'] },
   {
     n: 'Inclinar o tronco em pé',
     m: 'Parte de trás da coxa e costas',
@@ -144,7 +144,7 @@ novo(
   {
     nivel: 1,
     musc: 'cs',
-    eq: [] as any[],
+    eq: [],
     evitar: ['ombro'],
     abre: [
       [16, 17],
@@ -155,7 +155,7 @@ novo(
     n: 'Anjo na parede',
     m: 'Costas, ombros e postura',
     pin: ['f', 100, 134],
-    apar: ({ placa, G }: any) =>
+    apar: ({ placa, G }) =>
       placa(
         [
           [88, -10, 30],
@@ -188,7 +188,7 @@ novo(
   {
     nivel: 2,
     musc: 'as',
-    eq: [] as any[],
+    eq: [],
     evitar: ['ombro', 'gest', 'pressao'],
     abre: [
       [5, 4],
@@ -218,7 +218,7 @@ novo(
   },
 );
 
-const escala = (h: any, s: any, h2: any, s2: any) => ({
+const escala = (h: number, s: number, h2: number, s2: number) => ({
   t: -22,
   pin: ['sh', 129, 93],
   h,
@@ -233,7 +233,7 @@ novo(
   {
     nivel: 3,
     musc: 'at',
-    eq: [] as any[],
+    eq: [],
     evitar: ['ombro', 'joelho', 'gest', 'pressao'],
     abre: [
       [5, 4],
@@ -267,7 +267,7 @@ novo(
 
 novo(
   'abdominal',
-  { nivel: 2, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Abdominal curto',
     m: 'Abdômen',
@@ -297,7 +297,7 @@ novo(
 
 novo(
   'abdominalinverso',
-  { nivel: 2, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Joelhos ao peito deitado',
     m: 'Abdômen',

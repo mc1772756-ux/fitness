@@ -2,15 +2,15 @@
 /* reunido uma vez por renderEx e passado para cada parte da tela */
 interface DiaEx {
   p: Perfil;
-  W: any;
+  W: ReturnType<typeof weekPlan>;
   dt: string;
-  d: any;
-  done: any;
+  d: DiaPlano;
+  done?: Registro;
   isT: boolean;
   fut: boolean;
-  D: any;
-  E: any;
-  ids: any[];
+  D: ReturnType<typeof dose>;
+  E: ReturnType<typeof evo>;
+  ids: string[];
   M: number;
 }
 const TIPO_DIA: Record<string, string> = {

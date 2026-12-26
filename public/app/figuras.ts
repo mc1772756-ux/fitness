@@ -841,7 +841,7 @@ function aparelhos(e: Exercicio, f: any) {
   e.apar?.({ barra, par, placa, banco, G, K });
 }
 /* onde fica cada articulação no instante `time`; o desenho e o 3D usam a mesma conta */
-function articular(id: string | string | number, time: number) {
+function articular(id: string, time: number): ArtDesenho {
   const e = EX[id],
     n = e.k.length,
     x = (time / (e.ms || (id == 'caminhada' ? 380 : id == 'marcha' ? 480 : 1500))) % n,
@@ -857,7 +857,7 @@ function articular(id: string | string | number, time: number) {
   /* círculo: a última pose segue adiante até a primeira, sem voltar para trás */
   if (e.volta && i == n - 1) {
     fim = { ...fim };
-    for (const c of ['a', 'b', 'a2', 'b2']) fim[c] -= 360;
+    for (const c of ['a', 'b', 'a2', 'b2'] as const) fim[c]! -= 360;
   }
   const p: any = mix(e.k[i], fim, t),
     pin = p.pin || e.pin,

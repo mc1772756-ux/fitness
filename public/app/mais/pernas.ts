@@ -4,7 +4,7 @@ novo(
   {
     nivel: 2,
     musc: 'tg',
-    eq: [] as any[],
+    eq: [],
     evitar: ['joelho', 'gest'],
   },
   {
@@ -32,14 +32,14 @@ novo(
   {
     nivel: 3,
     musc: 'tg',
-    eq: [] as any[],
+    eq: [],
     evitar: ['joelho', 'gest'],
   },
   {
     n: 'Agachamento com o pé na cadeira',
     m: 'Pernas e glúteos',
     side: 1,
-    apar: ({ banco, par }: any) => {
+    apar: ({ banco, par }) => {
       banco(40, 70, 114);
       par(46, 114, 46, 140, 5, 9);
       par(66, 114, 66, 140, 5, 9);
@@ -95,7 +95,7 @@ novo(
   {
     nivel: 1,
     musc: 'g',
-    eq: [] as any[],
+    eq: [],
     evitar: ['gest'],
   },
   {
@@ -105,7 +105,7 @@ novo(
     pin: ['f', 100, 134],
     hand: [137, 72],
     hand2: [140, 72],
-    apar: ({ banco, barra, par }: any) => {
+    apar: ({ banco, barra, par }) => {
       par(139, 74, 139, 140, 5, 18);
       barra([139, 74, 18], [139, 74, -18], 7);
       banco(139, 166, 108, 18);
@@ -132,8 +132,8 @@ novo(
   {
     nivel: 1,
     musc: 'g',
-    eq: [] as any[],
-    evitar: [] as any[],
+    eq: [],
+    evitar: [],
   },
   {
     giro: 250,
@@ -143,7 +143,7 @@ novo(
     pin: ['f', 100, 134],
     hand: [132, 72],
     hand2: [135, 72],
-    apar: ({ banco, barra, par }: any) => {
+    apar: ({ banco, barra, par }) => {
       par(134, 74, 134, 140, 5, 18);
       barra([134, 74, 18], [134, 74, -18], 7);
       banco(134, 160, 108, 18);
@@ -170,8 +170,8 @@ novo(
   {
     nivel: 1,
     musc: 'k',
-    eq: [] as any[],
-    evitar: [] as any[],
+    eq: [],
+    evitar: [],
   },
   {
     n: 'Panturrilha sentado',
@@ -219,7 +219,7 @@ novo(
   {
     nivel: 3,
     musc: 'tgk',
-    eq: [] as any[],
+    eq: [],
     evitar: ['joelho', 'coluna', 'gest', 'pressao', 'impacto'],
   },
   {

@@ -148,7 +148,7 @@ novo(
 );
 novo(
   'remadacaboum',
-  { nivel: 2, musc: 'cb', eq: ['remadacabo'], evitar: [] as any[] },
+  { nivel: 2, musc: 'cb', eq: ['remadacabo'], evitar: [] },
   {
     n: 'Remada no cabo com um braço',
     m: 'Costas e braços',
@@ -176,7 +176,7 @@ novo(
 );
 novo(
   'nadador',
-  { nivel: 2, musc: 'cg', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'cg', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Braço e perna alternados de bruços',
     m: 'Costas e glúteos',
@@ -227,7 +227,7 @@ novo(
 );
 novo(
   'brucostras',
-  { nivel: 1, musc: 'cg', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 1, musc: 'cg', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Peito fora do chão com braços atrás',
     m: 'Costas e postura',

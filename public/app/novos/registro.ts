@@ -2,9 +2,9 @@
 /* INFO guarda o que o filtro de aparelhos e de limitações precisa. */
 /* eq usa os mesmos nomes da escolha de aparelhos: halteres, banco, bike... */
 /* evitar: joelho, coluna, ombro, gest (gestação), pressao (pressão alta ou coração), impacto (saltos) */
-const INFO: Record<string, any> = {};
+const INFO: Record<string, InfoExercicio> = {};
 
-function novo(id: string, info: any, fig: Exercicio) {
+function novo(id: string, info: InfoExercicio, fig: Exercicio) {
   EX[id] = fig;
   INFO[id] = info;
   NV[id] = info.nivel;
@@ -13,9 +13,9 @@ function novo(id: string, info: any, fig: Exercicio) {
   if (abre) ABRE[id] = abre;
 }
 
-const emPe = (mais: any) => ({ ...UP, ...mais });
+const emPe = (mais: Partial<Pose>): Pose => ({ ...UP, ...mais });
 
-function vetado(id: string | number) {
+function vetado(id: string) {
   const info = INFO[id];
   if (!info) return false;
   const p = pf();
@@ -49,14 +49,14 @@ const FAMILIAS = [
 ];
 
 /* Variações que a pessoa pode usar no lugar de um exercício */
-function outras(id: any, usados: string | string[]) {
+function outras(id: string, usados: string | string[]) {
   const familia = FAMILIAS.find(f => f.includes(id));
   const p = pf();
   if (!familia || p.pend) return [];
   const casa = onde() != 'academia';
   const tem = casa ? p.eqcasa : p.eqacad;
   /* em casa o peso pode ser improvisado; banco e bicicleta, não */
-  const falta = (e: any) => !(casa && e == 'halteres') && !tem.includes(e);
+  const falta = (e: string) => !(casa && e == 'halteres') && !tem.includes(e);
   const teto = L[p.nivel] + 2;
   return familia.filter(x => {
     if (x == id || usados.includes(x)) return false;
@@ -65,10 +65,10 @@ function outras(id: any, usados: string | string[]) {
   });
 }
 
-function variacoesHTML(id: string | number, ids: any) {
+function variacoesHTML(id: string, ids: string[]) {
   const lista = outras(id, ids);
   if (!lista.length) return '';
-  const botao = (x: any) =>
+  const botao = (x: string) =>
     `<button class="ghost" data-de="${id}" data-para="${x}">${EX[x].n}</button>`;
   return `<p class="dim">Ou troque por:</p><div class="row">${lista.map(botao).join('')}</div>`;
 }

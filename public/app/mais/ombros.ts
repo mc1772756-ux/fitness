@@ -162,7 +162,7 @@ novo(
 );
 novo(
   'circulobraco',
-  { nivel: 1, musc: 's', eq: [] as any[], evitar: ['ombro'] },
+  { nivel: 1, musc: 's', eq: [], evitar: ['ombro'] },
   {
     n: 'Círculos com os braços abertos',
     m: 'Ombros',

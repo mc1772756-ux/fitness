@@ -1,8 +1,8 @@
 /* ---------- Treino guiado: a frase do fim ---------- */
 /* A frase de fim gravada; sem ela, o aviso ou o treinador de sempre. Roda antes de salvar
    o treino, para "anteriores" não contar o de hoje. */
-function frasePeloFim(dt: string, curto: any, ids: any) {
-  const reserva: any = () => {
+function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
+  const reserva = () => {
     window.Voz?.fim();
     window.Aviso?.fim(somLig ? AC : null);
   };
@@ -11,7 +11,7 @@ function frasePeloFim(dt: string, curto: any, ids: any) {
     .filter(v => v.type == 'treino' && v.date! < dt)
     .map(v => v.date);
   /* os dois dias de força anteriores do plano foram feitos */
-  const plano: any = weekPlan().o;
+  const plano = weekPlan().o;
   const passados = [];
   for (let n = 1; n <= 14 && passados.length < 2; n++) {
     const d = new Date(Date.parse(dt) - n * 864e5);
@@ -21,7 +21,7 @@ function frasePeloFim(dt: string, curto: any, ids: any) {
     data: dt,
     hora: new Date().getHours(),
     anteriores,
-    recorde: ids.some((x: any) => {
+    recorde: ids.some(x => {
       const h = cargas(x);
       const hoje = h.filter(c => c.date == dt).map(c => c.kg);
       const antes = h.filter(c => c.date! < dt).map(c => c.kg);
@@ -33,5 +33,5 @@ function frasePeloFim(dt: string, curto: any, ids: any) {
   });
   window.Voz?.parar();
   /* a pausa deixa a fanfarra do fim acabar */
-  Falas.tocar('fim', [id], { espera: 1.2 }).then((tocou: any) => tocou === false && reserva());
+  Falas.tocar('fim', [id], { espera: 1.2 }).then((tocou: boolean) => tocou === false && reserva());
 }

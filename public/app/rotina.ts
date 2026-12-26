@@ -8,7 +8,7 @@ function naoDa(p: Perfil, i: number, wd = hojeWd()) {
   return window.Rotina?.refeicao(p.refrotina, i, wd)?.tipo == 'nao';
 }
 /* a refeição fixa entra no cardápio como um prato que o app não troca nem aumenta */
-function pratoFixo(r: any, i: number) {
+function pratoFixo(r: RefeicaoFixa, i: number) {
   const [kcal, pr] = Rotina.estimar(r.porte, i),
     nome = r.o || 'Minha refeição de sempre';
   return {
@@ -34,7 +34,7 @@ function horaTreino(wd: number, duracao: any) {
   });
 }
 /* frase do treino de um dia: onde ele cabe */
-function quandoTreino(wd: number, duracao: any) {
+function quandoTreino(wd: number, duracao: number | undefined) {
   const t = horaTreino(wd, duracao);
   if (!t) return 'Sem horário livre neste dia: troque o dia do treino ou descanse.';
   if (t.curto) return `Só há uma brecha curta, às ${t.h}: faça o treino de 15 minutos.`;
@@ -184,8 +184,8 @@ function montarRotina() {
     Rf.reset();
     $('rotFixa').hidden = false;
   };
-  $('rotLista').onclick = (e: any) => {
-    const b = e.target.closest('[data-tirar]');
+  $('rotLista').onclick = e => {
+    const b = e.target!.closest('[data-tirar]');
     if (!b) return;
     const k = b.dataset.tirar;
     salvarRotina(

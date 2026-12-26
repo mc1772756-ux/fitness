@@ -1,7 +1,7 @@
 /* Abdômen. */
 novo(
   'abdbracos',
-  { nivel: 2, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Abdominal com braços à frente',
     m: 'Abdômen',
@@ -26,7 +26,7 @@ novo(
 );
 novo(
   'sentarcompleto',
-  { nivel: 3, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'a', eq: [], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Sentar completo',
     m: 'Abdômen',
@@ -56,7 +56,7 @@ novo(
 );
 novo(
   'tocapes',
-  { nivel: 3, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 3, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Tocar os pés deitado',
     m: 'Abdômen',
@@ -105,7 +105,7 @@ novo(
 );
 novo(
   'canoa',
-  { nivel: 3, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'a', eq: [], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Canoa deitado',
     m: 'Abdômen',
@@ -155,7 +155,7 @@ novo(
 );
 novo(
   'canivete',
-  { nivel: 3, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'a', eq: [], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Canivete',
     m: 'Abdômen',
@@ -204,7 +204,7 @@ novo(
 );
 novo(
   'joelhosentado',
-  { nivel: 2, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 2, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Puxar os joelhos sentado',
     m: 'Abdômen',
@@ -229,7 +229,7 @@ novo(
 );
 novo(
   'mesa',
-  { nivel: 1, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest'] },
+  { nivel: 1, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
   {
     n: 'Segurar as pernas em mesa',
     m: 'Abdômen',
@@ -253,7 +253,7 @@ novo(
 );
 novo(
   'calcanhar',
-  { nivel: 1, musc: 'a', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 1, musc: 'a', eq: [], evitar: ['gest'] },
   {
     n: 'Tocar o calcanhar no chão alternado',
     m: 'Abdômen',
@@ -277,7 +277,7 @@ novo(
 );
 novo(
   'bicicletaabd',
-  { nivel: 3, musc: 'a', eq: [] as any[], evitar: ['coluna', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'a', eq: [], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Abdominal pedalando',
     m: 'Abdômen',
@@ -328,7 +328,7 @@ novo(
 );
 novo(
   'pranchaperna',
-  { nivel: 3, musc: 'ag', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'ag', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Prancha tirando um pé por vez',
     m: 'Abdômen e glúteos',
@@ -362,7 +362,7 @@ novo(
 );
 novo(
   'joelhopeito',
-  { nivel: 3, musc: 'at', eq: [] as any[], evitar: ['ombro', 'joelho', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'at', eq: [], evitar: ['ombro', 'joelho', 'gest', 'pressao'] },
   {
     n: 'Joelho ao peito na prancha, devagar',
     m: 'Abdômen e coração',

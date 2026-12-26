@@ -1,7 +1,7 @@
 /* Passa as articulações do desenho (as mesmas do app) para o esqueleto 3D. */
 /* Desenho: x = frente, y = para baixo, z = lado direito. 3D: x = esquerda, y = cima, z = frente. */
 B3D.mov = (() => {
-  const { V, M }: any = B3D;
+  const { V, M } = B3D;
   /* uma unidade do desenho em unidades do boneco, e a altura do chão no desenho */
   const S = 0.135,
     CHAO = 141.5,
@@ -9,11 +9,11 @@ B3D.mov = (() => {
     X = [1, 0, 0],
     CIMA = [0, 1, 0];
   const ponto = (q: number[], z = 0) => [-z * S, (CHAO - q[1]) * S, (q[0] - 100) * S];
-  const dePonto = (p: any) => [p[2] / S + 100, CHAO - p[1] / S, -p[0] / S];
-  const rumo = (a: any, b: any) => V.sub(ponto(b[0], b[1]), ponto(a[0], a[1]));
+  const dePonto = (p: number[]) => [p[2] / S + 100, CHAO - p[1] / S, -p[0] / S];
+  const rumo = (a: PontoLado, b: PontoLado) => V.sub(ponto(b[0], b[1]), ponto(a[0], a[1]));
 
   /* para onde o joelho ou cotovelo dobra; reto: usa a frente do movimento */
-  function dobra(a: any, b: number, c: any, sinal: number) {
+  function dobra(a: number[], b: number[], c: number[], sinal: number) {
     const ac = V.uni(V.sub(c, a));
     const ab = V.sub(b, a);
     const fora = V.sub(ab, V.vezes(ac, V.ponto(ab, ac)));
@@ -25,7 +25,7 @@ B3D.mov = (() => {
     return sinal > 0 && V.ponto(r, frente) < 0.2 ? V.uni(frente) : r;
   }
 
-  function tronco(c: any, art: any) {
+  function tronco(c: Esqueleto3D, art: ArtDesenho) {
     const u = V.uni(rumo([art.H, 0], [art.S, 0]));
     const meio = (a: string, b: string) => V.vezes(V.soma(c.por[a].a, c.por[b].a), 0.5);
     const repouso = V.sub(meio('upperarm_l', 'upperarm_r'), meio('thigh_l', 'thigh_r'));
@@ -39,15 +39,17 @@ B3D.mov = (() => {
   }
 
   /* joelho que o desenho deixou um pouco para trás fica reto */
-  function semVirar(c: any, a: any, b: any, d: any) {
+  function semVirar(c: Esqueleto3D, a: number[], b: number[], d: number[]) {
     const u = V.uni(V.sub(d, a));
     const no = V.soma(a, V.vezes(u, V.ponto(V.sub(b, a), u)));
     const frente = V.cruz(u, M.em(c.r.pelvis, [1, 0, 0]));
     return V.ponto(V.sub(b, no), frente) < 0 ? no : b;
   }
 
-  function membro(c: any, ossos: string[], pts: any, sinal: number) {
-    let [a, b, d] = pts.map(([q, z]: any) => ponto(q, z));
+  /* ponto do desenho e o quanto ele se afasta para o lado */
+  type PontoLado = [Ponto2D, number];
+  function membro(c: Esqueleto3D, ossos: string[], pts: PontoLado[], sinal: number) {
+    let [a, b, d] = pts.map(([q, z]) => ponto(q, z));
     if (sinal > 0) b = semVirar(c, a, b, d);
     const fr = dobra(a, b, d, sinal);
     const [cima, baixo, fim] = ossos;
@@ -55,16 +57,16 @@ B3D.mov = (() => {
     c.girar(baixo, M.mirar(c.dir(baixo, fim), FRENTE, V.sub(d, b), fr));
   }
 
-  function pontas(art: any, mas: any) {
+  function pontas(art: ArtDesenho, mas: boolean) {
     const QU = mas ? 5.6 : 6.4,
       OM = mas ? 12 : 10,
       { H, S: ombro, l1, l2, a1, a2, A, lz2 = 0, az2 = 0 } = art;
-    const perna = (l: any, k: number, z = 0) => [
+    const perna = (l: Ponto2D[], k: number, z = 0): PontoLado[] => [
       [H, QU * k],
       [l[0], (QU + A[2] + z) * k],
       [l[1], (QU + A[3] + 2 * z) * k],
     ];
-    const braco = (a: any, k: number, z = 0) => [
+    const braco = (a: Ponto2D[], k: number, z = 0): PontoLado[] => [
       [ombro, OM * k],
       [a[0], (OM + 2 + A[0] + z) * k],
       [a[1], (OM + 2 + A[1] + 2 * z) * k],
@@ -77,7 +79,7 @@ B3D.mov = (() => {
   }
 
   /* quanto cada ponto de apoio fica acima do chão */
-  const APOIOS: any = [
+  const APOIOS: [string, number][] = [
     ['foot', 0.95],
     ['ball', 0.28],
     ['calf', 0.6],
@@ -88,15 +90,15 @@ B3D.mov = (() => {
   ];
   const NO_ALTO = ['chair', 'bench', 'stool', 'low', 'press'];
 
-  function assentar(c: any, art: any, id: string) {
+  function assentar(c: Esqueleto3D, art: ArtDesenho, id: string) {
     const { e } = art;
     const pin = art.p.pin || e.pin;
     const bacia = c.inicio('pelvis');
-    const alto = NO_ALTO.includes(e.prop) || id == 'bicicleta' || id == 'degrau' || e.alto;
+    const alto = NO_ALTO.includes(e.prop!) || id == 'bicicleta' || id == 'degrau' || e.alto;
     const junta = (
       { f: 'foot_r', k: 'calf_r', sh: 'upperarm_r', h: 'thigh_r' } as Record<string, string>
-    )[pin[0]];
-    const meta = (pin[1] - 100) * S;
+    )[pin![0]];
+    const meta = (pin![1] - 100) * S;
     const atual = c.onde(junta);
     let dy, dz;
     if (alto) {
@@ -112,7 +114,7 @@ B3D.mov = (() => {
       dz = quadril[2] - coxas[2];
     } else {
       let fundo = Infinity;
-      for (const [nome, raio] of APOIOS)
+      for (const [nome, raio] of APOIOS!)
         for (const s of ['l', 'r']) fundo = Math.min(fundo, c.onde(`${nome}_${s}`)[1] - raio);
       fundo = Math.min(fundo, c.onde('head')[1] - 1.1, bacia[1] - 1.3);
       dy = -fundo;
@@ -122,20 +124,26 @@ B3D.mov = (() => {
   }
 
   /* pés e mãos presos num ponto fixo do cenário */
-  function prender(c: any, art: any, pts: any) {
+  function prender(c: Esqueleto3D, art: ArtDesenho, pts: ReturnType<typeof pontas>) {
     const { e, p } = art;
     const semDeslocar = (q: number[]) => V.sub(q, c.mudou);
-    const pes: Record<string, any> = { r: p.foot || e.foot, l: p.foot2 || e.foot2 };
-    const maos: Record<string, any> = { r: e.hand, l: e.hand2 };
+    const pes: Record<string, number[] | undefined> = {
+      r: p.foot || e.foot,
+      l: p.foot2 || e.foot2,
+    };
+    const maos: Record<string, number[] | undefined> = { r: e.hand, l: e.hand2 };
     for (const [s, k] of [
       ['l', 1],
       ['r', -1],
-    ] as [string, number][]) {
+    ] as ['l' | 'r', number][]) {
       if (pes[s]) {
         const alvo = ponto(pes[s]);
         alvo[0] = k * 1.25;
         alvo[1] = Math.max(alvo[1], 0.95);
-        const d = dobra(...(pts.perna[s].map(([q, z]: any) => ponto(q, z)) as [any, any, any]), 1);
+        const d = dobra(
+          ...(pts.perna[s].map(([q, z]) => ponto(q, z)) as [number[], number[], number[]]),
+          1,
+        );
         c.alcancar(`thigh_${s}`, `calf_${s}`, `foot_${s}`, semDeslocar(alvo), d, 1);
       }
       if (maos[s]) {
@@ -149,7 +157,7 @@ B3D.mov = (() => {
     }
   }
 
-  function maosEPes(c: any, art: any) {
+  function maosEPes(c: Esqueleto3D, art: ArtDesenho) {
     const { e, p } = art;
     for (const [s, k] of [
       ['l', 1],
@@ -158,10 +166,10 @@ B3D.mov = (() => {
       const fa = (s == 'r' ? p.fa : p.fa2) ?? 22;
       c.girar(`foot_${s}`, M.x(((fa - 22) * Math.PI) / 180));
       /* de joelhos com a canela no ar, o pé acompanha a perna, de ponta esticada */
-      const canela = (art.p.pin || e.pin)[0] == 'k';
+      const canela = (art.p.pin || e.pin)![0] == 'k';
       if (canela && c.onde(`foot_${s}`)[1] - c.onde(`calf_${s}`)[1] > 0.8)
         c.girar(`foot_${s}`, M.vezes(c.r[`calf_${s}`], M.x(1.05)));
-      const apoiada = (s == 'r' ? e.hand : e.hand2) && !['low', 'press'].includes(e.prop);
+      const apoiada = (s == 'r' ? e.hand : e.hand2) && !['low', 'press'].includes(e.prop!);
       const parede = e.prop == 'wall';
       const chao = apoiada && !parede && c.onde(`hand_${s}`)[1] < 1.6;
       if (!chao && !(apoiada && parede)) continue;
@@ -171,11 +179,11 @@ B3D.mov = (() => {
     }
   }
 
-  function posar(c: any, art: any, id: any, mas: any) {
+  function posar(c: Esqueleto3D, art: ArtDesenho, id: string, mas: boolean) {
     c.comeco();
-    const pts: any = pontas(art, mas);
+    const pts = pontas(art, mas);
     tronco(c, art);
-    for (const s of ['l', 'r']) {
+    for (const s of ['l', 'r'] as const) {
       membro(c, [`thigh_${s}`, `calf_${s}`, `foot_${s}`], pts.perna[s], 1);
       membro(c, [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`], pts.braco[s], -1);
     }
@@ -184,7 +192,7 @@ B3D.mov = (() => {
     maosEPes(c, art);
   }
   /* depois de o corpo mudar de altura, leva mãos e pés de volta aos pontos presos */
-  const refazer = (c: any, art: any, mas: any) => {
+  const refazer = (c: Esqueleto3D, art: ArtDesenho, mas: boolean) => {
     prender(c, art, pontas(art, mas));
     maosEPes(c, art);
   };

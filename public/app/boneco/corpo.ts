@@ -6,13 +6,13 @@ const Corpo = (() => {
     B = 'var(--pele)',
     V = 'var(--musc)';
 
-  const caminho = (d: any, cor: string, extra = '') =>
+  const caminho = (d: string, cor: string, extra = '') =>
     d ? `<path d="${d}" fill="${cor}" ${extra}/>` : '';
-  const contornado = (d: any, cor: string) =>
+  const contornado = (d: string, cor: string) =>
     caminho(d, cor, `stroke="${K}" stroke-width=".7" stroke-opacity=".6" stroke-linejoin="round"`);
 
   /* cor base, sombra de um lado e brilho do outro */
-  function volume(t: any, cor: string, longe?: boolean, cap?: number) {
+  function volume(t: TuboDesenho, cor: string, longe?: boolean, cap?: number) {
     const d = t.contorno(cap);
     return (
       contornado(d, cor) +
@@ -24,9 +24,14 @@ const Corpo = (() => {
   }
 
   /* relevo discreto em todos; o músculo trabalhado fica colorido */
-  function musculos(t: any, lista: any, hl: any, roupa?: boolean) {
+  function musculos(
+    t: TuboDesenho,
+    lista: { letra: string; pts: number[][] }[],
+    hl: string,
+    roupa?: boolean,
+  ) {
     return lista
-      .map(({ letra, pts }: any) => {
+      .map(({ letra, pts }) => {
         const d = t.mancha(pts);
         if (letra && hl.includes(letra)) {
           return (
@@ -45,13 +50,13 @@ const Corpo = (() => {
   }
 
   /* o: {por, tela, co, se, mas, hl, H, S, hd, ang, pernas, bracos, A, T} */
-  function montar(o: any) {
+  function montar(o: PedidoCorpo) {
     const { por, tela, co, se, mas, hl, H, S, hd } = o;
     const cam = { tela, co, se };
     /* enfeites do modo jogo (guarda-roupa.js); o mapa do corpo fica sem eles */
     const E = o.limpo ? null : globalThis.Enfeites;
-    const M: any = mas ? Medidas.m : Medidas.f;
-    const v3 = (q: any, z: number) => [q[0], q[1], z];
+    const M = mas ? Medidas.m : Medidas.f;
+    const v3 = (q: Ponto2D, z: number) => [q[0], q[1], z];
     const longe = (z: number) => z * co < -3.5;
     const QU = mas ? 5.6 : 6.4,
       OM = mas ? 13 : 11;
@@ -118,7 +123,7 @@ const Corpo = (() => {
     svg += volume(peca, ROUPA, false, 0.12) + volume(calcao, ROUPA2, false, 0.2);
     /* na roupa: relevo do peito e abdômen, e o músculo trabalhado */
     const porCima = Musculos.tronco.filter(m => {
-      const u = m.pts.reduce((s: any, p: any) => s + p[0], 0) / m.pts.length;
+      const u = m.pts.reduce((s, p) => s + p[0], 0) / m.pts.length;
       const coberto = u < 0.24 || (mas ? u > 0.34 && u < 0.9 : u > 0.58 && u < 0.9);
       return coberto && (mas || m.letra != 'a' || u > 0.58);
     });

@@ -6,9 +6,9 @@ function historico(id: string | number) {
     .filter(t => t.kind == 'forca' && t.ids?.includes(id))
     .sort((a, b: any) => a.date!.localeCompare(b.date) || a.at! - b.at!);
 }
-const achouDificil = (t: any, id: string | number) =>
+const achouDificil = (t: Registro | undefined, id: string | number) =>
   !!t && pesou(t) && (!t.dif || t.dif.includes(id));
-const pesou = (t: any) => t.fb == 'dificil' && t.falta != 'folego';
+const pesou = (t: Registro) => t.fb == 'dificil' && t.falta != 'folego';
 /* repetições caíram 3 ou mais da primeira para a última série, com o mesmo peso ou menos */
 function caiu(id: string | number) {
   const s = cargas(id).at(-1)?.series || [];

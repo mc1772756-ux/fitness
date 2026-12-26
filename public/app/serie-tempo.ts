@@ -8,7 +8,7 @@
   const CHAVE = 'passo-prato-tempos';
 
   function ler() {
-    return Guardado.lerJson<any>(CHAVE, {});
+    return Guardado.lerJson<Record<string, number[]>>(CHAVE, {});
   }
 
   /* Fora de 1,2 a 8 s por repetição: toque para pular ou celular esquecido */
@@ -28,11 +28,11 @@
     return v.length % 2 ? v[meio] : (v[meio - 1] + v[meio]) / 2;
   }
 
-  const prever = (id: any, reps: number, lados: number) => (medido(id) ?? PADRAO) * reps * lados;
+  const prever = (id: string, reps: number, lados: number) => (medido(id) ?? PADRAO) * reps * lados;
 
   /* As partes de um passo. sec = 0: série por repetição, sem relógio depois do preparo */
-  function fases({ sec, lados, preparar, falta, lado }: any) {
-    const lista: any = [];
+  function fases({ sec, lados, preparar, falta, lado }: PedidoFases) {
+    const lista: FaseSerie[] = [];
     const preparo = (texto: string) => lista.push({ preparo: texto, seg: PREPARO });
     if (preparar) preparo('Prepare-se');
     if (!sec) return lista;
@@ -45,7 +45,7 @@
   }
 
   /* Relógio das fases. Quem chama dá o tique; aoEntrar avisa cada fase que começa */
-  function relogio(lista: any, { aoEntrar, aoMostrar, aoFim }: any) {
+  function relogio(lista: FaseSerie[], { aoEntrar, aoMostrar, aoFim }: AvisosRelogio) {
     let n = 0;
     let resta = 0;
     let fim = 0;

@@ -2,9 +2,9 @@
 /* Usado pelos botões da tela e pela conversa por voz. Tudo fica nos registros de treino */
 const nomes = (ids: any) => ids.map((x: any) => EX[x].n.toLowerCase()).join(', ');
 /* Faltou fôlego ou força: vale até 2 treinos tranquilos ou 28 dias (prazos escolhidos pelo app) */
-function faltando(tipo: string, dt: any) {
+function faltando(tipo: string, dt: string) {
   const t = treinosFeitos()
-    .filter((x: any) => x.kind == 'forca' && x.date! < dt)
+    .filter(x => x.kind == 'forca' && x.date! < dt)
     .sort((a, b: any) => a.date!.localeCompare(b.date) || a.at! - b.at!);
   const i = t.findLastIndex(x => x.falta);
   if (i < 0 || t[i].falta != tipo || diasEntre(t[i].date, dt) > 28) return null;
@@ -21,8 +21,8 @@ function doeuHaPouco(id: any, dt: string | number) {
   });
 }
 const Resposta = {
-  folego: (dt: any) => faltando('folego', dt),
-  forca: (dt: any) => faltando('forca', dt),
+  folego: (dt: string) => faltando('folego', dt),
+  forca: (dt: string) => faltando('forca', dt),
   /* caminhada leve cresce 5 minutos por semana, até 15 */
   minutosExtras(dt: string) {
     const t = faltando('folego', dt);
@@ -49,8 +49,8 @@ const Resposta = {
     save('treino-' + dt, { ...limpo, ...x });
     return Resposta.linha(x, doc.ids, antes);
   },
-  linha(x: any, ids: any, antes: any) {
-    const E: any = evo();
+  linha(x: any, ids: any, antes: Record<string, Grau>) {
+    const E = evo();
     const subiu = ids.filter((i: any) => (E[i]?.st || 0) > (antes[i]?.st || 0));
     if (x.fb == 'dor') {
       const q = x.dor.length > 1 ? 'esses exercícios' : 'esse exercício';

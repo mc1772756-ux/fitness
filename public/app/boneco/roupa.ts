@@ -1,9 +1,9 @@
 /* ---------- Boneco: medidas do corpo [altura, frente, costas, lado] ---------- */
 const Medidas = (() => {
-  const escala = (p: any, k: number, mais = 0) =>
-    p.map(([u, f, c, l]: any) => [u, f * k + mais, c * k + mais, l * k + mais]);
-  const trecho = (p: any, ate: number) => p.filter((r: any) => r[0] <= ate);
-  const m: any = {
+  const escala = (p: PerfilTubo, k: number, mais = 0) =>
+    p.map(([u, f, c, l]) => [u, f * k + mais, c * k + mais, l * k + mais]);
+  const trecho = (p: PerfilTubo, ate: number) => p.filter(r => r[0] <= ate);
+  const m: Record<string, PerfilTubo> = {
     tronco: [
       [-0.12, 3.6, 4.6, 4.6],
       [0, 4.8, 6.6, 8],
@@ -47,7 +47,7 @@ const Medidas = (() => {
       [1, 1.7, 1.7, 2.2],
     ],
   };
-  const f: any = {
+  const f: Record<string, PerfilTubo> = {
     tronco: [
       [-0.12, 3.6, 4.8, 5],
       [0, 4.8, 7, 9.4],
@@ -73,7 +73,7 @@ const Medidas = (() => {
   };
   /* tronco um pouco mais cheio: frente e costas 18%, lados 24% */
   for (const x of [m, f])
-    x.tronco = x.tronco.map(([u, a, c, l]: any) => [u, a * 1.18, c * 1.18, l * 1.24]);
+    x.tronco = x.tronco.map(([u, a, c, l]) => [u, a * 1.18, c * 1.18, l * 1.24]);
   /* bermuda: acompanha quadril e começo da coxa, um pouco mais larga */
   for (const x of [m, f]) {
     x.calcao = escala(trecho(x.tronco, 0.34), 1, 0.25);
@@ -81,7 +81,7 @@ const Medidas = (() => {
   }
   /* regata no homem, top na mulher: recorte do tronco */
   const recorte = (p: number[][], alturas: number[]) =>
-    alturas.map((u: any) => [u, ...[1, 2, 3].map(j => meia(p, u, j) + 0.25)]);
+    alturas.map(u => [u, ...[1, 2, 3].map(j => meia(p, u, j) + 0.25)]);
   m.blusa = recorte(m.tronco, [0.34, 0.5, 0.68, 0.82, 0.92]);
   f.blusa = recorte(f.tronco, [0.57, 0.66, 0.74, 0.82, 0.9]);
   function meia(p: number[][], u: number, j: number) {

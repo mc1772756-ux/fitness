@@ -4,7 +4,7 @@ novo(
   {
     nivel: 2,
     musc: 'tks',
-    eq: [] as any[],
+    eq: [],
     evitar: ['joelho', 'ombro', 'gest', 'pressao', 'impacto'],
     abre: [
       [1, 2, 0, 0],
@@ -35,7 +35,7 @@ novo(
   {
     nivel: 3,
     musc: 'ta',
-    eq: [] as any[],
+    eq: [],
     evitar: ['joelho', 'gest', 'pressao', 'impacto'],
   },
   {

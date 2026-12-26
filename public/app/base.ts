@@ -5,20 +5,20 @@ const $ = (i: any) => document.getElementById(i) as HTMLElement,
   clamp = (v: any, a: number, b: number) => Math.min(b, Math.max(a, v));
 /* Ação que perde dados pede um segundo toque no mesmo botão, em até 4 s */
 const confirmar = (b: any, texto: string, fazer: any) => {
-  if (b.dataset.confirma) return fazer();
-  const antes = b.textContent;
-  b.dataset.confirma = 1;
-  b.textContent = texto;
+  if (b!.dataset.confirma) return fazer();
+  const antes = b!.textContent;
+  b!.dataset.confirma = 1;
+  b!.textContent = texto;
   setTimeout(() => {
-    delete b.dataset.confirma;
-    b.textContent = antes;
+    delete b!.dataset.confirma;
+    b!.textContent = antes;
   }, 4000);
 };
 /* Dois toques rápidos num botão (ou um duplo clique) contam como um só */
 const tocoUnico = (botao: HTMLElement, fazer: any) => {
   let tipo = '',
     ultimo = 0;
-  botao.addEventListener('pointerdown', (e: any) => (tipo = e.pointerType));
+  botao.addEventListener('pointerdown', e => (tipo = e.pointerType));
   botao.addEventListener('click', (e: any) => {
     const agora = Date.now();
     if (e.detail > 1 || (tipo == 'touch' && agora - ultimo < 350)) return;

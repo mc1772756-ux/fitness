@@ -113,7 +113,7 @@
   // faixa em volta de um membro, de "de" até "ate" entre os pontos 3D A e B
   function anel(
     por: PorDesenho,
-    cam: Parameters<typeof Forma.tubo>[0],
+    cam: CameraDesenho,
     A: Ponto3D,
     B: Ponto3D,
     de: number,
@@ -140,7 +140,7 @@
     mas,
   }: {
     por: PorDesenho;
-    cam: Parameters<typeof Forma.tubo>[0];
+    cam: CameraDesenho;
     joelho: Ponto3D;
     tornozelo: Ponto3D;
     d: number;
@@ -160,7 +160,7 @@
     mas,
   }: {
     por: PorDesenho;
-    cam: Parameters<typeof Forma.tubo>[0];
+    cam: CameraDesenho;
     cotovelo: Ponto3D;
     mao: Ponto3D;
     d: number;
@@ -171,7 +171,7 @@
   }
 
   // o: {por, t (tubo do tronco), d}
-  function peito({ por, t, d }: { por: PorDesenho; t: ReturnType<typeof Forma.tubo>; d: number }) {
+  function peito({ por, t, d }: { por: PorDesenho; t: TuboDesenho; d: number }) {
     const i = usando.peito;
     if (!i || t.vista(0) < -0.1) return;
     const m = t.ponto(0.66, 0, 1.12);

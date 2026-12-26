@@ -101,7 +101,7 @@ novo(
 );
 novo(
   'dobradica',
-  { nivel: 1, musc: 'gct', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 1, musc: 'gct', eq: [], evitar: ['gest'] },
   {
     n: 'Dobrar o quadril em pé',
     m: 'Parte de trás da coxa e glúteos',
@@ -158,7 +158,7 @@ novo(
 );
 novo(
   'ponteaberta',
-  { nivel: 2, musc: 'g', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 2, musc: 'g', eq: [], evitar: ['gest'] },
   {
     n: 'Ponte com joelhos abertos',
     m: 'Glúteos',
@@ -188,7 +188,7 @@ novo(
 );
 novo(
   'pontecadeira',
-  { nivel: 2, musc: 'gt', eq: [] as any[], evitar: ['gest', 'pressao'] },
+  { nivel: 2, musc: 'gt', eq: [], evitar: ['gest', 'pressao'] },
   {
     n: 'Ponte com os pés na cadeira',
     m: 'Glúteos e parte de trás da coxa',
@@ -214,7 +214,7 @@ novo(
 );
 novo(
   'hidrante',
-  { nivel: 1, musc: 'g', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'g', eq: [], evitar: [] },
   {
     n: 'Abrir a perna em quatro apoios',
     m: 'Glúteos, lateral do quadril',
@@ -269,7 +269,7 @@ novo(
 );
 novo(
   'coiceteto',
-  { nivel: 2, musc: 'g', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 2, musc: 'g', eq: [], evitar: ['gest'] },
   {
     n: 'Empurrar o pé para o teto',
     m: 'Glúteos',

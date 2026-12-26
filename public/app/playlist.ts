@@ -17,11 +17,11 @@ const MUS: Record<string, string> = {
     caminhada: ['para caminhada', 'animado para caminhar', 'para correr leve'],
     descanso: ['relaxante', 'calmo para alongar', 'acústico tranquilo'],
   };
-let gostos: any = Guardado.lerJson<string[]>('passo-prato-musica', []).filter(k =>
+let gostos = Guardado.lerJson<string[]>('passo-prato-musica', []).filter(k =>
   Object.hasOwn(MUS, k),
 );
 /* O estilo e o clima saem do número do dia, então a sugestão fica igual o dia todo e muda no seguinte */
-function musicaDe(data: string, tipo: string | number, marcados: any) {
+function musicaDe(data: string, tipo: string | number, marcados: string[]) {
   const n =
       Date.UTC(
         ...((data.split('-') as any[]).map((x, i) => (i == 1 ? x - 1 : +x)) as [
@@ -35,7 +35,7 @@ function musicaDe(data: string, tipo: string | number, marcados: any) {
   return `${MUS[L[n % L.length]]} ${c[n % c.length]}`;
 }
 function renderMus(dt: string, tipo: any) {
-  const q: any = musicaDe(dt, tipo, gostos),
+  const q = musicaDe(dt, tipo, gostos),
     e = encodeURIComponent(q);
   $('musT').textContent = (dt == today() ? 'Para hoje: ' : 'Para este dia: ') + q + '.';
   $('musSp').href = `https://open.spotify.com/search/${e}/playlists`;

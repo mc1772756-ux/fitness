@@ -38,10 +38,10 @@ function leveDe(dt: string) {
 const dataDe = (dt: any) => (/^\d{4}-\d\d-\d\d$/.test(dt) ? dt : today());
 const Pausa = {
   /* true: volta ou semana leve, sem aumentar peso */
-  alivia: (dt?: any) => !!(voltaDe(dataDe(dt)) || leveDe(dataDe(dt))),
-  volta: (dt?: any) => voltaDe(dataDe(dt)),
+  alivia: (dt?: string) => !!(voltaDe(dataDe(dt)) || leveDe(dataDe(dt))),
+  volta: (dt?: string) => voltaDe(dataDe(dt)),
   /* quantas séries tirar: a metade arredonda para baixo, o resto para o mais perto */
-  corte(series: number, dt: any) {
+  corte(series: number, dt: string) {
     const v = voltaDe(dataDe(dt));
     if (!v) return leveDe(dataDe(dt)) ? 1 : 0;
     const resta = series * (1 - v.corte);

@@ -15,13 +15,13 @@ interface Passo {
   falta?: number;
   lado?: number;
   feita?: boolean;
-  pos?: any;
+  pos?: string;
 }
 interface Guiado {
   ids: string[];
   dt: string;
   /* opções do treino curto (viagem, pouco tempo) */
-  curto: any;
+  curto?: Curto;
   /* nome de quem treina junto, no treino em dupla */
   par: string;
   steps: Passo[];
@@ -30,19 +30,23 @@ interface Guiado {
   t0: number;
   /* quando a série passou a valer: depois do preparo */
   inicioSerie: number;
-  relogio: any;
+  relogio: ReturnType<ModSerieTempo['relogio']> | null;
   feitos: Set<string>;
   feitas: Set<Passo>;
   planejadas: number;
-  voltas: any;
-  dose: (id: string) => any;
+  voltas: Record<string, number>;
+  dose: (id: string) => Dose;
 }
-function novoGuiado(ids: string[], dt: string, curto?: any): Guiado {
+function novoGuiado(ids: string[], dt: string, curto?: Curto): Guiado {
   const E = evo();
   const dose = (id: string) => {
     const q = doseDe(id, E, dt);
     if (!curto) return q;
-    return { ...q, sets: Math.min(curto.sets || 2, q.sets), rest: curto.rest ?? q.rest };
+    return {
+      ...q,
+      sets: Math.min((curto as OpcoesCurto).sets || 2, q.sets),
+      rest: (curto as OpcoesCurto).rest ?? q.rest,
+    };
   };
   const par = window.Dupla?.pegar() || '';
   const steps = montarPassos(ids, dose, curto, par);
@@ -63,8 +67,10 @@ function novoGuiado(ids: string[], dt: string, curto?: any): Guiado {
     dose,
   };
 }
-function montarPassos(ids: string[], dose: Guiado['dose'], curto: any, par: string) {
-  const steps: Passo[] = [{ id: 'marcha', warm: 1, sec: curto ? curto.aquecer || 120 : 180 }];
+function montarPassos(ids: string[], dose: Guiado['dose'], curto: Curto, par: string) {
+  const steps: Passo[] = [
+    { id: 'marcha', warm: 1, sec: curto ? (curto as OpcoesCurto).aquecer || 120 : 180 },
+  ];
   ids.forEach((id, n) => {
     const q = dose(id);
     /* série leve antes do primeiro exercício: não conta como série feita */
@@ -79,7 +85,7 @@ function montarPassos(ids: string[], dose: Guiado['dose'], curto: any, par: stri
     }
   });
   steps.pop();
-  steps.push({ id: 'alongar', cool: 1, sec: curto ? curto.alongar || 60 : 180 });
+  steps.push({ id: 'alongar', cool: 1, sec: curto ? (curto as OpcoesCurto).alongar || 60 : 180 });
   return steps;
 }
 /* mede o ritmo só no treino completo: o curto tem outro aquecimento.

@@ -1,6 +1,10 @@
 /* ---------- Aba Exercício: botões do dia, remarcação e avisos ---------- */
 /* Botões do dia: um principal; os treinos curtos ficam atrás de "Tenho pouco tempo" */
-function botoesDoDia(p: Perfil, d: any, { done, fut, isT }: any) {
+function botoesDoDia(
+  p: Perfil,
+  d: DiaPlano,
+  { done, fut, isT }: Pick<DiaEx, 'done' | 'fut' | 'isT'>,
+) {
   if (done) return '<button class="ghost" id="unmark">Desmarcar</button>';
   if (fut || d.k == 'descanso') return '';
   if (d.k == 'forca') {
@@ -26,7 +30,7 @@ function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
     ($('pouco').onclick = () => {
       const op = $('poucoOp');
       op.hidden = !op.hidden;
-      $('pouco').setAttribute('aria-expanded', !op.hidden as any);
+      $('pouco').setAttribute('aria-expanded', !op.hidden as unknown as string);
     });
   window.Comecar?.botao($('exBtns'));
   $('lug').hidden = p.local != 'ambos' || d.k != 'forca';
@@ -47,8 +51,8 @@ function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
           const t = Viagem.montar(+b.dataset.viagem, {
             nivel: L[p.nivel],
             cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70),
-            pode: (x: any) => podeEx(x) && !doeu(x) && (!p.pend || LEVE.includes(x)),
-            dose: (x: any) => doseDe(x),
+            pode: (x: string) => podeEx(x) && !doeu(x) && (!p.pend || LEVE.includes(x)),
+            dose: (x: string) => doseDe(x),
             EX,
           });
           if (!t.ids.length) {
@@ -61,7 +65,7 @@ function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
         }),
     );
   $('go') && ($('go').onclick = () => (p.care.check ? precheck(ids, dt) : play(ids, dt)));
-  Dupla.ligar((armar: any) => {
+  Dupla.ligar((armar: () => void) => {
     const comecar = () => {
       armar();
       play(ids, dt);
@@ -75,8 +79,8 @@ function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
 function remarcarNaTela({ p, W }: DiaEx) {
   const rm = remarcar(
       today(),
-      (x: any) => planOf(x, W),
-      (x: any) => !!docs['treino-' + x],
+      (x: string) => planOf(x, W),
+      (x: string) => !!docs['treino-' + x],
     ),
     antes = rm && treinosFeitos().some(t => t.date! < rm.de),
     rb = $('remarca');
@@ -100,7 +104,7 @@ function remarcarNaTela({ p, W }: DiaEx) {
   }
 }
 function avisosDoDia({ p, d }: DiaEx) {
-  const fora: any = d.k == 'forca' ? tirados : [];
+  const fora: string[] = d.k == 'forca' ? tirados : [];
   const avisos = [...p.care.T];
   if (fora.length) {
     avisos.push(
@@ -117,7 +121,7 @@ function marcarDia({ dt, d, ids, M }: DiaEx) {
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
   $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
   $('unmark') &&
-    ($('unmark').onclick = (e: any) =>
+    ($('unmark').onclick = (e: MouseEvent) =>
       confirmar(
         e.target,
         'Toque de novo para apagar',

@@ -12,7 +12,7 @@ const RIR = [
   ['2', '2'],
   ['3', '3 ou mais'],
 ];
-const ultimaCarga = (id: any) => sessao.peso[id] || cargas(id).at(-1);
+const ultimaCarga = (id: any) => sessao!.peso[id] || cargas(id).at(-1);
 function painelSerie(s: any, q: any, depoisDe: any) {
   if (!s.s || !depoisDe || CARDIO.includes(s.id)) return;
   const u = comPeso(s.id) ? ultimaCarga(s.id) : null;
@@ -45,11 +45,11 @@ function painelSerie(s: any, q: any, depoisDe: any) {
 function anotarSerie(s: any) {
   if (!s.s) return;
   /* quem usa Voltar e conclui de novo não conta a mesma série duas vezes */
-  if (!s.feita) sessao.series[s.id] = (sessao.series[s.id] || 0) + 1;
+  if (!s.feita) sessao!.series[s.id] = (sessao!.series[s.id] || 0) + 1;
   s.feita = true;
   const marcado = document.querySelector('#serieBox input[name=rir]:checked');
   const rir = marcado ? +marcado.value : undefined;
-  if (rir !== undefined) sessao.rir[s.id] = rir;
+  if (rir !== undefined) sessao!.rir[s.id] = rir;
   const abre = $('sAbre');
   if (!$('sKg') || (abre && !abre.open)) return;
   const kg = +$('sKg').value.replace(',', '.');
@@ -58,8 +58,8 @@ function anotarSerie(s: any) {
   s.pos = gravarCarga(s.id, kg, reps, rir, s.pos);
 }
 /* Um registro por dia: fica a série mais pesada, com o esforço da última */
-function gravarCarga(id: string, kg: number, reps: number, rir: any, pos: any) {
-  sessao.peso[id] = { kg, reps };
+function gravarCarga(id: string, kg: number, reps: number, rir: number | undefined, pos: any) {
+  sessao!.peso[id] = { kg, reps };
   if (!ready()) return pos;
   const chave = 'carga-' + id + '-' + today();
   const hoje = docs[chave];

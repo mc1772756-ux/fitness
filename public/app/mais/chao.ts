@@ -4,7 +4,7 @@ novo(
   {
     nivel: 3,
     musc: 'ga',
-    eq: [] as any[],
+    eq: [],
     evitar: ['gest', 'pressao'],
   },
   {
@@ -80,7 +80,7 @@ novo(
   {
     nivel: 3,
     musc: 'a',
-    eq: [] as any[],
+    eq: [],
     evitar: ['coluna', 'gest', 'pressao'],
   },
   {
@@ -135,7 +135,7 @@ novo(
   {
     nivel: 2,
     musc: 'a',
-    eq: [] as any[],
+    eq: [],
     evitar: ['coluna', 'gest', 'pressao'],
   },
   {

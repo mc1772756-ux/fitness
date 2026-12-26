@@ -58,7 +58,7 @@ function renderGasto(G: any) {
       ? 'parado'
       : `${novo.ritmo < 0 ? 'caindo' : 'subindo'} cerca de ${kg} kg por semana`) +
     `. Sugerimos ${novo.passo < 0 ? 'tirar' : 'somar'} ${Math.abs(novo.passo)} kcal por dia.`;
-  const gravar = (valor: any) => {
+  const gravar = (valor: number) => {
     if (!ready()) return;
     const ajuste = { obj: p.obj, fase: Energia.fase(g.f), date: today(), kcal: valor };
     save('perfil', { ...base(), ajuste });

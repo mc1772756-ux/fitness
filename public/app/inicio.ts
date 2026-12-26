@@ -35,7 +35,7 @@ function render() {
     docs,
     hoje: today(),
     semPeso: pf().nums == 'nao',
-    nomes: (id: any) => EX[id]?.n || id,
+    nomes: id => EX[id]?.n || id,
   });
   window.Sono?.pintar({
     docs,
@@ -50,7 +50,7 @@ function render() {
     loaded,
     prof,
     docs,
-    salvar: (o: any) => {
+    salvar: o => {
       if (!ready()) return;
       dirty = false;
       save('perfil', { ...base(), ...o });
@@ -62,7 +62,7 @@ function render() {
   window.Foco?.pintar({
     docs,
     hoje: today(),
-    plano: (id: any) => window.ObjRegras?.achar(id),
+    plano: id => window.ObjRegras?.achar(id),
     dias: pr.dias.map(Number),
     reavaliar: pr.prazo && pr.prazoIni ? somaD(pr.prazoIni, pr.prazo * 7) : '',
   });
@@ -72,7 +72,7 @@ function render() {
     save,
     ready,
     p: pf(),
-    antes: (f: any) => precheck([], '', false, f),
+    antes: f => precheck([], '', false, f),
   });
   $('where').textContent = {
     load: 'Carregando seus dados…',
@@ -135,7 +135,7 @@ async function boot() {
   col = db.collection('data/users/' + id);
   col.onSnapshot(
     (q: any) => {
-      const n: Record<string, any> = {};
+      const n: Record<string, Registro> = {};
       let p = null;
       for (const s of q.docs) {
         const v = s.data();

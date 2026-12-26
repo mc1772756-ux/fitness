@@ -58,12 +58,12 @@ function pararCaminhada(completa?: boolean) {
   window.Extra?.acordar(false);
   if (window.Musicas?.tocando()?.chave == 'caminhada') Musicas.parar();
 }
-function caminhadaGuiada(dt: string, min: any) {
+function caminhadaGuiada(dt: string, min: number) {
   const comecar = () => telaCaminhada(dt, min);
   if (pf().care.check) precheck(['caminhada'], dt, undefined, comecar);
   else comecar();
 }
-function telaCaminhada(dt: string, min: any) {
+function telaCaminhada(dt: string, min: number) {
   pararCaminhada();
   $('play').innerHTML =
     '<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Sair' +
@@ -88,7 +88,7 @@ function telaCaminhada(dt: string, min: any) {
   marcar();
 }
 const decorrido: any = () =>
-  andando.feito + (andando.desde ? Math.floor((Date.now() - andando.desde) / 1000) : 0);
+  andando!.feito + (andando!.desde ? Math.floor((Date.now() - andando!.desde) / 1000) : 0);
 function marcar() {
   if (!andando) return;
   const s = decorrido();
@@ -102,17 +102,17 @@ function marcar() {
   if (!resta) encerrar(true);
 }
 function pausarCaminhada() {
-  if (andando.desde) {
-    andando.feito = decorrido();
-    andando.desde = 0;
+  if (andando!.desde) {
+    andando!.feito = decorrido();
+    andando!.desde = 0;
     const comMusica = window.Musicas?.tocando()?.chave == 'caminhada';
-    andando.retomarMusica = comMusica ? Musicas.suspender() : null;
+    andando!.retomarMusica = comMusica ? Musicas.suspender() : null;
   } else {
-    andando.desde = Date.now();
-    if (andando.retomarMusica) andando.retomarMusica();
+    andando!.desde = Date.now();
+    if (andando!.retomarMusica) andando!.retomarMusica();
     else if (window.Musicas && Musicas.tocando()?.chave != 'caminhada') Musicas.caminhar();
   }
-  $('camPausa').textContent = andando.desde ? 'Pausar' : 'Continuar';
+  $('camPausa').textContent = andando!.desde ? 'Pausar' : 'Continuar';
 }
 /* Menos de 5 minutos não vira treino registrado */
 function encerrar(completa: boolean) {

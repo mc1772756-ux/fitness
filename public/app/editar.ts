@@ -44,7 +44,7 @@ function avaliar(rascunho: any, dias: number[]) {
     maiorTempo = Math.max(maiorTempo, Math.round(segundos / 60));
   });
   const avisos = [];
-  const nomes = (l: string[]) => l.map((g: any) => GRUPOS[g].toLowerCase()).join(', ');
+  const nomes = (l: string[]) => l.map(g => GRUPOS[g].toLowerCase()).join(', ');
   const faltam = FORTES.filter(g => !series[g]);
   const umaVez = FORTES.filter(g => vezes[g] == 1);
   const demais = Object.keys(series).filter(g => series[g] > 20);
@@ -79,7 +79,7 @@ function abrirEditor() {
   diasRascunho = [...p.dias].map(Number);
   const dia = (v: string) => {
     const i = v == 'A' ? 0 : 1;
-    const d: any = [...diasRascunho].sort((a, b) => (a || 7) - (b || 7))[i] ?? sel;
+    const d = [...diasRascunho].sort((a, b) => (a || 7) - (b || 7))[i] ?? sel;
     const base = manualDe(v, p)?.map((x: any) => x.id) || session(v, d);
     return base
       .filter((id: any) => !CARDIO.includes(id))
@@ -116,7 +116,7 @@ function linhaEditor(v: string, item: any, i: any) {
 }
 function diaEditor(v: string) {
   const cs = pf().local == 'academia' || pf().local == 'ambos';
-  const fora: any = new Set(rascunho[v].map((x: any) => x.id));
+  const fora = new Set(rascunho[v].map((x: any) => x.id));
   const livres = Object.keys(EX).filter(
     id => !fora.has(id) && (podeEntrar(id, cs) || podeEntrar(id, false)),
   );
@@ -220,7 +220,7 @@ function salvarEditor() {
     return;
   }
   $('dlg').close();
-  const dias: any = [...diasRascunho];
+  const dias = [...diasRascunho];
   save('perfil', { ...(prof || {}), manual: rascunho, dias });
   toast('Treino salvo.');
 }

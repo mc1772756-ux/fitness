@@ -1,7 +1,7 @@
 /* Peito. */
 novo(
   'flexaoaberta',
-  { nivel: 3, musc: 'ps', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'ps', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Flexão com mãos abertas',
     m: 'Peito e ombros',
@@ -30,7 +30,7 @@ novo(
 );
 novo(
   'flexaofechada',
-  { nivel: 3, musc: 'bp', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'bp', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Flexão com mãos juntas',
     m: 'Parte de trás dos braços e peito',
@@ -59,7 +59,7 @@ novo(
 );
 novo(
   'flexaopes',
-  { nivel: 3, musc: 'ps', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'ps', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Flexão com os pés na cadeira',
     m: 'Peito e ombros',
@@ -89,7 +89,7 @@ novo(
 );
 novo(
   'flexaoquadril',
-  { nivel: 3, musc: 'sb', eq: [] as any[], evitar: ['ombro', 'gest', 'pressao'] },
+  { nivel: 3, musc: 'sb', eq: [], evitar: ['ombro', 'gest', 'pressao'] },
   {
     n: 'Flexão de ombros com quadril alto',
     m: 'Ombros e braços',

@@ -4,15 +4,15 @@ window.Boneco3D = (() => {
   const ARQUIVOS = ['base', 'movimento', 'cenario', 'contato', 'enfeites', 'sombras', 'visor'];
   const PELE = '#d99e74',
     CABELO = '#1f1a17';
-  let visor: any = null,
+  let visor: InstanceType<ModB3D['Visor']> | null = null,
     estado = 'parado';
-  const lentos: any = [];
-  const carregados = new Set();
+  const lentos: number[] = [];
+  const carregados = new Set<string>();
   let tentativas = 0;
   /* qualidade desta visita: 0 cheia, 1 sem desenhar em dobro, 2 também com menos quadros */
   let nivel = 0,
     aquecendo = 5;
-  const fotos = new Map();
+  const fotos = new Map<string, string>();
 
   const ler = (k: string) => {
     return Guardado.ler(k);
@@ -64,8 +64,8 @@ window.Boneco3D = (() => {
         estado = 'parado';
       }
       repintar();
-    } catch (erro: any) {
-      console.warn('Boneco 3D indisponível:', erro.message);
+    } catch (erro) {
+      console.warn('Boneco 3D indisponível:', (erro as Error).message);
       desistir();
       /* internet ruim: tenta de novo sozinho, sem precisar reabrir o app */
       if (++tentativas < 4) setTimeout(tentarDeNovo, 5000 * tentativas);
@@ -126,10 +126,10 @@ window.Boneco3D = (() => {
     };
   }
 
-  const justas = new Map();
+  const justas = new Map<string, Enquadre>();
 
   /* enquadramento do exercício, calculado uma vez ao longo do movimento */
-  function justa(id: string | number, giro: any, caixa: any) {
+  function justa(id: string, giro: number, caixa: Caixa) {
     const chave = [sexo(), id, giro, caixa].join();
     if (!justas.has(chave)) {
       const e = EX[id];
@@ -143,14 +143,14 @@ window.Boneco3D = (() => {
           vezes.map(t => articular(id, t)),
         ),
       );
-      if (justas.size > 200) justas.delete(justas.keys().next().value);
+      if (justas.size > 200) justas.delete(justas.keys().next().value!);
     }
     return justas.get(chave);
   }
 
   /* desenha no dobro do tamanho (se o aparelho aguentar): ao reduzir, as bordas ficam lisas.
      false: pose com número quebrado, e quem chamou deixa o desenho 2D */
-  function quadro(id: string | number, t: any, giro: any, w: number, h: number, caixa: any) {
+  function quadro(id: string, t: number, giro: number, w: number, h: number, caixa: Caixa) {
     const x = Math.min(nivel ? 1 : 2, 1800 / Math.max(w, h));
     return visor.desenhar({
       sexo: sexo(),
@@ -168,9 +168,9 @@ window.Boneco3D = (() => {
   }
 
   /* desenho que se mexe: uma tela por cima do quadro */
-  function aoVivo(el: Element, id: any, t: any, giro: any, caixa: any) {
-    const pai: any = el.parentNode;
-    let tela: any = el.nextElementSibling;
+  function aoVivo(el: Element, id: string, t: number, giro: number, caixa: Caixa) {
+    const pai = el.parentNode as HTMLElement;
+    let tela = el.nextElementSibling as HTMLCanvasElement | null;
     if (!tela?.classList.contains('boneco3d')) {
       tela = document.createElement('canvas');
       tela.className = 'boneco3d';
@@ -206,9 +206,9 @@ window.Boneco3D = (() => {
     }
     if (tela.width !== w || tela.height !== h) Object.assign(tela, { width: w, height: h });
     const ctx = tela.getContext('2d');
-    ctx.clearRect(0, 0, w, h);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(visor.tela, 0, 0, w, h);
+    ctx!.clearRect(0, 0, w, h);
+    ctx!.imageSmoothingQuality = 'high';
+    ctx!.drawImage(visor.tela, 0, 0, w, h);
     const custo = performance.now() - inicio;
     tela.dataset.pose = pose;
     tela.dataset.ate = inicio + custo * 3;
@@ -223,16 +223,16 @@ window.Boneco3D = (() => {
     if (aquecendo > 0) return aquecendo--;
     lentos.push(ms);
     if (lentos.length < 30) return;
-    const meio: any = [...lentos].sort((a, b) => a - b)[15];
+    const meio = [...lentos].sort((a, b) => a - b)[15];
     lentos.length = 0;
     if (meio > 40 && nivel < 2) nivel++;
     else if (meio > 180 && escolha() == 'auto') desistir();
   }
 
   /* miniaturas: uma foto do boneco dentro do próprio quadro */
-  function foto(el: any, id: string | number, t: any, giro: any, caixa: any) {
+  function foto(el: Element, id: string, t: number, giro: number, caixa: Caixa) {
     const [x, y, larg, alt] = caixa;
-    const veste = Object.values(window.Guarda?.usando() || {}).map((i: any) => i[0]);
+    const veste = Object.values(window.Guarda?.usando() || {}).map(i => i[0]);
     const chave = [sexo(), id, HL[id], t, giro, caixa, veste, JSON.stringify(cores())].join();
     let url = fotos.get(chave);
     if (!url) {
@@ -240,8 +240,8 @@ window.Boneco3D = (() => {
         h = Math.round((w * alt) / larg);
       if (!quadro(id, t, giro, w, h, caixa)) return false;
       url = visor.tela.toDataURL();
-      fotos.set(chave, url);
-      if (fotos.size > 80) fotos.delete(fotos.keys().next().value);
+      fotos.set(chave, url!);
+      if (fotos.size > 80) fotos.delete(fotos.keys().next().value!);
     }
     el.innerHTML = `<image href="${url}" x="${x}" y="${y}" width="${larg}" height="${alt}"/>`;
     return true;
@@ -250,26 +250,26 @@ window.Boneco3D = (() => {
   const sexo = () => (corpo == 'm' ? 'm' : 'f');
 
   /* devolve true quando o 3D cuidou do quadro */
-  function pintar(el: any, id: any, t: any, giro: any) {
+  function pintar(el: Element, id: string, t: number, giro: number) {
     if (!ligado() || estado == 'falhou') return false;
     if (!visor?.corpos[sexo()]) {
       preparar(sexo());
       return false;
     }
-    const caixa = el.getAttribute('viewBox').split(/\s+/).map(Number);
+    const caixa = el.getAttribute('viewBox')!.split(/\s+/).map(Number);
     try {
       return el.hasAttribute('data-live')
         ? aoVivo(el, id, t, giro, caixa)
         : foto(el, id, t, giro, caixa);
-    } catch (erro: any) {
-      console.warn('Boneco 3D falhou:', erro.message);
+    } catch (erro) {
+      console.warn('Boneco 3D falhou:', (erro as Error).message);
       desistir();
       return false;
     }
   }
 
   /* liga ou desliga pela tela */
-  function usar(sim: any) {
+  function usar(sim: boolean) {
     gravar(CHAVE, sim ? 'sim' : 'nao');
     if (estado != 'carregando') {
       if (estado == 'falhou' || !sim) {

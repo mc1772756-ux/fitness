@@ -1,7 +1,7 @@
 /* Coração. */
 novo(
   'corridaparada',
-  { nivel: 2, musc: 'tk', eq: [] as any[], evitar: ['joelho', 'gest', 'impacto', 'pressao'] },
+  { nivel: 2, musc: 'tk', eq: [], evitar: ['joelho', 'gest', 'impacto', 'pressao'] },
   {
     n: 'Corrida no lugar',
     m: 'Pernas e coração',
@@ -21,7 +21,7 @@ novo(
 );
 novo(
   'calcanharbumbum',
-  { nivel: 2, musc: 'tk', eq: [] as any[], evitar: ['joelho', 'gest', 'impacto', 'pressao'] },
+  { nivel: 2, musc: 'tk', eq: [], evitar: ['joelho', 'gest', 'impacto', 'pressao'] },
   {
     n: 'Corrida com calcanhar atrás',
     m: 'Parte de trás da coxa e coração',
@@ -46,7 +46,7 @@ novo(
 );
 novo(
   'chutefrente',
-  { nivel: 1, musc: 'ta', eq: [] as any[], evitar: ['gest'] },
+  { nivel: 1, musc: 'ta', eq: [], evitar: ['gest'] },
   {
     n: 'Chutes baixos à frente',
     m: 'Pernas e coração',
@@ -69,7 +69,7 @@ novo(
 );
 novo(
   'socos',
-  { nivel: 1, musc: 'sba', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'sba', eq: [], evitar: [] },
   {
     n: 'Socos no ar',
     m: 'Braços e coração',
@@ -93,7 +93,7 @@ novo(
 );
 novo(
   'passolado',
-  { nivel: 1, musc: 'tg', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'tg', eq: [], evitar: [] },
   {
     n: 'Passo para o lado',
     m: 'Pernas e coração',
@@ -117,7 +117,7 @@ novo(
 );
 novo(
   'polisemsalto',
-  { nivel: 1, musc: 'tks', eq: [] as any[], evitar: ['ombro'] },
+  { nivel: 1, musc: 'tks', eq: [], evitar: ['ombro'] },
   {
     n: 'Polichinelo sem salto',
     m: 'Coração e corpo todo',
@@ -142,7 +142,7 @@ novo(
 );
 novo(
   'esquiador',
-  { nivel: 2, musc: 'tgs', eq: [] as any[], evitar: ['joelho', 'gest'] },
+  { nivel: 2, musc: 'tgs', eq: [], evitar: ['joelho', 'gest'] },
   {
     n: 'Balanço de esquiador',
     m: 'Pernas e coração',
@@ -166,7 +166,7 @@ novo(
 );
 novo(
   'joelhopalma',
-  { nivel: 1, musc: 'ta', eq: [] as any[], evitar: [] as any[] },
+  { nivel: 1, musc: 'ta', eq: [], evitar: [] },
   {
     n: 'Joelho ao encontro das mãos',
     m: 'Abdômen e coração',

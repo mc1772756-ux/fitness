@@ -46,6 +46,9 @@ interface OpcoesCurto {
   semPeso: boolean;
 }
 
+/** Treino curto: true = até 3 exercícios, com 2 séries. */
+type Curto = OpcoesCurto | boolean | undefined;
+
 /** O que o relatório do mês recebe do app. */
 interface PedidoRelatorio {
   docs: Docs;
@@ -613,4 +616,186 @@ interface PedidoBv {
   prof: Perfil | null;
   docs: Docs;
   salvar: (respostas: RespostasBv) => void;
+}
+
+/** Onde fica cada articulação num instante, de articular() (app/figuras.ts). */
+interface ArtDesenho {
+  e: Exercicio;
+  p: Pose;
+  /** quadril, ombro e cabeça */
+  H: Ponto2D;
+  S: Ponto2D;
+  hd: Ponto2D;
+  /** pernas e braços: [joelho, pé] e [cotovelo, mão] */
+  l1: Ponto2D[];
+  l2: Ponto2D[];
+  a1: Ponto2D[];
+  a2: Ponto2D[];
+  /** quanto cotovelo, mão, joelho e pé se afastam para o lado */
+  A: number[];
+  lz2: number;
+  az2: number;
+}
+/** Câmera do boneco 2D; tela() leva um ponto 3D para [x, y, profundidade]. */
+interface CameraDesenho {
+  tela: (p: Ponto3D) => Ponto3D;
+  co: number;
+  se: number;
+}
+/** Parte do corpo desenhada como tubo, de Forma.tubo(). */
+interface TuboDesenho {
+  contorno: (cap?: number) => string;
+  ponto: (u: number, ang: number, enc?: number) => Ponto3D;
+  mancha: (pts: number[][], enc?: number) => string;
+  faixa: (sinal: number, de: number, ate: number) => string;
+  vista: (ang: number) => number;
+  escuro: number;
+  prof: number;
+}
+/** Medidas de uma parte do corpo: linhas [altura, frente, costas, lado]. */
+type PerfilTubo = number[][];
+interface PernaDesenho {
+  l: Ponto2D[];
+  z: number;
+  /** ângulo do pé */
+  pe: number;
+  abreJ: number;
+  abreP: number;
+}
+interface BracoDesenho {
+  a: Ponto2D[];
+  /** 1 = braço de perto, -1 = o de trás */
+  s: number;
+  abreC: number;
+  abreM: number;
+  /** desenha o peso na mão */
+  peso?: ((q: Ponto3D, z: number) => void) | 0 | false;
+}
+/** Tudo o que Corpo.montar() precisa para desenhar o boneco. */
+interface PedidoCorpo extends CameraDesenho {
+  /** sem os enfeites do jogo */
+  limpo: boolean;
+  por: PorDesenho;
+  /** corpo de homem */
+  mas: boolean;
+  /** letras dos músculos em destaque */
+  hl: string;
+  H: Ponto2D;
+  S: Ponto2D;
+  hd: Ponto2D;
+  T: number;
+  ang: number;
+  pernas: PernaDesenho[];
+  bracos: BracoDesenho[];
+}
+interface PedidoCabeca {
+  por: PorDesenho;
+  tela: CameraDesenho['tela'];
+  cab: (sobe: number, frente: number, z?: number) => Ponto3D;
+  olha: number;
+  co: number;
+  d: number;
+  mas: boolean;
+}
+
+/** Osso do boneco 3D em repouso: do ponto a ao ponto b. */
+interface Osso3D {
+  n: string;
+  pai: string;
+  a: number[];
+  b: number[];
+}
+type Matriz3 = number[][];
+interface Esqueleto3D {
+  ossos: Osso3D[];
+  por: Record<string, Osso3D>;
+  filhos: Record<string, string[]>;
+  /** rotação e começo de cada osso, já calculados */
+  r: Record<string, Matriz3>;
+  h: Record<string, number[]>;
+  /** ossos girados de propósito */
+  fixo: Record<string, boolean>;
+  /** deslocamento do corpo todo */
+  mudou: number[];
+  comeco: () => void;
+  dir: (nome: string, fim?: string) => number[];
+  inicio: (nome: string) => number[];
+  resolver: (nome: string) => void;
+  esquecer: (nome: string) => void;
+  girar: (nome: string, rotacao: Matriz3) => void;
+  tombar: (ang: number, menos: RegExp) => void;
+  alcancar: (
+    cima: string,
+    baixo: string,
+    fim: string,
+    alvo: number[],
+    dobra: number[],
+    sinal: number,
+  ) => void;
+  onde: (nome: string) => number[];
+  matrizes: (saida: Float32Array) => Float32Array;
+}
+/** Vértices da pele: posição, ossos que os levam, peso de cada osso e peça de roupa. */
+interface MalhaPele {
+  pos: Float32Array;
+  osso: Uint8Array;
+  peso: Uint8Array;
+  peca: Uint8Array;
+}
+/** A pele e os vértices de cada parte que podem encostar no cenário. */
+interface PeleContato {
+  d: MalhaPele;
+  g: Record<string, number[]>;
+}
+/** Banco ou degrau visto de lado. */
+interface Apoio3D {
+  de: number;
+  ate: number;
+  topo: number;
+}
+interface Pegada3D {
+  centro: number[];
+  eixo: number[];
+  /** mão presa num ponto do cenário */
+  presa: boolean;
+}
+/** Pontos do corpo onde os enfeites do jogo se prendem. */
+interface EnfeitesCorpo {
+  olho: number;
+  altura: number;
+  peito: number;
+  testa: number;
+  topo: number;
+  pulso: number[][][];
+  meia: number[][][];
+  cabeca: number;
+  torax: number;
+}
+type CorRgb = (cor: string) => number[];
+/** Enquadramento do desenho: [x, y, largura, altura]. */
+type Caixa = number[];
+
+/** Uma parte do passo no treino guiado: o preparo ou um lado da série. */
+interface FaseSerie {
+  preparo?: string;
+  seg: number;
+  lado?: number;
+  ultima?: boolean;
+}
+interface PedidoFases {
+  sec: number;
+  lados: number;
+  preparar: boolean;
+  falta?: number;
+  lado?: number;
+}
+interface AvisosRelogio {
+  aoEntrar: (f: FaseSerie) => void;
+  aoMostrar: (f: FaseSerie, seg: number, resta: number, andando: boolean) => void;
+  aoFim: (f: FaseSerie) => void;
+}
+/** Caixa que cabe o movimento inteiro, e o tamanho do colchonete. */
+interface Enquadre {
+  caixa: Caixa;
+  colchao: number[];
 }

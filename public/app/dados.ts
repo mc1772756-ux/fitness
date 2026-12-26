@@ -97,7 +97,7 @@ let prof: any = null as unknown as Perfil,
   menuPick = [0, 0, 0, 0],
   dirty = false;
 const imc = (p: Perfil) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
-const doencas = (p: any) => (p.sexo == 'm' ? p.doe.filter((x: any) => x != 'gest') : p.doe);
+const doencas = (p: Perfil) => (p.sexo == 'm' ? p.doe.filter((x: any) => x != 'gest') : p.doe);
 const base = () => {
   const p: Perfil = { ...DEF, ...(prof || {}) };
   if (p.saude == 'sim' && !p.doe.length) p.doe = ['outra'];

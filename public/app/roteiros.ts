@@ -109,7 +109,7 @@
     return s;
   }
 
-  function linha(...itens: any[]) {
+  function linha(...itens: (HTMLButtonElement | HTMLSelectElement)[]) {
     const d = document.createElement('div');
     d.className = 'row';
     d.style.marginBottom = '10px';

@@ -5,7 +5,7 @@ const Musculos = (() => {
   /* espelha nos dois lados do corpo */
   const par = (letra: string, pts: number[][]) => [
     { letra, pts },
-    { letra, pts: pts.map(([u, g]: any) => [u, -g]) },
+    { letra, pts: pts.map(([u, g]) => [u, -g]) },
   ];
   const gomo = (u: number) =>
     par('a', [

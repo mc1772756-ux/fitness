@@ -25,7 +25,7 @@ function itemDoDia(x: DiaEx, id: string) {
     (forca ? Ajuste.html(id, ids) : '') +
     `<p class="dim">${e.m}. A cor na figura mostra onde trabalha. ` +
     'Arraste ou toque na figura para girar.</p>' +
-    `<ol>${e.s.map((s: any) => `<li>${s}</li>`).join('')}</ol>` +
+    `<ol>${e.s.map(s => `<li>${s}</li>`).join('')}</ol>` +
     `<p><b class="tip">Erro comum:</b> ${e.e}</p>` +
     `<p><b>Para facilitar:</b> ${e.l}</p>` +
     (e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : '') +
@@ -35,7 +35,7 @@ function itemDoDia(x: DiaEx, id: string) {
     '</div></div></details>'
   );
 }
-function trocasDoItem(id: string, ids: any[]) {
+function trocasDoItem(id: string, ids: string[]) {
   const botao = (k: number, texto: string) => {
     const para = viz(id, k, ids);
     if (!para) return '';
@@ -65,7 +65,7 @@ function listaDoDia(x: DiaEx) {
     !!p.care.d.gest +
     JSON.stringify(D) +
     JSON.stringify(E) +
-    (d.k == 'forca' ? ids.map((x: any) => Ajuste.html(x, ids)).join('') : '') +
+    (d.k == 'forca' ? ids.map(x => Ajuste.html(x, ids)).join('') : '') +
     M +
     p.nivel +
     corpo +

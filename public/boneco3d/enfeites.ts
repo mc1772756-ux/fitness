@@ -1,12 +1,12 @@
 /* Acessórios do modo jogo no 3D: faixa, boné, munhequeiras, meias altas e medalha. */
 B3D.enfeites = (() => {
-  const { V }: any = B3D;
+  const { V } = B3D;
   const TODOS = ['cabeca', 'pulso', 'meia', 'peito'];
 
   /* pontos do corpo em repouso onde cada acessório se prende */
-  function preparar(ossos: any, pos: any, olho: number) {
-    const de = (n: string) => ossos.find((o: any) => o.n == n).a;
-    const entre = (a: any, b: any, t: number) => V.soma(a, V.vezes(V.sub(b, a), t));
+  function preparar(ossos: Osso3D[], pos: Float32Array, olho: number) {
+    const de = (n: string) => ossos.find(o => o.n == n)!.a;
+    const entre = (a: number[], b: number[], t: number) => V.soma(a, V.vezes(V.sub(b, a), t));
     const trecho = (cima: string, baixo: string, t0: number, t1: number) =>
       ['l', 'r'].map(s => [
         entre(de(`${cima}_${s}`), de(`${baixo}_${s}`), t0),
@@ -31,13 +31,13 @@ B3D.enfeites = (() => {
       topo,
       pulso: trecho('lowerarm', 'hand', 0.74, 0.96),
       meia: trecho('calf', 'foot', 0.55, 0.97),
-      cabeca: ossos.findIndex((o: any) => o.n == 'head'),
-      torax: ossos.findIndex((o: any) => o.n == 'spine_03'),
+      cabeca: ossos.findIndex(o => o.n == 'head'),
+      torax: ossos.findIndex(o => o.n == 'spine_03'),
     };
   }
 
   /* triângulos soltos, com as normais para a frente ou para cima */
-  function leque(centro: any, borda: any, normal: number[]) {
+  function leque(centro: number[], borda: number[][], normal: number[]) {
     const pos = [];
     for (let i = 1; i < borda.length; i++) pos.push(...centro, ...borda[i - 1], ...borda[i]);
     return {
@@ -49,11 +49,21 @@ B3D.enfeites = (() => {
   }
 
   /* cores para a pintura da pele e do cabelo; `usando` vem do guarda-roupa */
-  function pintar(gl: any, u: any, e: any, usando: any, rgb: any) {
+  function pintar(
+    gl: WebGL2RenderingContext,
+    u: (nome: string) => WebGLUniformLocation | null,
+    e: EnfeitesCorpo,
+    usando: Record<string, Roupa>,
+    rgb: CorRgb,
+  ) {
     for (const parte of TODOS) {
       const item = usando[parte];
       const cor = item ? rgb(item[4]) : [0, 0, 0];
-      gl.uniform4f(u(`e_${parte}`), ...cor, item ? (item[0] == 'bone' ? 2 : 1) : 0);
+      gl.uniform4f(
+        u(`e_${parte}`),
+        ...(cor as [number, number, number]),
+        item ? (item[0] == 'bone' ? 2 : 1) : 0,
+      );
     }
     const trechos = [...e.pulso, ...e.meia];
     gl.uniform3fv(
@@ -67,7 +77,7 @@ B3D.enfeites = (() => {
   }
 
   /* aba do boné e medalha: peças pequenas presas a um osso */
-  function pecas(e: any, usando: any, rgb: any) {
+  function pecas(e: EnfeitesCorpo, usando: Record<string, Roupa>, rgb: CorRgb) {
     const lista = [];
     if (usando.cabeca?.[0] == 'bone') {
       const y = e.olho + 0.5;

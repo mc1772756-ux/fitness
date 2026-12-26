@@ -2,7 +2,7 @@
 const B3D = (window.B3D = {} as ModB3D);
 
 B3D.V = {
-  soma: (a: any, b: any) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
+  soma: (a: number[], b: number[]) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
   sub: (a: number[], b: number[]) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
   vezes: (a: number[], k: number) => [a[0] * k, a[1] * k, a[2] * k],
   ponto: (a: number[], b: number[]) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2],
@@ -11,8 +11,8 @@ B3D.V = {
     a[2] * b[0] - a[0] * b[2],
     a[0] * b[1] - a[1] * b[0],
   ],
-  tam: (a: any) => Math.hypot(a[0], a[1], a[2]),
-  uni: (a: any) => B3D.V.vezes(a, 1 / (B3D.V.tam(a) || 1)),
+  tam: (a: number[]) => Math.hypot(a[0], a[1], a[2]),
+  uni: (a: number[]) => B3D.V.vezes(a, 1 / (B3D.V.tam(a) || 1)),
 };
 
 /* matriz 3x3 guardada como três colunas */
@@ -25,10 +25,10 @@ B3D.M = (() => {
   ];
   const em = (m: number[][], v: number[]) =>
     [0, 1, 2].map(i => m[0][i] * v[0] + m[1][i] * v[1] + m[2][i] * v[2]);
-  const vezes = (a: any, b: any) => b.map((c: any) => em(a, c));
-  const virar = (m: any) => [0, 1, 2].map(i => [m[0][i], m[1][i], m[2][i]]);
+  const vezes = (a: number[][], b: number[][]) => b.map(c => em(a, c));
+  const virar = (m: number[][]) => [0, 1, 2].map(i => [m[0][i], m[1][i], m[2][i]]);
   /* gira em torno do eixo x (positivo: a cabeça vai para a frente) */
-  const x = (g: any) => {
+  const x = (g: number) => {
     const c = Math.cos(g),
       s = Math.sin(g);
     return [
@@ -37,15 +37,16 @@ B3D.M = (() => {
       [0, -s, c],
     ];
   };
-  const base = (d: any, lado: any) => {
+  const base = (d: number[], lado: number[]) => {
     const i = V.uni(d);
     const j = V.uni(V.sub(lado, V.vezes(i, V.ponto(lado, i))));
     return [i, j, V.cruz(i, j)];
   };
   /* rotação que leva (direção, lado) do repouso ao destino */
-  const mirar = (d0: any, l0: any, d1: any, l1: any) => vezes(base(d1, l1), virar(base(d0, l0)));
+  const mirar = (d0: number[], l0: number[], d1: number[], l1: number[]) =>
+    vezes(base(d1, l1), virar(base(d0, l0)));
   /* gira `ang` em torno de um eixo qualquer (de tamanho 1) */
-  const eixo = (a: any, ang: number) => {
+  const eixo = (a: number[], ang: number) => {
     const c = Math.cos(ang),
       s = Math.sin(ang);
     return um.map(v =>
@@ -56,16 +57,16 @@ B3D.M = (() => {
 })();
 
 B3D.Esqueleto = class {
-  declare ossos: any;
-  declare por: any;
-  declare filhos: any;
-  declare r: any;
-  declare h: any;
-  declare fixo: any;
-  declare mudou: any;
-  constructor(ossos: any) {
+  declare ossos: Osso3D[];
+  declare por: Record<string, Osso3D>;
+  declare filhos: Record<string, string[]>;
+  declare r: Record<string, Matriz3>;
+  declare h: Record<string, number[]>;
+  declare fixo: Record<string, boolean>;
+  declare mudou: number[];
+  constructor(ossos: Osso3D[]) {
     this.ossos = ossos;
-    this.por = Object.fromEntries(ossos.map((o: any) => [o.n, o]));
+    this.por = Object.fromEntries(ossos.map(o => [o.n, o]));
     this.filhos = {};
     for (const o of ossos) (this.filhos[o.pai] ||= []).push(o.n);
     this.comeco();
@@ -78,14 +79,14 @@ B3D.Esqueleto = class {
     this.mudou = [0, 0, 0];
   }
 
-  dir(nome: string | number, fim: string | number) {
+  dir(nome: string, fim?: string) {
     const o = this.por[nome];
     return B3D.V.sub(fim ? this.por[fim].a : o.b, o.a);
   }
 
   /* onde o osso começa agora, levado pelo pai */
-  inicio(nome: string | number) {
-    const { V, M }: any = B3D;
+  inicio(nome: string) {
+    const { V, M } = B3D;
     if (this.h[nome]) return this.h[nome];
     const o = this.por[nome];
     if (!o.pai) return o.a;
@@ -94,7 +95,7 @@ B3D.Esqueleto = class {
     return V.soma(M.em(this.r[o.pai], V.sub(o.a, p.a)), this.h[o.pai]);
   }
 
-  resolver(nome: string | number) {
+  resolver(nome: string) {
     const o = this.por[nome];
     if (!this.h[nome]) this.h[nome] = this.inicio(nome);
     if (!this.r[nome]) {
@@ -104,7 +105,7 @@ B3D.Esqueleto = class {
   }
 
   /* quem vem depois deste osso precisa ser calculado de novo */
-  esquecer(nome: string | number) {
+  esquecer(nome: string) {
     for (const f of this.filhos[nome] || []) {
       delete this.h[f];
       if (!this.fixo[f]) delete this.r[f];
@@ -112,7 +113,7 @@ B3D.Esqueleto = class {
     }
   }
 
-  girar(nome: string | number, rotacao: any) {
+  girar(nome: string, rotacao: Matriz3) {
     this.r[nome] = rotacao;
     this.fixo[nome] = true;
     delete this.h[nome];
@@ -121,7 +122,7 @@ B3D.Esqueleto = class {
   }
 
   /* gira o corpo inteiro para a frente ou para trás; os ossos de `menos` mantêm a direção */
-  tombar(ang: any, menos: any) {
+  tombar(ang: number, menos: RegExp) {
     const g = B3D.M.x(ang);
     for (const n of Object.keys(this.r))
       if (!this.fixo[n]) delete this.r[n];
@@ -130,8 +131,15 @@ B3D.Esqueleto = class {
   }
 
   /* dois ossos até o alvo; `dobra` = para onde o joelho ou cotovelo aponta */
-  alcancar(cima: any, baixo: any, fim: any, alvo: any, dobra: any, sinal: any) {
-    const { V, M }: any = B3D;
+  alcancar(
+    cima: string,
+    baixo: string,
+    fim: string,
+    alvo: number[],
+    dobra: number[],
+    sinal: number,
+  ) {
+    const { V, M } = B3D;
     const a = this.inicio(cima);
     const l1 = V.tam(this.dir(cima, baixo));
     const l2 = V.tam(this.dir(baixo, fim));
@@ -150,15 +158,15 @@ B3D.Esqueleto = class {
   }
 
   /* posição atual de um osso (com o deslocamento do corpo todo) */
-  onde(nome: string | number) {
+  onde(nome: string) {
     this.resolver(nome);
     return B3D.V.soma(this.h[nome], this.mudou);
   }
 
   /* 16 números por osso, para a placa de vídeo */
-  matrizes(saida: any) {
-    const { V, M }: any = B3D;
-    this.ossos.forEach((o: any, i: number) => {
+  matrizes(saida: Float32Array) {
+    const { V, M } = B3D;
+    this.ossos.forEach((o, i) => {
       this.resolver(o.n);
       const r = this.r[o.n];
       const t = V.soma(V.sub(this.h[o.n], M.em(r, o.a)), this.mudou);

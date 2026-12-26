@@ -1,7 +1,7 @@
 /* ---------- Agenda e histórico ---------- */
-let mes: any = null,
-  dSel: any = null;
-const D8 = (i: any) => {
+let mes: string | null = null,
+  dSel: string | null = null;
+const D8 = (i: string) => {
     const [a, m, d] = i.split('-').map(Number);
     return new Date(a, m - 1, d);
   },
@@ -36,7 +36,7 @@ function renderAg() {
   const p = pf(),
     W = weekPlan(),
     hj = today(),
-    E: any = evo();
+    E = evo();
   mes ??= hj.slice(0, 7);
   dSel ??= hj;
   const tr = Object.values(docs).filter(v => v.type == 'treino');
@@ -61,7 +61,7 @@ function renderAg() {
     ['seg', 'ter', 'qua', 'qui', 'sex', 'sáb', 'dom'].map(x => `<b>${x}</b>`).join('') +
     '<div class="off"></div>'.repeat(ini) +
     Array.from({ length: n }, (_, i) => {
-      const d: any = mes + '-' + String(i + 1).padStart(2, '0'),
+      const d = mes + '-' + String(i + 1).padStart(2, '0'),
         k = planOf(d, W).k,
         ok = docs['treino-' + d],
         ic = ok ? 'ok' : d < hj || k == 'descanso' ? '' : k;
@@ -178,7 +178,7 @@ function renderAg() {
       .filter(([, v]) => v.k == 'peso')
       .map(x => x[1]),
     li = ev.map(
-      ([id, e]: any) =>
+      ([id, e]) =>
         `<div class="item"><span>${EX[id].n}` +
         `${e.dor ? '<br><span class="tip">Doeu na última vez</span>' : ''}</span>` +
         `<b>${dtx(id, b0)}${e.st ? ' → ' + dtx(id, doseDe(id, E)) : ''}</b>` +
@@ -258,32 +258,32 @@ function renderPlano() {
       ready() && save('perfil', { ...(prof || {}), plano: { ini: today() } }));
   $('plOff').onclick = () => ready() && save('perfil', { ...(prof || {}), plano: null as any });
 }
-const maisMin = (h: any, n: number) => {
+const maisMin = (h: string, n: number) => {
   const [a, b] = h.split(':').map(Number),
     t = (a * 60 + b + n + 1440) % 1440;
   return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
 };
-$('cal').onclick = (e: any) => {
-  const d = e.target.closest('[data-d]')?.dataset.d;
+$('cal').onclick = e => {
+  const d = e.target!.closest('[data-d]')?.dataset.d;
   if (d) {
     dSel = d;
     renderAg();
   }
 };
 const mudaMes = (n: number) => {
-  const [a, m]: any = mes.split('-').map(Number);
+  const [a, m] = mes!.split('-').map(Number);
   mes = iso(new Date(a, m - 1 + n, 1)).slice(0, 7);
   renderAg();
 };
 $('mesA').onclick = () => mudaMes(-1);
 $('mesP').onclick = () => mudaMes(1);
 /* Mesma duração que a Agenda mostra para o dia (com sono ruim e ritmo medido) */
-const duracaoDo = (x: any, wd: number, d: string) =>
-  x.k == 'forca' ? mins(x.v, wd, d) : poupar(d) ? Math.max(10, x.min - 10) : x.min;
+const duracaoDo = (x: DiaPlano, wd: number, d: string) =>
+  x.k == 'forca' ? mins(x.v, wd, d) : poupar(d) ? Math.max(10, x.min! - 10) : x.min;
 /* Arquivo de calendário com o plano da semana, repetido toda semana */
 function calendario() {
   const p = pf(),
-    W: any = weekPlan(),
+    W = weekPlan(),
     hj = today(),
     z = (i: string) => i.replaceAll('-', ''),
     BY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'],

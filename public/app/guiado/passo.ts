@@ -1,9 +1,9 @@
 /* ---------- Treino guiado: a tela de cada passo ---------- */
 /* Instrução da série leve: metade do esforço, para preparar o movimento */
-function textoLeve(s: any, q: any) {
+function textoLeve(s: Passo, q: Dose) {
   const quanto = s.sec ? `${s.sec} segundos` : `${Math.ceil(q.reps / 2)} repetições`;
-  const lado = EX[s.id].side ? ' de cada lado' : '';
-  const como = comPeso(s.id) ? 'com metade da carga' : 'devagar';
+  const lado = EX[s.id!].side ? ' de cada lado' : '';
+  const como = comPeso(s.id!) ? 'com metade da carga' : 'devagar';
   return `Série leve para preparar: ${quanto}${lado}, ${como}.`;
 } /* as vozes do fim ocupam memória: abrem só perto dele */
 function prepararFim(g: Guiado) {
@@ -16,7 +16,7 @@ interface Visto {
   s: Passo;
   n: Passo;
   e: Exercicio;
-  q: any;
+  q: Dose;
   cam: boolean;
 }
 function textoDoPasso(g: Guiado, { s, n, e, q }: Visto) {
@@ -113,7 +113,7 @@ function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
   };
 }
 function ligarBotoes(g: Guiado) {
-  $('quit').onclick = (e: any) =>
+  $('quit').onclick = e =>
     g.feitos.size ? confirmar(e.target, 'Sair sem salvar?', sairDoGuiado) : sairDoGuiado();
   $('nx').onclick = () => proximoPasso(g);
   $('nx').focus();

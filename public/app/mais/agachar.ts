@@ -29,7 +29,7 @@ novo(
 );
 novo(
   'agachalento',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho'] },
   {
     n: 'Agachamento lento',
     m: 'Pernas e glúteos',
@@ -49,7 +49,7 @@ novo(
 );
 novo(
   'agachapanturrilha',
-  { nivel: 2, musc: 'tgk', eq: [] as any[], evitar: ['joelho'] },
+  { nivel: 2, musc: 'tgk', eq: [], evitar: ['joelho'] },
   {
     n: 'Agachar e subir na ponta dos pés',
     m: 'Pernas e glúteos',
@@ -137,7 +137,7 @@ novo(
 );
 novo(
   'agachalado',
-  { nivel: 2, musc: 'tg', eq: [] as any[], evitar: ['joelho', 'gest'] },
+  { nivel: 2, musc: 'tg', eq: [], evitar: ['joelho', 'gest'] },
   {
     n: 'Agachamento para o lado',
     m: 'Pernas e glúteos',

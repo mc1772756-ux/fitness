@@ -77,42 +77,50 @@ function aviso(id: string | number, E: any, ids: any) {
         `</div>`
       : '';
 }
-$('exList').onclick = (e: any) => {
-  const c = e.target.closest('[data-carga]');
+$('exList').onclick = e => {
+  const c = e.target!.closest('[data-carga]');
   if (c) {
     anotar(c.dataset.carga, c.closest('.carga'));
     return;
   }
-  const w = e.target.closest('[data-peso]');
+  const w = e.target!.closest('[data-peso]');
   if (w && ready()) {
     save('perfil', { ...(prof || {}), zera: { ...base().zera, [w.dataset.peso]: Date.now() } });
     toast('Anotado. As repetições voltam ao começo com o peso novo.');
     return;
   }
-  const b = e.target.closest('[data-para]');
+  const b = e.target!.closest('[data-para]');
   if (b) trocar(b.dataset.de, b.dataset.para);
 };
 $('lug').onchange = (e: any) => {
   lugar = e.target.value;
   renderEx();
 };
-$('week').onclick = (e: any) => {
-  const b = e.target.closest('button');
+$('week').onclick = e => {
+  const b = e.target!.closest('button');
   if (b) {
     sel = +b.dataset.wd;
     lugar = null;
     renderEx();
   }
 };
-function careBox(id: string, list: any, title: string) {
+function careBox(id: string, list: string[], title: string) {
   const b = $(id);
   b.hidden = !list.length;
   b.innerHTML =
-    `<h3>${title}</h3><ul>${list.map((x: any) => `<li>${x}</li>`).join('')}</ul>` +
+    `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` +
     `<p class="small dim">Não mude dose nem horário de remédio por causa do app.</p>`;
 }
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
-function precheck(ids: string[], dt: string, curto?: any, depois?: any) {
+function precheck(
+  ids: string[],
+  dt: string,
+  curto?:
+    | boolean
+    | { sets: number; rest: number; aquecer: number; alongar: number; semPeso: boolean }
+    | undefined,
+  depois?: () => void,
+) {
   const c = pf().care,
     bp = c.d.has || c.d.cardio;
   $('play').innerHTML =
@@ -164,7 +172,7 @@ function precheck(ids: string[], dt: string, curto?: any, depois?: any) {
   let semP = false,
     visto = '',
     logado = '';
-  $('pc').onsubmit = (e: any) => {
+  $('pc').onsubmit = e => {
     e.preventDefault();
     if (sick()) return;
     const S = +($('pcS')?.value || 0),
@@ -273,15 +281,22 @@ const logMed = (k: string, a: number, b?: number, antes?: any) => {
       ...(antes === undefined ? {} : { antes }),
     });
 };
-function finish(dt: string, k: string, m: number, ids: any, ritmo?: any, curto?: boolean) {
+function finish(
+  dt: string,
+  k: string,
+  m: number,
+  ids: any,
+  ritmo?: number | null,
+  curto?: boolean,
+) {
   if (!ready()) return;
   const doc: any = { type: 'treino', date: dt, kind: k, min: m, ids, at: Date.now() };
   if (window.Sono?.leve(docs, dt)) doc.leve = 1;
   if (ritmo) doc.ritmo = ritmo;
   if (curto) doc.curto = 1;
-  if (k == 'forca' && Object.keys(sessao.series).length) {
-    doc.series = sessao.series;
-    doc.rir = sessao.rir;
+  if (k == 'forca' && Object.keys(sessao!.series).length) {
+    doc.series = sessao!.series;
+    doc.rir = sessao!.rir;
     iniciarSeries();
   }
   save('treino-' + dt, doc);

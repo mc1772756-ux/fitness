@@ -15,7 +15,7 @@ function itensDoTeste() {
     agach: 'agachamento',
     prancha: l ? 'prancha' : 'pranchaj',
   };
-  const E: any = evo();
+  const E = evo();
   const isometria = c.d.has || c.d.cardio;
   return TESTE.map(t => ({ ...t, ex: ex[t.k] })).filter(
     t => podeEx(t.ex) && !doeu(t.ex) && !E[t.ex]?.dor && !(t.k == 'prancha' && isometria),
@@ -26,13 +26,16 @@ const testes = () =>
     .filter(v => v.type == 'teste' && v.v)
     .sort((a, b: any) => a.date!.localeCompare(b.date));
 /* Barras dos últimos testes do mesmo movimento, sem os que tiveram dor */
-function grafico(t: any, lista: Registro[]) {
+function grafico(
+  t: { ex: string; k: string; nome: string; un: string; max: number },
+  lista: Registro[],
+) {
   const pts = lista
-    .filter((x: any) => !x.dor && x.v[t.k]?.ex == t.ex && Number.isFinite(x.v[t.k].n))
+    .filter(x => !x.dor && x.v[t.k]?.ex == t.ex && Number.isFinite(x.v[t.k].n))
     .slice(-6);
   if (!pts.length) return '';
-  const topo = Math.max(1, ...pts.map((x: any) => x.v[t.k].n));
-  const barras = pts.map((x: any) => {
+  const topo = Math.max(1, ...pts.map(x => x.v[t.k].n));
+  const barras = pts.map(x => {
     const n = x.v[t.k].n;
     const largura = Math.round((n / topo) * 100);
     return (
@@ -68,7 +71,7 @@ function renderTeste() {
     ($('tsIr').onclick = () =>
       pf().care.check ? precheck([], today(), false, abrirTeste) : abrirTeste());
 }
-let tsRelogio: any;
+let tsRelogio: number;
 function abrirTeste() {
   const itens = itensDoTeste();
   const campos = itens.map(t => {
@@ -95,7 +98,7 @@ function abrirTeste() {
     '<button class="btn">Salvar resultado</button></form>';
   $('quit').onclick = () => $('dlg').close();
   $('tsCrono') && ($('tsCrono').onclick = cronometrar);
-  $('tsF').onsubmit = (e: any) => {
+  $('tsF').onsubmit = e => {
     e.preventDefault();
     salvarTeste(itens);
   };
@@ -117,10 +120,10 @@ function pararCrono() {
   tsRelogio = 0;
   $('tsCrono') && ($('tsCrono').textContent = 'Cronometrar');
 }
-function salvarTeste(itens: any) {
+function salvarTeste(itens: { ex: string; k: string; nome: string; un: string; max: number }[]) {
   if (!ready()) return;
   pararCrono();
-  const v: Record<string, any> = {};
+  const v: Record<string, { ex: string; n: number }> = {};
   for (const t of itens) {
     const txt = $('ts-' + t.k).value.trim();
     if (!txt) continue;
