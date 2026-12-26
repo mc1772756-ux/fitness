@@ -20,7 +20,9 @@ B3D.mov = (() => {
     const d = V.uni(V.sub(b, a));
     /* frente do membro no plano do desenho */
     const frente = [0, d[2], -d[1]];
-    return V.uni(V.soma(V.vezes(fora, sinal * 1.5), V.vezes(frente, 0.6)));
+    const r = V.uni(V.soma(V.vezes(fora, sinal * 1.5), V.vezes(frente, 0.6)));
+    /* joelho só dobra para a frente, mesmo que o desenho passe um pouco do reto */
+    return sinal > 0 && V.ponto(r, frente) < 0.2 ? V.uni(frente) : r;
   }
 
   function tronco(c, art) {
@@ -36,8 +38,17 @@ B3D.mov = (() => {
     c.girar('head', M.mirar(CIMA, X, h, X));
   }
 
+  /* joelho que o desenho deixou um pouco para trás fica reto */
+  function semVirar(c, a, b, d) {
+    const u = V.uni(V.sub(d, a));
+    const no = V.soma(a, V.vezes(u, V.ponto(V.sub(b, a), u)));
+    const frente = V.cruz(u, M.em(c.r.pelvis, [1, 0, 0]));
+    return V.ponto(V.sub(b, no), frente) < 0 ? no : b;
+  }
+
   function membro(c, ossos, pts, sinal) {
-    const [a, b, d] = pts.map(([q, z]) => ponto(q, z));
+    let [a, b, d] = pts.map(([q, z]) => ponto(q, z));
+    if (sinal > 0) b = semVirar(c, a, b, d);
     const fr = dobra(a, b, d, sinal);
     const [cima, baixo, fim] = ossos;
     c.girar(cima, M.mirar(c.dir(cima, baixo), FRENTE, V.sub(b, a), fr));
