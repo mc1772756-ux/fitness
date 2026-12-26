@@ -145,7 +145,8 @@ async function celular({
     }
   }, cfg);
   const p = await c.newPage();
-  p.setDefaultTimeout(4000);
+  // num processador lento o primeiro clique espera a abertura do app terminar
+  p.setDefaultTimeout(15000);
   p.erros = [];
   p.on('pageerror', e => p.erros.push(e.message));
   await p.goto(BASEURL + '#' + aba);

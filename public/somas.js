@@ -47,7 +47,7 @@ self.SOMAS = {
   'jogo.js': '5d444358f389e951',
   'guarda-roupa.js': '336053cebc8d3b2c',
   'boasvindas.js': '34b78025e70d1076',
-  'tutorial.js': '2f043d33821cc7ac',
+  'tutorial.js': '20e6a3d8563fe2f1',
   'ajuda.js': '13423dfb192eef9c',
   'sono.js': '8496d7c5b88b0c0c',
   'sono-analise.js': '461d1cb891934ebd',

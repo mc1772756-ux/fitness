@@ -184,6 +184,12 @@ rodar({
     const fim = l.indexOf('voz:false');
     A.ok(fim >= 0, 'frase de fim não avisou o fim: ' + l);
     A.ok(!l.slice(0, fim).includes('mic'), 'microfone antes do fim da frase: ' + l);
+    // a gravação toca no tempo real, e o relógio do teste não a apressa: espera ela acabar
+    await p.waitForFunction(
+      () => window.__log.filter(x => x.startsWith('voz:')).at(-1) === 'voz:false',
+      null,
+      { polling: 100, timeout: 60000 },
+    );
     await espera(p, 8000);
     const depois = await log(p);
     A.ok(depois.includes('mic'), 'microfone não abriu depois da frase: ' + depois);

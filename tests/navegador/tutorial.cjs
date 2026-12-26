@@ -16,6 +16,19 @@ rodar({
     assert.equal(await aberto(p), false);
     assert.deepEqual(p.erros, []);
   },
+  'um redesenho logo depois de fechar não reabre': async () => {
+    for (const botao of ['#tutPula', '#tutOk']) {
+      const p = await novo();
+      const reabriu = await p.evaluate(botao => {
+        const total = document.querySelectorAll('nav a').length;
+        const vezes = botao === '#tutOk' ? total : 1;
+        for (let i = 0; i < vezes; i++) document.querySelector(botao).click();
+        window.Tutorial.talvez({ loaded: true });
+        return !!document.querySelector('#tut[open]');
+      }, botao);
+      assert.equal(reabriu, false, botao);
+    }
+  },
   'pular volta para a aba de antes': async () => {
     const p = await novo({ aba: 'dieta' });
     await p.click('#tutOk');
