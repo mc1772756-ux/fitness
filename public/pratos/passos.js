@@ -145,6 +145,8 @@
     /* misturar, cobrir e regar não tiram da vasilha o que já estava */
     if (antes && /\b(misture|cubra|regue|recheie|quebre)\b|^passe\b/.test(t)) return true;
     if (antes && /\bao (macarrão|cuscuz|creme|iogurte)\b/.test(t)) return true;
+    /* o que sai da panela para bater ou amassar é o que estava nela */
+    if (antes && /^bata (com|até|metade)\b|^amasse parte\b/.test(t)) return true;
     if (!NO_FOGO.test(cena) || !NO_FOGO.test(antes || '')) return false;
     return /^(junte|finalize|cozinhe|tampe)/.test(t);
   };
@@ -231,9 +233,54 @@
     return [...(temMassa ? [P.estado(s.bolo, 'bolo')] : []), ...chaves(resto, s)];
   };
 
+  const BATE_OVO = /^bata\b.*\bovos?\b|ovos batidos/;
+  /* massa misturada no pote: o ovo vai junto com a aveia ou a sardinha */
+  const MASSA_CRUA = /^misture\b(?=.*\bovos?\b)(?=.*(aveia|sardinha))/;
+  const MEXE_OVO = /mexa os ovos|ovos e mexa/;
+  const AO_FOGO = /doure|\basse\b|frigideira|^mexa|tampe|frite|micro-ondas/;
+  /* o que entra na massa e some nela depois de ir ao fogo */
+  const NA_MASSA = ['leite', 'aveia', 'tapioca'];
+
+  /* ovo batido não volta a ser ovo inteiro: vira omelete, mexido ou a própria massa */
+  const baterOvos = (s, t, nome) => {
+    if (MEXE_OVO.test(t)) {
+      s.ovo = 'mexido';
+      return;
+    }
+    if (BATE_OVO.test(t) || MASSA_CRUA.test(t)) {
+      s.ovo = 'batido';
+      s.massa = NA_MASSA.filter(k => NOMES[k].test(t));
+      /* a banana amassada antes também faz parte da massa */
+      if (/panqueca|caneca/i.test(nome)) s.massa.push('banana');
+      if (/^(bata|misture)/.test(t)) return;
+    }
+    if (/^molhe/.test(t)) s.molhou = true;
+    if (s.ovo === 'batido' && AO_FOGO.test(t)) s.ovo = /^mexa/.test(t) ? 'mexido' : 'pronto';
+  };
+
+  /* nestes o ovo é a massa: depois do fogo vira um disco assado */
+  const EM_DISCO = /crepioca|panqueca|torta|caneca/i;
+
+  /* sobre = o disco já está por baixo (prato pronto) ou fora da panela (recheio) */
+  const comOvos = (lista, s, nome, sobre) => {
+    /* o que foi modelado no bolinho não volta à parte na hora de servir */
+    if (sobre) lista = lista.filter(k => k === s.bolo || !s.absorvidos.includes(k));
+    else if (s.absorvidos.includes('ovo')) return lista;
+    if (!s.ovo) return lista;
+    const sem = lista.filter(k => !s.massa.includes(k));
+    if (s.ovo === 'batido') return sem.map(k => (k === 'ovo' ? P.estado(k, 'batido') : k));
+    /* a rabanada é o pão: o ovo e o leite ficaram dentro dele */
+    const disco = EM_DISCO.test(nome);
+    if (s.molhou || (disco && sobre)) return sem.filter(k => k !== 'ovo');
+    const pronto = disco ? 'disco' : s.ovo === 'mexido' ? 'mexido' : 'omelete';
+    return sem.map(k => (k === 'ovo' ? pronto : k));
+  };
+
   /* o prato pronto, com os cortes feitos e os temperos que a legenda cita */
   const servir = (nome, todos, t, s, r) => {
-    const lista = todos.split(' ').map(k => (s.estado[k] ? P.estado(k, s.estado[k]) : k));
+    const lista = comOvos(todos.split(' '), s, nome, true).map(k =>
+      s.estado[k] && k !== s.bolo ? P.estado(k, s.estado[k]) : k,
+    );
     /* no preparo, o prato pronto é mais um passo */
     return P.svg(nome, lista.join(' '))
       .replace('class="prato"', 'class="passo"')
@@ -273,13 +320,16 @@
     const r = sorteio(nome);
     const escala = ing.length <= 2 ? 1.5 : ing.length === 3 ? 1.2 : 0.95;
     const frases = separar(preparo);
-    const s = { dentro: [], oleo: false, vermelho: false, cheiro: false, escala };
+    const s = { dentro: [], massa: [], oleo: false, vermelho: false, cheiro: false, escala };
     Object.assign(s, { cru: cruas(frases, ing), estado: {}, absorvidos: [] });
     return frases.map(texto => {
       const t = texto.toLowerCase();
       const antes = s.cena;
       const noFogo = NO_FOGO.test(antes || '');
       Object.assign(s.estado, cortes(t, ing, noFogo));
+      baterOvos(s, t, nome);
+      /* sai da panela para desfiar: guarda o que ficou lá */
+      if (/^desfie/.test(t) && noFogo) s.guardado = s.dentro;
       if (COZE.test(t)) for (const k of [...citados(t, ing), ...s.dentro]) s.cru.delete(k);
       const montado = ['pao', 'dobrado'].includes(P.montar.formato(semAcento(nome)));
       if (montado && (MONTA.test(t) || (s.montou && /^(tempere|toste)\b/.test(t)))) {
@@ -308,18 +358,28 @@
       else if (cena === 'pao') s.dentro = [...new Set([...novos, ...s.dentro])];
       else if (novos.length) s.dentro = novos;
       if (!s.dentro.length) s.dentro = ing;
+      if (s.guardado && NO_FOGO.test(cena)) {
+        s.dentro = [...new Set([...s.dentro, ...s.guardado])];
+        s.guardado = null;
+      }
       /* só o alho na panela: os outros ingredientes ainda não entraram */
       if (/^(refogue|doure) o alho/.test(t) && !novos.length) s.dentro = [];
       s.panela ||= NO_FOGO.test(cena);
       if (MODELA.test(t)) modelar(s);
       s.cena = cena;
-      s.desfiado ||= /desfi/.test(t) && !/^desfie/.test(t);
+      s.desfiado ||= /desfi/.test(t);
       s.oleo ||= /óleo|azeite/.test(t);
       s.vermelho ||= /colorau|extrato|molho de tomate/.test(t);
       s.cheiro ||= /cheiro-verde/.test(t);
       const como = s.desfiado ? `${t} desfiado` : t;
       const mostra = s.dentro.slice(0, 6);
-      const visivel = { ...s, dentro: modelados(preparado(mostra, como), s) };
+      /* batendo, o ovo ainda aparece inteiro na tigela */
+      const naTigela = BATE_OVO.test(t) && ['bata', 'liquidificador'].includes(cena);
+      const itens = preparado(mostra, como);
+      const visivel = {
+        ...s,
+        dentro: modelados(naTigela ? itens : comOvos(itens, s, nome, /^refogue/.test(t)), s),
+      };
       /* bolinhos não são mexidos com a colher */
       const desenho = s.bolo && cena === 'refogue' ? cenas.doure : cenas[cena];
       return {

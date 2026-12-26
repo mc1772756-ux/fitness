@@ -51,6 +51,7 @@
     brocolis: '#3f9e3a',
     abobrinha: '#b5d77c',
     cenoura: '#f58a1f',
+    iogurte: '#fbf6e6',
   };
   const corDe = (k, r) =>
     POLPA[k] || peca[k](r).match(/fill="(#[0-9a-f]{3,6})"/i)?.[1] || '#d9a866';
@@ -88,7 +89,10 @@
     );
   };
 
-  const FAZER = { cru, pcru: picadoCru, p: picado, a: amassado, bolo: bolinhos };
+  /* ovo batido, ainda cru: uma poça amarela */
+  const batido = () => r => monte(30, '#ffd95c', r, traco('#d9a520', 1.4));
+
+  const FAZER = { cru, pcru: picadoCru, p: picado, a: amassado, bolo: bolinhos, batido };
 
   /* cria a variante na primeira vez que é pedida e devolve a chave dela */
   P.estado = (k, sufixo) => {
