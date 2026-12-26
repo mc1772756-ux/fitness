@@ -19,6 +19,11 @@
     gostou: 'Que bom! Até a próxima.',
     naoGostou: 'Anotado. Na aba Dieta você pode trocar os pratos.',
     repetirDieta: 'Não entendi. Diga sim ou não.',
+    qualPrato: 'Qual prato você não gostou?',
+    trocado: 'Troquei. O novo prato está na tela.',
+    anotado: 'Anotado. Esse não muda o seu cardápio.',
+    tocarPrato: 'Toque no prato na tela.',
+    nenhum: 'Certo, não mexi em nada.',
   };
 
   let vez = 0; // muda quando a conversa acaba: o que estava esperando é ignorado
@@ -122,6 +127,7 @@
 
   function mostrar(texto, { aberto = false, tentar = null } = {}) {
     if (!caixa) return;
+    $('conversaDesfazer')?.remove();
     $('conversaTxt').textContent = texto;
     $('conversaMic').textContent = aberto
       ? 'Microfone aberto. O navegador pode enviar o áudio ao Google ou à Apple.'
@@ -234,6 +240,7 @@
         entenderDieta,
         achado => {
           salvarDieta(achado === 'gostou');
+          if (achado === 'naoGostou' && window.Prato?.candidatos().length) return qualPrato();
           mostrar(FALAS[achado]);
           falar(FALAS[achado], () => setTimeout(fechar, 2500));
         },
@@ -243,6 +250,78 @@
     if (!antes) return seguir();
     mostrar(antes);
     falar(antes, seguir);
+  }
+
+  /* Pergunta o prato: entende pela voz ou mostra os pratos como botões. */
+  function qualPrato() {
+    const lista = Prato.candidatos();
+    mostrar(FALAS.qualPrato);
+    botoes(lista);
+    falar(FALAS.qualPrato, () => {
+      const entender = texto => {
+        if (tem(norm(texto), 'nenhum|nenhuma|nada|cancelar|deixa')) return { nenhum: true };
+        const achados = Prato.reconhecer(texto, lista);
+        return achados.length ? { achados } : null;
+      };
+      ouvir(FALAS.qualPrato, entender, r => {
+        if (r?.nenhum) return encerrar('nenhum');
+        if (r?.achados.length === 1) return escolher(r.achados[0]);
+        botoes(r?.achados || lista);
+        mostrar(FALAS.tocarPrato);
+        falar(FALAS.tocarPrato);
+      });
+    });
+  }
+
+  function botoes(lista) {
+    $('conversaPratos')?.remove();
+    const div = document.createElement('div');
+    div.id = 'conversaPratos';
+    div.style.cssText = 'display:grid;gap:8px';
+    for (const nome of [...lista, null]) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ghost';
+      b.textContent = nome ?? 'Nenhum';
+      b.onclick = () => (nome ? escolher(nome) : encerrar('nenhum'));
+      div.append(b);
+    }
+    $('conversaSair').before(div);
+  }
+
+  // Um toque vale mais que a fala em andamento e que o microfone.
+  function calarTudo() {
+    vez += 1;
+    desligar();
+    synth?.cancel();
+    window.Falas?.calar();
+    $('conversaPratos')?.remove();
+  }
+
+  function encerrar(chave) {
+    calarTudo();
+    mostrar(FALAS[chave]);
+    falar(FALAS[chave], () => setTimeout(fechar, 2500));
+  }
+
+  function escolher(nome) {
+    calarTudo();
+    const { novo } = Prato.recusar(nome);
+    if (!novo) return encerrar('anotado');
+    mostrar(`Saiu: ${nome}. Entrou: ${novo}.`);
+    // fica na tela até a pessoa fechar, para dar tempo de desfazer
+    const desfazer = document.createElement('button');
+    desfazer.type = 'button';
+    desfazer.className = 'ghost';
+    desfazer.id = 'conversaDesfazer';
+    desfazer.textContent = 'Desfazer a troca';
+    desfazer.onclick = () => {
+      Prato.desfazer(nome);
+      desfazer.remove();
+      encerrar('nenhum');
+    };
+    $('conversaSair').before(desfazer);
+    falar(FALAS.trocado);
   }
 
   function salvarDieta(gostou) {

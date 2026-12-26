@@ -440,7 +440,8 @@ const opts = (i, usados) => {
       .map(s => s.trim())
       .filter(s => s.length > 2),
     day = new Date().getDate(),
-    veto = vetados(bad);
+    veto = vetados(bad),
+    fora = window.Prato?.recusados();
   /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   const ja = new Set();
@@ -487,6 +488,7 @@ const opts = (i, usados) => {
     })
     .filter(
       o =>
+        !fora?.has(o.x[0]) &&
         (!o.x[7] || o.x[7] == p.regiao) &&
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
