@@ -172,6 +172,43 @@ const Leitor = {
     };
   },
 
+  /* produtos já encontrados ficam no aparelho: ler de novo não usa internet */
+  GUARDADOS: 'leitor-produtos',
+  MAXIMO: 200,
+
+  guardados() {
+    try {
+      return JSON.parse(localStorage.getItem(this.GUARDADOS)) || {};
+    } catch {
+      return {};
+    }
+  },
+
+  guardar(codigo, produto) {
+    const todos = Object.entries(this.guardados()).filter(([c]) => c != codigo);
+    todos.push([codigo, produto]);
+    try {
+      localStorage.setItem(
+        this.GUARDADOS,
+        JSON.stringify(Object.fromEntries(todos.slice(-this.MAXIMO))),
+      );
+    } catch {}
+  },
+
+  /* o produto, ou null se a base não o tem; só o cadastro completo é guardado */
+  async procurar(codigo) {
+    const salvo = this.guardados()[codigo];
+    if (salvo) return salvo;
+    const url = `${this.API}${codigo}?fields=${this.CAMPOS}`;
+    const resposta = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
+    if (!resposta.ok && resposta.status != 404) throw new Error(resposta.status);
+    const dados = await resposta.json();
+    if (dados.status != 1) return null;
+    const produto = this.ler(dados.product);
+    if (produto.kcal != null && produto.prot != null) this.guardar(codigo, produto);
+    return produto;
+  },
+
   async buscar(texto) {
     const codigo = String(texto).replace(/\D/g, '');
     if (codigo.length < 8 || codigo.length > 14)
@@ -183,11 +220,7 @@ const Leitor = {
     this.avisar('Procurando o produto...');
     let achado = null;
     try {
-      const url = `${this.API}${codigo}?fields=${this.CAMPOS}`;
-      const resposta = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
-      if (!resposta.ok && resposta.status != 404) throw new Error(resposta.status);
-      const dados = await resposta.json();
-      if (dados.status == 1) achado = this.ler(dados.product);
+      achado = await this.procurar(codigo);
     } catch {
       if (vez != this.pedido) return;
       this.avisar('Sem resposta da base. Digite os valores do rótulo.');

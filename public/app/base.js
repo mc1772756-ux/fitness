@@ -13,6 +13,18 @@ const confirmar = (b, texto, fazer) => {
     b.textContent = antes;
   }, 4000);
 };
+/* Dois toques rápidos num botão (ou um duplo clique) contam como um só */
+const tocoUnico = (botao, fazer) => {
+  let tipo = '',
+    ultimo = 0;
+  botao.addEventListener('pointerdown', e => (tipo = e.pointerType));
+  botao.addEventListener('click', e => {
+    const agora = Date.now();
+    if (e.detail > 1 || (tipo == 'touch' && agora - ultimo < 350)) return;
+    ultimo = agora;
+    fazer(e);
+  });
+};
 const still = matchMedia('(prefers-reduced-motion:reduce)');
 const iso = d =>
   d.getFullYear() +

@@ -53,7 +53,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Voz | `voz.js`, `falas.js`, `vozes/`, `aviso*.js`, `conversa.js`, `comecar.js`, `roteiro.js` |
 | Músicas | `banda.js`, `musicas/`, `faixas*`, `passos/`, `app/musicas.js`, `app/rock.js` |
 | Modo jogo (opcional) | `jogo.js`, `historia.js`, `guarda-roupa.js` |
-| Offline e versão | `sw.js`, `versao.js` |
+| Offline e versão | `sw.js`, `app/baixar*.js`, `versao.js` |
 | Segurança (CSP) | `_headers` |
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
