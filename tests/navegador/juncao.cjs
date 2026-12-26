@@ -641,7 +641,7 @@ const T = {
     A.match(sw, /const CACHE = 'passo-prato-[0-9a-f]{10}';/);
     A.match(sw, /const CAMERA = 'passo-prato-camera-0\.10\.21';/);
     A.match(sw, /caches\.open\(CAMERA\)/);
-    A.match(sw, /\[CACHE, CAMERA, AUDIO, DADOS\]\.includes/);
+    A.match(sw, /const FIXOS = \[CAMERA, AUDIO, DADOS, SONS_CACHE\];/);
   },
 };
 rodar(T);

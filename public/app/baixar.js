@@ -6,6 +6,19 @@
   /* espera o app abrir por inteiro antes de começar */
   const INICIO = 5000;
   const PAUSA = 1500;
+  /* voz e instrumentos do treino vêm antes das músicas; quem os guarda é o sw.js (SONS) */
+  const SONS_CACHE = 'passo-prato-sons';
+  const SONS = [
+    'vozes/voz-treino.json',
+    'vozes/voz-treino.mp3',
+    'banda.mp3',
+    'vozes/voz-conversa.json',
+    'vozes/voz-conversa.mp3',
+    'vozes/voz-fim.json',
+    'vozes/voz-fim.mp3',
+    'banda-eletronica.mp3',
+    'banda-pop.mp3',
+  ];
 
   const espera = ms => new Promise(ok => setTimeout(ok, ms));
 
@@ -29,9 +42,22 @@
     }
   }
 
+  async function baixarSons() {
+    /* na primeira visita, espera o sw.js assumir a página */
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) return;
+    const cache = await caches.open(SONS_CACHE);
+    for (const url of SONS) {
+      if (await cache.match(url, { ignoreSearch: true })) continue;
+      if (!navigator.onLine) return;
+      await (await fetch(url, { priority: 'low' })).arrayBuffer();
+    }
+  }
+
   async function baixar() {
     /* quem pediu economia de dados baixa só o que tocar */
     if (navigator.connection?.saveData) return;
+    await baixarSons();
     const urls = await arquivos();
     if (!urls.length) return;
     const cache = await caches.open(CACHE);

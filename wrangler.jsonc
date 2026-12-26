@@ -2,8 +2,8 @@
   "name": "passo-e-prato",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-01",
-  // Nome novo para o cache do app a cada publicação
-  "build": { "command": "node tools/versao-sw.mjs" },
+  // Junta os scripts (só na Cloudflare) e dá nome novo ao cache do app a cada publicação
+  "build": { "command": "node tools/juntar.mjs && node tools/versao-sw.mjs" },
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "ai": { "binding": "AI" },
   // Identifica a publicação no ar, para o app avisar que há versão nova.

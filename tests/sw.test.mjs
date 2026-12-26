@@ -17,3 +17,19 @@ test('todos os arquivos da lista existem', () => {
   const faltam = lista.filter(f => !existsSync(new URL(`../public/${f}`, import.meta.url)));
   assert.deepEqual(faltam, []);
 });
+
+// esquecer o `npm run versao` deixaria o celular com o arquivo antigo
+test('as somas em somas.js são as dos arquivos atuais', async () => {
+  const { createHash } = await import('node:crypto');
+  const somas = readFileSync(new URL('../public/somas.js', import.meta.url), 'utf8');
+  const erradas = [...somas.matchAll(/'([^']+)': '([0-9a-f]+)'/g)].filter(([, f, soma]) => {
+    const dado = readFileSync(
+      new URL(`../public/${f === './' ? 'index.html' : f}`, import.meta.url),
+    );
+    return !createHash('sha256').update(dado).digest('hex').startsWith(soma);
+  });
+  assert.deepEqual(
+    erradas.map(m => m[1]),
+    [],
+  );
+});
