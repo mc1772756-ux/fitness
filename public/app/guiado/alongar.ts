@@ -1,5 +1,5 @@
 /* ---------- Treino guiado: o alongamento do fim, um movimento de cada vez ---------- */
-/* Cada vaga traz o preferido e o substituto, para quem tem limitação (podeEx) */
+/* Cada vaga traz o preferido e o substituto, para quem tem limitação ou sentiu dor */
 const VAGAS_ALONGAR = {
   peito: ['alongapeito', 'alongaombro'],
   coxa: ['alongaquad'],
@@ -12,7 +12,7 @@ function passosAlongar(total: number): Passo[] {
   const vagas = total < 120 ? [peito, panturrilha] : [peito, coxa, panturrilha, atras];
   const ids: string[] = [];
   for (const vaga of vagas) {
-    const id = vaga.find(x => podeEx(x) && !ids.includes(x));
+    const id = vaga.find(x => podeEx(x) && !doeu(x) && !ids.includes(x));
     if (id) ids.push(id);
   }
   if (!ids.length) return [{ id: 'alongar', cool: 1, sec: total }];

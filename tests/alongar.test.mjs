@@ -7,11 +7,15 @@ const codigo = readFileSync(new URL('../gerado/app/guiado/alongar.js', import.me
 const UM = ['alongapeito', 'alongacoxa', 'alongaombro'];
 
 /* limitadas: os alongamentos que a pessoa não pode fazer */
-function passos(total, limitadas = []) {
+function passos(total, limitadas = [], doidos = []) {
   const EX = {};
   for (const id of [...UM, 'alongaquad', 'alongapant']) EX[id] = { side: !UM.includes(id), s: [] };
   EX.alongaombro.side = true;
-  const c = vm.createContext({ EX, podeEx: id => !limitadas.includes(id) });
+  const c = vm.createContext({
+    EX,
+    podeEx: id => !limitadas.includes(id),
+    doeu: id => doidos.includes(id),
+  });
   vm.runInContext(codigo, c);
   return JSON.parse(vm.runInContext(`JSON.stringify(passosAlongar(${total}))`, c));
 }
@@ -47,4 +51,7 @@ test('sem nenhum possível, fica o alongamento leve', () => {
   assert.deepEqual(passos(180, [...UM, 'alongaquad', 'alongapant']), [
     { id: 'alongar', cool: 1, sec: 180 },
   ]);
+});
+test('alongamento que doeu fica de fora', () => {
+  assert.ok(!ids(passos(180, [], ['alongapant'])).includes('alongapant'));
 });
