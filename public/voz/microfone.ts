@@ -49,7 +49,7 @@
   }
 
   // Mostra já um recado e, se der para saber mais, troca por um mais certo.
-  function explicar(codigo: string, mostrar: any) {
+  function explicar(codigo: string, mostrar: (texto: string) => void) {
     mostrar(recado(codigo));
     if (codigo !== 'not-allowed' && codigo !== 'audio-capture') return;
     testar().then(achado => {

@@ -33,5 +33,5 @@ function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
   });
   window.Voz?.parar();
   /* a pausa deixa a fanfarra do fim acabar */
-  Falas.tocar('fim', [id], { espera: 1.2 }).then((tocou: boolean) => tocou === false && reserva());
+  Falas.tocar('fim', [id], { espera: 1.2 }).then(tocou => tocou === false && reserva());
 }

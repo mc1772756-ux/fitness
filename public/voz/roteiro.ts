@@ -17,15 +17,15 @@
 
   const evento = (on: boolean) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
 
-  function item(x: any) {
+  function item(x: ItemAnunciado) {
     const series = SERIES[x.sets] || `${x.sets} séries`;
     const alvo = x.sec ? `${x.sec} segundos` : `${x.reps}`;
     return `${x.nome}, ${series} de ${alvo}${x.lado ? ' de cada lado' : ''}`;
   }
 
-  const frase = (itens: any) => `Hoje tem: ${itens.map(item).join('. ')}. Bom treino!`;
+  const frase = (itens: ItemAnunciado[]) => `Hoje tem: ${itens.map(item).join('. ')}. Bom treino!`;
 
-  function falar(texto: string, depois: any) {
+  function falar(texto: string, depois: () => void) {
     const minha = vez;
     let feito = false;
     const fim = () => {
@@ -47,7 +47,7 @@
   }
 
   // Partes gravadas do anúncio: "Hoje tem", exercício, séries, repetições ou segundos.
-  function partes(itens: any) {
+  function partes(itens: ItemAnunciado[]) {
     const ids = ['_hoje'];
     for (const x of itens) {
       ids.push(x.id, `_series${x.sets}`, `_n${x.sec || x.reps}`);
@@ -58,10 +58,10 @@
     return ids;
   }
 
-  function anunciar(itens: any, depois: any) {
+  function anunciar(itens: ItemAnunciado[], depois: () => void) {
     const minha = vez;
     if (!window.Falas) return falar(frase(itens), depois);
-    Falas.tocar('treino', partes(itens)).then((tocou: any) => {
+    Falas.tocar('treino', partes(itens)).then(tocou => {
       if (minha !== vez) return;
       if (tocou === false) falar(frase(itens), depois);
       else if (tocou) depois();
@@ -76,7 +76,7 @@
     evento(false);
   }
 
-  function tela(el: any, itens: any) {
+  function tela(el: Element, itens: ItemAnunciado[]) {
     el.innerHTML =
       '<div class="row" style="justify-content:flex-end">' +
       '<button class="link" id="quit">Sair</button></div>' +
@@ -93,7 +93,7 @@
 
   /* itens: [{id, nome, sets, reps, sec, lado}]. musica toca a música leve e diz se tocou;
      parar cala a música; seguir começa o treino. */
-  function comecar({ el, itens, somLigado, musica, parar, seguir }: any) {
+  function comecar({ el, itens, somLigado, musica, parar, seguir }: PedidoAnuncio) {
     if (!synth || !somLigado || !ativo() || !itens.length) return seguir();
     cancelar();
     const dlg = $('dlg');

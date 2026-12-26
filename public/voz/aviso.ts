@@ -11,13 +11,13 @@
     _concluido: 'Treino concluído. Bom trabalho!',
   };
   const CHAVE = 'passo-prato-aviso';
-  let ligado: any = true;
+  let ligado = true;
   let vez = 0;
   let doCelular = false; // a voz do celular está falando um aviso
   ligado = Guardado.ler(CHAVE) !== '0';
 
   function evento(on: boolean) {
-    const e: any = new CustomEvent('passo:voz', { detail: on });
+    const e: EventoVoz = new CustomEvent('passo:voz', { detail: on });
     e.doAviso = true;
     dispatchEvent(e);
   }
@@ -53,9 +53,9 @@
     synth.speak(u);
   }
 
-  const calado = (ctx: any) => !ligado || !ctx || window.Voz?.ligada;
+  const calado = (ctx: AudioContext | null) => !ligado || !ctx || window.Voz?.ligada;
 
-  async function dizer(ids: any, texto: string, espera = 0) {
+  async function dizer(ids: string[], texto: string, espera = 0) {
     const minha = vez;
     const tocou = await window.Falas?.tocar('treino', ids, { espera, doAviso: true });
     // null: foi calada; true: tocou; a pessoa pode ter saído enquanto o arquivo carregava
@@ -64,7 +64,7 @@
   }
 
   // comeco: '_primeiro' ou '_ultima'. Sem ele, "A seguir: <nome>".
-  function falar(ctx: any, id: string | number, comeco: string) {
+  function falar(ctx: AudioContext | null, id: string | null | undefined, comeco: string | null) {
     calar();
     if (calado(ctx) || !id) return;
     comeco ||= '_proximo';
@@ -72,7 +72,7 @@
   }
 
   // Fim do treino, depois do som especial. Devolve true se vai falar.
-  function fim(ctx: any) {
+  function fim(ctx: AudioContext | null) {
     calar();
     if (calado(ctx)) return false;
     dizer(['_concluido'], COMECOS._concluido, 0.8);
@@ -86,7 +86,7 @@
   }
 
   /* Chamado pelo treino a cada passo. id vem no descanso e na série leve. */
-  function passo({ linha, ctx, id, comeco, pausado }: any) {
+  function passo({ linha, ctx, id, comeco, pausado }: PedidoAviso) {
     calar();
     const b = document.createElement('button');
     b.type = 'button';
@@ -107,7 +107,7 @@
   }
 
   // Se o treinador por voz começar a falar, o aviso gravado sai da frente.
-  addEventListener('passo:voz', (e: any) => {
+  addEventListener('passo:voz', (e: EventoVoz) => {
     if (e.detail && !e.doAviso) calar();
   });
 

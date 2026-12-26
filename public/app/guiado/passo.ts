@@ -169,7 +169,7 @@ function avisarPasso(g: Guiado, { s, n, q }: Visto, pausa: { ligada: boolean }) 
   if (s.leve || aqueceu) comeco = '_primeiro';
   else if (s.rest && n.s == q.sets && q.sets > 1) comeco = '_ultima';
   window.Aviso?.passo({
-    linha: $('nx').parentNode,
+    linha: $('nx').parentNode as Element,
     ctx: somLig ? AC : null,
     id: s.rest || s.leve || (s.s == 1 && aqueceu) ? n.id : null,
     comeco,

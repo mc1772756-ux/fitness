@@ -159,7 +159,7 @@ interface InfoRemedio {
   com2?: Record<string, string>;
   /** o que evitar na refeição, como ferro */
   sem?: string;
-  risco?: any;
+  risco?: number;
   [extra: string]: any;
 }
 /** Remédio cadastrado: nome, hora e o que a pessoa leu na receita. */
@@ -604,7 +604,9 @@ interface ItemDaFoto {
 }
 /** Reconhecimento de voz do navegador. */
 interface EventoFala {
-  results: Iterable<{ transcript: string }[] & { isFinal: boolean }>;
+  /** primeiro resultado novo */
+  resultIndex: number;
+  results: ({ transcript: string }[] & { isFinal: boolean })[];
   error: string;
 }
 interface Reconhecedor {
@@ -1290,4 +1292,63 @@ interface FimDoTreino {
   dormiuMal: boolean;
   seguidos: boolean;
   curto: boolean;
+}
+
+/** Evento 'passo:voz': a voz começou (detail true) ou parou. */
+interface EventoVoz extends Event {
+  /** é o aviso falado, não o treinador */
+  doAviso?: boolean;
+}
+/** O treino chama o aviso falado a cada passo. */
+interface PedidoAviso {
+  linha: Element;
+  ctx: AudioContext | null;
+  id?: string | null;
+  /** _primeiro ou _ultima; sem ele, "A seguir" */
+  comeco: string | null;
+  pausado: () => boolean;
+}
+/** Um passo do treino guiado, como o treinador por voz precisa dele. */
+interface PassoFalado {
+  /** serie, leve, descanso, aquecer ou alongar */
+  tipo: string;
+  nome: string;
+  serie?: number;
+  series: number;
+  reps: number;
+  sec: number;
+  lado: boolean;
+}
+/** Um exercício no anúncio de antes do treino. */
+interface ItemAnunciado {
+  id: string;
+  nome: string;
+  sets: number;
+  reps: number;
+  sec: number;
+  lado: boolean;
+}
+interface PedidoAnuncio {
+  el: Element;
+  itens: ItemAnunciado[];
+  somLigado: boolean;
+  /** toca a música leve e diz se tocou */
+  musica: () => boolean;
+  parar: () => void;
+  seguir: () => void;
+}
+/** Falas gravadas de um grupo: o som e onde fica cada trecho [início, duração]. */
+interface GrupoFalas {
+  tabela: Record<string, number[]>;
+  som: AudioBuffer;
+}
+/** true: tocou até o fim; false: sem gravação; null: calada no meio. */
+type Tocou = boolean | null;
+/** O que a pessoa respondeu quando a conversa pergunta o prato ou o exercício. */
+interface EscolhaFalada {
+  achados?: string[];
+  nomes?: string[];
+  nenhum?: boolean;
+  tudo?: boolean;
+  alerta?: boolean;
 }

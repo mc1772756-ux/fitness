@@ -30,16 +30,19 @@
     alerta: 'Pare e descanse. Se a dor no peito, a tontura ou a falta de ar não passar, ligue 192.',
   };
 
+  type Entender<T> = (frase: string) => T | null;
+  type Responder<T> = (achado: T | null) => void;
+
   let vez = 0; // muda quando a conversa acaba: o que estava esperando é ignorado
-  let rec: any = null;
+  let rec: Reconhecedor | null = null;
   let prazo = 0;
   let espera = 0;
-  let caixa: any = null;
+  let caixa: HTMLElement | null = null;
   let saiu = false; // "Fechar conversa": não segue para a dieta
 
   const $ = (id: string) => document.getElementById(id);
 
-  const norm = (texto: any) =>
+  const norm = (texto: string) =>
     ' ' +
     texto
       .toLowerCase()
@@ -89,13 +92,13 @@
     'joia|beleza|bacana|de boa|pode crer|ok|aprovei|comi tudo';
 
   // Tira as negações de dor e de falta de ar: "não tive falta de ar" não é alerta.
-  const limpar = (texto: any) =>
+  const limpar = (texto: string) =>
     norm(texto)
       .replace(SEM_DOR, '')
       .replace(/ (nao|nada) (doeu|doendo|doi)( nada)?(?= )/g, '')
       .replace(/ sem (dor )?nenhuma(?= )/g, '');
 
-  function entenderTreino(texto: any) {
+  function entenderTreino(texto: string) {
     const t = limpar(texto);
     if (tem(t, MAL)) return 'alerta';
     if (tem(t, 'dor|doeu|doendo|doi|machuquei|machucou|machucado|fisgada|lesionei|torci'))
@@ -111,7 +114,7 @@
     return tem(t, 'negativo|pessimo|horrivel') ? 'dificil' : null;
   }
 
-  function entenderDieta(texto: any) {
+  function entenderDieta(texto: string) {
     const t = norm(texto);
     if (tem(t, 'nao sei|sei la|nao lembro')) return null;
     if (tem(t, ELOGIO)) return 'gostou';
@@ -121,7 +124,7 @@
 
   function desligar() {
     clearTimeout(prazo);
-    const r: any = rec;
+    const r = rec;
     rec = null;
     try {
       r?.abort();
@@ -142,11 +145,11 @@
   }
 
   // Usa a voz gravada; sem ela, a voz do celular.
-  function falar(texto: string, depois?: any) {
+  function falar(texto: string, depois?: () => void) {
     const minha = vez;
     const chave = Object.keys(FALAS).find(k => FALAS[k] === texto);
     if (!window.Falas || !chave) return falarCelular(texto, depois);
-    Falas.tocar('conversa', [chave]).then((tocou: any) => {
+    Falas.tocar('conversa', [chave]).then(tocou => {
       if (minha !== vez) return;
       if (tocou === false) return falarCelular(texto, depois);
       setTimeout(() => {
@@ -156,7 +159,7 @@
   }
 
   // Fala e só então segue: o microfone nunca ouve a própria pergunta.
-  function falarCelular(texto: string, depois: any) {
+  function falarCelular(texto: string, depois?: () => void) {
     const minha = vez;
     let feito = false;
     const fim = () => {
@@ -181,7 +184,7 @@
 
   function mostrar(
     texto: string,
-    { aberto = false, tentar = null }: { aberto?: boolean; tentar?: any } = {},
+    { aberto = false, tentar = null }: { aberto?: boolean; tentar?: (() => void) | null } = {},
   ) {
     if (!caixa) return;
     $('conversaDesfazer')?.remove();
@@ -193,7 +196,7 @@
     $('conversaResp')!.onclick = tentar;
   }
 
-  function criarCaixa(dentro?: any) {
+  function criarCaixa(dentro?: Element | null) {
     caixa?.remove();
     caixa = document.createElement(dentro ? 'div' : 'dialog');
     caixa.id = 'conversa';
@@ -218,7 +221,7 @@
   }
 
   // Abre o microfone para uma resposta. Sem resposta, fecha e deixa o botão.
-  function ouvir(pergunta: string, entender: any, responder: any) {
+  function ouvir<T>(pergunta: string, entender: Entender<T>, responder: Responder<T>) {
     desligar();
     const minha = vez;
     const tentar = () => ouvir(pergunta, entender, responder);
@@ -230,7 +233,7 @@
     r.lang = 'pt-BR';
     r.continuous = true;
     r.interimResults = false;
-    r.onresult = (e: any) => {
+    r.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (rec !== r || !e.results[i].isFinal) continue;
         const frase = e.results[i][0].transcript;
@@ -249,10 +252,10 @@
       clearTimeout(prazo);
       prazo = setTimeout(parar, ESPERA);
     };
-    r.onerror = (e: any) => {
+    r.onerror = e => {
       if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
       desligar();
-      window.Microfone?.explicar(e.error, (texto: any) => {
+      window.Microfone?.explicar(e.error, (texto: string) => {
         if (minha === vez) mostrar(`${pergunta} ${texto}`, { tentar });
       });
     };
@@ -278,11 +281,17 @@
     }
   }
 
-  function perguntar(chave: string, entender: any, responder: any, repetir: string, tentativa = 0) {
+  function perguntar<T>(
+    chave: string,
+    entender: Entender<T>,
+    responder: (achado: T) => void,
+    repetir: string,
+    tentativa = 0,
+  ) {
     const texto = FALAS[tentativa ? repetir : chave];
     mostrar(texto);
     falar(texto, () => {
-      ouvir(texto, entender, (achado: any) => {
+      ouvir(texto, entender, achado => {
         if (achado) responder(achado);
         else if (!tentativa) perguntar(chave, entender, responder, repetir, 1);
         else mostrar('Não entendi. Use os botões da tela.');
@@ -296,7 +305,7 @@
       perguntar(
         'dieta',
         entenderDieta,
-        (achado: any) => {
+        achado => {
           salvarDieta(achado === 'gostou');
           if (achado === 'naoGostou' && window.Prato?.candidatos().length) return qualPrato();
           mostrar(FALAS[achado]);
@@ -316,15 +325,15 @@
     mostrar(FALAS.qualPrato);
     botoes(lista);
     falar(FALAS.qualPrato, () => {
-      const entender = (texto: any) => {
+      const entender = (texto: string): EscolhaFalada | null => {
         const achados = Prato.reconhecer(texto, lista);
         if (achados.length) return { achados };
         const nada = 'nenhum|nenhuma|nada|deixa|nao|negativo|de jeito nenhum';
         return tem(norm(texto), nada) ? { nenhum: true } : null;
       };
-      ouvir(FALAS.qualPrato, entender, (r: any) => {
+      ouvir(FALAS.qualPrato, entender, r => {
         if (r?.nenhum) return encerrar('nenhum');
-        if (r?.achados.length === 1) return escolher(r.achados[0]);
+        if (r?.achados!.length === 1) return escolher(r!.achados![0]);
         botoes(r?.achados || lista);
         mostrar(FALAS.tocarPrato);
         falar(FALAS.tocarPrato);
@@ -333,7 +342,7 @@
   }
 
   /* opcoes: [[texto, ação]] */
-  function botoesDe(opcoes: any) {
+  function botoesDe(opcoes: [string, () => void][]) {
     $('conversaPratos')?.remove();
     const div = document.createElement('div');
     div.id = 'conversaPratos';
@@ -349,39 +358,39 @@
     $('conversaSair')!.before(div);
   }
 
-  const botoes = (lista: any) =>
+  const botoes = (lista: string[]) =>
     botoesDe([
-      ...lista.map((nome: any) => [nome, () => escolher(nome)]),
+      ...lista.map((nome): [string, () => void] => [nome, () => escolher(nome)]),
       ['Nenhum', () => encerrar('nenhum')],
     ]);
 
   /* Difícil ou dor: qual exercício? A regra do próximo treino fica em Resposta. */
-  function qualParte(fb: string, dt: any, pronto: any) {
+  function qualParte(fb: string, dt: string, pronto: (frase: string) => void) {
     const lista = Resposta.exercicios(dt);
-    const porNome = (nome: any) => lista.find((x: any) => x.nome === nome).id;
-    const aplicar = (r: any) => {
+    const porNome = (nome: string) => lista.find(x => x.nome === nome)!.id;
+    const aplicar = (r: Omit<RespostaTreino, 'fb'>) => {
       calarTudo();
       const frase = Resposta.aplicar(dt, { fb, ...r });
       pronto(frase || FALAS.ajustado);
     };
     const tudo = () => {
-      if (fb === 'dor') return aplicar({ ids: lista.map((x: any) => x.id) });
+      if (fb === 'dor') return aplicar({ ids: lista.map(x => x.id) });
       calarTudo();
-      const falta = (f: any) => aplicar({ ids: [] as any[], falta: f });
+      const falta = (f: string) => aplicar({ ids: [], falta: f });
       mostrar(FALAS.folegoForca);
       botoesDe([
         ['Fôlego', () => falta('folego')],
         ['Força', () => falta('forca')],
       ]);
       falar(FALAS.folegoForca, () => {
-        const entender = (texto: any) => {
+        const entender = (texto: string) => {
           const t = limpar(texto);
           if (tem(t, MAL)) return 'alerta';
           if (tem(t, 'folego|ar|cardio|cansaco|respiracao|coracao|condicionamento'))
             return 'folego';
           return tem(t, 'forca|musculo|peso|braco|perna|iniciante|fraco') ? 'forca' : null;
         };
-        ouvir(FALAS.folegoForca, entender, (achado: any) => {
+        ouvir(FALAS.folegoForca, entender, achado => {
           if (achado === 'alerta') return alertar();
           if (achado) falta(achado);
           else mostrar('Toque em Fôlego ou Força.');
@@ -390,26 +399,26 @@
     };
     const mostrarBotoes = () =>
       botoesDe([
-        ...lista.map((x: any) => [x.nome, () => aplicar({ ids: [x.id] })]),
+        ...lista.map((x): [string, () => void] => [x.nome, () => aplicar({ ids: [x.id] })]),
         ['Tudo', tudo],
       ]);
     mostrar(FALAS.qualParte);
     mostrarBotoes();
     falar(FALAS.qualParte, () => {
-      const entender = (texto: any) => {
+      const entender = (texto: string): EscolhaFalada | null => {
         const t = limpar(texto);
         if (tem(t, MAL)) return { alerta: true };
         if (tem(t, 'tudo|todos|todas|geral|inteiro')) return { tudo: true };
         const nomes = Prato.reconhecer(
           texto,
-          lista.map((x: any) => x.nome),
+          lista.map(x => x.nome),
         );
         return nomes.length ? { nomes } : null;
       };
-      ouvir(FALAS.qualParte, entender, (r: any) => {
+      ouvir(FALAS.qualParte, entender, r => {
         if (r?.alerta) return alertar();
         if (r?.tudo) return tudo();
-        if (r?.nomes.length === 1) return aplicar({ ids: [porNome(r.nomes[0])] });
+        if (r?.nomes!.length === 1) return aplicar({ ids: [porNome(r!.nomes![0])] });
         mostrar('Toque no exercício.');
       });
     });
@@ -436,7 +445,7 @@
     falar(FALAS[chave], () => setTimeout(fechar, 2500));
   }
 
-  function escolher(nome: any) {
+  function escolher(nome: string) {
     calarTudo();
     const { novo } = Prato.recusar(nome);
     if (!novo) return encerrar('anotado');
@@ -466,7 +475,7 @@
   }
 
   // Espera a frase final (e a fanfarra) acabar antes de perguntar.
-  function depoisDaFraseFinal(seguir: any) {
+  function depoisDaFraseFinal(seguir: () => void) {
     const minha = vez;
     const inicio = Date.now();
     espera = setInterval(() => {
@@ -491,7 +500,7 @@
   };
 
   /* Chamado pela tela "Como foi?", logo depois do treino guiado. */
-  function iniciar(dt: any) {
+  function iniciar(dt: string) {
     const querSaber = quer();
     if (window.Comecar) window.Comecar.usado = false;
     if (!Rec || !querSaber) return;
@@ -509,10 +518,10 @@
     let pulou = false;
 
     // Toque num botão da tela: o microfone fecha, e a conversa segue para a dieta.
-    const toque = (e: any) => {
+    const toque = (e: Event) => {
       // depois do alerta de saúde também não se pergunta da dieta
-      if (e.target.closest('#quit, #mal, #malOk')) pulou = true;
-      else if (!e.target.closest('[data-fb], #dorOk')) return;
+      if (e.target!.closest('#quit, #mal, #malOk')) pulou = true;
+      else if (!e.target!.closest('[data-fb], #dorOk')) return;
       vez += 1;
       clearInterval(espera);
       desligar();
@@ -542,12 +551,12 @@
       perguntar(
         'treino',
         entenderTreino,
-        (achado: any) => {
+        achado => {
           if (achado === 'alerta') return alertar();
           // como na tela: difícil num treino de um exercício só não precisa de "qual parte"
           const varios = window.Resposta?.exercicios(dt).length > 1;
           if (window.Resposta && (achado === 'dor' || (achado === 'dificil' && varios))) {
-            return qualParte(achado, dt, (frase: any) => {
+            return qualParte(achado, dt, frase => {
               resposta = frase;
               dlg!.close();
             });

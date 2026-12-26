@@ -1,9 +1,9 @@
 // O que cada módulo põe à disposição dos outros (window.X). Mudou a função: mude aqui também.
 
 interface ModAviso {
-  passo: ({ linha, ctx, id, comeco, pausado }: any) => void;
+  passo: ({ linha, ctx, id, comeco, pausado }: PedidoAviso) => void;
   calar: () => void;
-  fim: (ctx: any) => boolean;
+  fim: (ctx: AudioContext | null) => boolean;
 }
 
 interface ModAvisoBaixar {
@@ -76,9 +76,9 @@ interface ModBoneco3D {
 
 interface ModComecar {
   usado?: boolean;
-  botao: (el: any) => void;
+  botao: (el: Element) => void;
   fechar: (recado?: string) => void;
-  entender: (texto: any) => 'alerta' | 'cancelar' | 'comecar' | null;
+  entender: (texto: string) => 'alerta' | 'cancelar' | 'comecar' | null;
 }
 
 interface ModContagem {
@@ -94,10 +94,10 @@ interface ModContagem {
 }
 
 interface ModConversa {
-  iniciar: (dt: any) => void;
+  iniciar: (dt: string) => void;
   fechar: () => void;
-  entenderTreino: (texto: any) => 'dor' | 'alerta' | 'bom' | 'dificil' | 'facil' | null;
-  entenderDieta: (texto: any) => 'gostou' | 'naoGostou' | null;
+  entenderTreino: (texto: string) => 'dor' | 'alerta' | 'bom' | 'dificil' | 'facil' | null;
+  entenderDieta: (texto: string) => 'gostou' | 'naoGostou' | null;
   FALAS: Record<string, string>;
 }
 
@@ -225,15 +225,19 @@ interface ModFaixas {
 }
 
 interface ModFalas {
-  carregar: (grupo: string | number) => any;
-  tocar: any;
+  carregar: (grupo: string) => Promise<GrupoFalas | null>;
+  tocar: (
+    grupo: string,
+    ids: string[],
+    { espera, doAviso }?: { espera?: number | undefined; doAviso?: boolean | undefined },
+  ) => Promise<Tocou>;
   calar: (soAviso?: boolean) => void;
   ligado: () => boolean;
   volume: () => number;
 }
 
 interface ModFoco {
-  ativo: (docs: Record<string, Registro>) => { id: any; estado: any } | null;
+  ativo: (docs: Record<string, Registro>) => { id: string; estado: EstadoPrograma } | null;
   podePuxar: (p: Perfil) => boolean;
   aplicar: (p: Perfil, docs: Record<string, Registro>) => Perfil;
   fator: (p: Perfil) => number;
@@ -268,8 +272,8 @@ interface ModFotos {
 }
 
 interface ModFraseFim {
-  situacao: (d: any, sorte?: () => number) => string;
-  escolher: (d: any, sorte?: () => number) => string;
+  situacao: (d: FimDoTreino, sorte?: () => number) => string;
+  escolher: (d: FimDoTreino, sorte?: () => number) => string;
 }
 
 interface ModGeneros {
@@ -355,7 +359,7 @@ interface ModLinhaDados {
 
 interface ModMicrofone {
   recado: (codigo: string) => string;
-  explicar: (codigo: string, mostrar: any) => void;
+  explicar: (codigo: string, mostrar: (texto: string) => void) => void;
 }
 
 interface ModMusicas {
@@ -600,10 +604,10 @@ interface ModRepetir {
 }
 
 interface ModRoteiro {
-  comecar: ({ el, itens, somLigado, musica, parar, seguir }: any) => any;
+  comecar: ({ el, itens, somLigado, musica, parar, seguir }: PedidoAnuncio) => void;
   cancelar: () => void;
   ativo: () => boolean;
-  frase: (itens: any) => string;
+  frase: (itens: ItemAnunciado[]) => string;
 }
 
 interface ModRoteiros {
@@ -756,11 +760,11 @@ interface ModViagem {
 
 interface ModVoz {
   semMic: () => void;
-  passo: (el: any, p: any) => void;
+  passo: (el: Element, p: PassoFalado) => void;
   parar: () => void;
   fim: () => void;
   contar: (n: number) => void;
-  comando: (texto: any) => string | null;
+  comando: (texto: string) => string | null;
   pausarContagem: () => void;
   falando: boolean;
   ligada: boolean;
@@ -837,7 +841,7 @@ interface ModB3D {
       e: EnfeitesCorpo,
       usando: Record<string, Roupa>,
       rgb: CorRgb,
-    ) => { cor: number[]; osso: number; pos: number[]; nor: any[] }[];
+    ) => { cor: number[]; osso: number; pos: number[]; nor: number[] }[];
   };
   mov: {
     posar: (c: Esqueleto3D, art: ArtDesenho, id: string, mas: boolean) => void;

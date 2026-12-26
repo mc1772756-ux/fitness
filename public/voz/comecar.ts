@@ -6,18 +6,18 @@
   const ESPERA = 8; // segundos com o microfone aberto, sem resposta
   const ALVOS = '#go, #caminhar';
 
-  let rec: any = null;
+  let rec: Reconhecedor | null = null;
   let relogio = 0;
   let resta = 0;
   let alvo = '';
   let dia = 0;
-  let botoes: any = null;
+  let botoes: Element | null = null;
   let abriu = false;
   let tentativa = 0;
 
   const $ = (id: string) => document.getElementById(id);
 
-  const norm = (texto: any) =>
+  const norm = (texto: string) =>
     texto
       .toLowerCase()
       .normalize('NFD')
@@ -27,7 +27,7 @@
       .trim();
 
   // Só frases curtas: conversa e letra de música não começam o treino.
-  function entender(texto: any) {
+  function entender(texto: string) {
     const t = ' ' + norm(texto) + ' ';
     const mal = / (dor|doendo|tontura|tonto|tonta|passando mal|falta de ar|enjoo|enjoado|enjoada) /;
     if (mal.test(t)) return 'alerta';
@@ -58,11 +58,11 @@
     sair.textContent = 'Fechar microfone';
     sair.onclick = () => fechar();
     c.append(texto, sair, nota);
-    botoes.after(c);
+    botoes!.after(c);
     return c;
   }
 
-  function mostrar(texto: any, aberto: boolean) {
+  function mostrar(texto: string, aberto: boolean) {
     const c = caixa();
     c.hidden = !texto;
     $('comecarTxt')!.textContent = texto;
@@ -75,7 +75,7 @@
   // Fecha o microfone e, se houver, deixa um recado curto na tela.
   function fechar(recado = '') {
     clearInterval(relogio);
-    const r: any = rec;
+    const r = rec;
     rec = null;
     try {
       r?.abort();
@@ -105,7 +105,7 @@
   }
 
   function iniciar() {
-    const botao: any = botoes.querySelector(alvo);
+    const botao = botoes!.querySelector(alvo);
     const mudou = dia !== sel;
     fechar();
     if (!botao || mudou) return;
@@ -125,7 +125,7 @@
     speechSynthesis.speak(u);
   }
 
-  function ouvir(r: any, frase: any) {
+  function ouvir(r: Reconhecedor, frase: string) {
     if (rec !== r) return;
     const c = entender(frase);
     if (c === 'comecar') iniciar();
@@ -140,12 +140,12 @@
     r.lang = 'pt-BR';
     r.continuous = true;
     r.interimResults = false;
-    r.onresult = (e: any) => {
+    r.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (e.results[i].isFinal) ouvir(r, e.results[i][0].transcript);
       }
     };
-    r.onerror = (e: any) => {
+    r.onerror = e => {
       if (rec !== r || e.error === 'no-speech' || e.error === 'aborted') return;
       falhou(e.error);
     };
@@ -175,7 +175,7 @@
   function falhou(codigo: string) {
     fechar();
     const vez = tentativa;
-    Microfone.explicar(codigo, (texto: any) => {
+    Microfone.explicar(codigo, (texto: string) => {
       if (vez === tentativa) mostrar(texto, false);
     });
   }
@@ -207,11 +207,11 @@
         resta = 30;
         contagem();
       })
-      .catch((e: any) => Erros.anotar('comecar.esperarPermissao', e));
+      .catch(e => Erros.anotar('comecar.esperarPermissao', e));
   }
 
   /* Chamado cada vez que a tela do dia é desenhada. */
-  function botao(el: any) {
+  function botao(el: Element) {
     botoes = el;
     const principal = el.querySelector(ALVOS);
     if (rec && (dia !== sel || !principal)) fechar();

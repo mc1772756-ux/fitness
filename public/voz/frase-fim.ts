@@ -20,11 +20,11 @@
   const emDias = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
   /* d: {data, hora, anteriores (datas), recorde, dormiuMal, seguidos, curto} */
-  function situacao(d: any, sorte = Math.random) {
+  function situacao(d: FimDoTreino, sorte = Math.random) {
     const dia = d.data.slice(5);
     const ultimo = [...d.anteriores].sort().at(-1);
     if (!d.anteriores.length) return 'primeiro-treino';
-    if (emDias(ultimo, d.data) >= 7) return 'volta-depois-de-dias-parado';
+    if (emDias(ultimo!, d.data) >= 7) return 'volta-depois-de-dias-parado';
     if (d.recorde) return 'recorde-de-carga';
     if (d.dormiuMal) return 'dormiu-mal-e-treinou';
     if (dia === '12-24' || dia === '12-25') return 'natal';
@@ -37,7 +37,7 @@
     return gerais[Math.floor(sorte() * gerais.length)];
   }
 
-  function escolher(d: any, sorte = Math.random) {
+  function escolher(d: FimDoTreino, sorte = Math.random) {
     const s = situacao(d, sorte);
     let n = Math.floor(sorte() * (QUANTAS[s] || 3));
     // "O dia não começou bem" não combina com a manhã.

@@ -9,8 +9,8 @@
   const ler = (k: string) => {
     return Guardado.ler('passo-prato-voz' + k);
   };
-  const gravar = (k: string, v: any) => {
-    Guardado.gravar('passo-prato-voz' + k, v);
+  const gravar = (k: string, v: string | number) => {
+    Guardado.gravar('passo-prato-voz' + k, v as string);
   };
 
   let ligada = ler('') === '1',
@@ -18,10 +18,10 @@
     ritmo = +ler('-ritmo')! || 3;
   if (![2, 3, 4, 5].includes(ritmo)) ritmo = 3;
 
-  let passo: any = null,
-    raiz: any = null,
-    obs: any = null,
-    trava: any = null;
+  let passo: PassoFalado | null = null,
+    raiz: Element | null = null,
+    obs: MutationObserver | null = null,
+    trava: WakeLockSentinel | null = null;
   let falas = 0,
     fimFala = 0,
     vigia = 0,
@@ -32,9 +32,9 @@
     rep = 0,
     lado = 1,
     contando = false;
-  let rec: any = null,
+  let rec: Reconhecedor | null = null,
     ultimoCmd = 0,
-    ultimoSeg: any = null;
+    ultimoSeg: number | null = null;
 
   /* ---------- Fala ---------- */
   const avisar = (on: boolean) => dispatchEvent(new CustomEvent('passo:voz', { detail: on }));
@@ -91,9 +91,9 @@
     contando = true;
     falar(rep ? 'Continuando.' : 'Prepare.');
     timer = setInterval(() => {
-      if (rep < passo.reps) {
+      if (rep < passo!.reps) {
         falar(String(++rep));
-      } else if (passo.lado && lado === 1) {
+      } else if (passo!.lado && lado === 1) {
         lado = 2;
         rep = 0;
         falar('Agora o outro lado.');
@@ -113,11 +113,11 @@
   }
 
   /* ---------- O que dizer em cada passo ---------- */
-  const tempo = (s: any) => {
+  const tempo = (s: number) => {
     const m = Math.round(s / 60);
     return `${m} ${m > 1 ? 'minutos' : 'minuto'}`;
   };
-  function frase(p: any) {
+  function frase(p: PassoFalado) {
     if (p.tipo === 'descanso')
       return (
         `Descanse ${p.sec} segundos. A seguir: ${p.nome}` +
@@ -135,7 +135,7 @@
 
   /* Acompanha o relógio da tela, assim pausa e voltar já valem para a voz. */
   function relogio() {
-    const c: any = raiz?.querySelector('#clk');
+    const c = raiz?.querySelector('#clk');
     if (!c || !passo) return;
     const [m, s] = c.textContent.split(':').map(Number),
       seg = m * 60 + s;
@@ -148,14 +148,14 @@
   }
 
   /* ---------- Comandos ---------- */
-  const botao: any = (id: any) => raiz?.querySelector('#' + id);
+  const botao = (id: string) => raiz?.querySelector('#' + id);
   const pausado = () => botao('ps')?.textContent === 'Continuar';
   function pausar() {
-    if (botao('ps') && !pausado()) botao('ps').click();
+    if (botao('ps') && !pausado()) botao('ps')!.click();
     pararContagem();
     pintar();
   }
-  const norm = (t: any) =>
+  const norm = (t: string) =>
     t
       .toLowerCase()
       .normalize('NFD')
@@ -172,18 +172,18 @@
       '(dor|tontura|tonto|tonta|enjoo|enjoado|enjoada|falta de ar)(?= )',
     'g',
   );
-  const temAlerta = (t: any) => ALERTA.test((' ' + norm(t) + ' ').replace(NEGADO, ''));
+  const temAlerta = (t: string) => ALERTA.test((' ' + norm(t) + ' ').replace(NEGADO, ''));
   /* O microfone também ouve o próprio app. */
-  function eco(texto: any) {
+  function eco(texto: string) {
     const passou = Date.now() - fimFala;
     if ((falas || passou < 2000) && temAlerta(ultimaFrase)) return true;
     if (temAlerta(texto)) return false;
     if (falas || passou < 400) return true;
     return passou < 1200 && (' ' + norm(ultimaFrase) + ' ').includes(' ' + norm(texto) + ' ');
   }
-  function comando(texto: any) {
+  function comando(texto: string) {
     const t = ' ' + norm(texto) + ' ';
-    const tem = (...p: any[]) => p.some(x => t.includes(' ' + x + ' '));
+    const tem = (...p: string[]) => p.some(x => t.includes(' ' + x + ' '));
     // Sinal de alerta vale sempre, mesmo em frase longa.
     if (temAlerta(texto)) {
       window.Treinador?.fechar();
@@ -198,7 +198,7 @@
     const palavras = t.trim().split(' ').length;
     if (palavras > 4 || Date.now() - ultimoCmd < 1200) return null;
     // "para", "pronto", "feito" e "conta" são comuns em conversa: só valem em frase curta.
-    const curto = (...p: any[]) => palavras <= 2 && tem(...p);
+    const curto = (...p: string[]) => palavras <= 2 && tem(...p);
     let c = null;
     if (tem('pausar', 'pausa', 'pause', 'parar', 'espera') || t === ' para ') c = 'pausar';
     else if (tem('continuar', 'continua', 'retomar', 'volta a contar')) c = 'continuar';
@@ -213,7 +213,7 @@
       pausar();
       falar('Pausado.');
     } else if (c === 'continuar') {
-      if (pausado()) botao('ps').click();
+      if (pausado()) botao('ps')!.click();
       if (rep && !passo.sec && passo.tipo === 'serie') contarRitmo();
       else falar('Continuando.');
     } else if (c === 'proximo') botao('nx')?.click();
@@ -225,7 +225,7 @@
 
   /* ---------- Microfone ---------- */
   function desligarMic() {
-    const r: any = rec;
+    const r = rec;
     rec = null;
     try {
       r?.abort();
@@ -240,7 +240,7 @@
     r.continuous = true;
     r.interimResults = false;
     let inicio = Date.now();
-    r.onresult = (e: any) => {
+    r.onresult = e => {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         if (!e.results[i].isFinal) continue;
         const texto = e.results[i][0].transcript;
@@ -248,7 +248,7 @@
         if (!eco(texto)) comando(texto);
       }
     };
-    r.onerror = (e: any) => {
+    r.onerror = e => {
       if (
         ![
           'not-allowed',
@@ -264,7 +264,7 @@
       if (!jaOuviu && e.error != 'network') gravar('-mic', '0');
       desligarMic();
       if (jaOuviu) pintar('Os comandos pararam. Toque em Comandos de voz para voltar.');
-      else Microfone.explicar(e.error, (texto: any) => pintar(texto));
+      else Microfone.explicar(e.error, (texto: string) => pintar(texto));
     };
     r.onend = () => {
       if (rec !== r) return;
@@ -281,16 +281,16 @@
   }
 
   /* ---------- Controles na tela do treino ---------- */
-  function pintar(aviso?: any) {
-    const b: any = raiz?.querySelector('#vozBox');
+  function pintar(aviso?: string) {
+    const b = raiz?.querySelector('#vozBox');
     if (!b) return;
-    const q = (id: string) => b.querySelector('#' + id);
+    const q = (id: string) => b.querySelector('#' + id)!;
     q('vozOn').textContent = ligada ? 'Desligar voz' : 'Ligar voz';
     q('vozOn').setAttribute('aria-pressed', ligada);
     q('vozMic').hidden = !ligada || !Rec;
     q('vozMic').textContent = ouvir ? 'Desligar comandos' : 'Comandos de voz';
     q('vozMic').setAttribute('aria-pressed', ouvir);
-    const serie: any = ligada && passo?.tipo === 'serie' && !passo.sec;
+    const serie = ligada && passo?.tipo === 'serie' && !passo.sec;
     q('vozConta').hidden = q('vozRitmo').hidden = !serie;
     q('vozConta').textContent = contando ? 'Parar contagem' : 'Contar ritmo';
     q('vozRitmo').textContent = `Ritmo: ${ritmo} s`;
@@ -308,7 +308,7 @@
     try {
       const t = await navigator.wakeLock.request('screen');
       if (!ligada || !passo || trava) {
-        t.release().catch((e: any) => Erros.anotar('voz.acordada', e));
+        t.release().catch(e => Erros.anotar('voz.acordada', e));
         return;
       }
       trava = t;
@@ -319,13 +319,13 @@
       Erros.anotar('voz.acordada', e);
     }
   }
-  const soltar: any = () => {
-    trava?.release().catch((e: any) => Erros.anotar('voz.soltar', e));
+  const soltar = () => {
+    trava?.release().catch(e => Erros.anotar('voz.soltar', e));
     trava = null;
   };
 
   function montar() {
-    const caixa: any = raiz.querySelector('.in');
+    const caixa = raiz!.querySelector('.in');
     if (!caixa || !synth) return;
     const b = document.createElement('div');
     b.id = 'vozBox';
@@ -341,7 +341,7 @@
       ligada = !ligada;
       gravar('', ligada ? '1' : '0');
       if (ligada) {
-        falar(frase(passo));
+        falar(frase(passo!));
         ligarMic();
         acordada();
       } else {
@@ -373,14 +373,14 @@
       else pintar();
     };
     // O botão Pausar da tela também pausa a contagem.
-    raiz.querySelector('#ps')?.addEventListener('click', () => {
+    raiz!.querySelector('#ps')?.addEventListener('click', () => {
       if (!pausado()) calar();
     });
     pintar();
   }
 
   /* Chamado pelo treino guiado a cada passo, depois de desenhar a tela. */
-  function novoPasso(el: any, p: any) {
+  function novoPasso(el: Element, p: PassoFalado) {
     pararContagem();
     obs?.disconnect();
     raiz = el;

@@ -37,7 +37,11 @@ B3D.enfeites = (() => {
   }
 
   /* triângulos soltos, com as normais para a frente ou para cima */
-  function leque(centro: number[], borda: number[][], normal: number[]) {
+  function leque(
+    centro: number[],
+    borda: number[][],
+    normal: number[],
+  ): { pos: number[]; nor: number[] } {
     const pos = [];
     for (let i = 1; i < borda.length; i++) pos.push(...centro, ...borda[i - 1], ...borda[i]);
     return {

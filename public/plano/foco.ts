@@ -47,7 +47,7 @@
   const nomeArea = (id: string) => AREAS.find(a => a[0] === id)?.[1].toLowerCase() || '';
 
   // Programa em andamento, ou null. Alerta de saúde suspende a ligação.
-  function ativo(docs: Record<string, Registro>) {
+  function ativo(docs: Record<string, Registro>): { id: string; estado: EstadoPrograma } | null {
     const d = docs?.objetivo;
     const e = d?.planos?.[d.ativo];
     return e && !d.alerta && !e.pausa && PROGRAMAS[d.ativo] ? { id: d.ativo, estado: e } : null;

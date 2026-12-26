@@ -52,7 +52,8 @@ interface Grau {
   /** dia do último treino */
   ult: string;
   al?: boolean;
-  [extra: string]: any;
+  /** zerado quando o treino foi fácil */
+  d?: number;
 }
 
 /** Um dia do plano: forca, caminhada ou descanso, com o treino (A ou B) ou os minutos. */

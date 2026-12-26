@@ -31,8 +31,8 @@ const Resposta = {
       : 0;
   },
   exercicios(dt: string) {
-    const ids = docs['treino-' + dt]?.ids || session(planOf(dt).v!);
-    return ids.filter((x: string) => EX[x]).map((id: string) => ({ id, nome: EX[id].n }));
+    const ids: string[] = docs['treino-' + dt]?.ids || session(planOf(dt).v!);
+    return ids.filter(x => EX[x]).map(id => ({ id, nome: EX[id].n }));
   },
   /* r = { fb, ids, falta }. Devolve uma linha com o que mudou */
   aplicar(dt: string, r: RespostaTreino) {
