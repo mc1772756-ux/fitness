@@ -6,7 +6,7 @@ import { codigoDoApp } from './fonte.mjs';
 const html = codigoDoApp();
 // o boneco (app/boneco) vem antes das figuras, como no index.html
 const boneco = html.slice(html.indexOf('/* ---------- Boneco: geometria'));
-const codigo = boneco.slice(0, boneco.indexOf('const mid = id =>'));
+const codigo = boneco.slice(0, boneco.indexOf('const mid = '));
 const { EX, HL, desenhar } = new Function(
   `const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));${codigo};
    return { EX, HL, desenhar: (sexo, ...a) => { corpo = sexo; return draw(...a); } };`,

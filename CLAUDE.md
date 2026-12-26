@@ -27,8 +27,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 - Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
 - Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
-- Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.js`); preferências `passo-prato-*`.
-  Fotos de progresso em IndexedDB (`fotos.js`).
+- Dados: `localStorage`, chave `passo-prato-v1` (`app/dados.ts`); preferências `passo-prato-*`.
+  Fotos de progresso em IndexedDB (`fotos.ts`).
 - Servidor: `src/worker.ts` (foto do prato com Workers AI, versão no ar, fotos doadas) e
   `src/instrucoes.ts` (o pedido feito à IA). Mudou o pedido: medir antes (`medicao/README.md`).
 
@@ -36,35 +36,42 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 | Assunto | Arquivos |
 | --- | --- |
-| Início e navegação | `app/inicio.js`, `design/telas.js`, `design/abas.js` |
-| Plano da semana | `app/plano.js`, `inteligente.js`, `viagem.js`, `app/editar.js` |
-| Aba Exercício | `app/playlist.js` (`renderEx`) |
-| Treino guiado | `app/treino.js` (`play`), `app/serie*.js`, `app/carga.js`, `app/caminhada.js` |
-| Resposta ao treino | `app/resposta.js`, `app/ajuste.js`, `app/motivo.js`, `app/pausa.js` |
-| Exercícios | `app/figuras.js`, `app/novos/`, `app/mais/` |
+| Início e navegação | `app/inicio.ts`, `design/telas.ts`, `design/abas.ts` |
+| Plano da semana | `app/plano.ts`, `inteligente.ts`, `viagem.ts`, `app/editar.ts` |
+| Aba Exercício | `app/playlist.ts` (`renderEx`) |
+| Treino guiado | `app/treino.ts` (`play`), `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
+| Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
+| Exercícios | `app/figuras.ts`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
-| Objetivos de 12 semanas | `objetivos/`, `foco.js` |
-| Dieta | `app/dieta.js`, `receitas*.js`, `regioes*.js`, `tabela/`, `despensa.js`, `proteina.js` |
-| Foto do prato | `app/foto.js` (tela), `foto/` (valores da TACO e costume da pessoa) |
-| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `repetir.js`, `prato.js` |
+| Objetivos de 12 semanas | `objetivos/`, `foco.ts` |
+| Dieta | `app/dieta.ts`, `receitas*.ts`, `regioes*.ts`, `tabela/`, `despensa.ts`, `proteina.ts` |
+| Foto do prato | `app/foto.ts` (tela), `foto/` (valores da TACO e costume da pessoa) |
+| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `repetir.ts`, `prato.ts` |
 | Desenhos de preparo | `pratos/` |
-| Saúde e remédios | `app/saude.js`, `remedios/`, `app/energia.js`, `energia.js`, `corpo.js` |
-| Perfil e relatório | `app/perfil.js`, `relatorio/`, `evolucao/`, `backup.js` |
-| Sono | `sono*.js` |
-| Voz | `voz.js`, `falas.js`, `vozes/`, `aviso*.js`, `conversa.js`, `comecar.js`, `roteiro.js` |
-| Músicas | `banda.js`, `musicas/`, `faixas*`, `passos/`, `app/musicas.js`, `app/rock.js` |
-| Modo jogo (opcional) | `jogo.js`, `historia.js`, `guarda-roupa.js` |
-| Offline e versão | `sw.js`, `app/baixar*.js`, `versao.js` |
+| Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `energia.ts`, `corpo.ts` |
+| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/`, `backup.ts` |
+| Sono | `sono*.ts` |
+| Voz | `voz.ts`, `falas.ts`, `vozes/`, `aviso*.ts`, `conversa.ts`, `comecar.ts`, `roteiro.ts` |
+| Músicas | `banda.ts`, `musicas/`, `faixas*`, `passos/`, `app/musicas.ts`, `app/rock.ts` |
+| Modo jogo (opcional) | `jogo.ts`, `historia.ts`, `guarda-roupa.ts` |
+| Offline e versão | `sw.js`, `app/baixar*.ts`, `versao.ts` |
 | Segurança (CSP) | `_headers` |
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
 
+Tipos em `public/tipos/`: `dominio.d.ts` (Perfil, Registro, Exercício, Prato), `globais.d.ts`
+(o que um arquivo cria com `window.X` e os outros usam) e `tela.d.ts`. Arquivo que cria nome
+global novo: declarar em `globais.d.ts`.
+
 ## Cuidados ao mudar
 
 - Arquivo novo em `public/`: pôr a tag no `index.html` e o nome em `FILES` no `sw.js`.
-- O app está passando de JavaScript para TypeScript: `.js` e `.ts` convivem em `public/`.
-  No `index.html` e no `sw.js` o nome é sempre `.js`. Código novo: em `.ts`.
+- O código do app é TypeScript, no modo rigoroso. Ficam em `.js` só `sw.js`, `tabela/dados.js`,
+  `faixas/lista.js` (gerados ou soltos) e bibliotecas. No `index.html` e no `sw.js` o nome é
+  sempre `.js`, o do arquivo gerado.
+- Só tipos que podem ser apagados (sem `enum` nem `namespace`). Troque `any` por um tipo de
+  verdade quando mexer no trecho.
 - `node tools/gerar.mjs` cria `gerado/` (fora do git): copia `public/`, tira os tipos e dá a
   versão do cache. A Cloudflare publica essa pasta, com os scripts juntos (`--junto`).
   Os testes também leem `gerado/`: gere de novo antes de rodar um teste sozinho.

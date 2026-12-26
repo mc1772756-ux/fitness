@@ -41,7 +41,7 @@ GENEROS = {
 
 
 def mapa():
-    js = open(os.path.join(RAIZ, 'banda.js'), encoding='utf-8').read()
+    js = open(os.path.join(RAIZ, 'banda.ts'), encoding='utf-8').read()
     bloco = js[js.index('const MAPA') : js.index('};', js.index('const MAPA'))]
     achados = re.findall(r'(\w\d+): \[([\d.]+), ([\d.]+)\]', bloco)
     return {nome: (float(ini), float(dur)) for nome, ini, dur in achados}

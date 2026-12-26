@@ -1,0 +1,81 @@
+/* ---------- Registro durante a série ---------- */
+/* O que foi feito no treino em andamento: séries, cargas e esforço por exercício */
+let sessao: any = { series: {}, rir: {}, peso: {} };
+const iniciarSeries = () => (sessao = { series: {}, rir: {}, peso: {} });
+const CARDIO = ['marcha', 'marchasentada', 'caminhada', 'bicicleta', 'alongar'];
+const modoSimples = () => document.documentElement.hasAttribute('data-simples');
+/* Iniciante e modo simples não veem a pergunta de esforço, e a carga fica recolhida */
+const enxuto = () => modoSimples() || pf().nivel == 'ini';
+const RIR = [
+  ['0', 'Nenhuma'],
+  ['1', '1'],
+  ['2', '2'],
+  ['3', '3 ou mais'],
+];
+const ultimaCarga = (id: any) => sessao.peso[id] || cargas(id).at(-1);
+function painelSerie(s: any, q: any, depoisDe: any) {
+  if (!s.s || !depoisDe || CARDIO.includes(s.id)) return;
+  const u = comPeso(s.id) ? ultimaCarga(s.id) : null;
+  const campos = comPeso(s.id)
+    ? `<div class="two"><label>Peso (kg)<input id="sKg" inputmode="decimal" autocomplete="off" ` +
+      `value="${u ? virgula(u.kg) : ''}"></label><label>Repetições<input id="sRp" ` +
+      `inputmode="numeric" autocomplete="off" value="${u ? u.reps : q.reps}"></label></div>`
+    : '';
+  const cuidado = pf().care.d.has || pf().care.d.cardio || pf().care.d.gest;
+  const esforco = enxuto()
+    ? ''
+    : `<fieldset id="sRir"><legend>Quantas repetições ainda dava para fazer?</legend>` +
+      `<div class="chips">${RIR.map(
+        ([v, t]) => `<label><input type="radio" name="rir" value="${v}"><span>${t}</span></label>`,
+      ).join('')}</div>` +
+      (cuidado ? '<p class="small">Deixe pelo menos 2 sobrando e não prenda o ar.</p>' : '') +
+      '</fieldset>';
+  if (!campos && !esforco) return;
+  const caixa = document.createElement('div');
+  caixa.id = 'serieBox';
+  caixa.style.cssText = 'display:grid;gap:8px';
+  caixa.innerHTML =
+    enxuto() && campos
+      ? `<details id="sAbre"><summary>Anotar peso</summary>${campos}</details>`
+      : campos + esforco;
+  /* antes das instruções, para ficar à vista acima do botão */
+  depoisDe.before(caixa);
+}
+/* Guarda o que está na tela quando a série é concluída */
+function anotarSerie(s: any) {
+  if (!s.s) return;
+  /* quem usa Voltar e conclui de novo não conta a mesma série duas vezes */
+  if (!s.feita) sessao.series[s.id] = (sessao.series[s.id] || 0) + 1;
+  s.feita = true;
+  const marcado = document.querySelector('#serieBox input[name=rir]:checked');
+  const rir = marcado ? +marcado.value : undefined;
+  if (rir !== undefined) sessao.rir[s.id] = rir;
+  const abre = $('sAbre');
+  if (!$('sKg') || (abre && !abre.open)) return;
+  const kg = +$('sKg').value.replace(',', '.');
+  const reps = +$('sRp').value;
+  if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) return;
+  s.pos = gravarCarga(s.id, kg, reps, rir, s.pos);
+}
+/* Um registro por dia: fica a série mais pesada, com o esforço da última */
+function gravarCarga(id: string, kg: number, reps: number, rir: any, pos: any) {
+  sessao.peso[id] = { kg, reps };
+  if (!ready()) return pos;
+  const chave = 'carga-' + id + '-' + today();
+  const hoje = docs[chave];
+  const anterior = cargas(id)
+    .filter(c => c.date != today())
+    .at(-1);
+  const series = [...(hoje?.series || [])];
+  const i = Math.min(pos ?? series.length, series.length);
+  series[i] = { kg, reps, ...(rir === undefined ? {} : { rir }) };
+  const topo = [...series].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
+  const at = Date.now();
+  if (anterior && kg > anterior.kg && !hoje) {
+    save('perfil', { ...(prof || {}), zera: { ...base().zera, [id]: at - 1 } });
+  }
+  const doc: any = { type: 'carga', id, date: today(), at, kg: topo.kg, reps: topo.reps, series };
+  if (rir !== undefined) doc.rir = rir;
+  save(chave, doc);
+  return i;
+}

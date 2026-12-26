@@ -45,7 +45,7 @@ const trecho = (inicio, fim) => {
   return dieta.slice(a, dieta.indexOf(fim, a) + fim.length);
 };
 const { FOOD, CP } = vm.runInContext(
-  `(() => { ${trecho('const FOOD = {', '\n};')}\n${trecho('const CP = Object', '\n);')}\n` +
+  `(() => { ${trecho('const FOOD', '\n};')}\n${trecho('const CP', '\n);')}\n` +
     'return { FOOD, CP }; })()',
   contexto,
 );

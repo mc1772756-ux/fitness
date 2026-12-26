@@ -1,0 +1,122 @@
+/* Fontes científicas do app. Na tela, aparecem só no Perfil.
+   Conferidas no PubMed em 2026-12-24. */
+const SRC = {
+  dm: ['Diabetes: ADA, Standards of Care 2026', 'https://doi.org/10.2337/dc26-S005'],
+  ex: ['Exercício no diabetes: ADA, 2016', 'https://doi.org/10.2337/dc16-1728'],
+  dm1: [
+    'Glicemia no treino: consenso sobre diabetes tipo 1, 2017',
+    'https://doi.org/10.1016/S2213-8587(17)30014-1',
+  ],
+  glp: [
+    'Semaglutida e similares: consenso ACLM, ASN, OMA e TOS, 2025',
+    'https://doi.org/10.1002/oby.24336',
+  ],
+  has: [
+    'Pressão alta: Diretriz Brasileira de Hipertensão 2025',
+    'https://doi.org/10.36660/abc.20250624',
+  ],
+  pressaoTreino: [
+    'Limite de pressão no treino, 160 por 100: Reabilitação Cardiovascular, SBC, 2020',
+    'https://doi.org/10.36660/abc.20200407',
+  ],
+  forca: ['Musculação e coração: AHA, 2023', 'https://doi.org/10.1161/CIR.0000000000001189'],
+  dis: [
+    'Colesterol: Diretriz Brasileira de Dislipidemias 2025',
+    'https://doi.org/10.36660/abc.20250640',
+  ],
+  estat: [
+    'Dor muscular e estatina: consenso europeu, 2015',
+    'https://doi.org/10.1093/eurheartj/ehv043',
+  ],
+  sglt: [
+    'Cetoacidose e remédios SGLT2: consenso internacional, 2019',
+    'https://doi.org/10.2337/dc18-2316',
+  ],
+  sinais: [
+    'Sinais de alerta no exercício: ACSM, 2015',
+    'https://doi.org/10.1249/MSS.0000000000000664',
+  ],
+  jovem: [
+    'Musculação para jovens: consenso internacional, 2014',
+    'https://doi.org/10.1136/bjsports-2013-092952',
+  ],
+  oms: [
+    'Atividade física: diretrizes da OMS, 2020',
+    'https://doi.org/10.1136/bjsports-2020-102955',
+  ],
+  gest: [
+    'Exercício na gravidez: diretriz canadense, 2019',
+    'https://doi.org/10.1136/bjsports-2018-100056',
+  ],
+};
+/* Fontes usadas em textos das outras abas, agrupadas por assunto */
+const doi = (d: any) => 'https://doi.org/' + d;
+const OUTRAS = [
+  [
+    'Treino',
+    [
+      ['Séries por semana e músculo, 2017', doi('10.1080/02640414.2016.1210197')],
+      ['Frequência semanal de treino, 2016', doi('10.1007/s40279-016-0543-8')],
+      ['Atividade física: OMS, 2020', 'https://www.who.int/publications/i/item/9789240015128'],
+    ],
+  ],
+  [
+    'Comida',
+    [
+      ['Proteína: ISSN, 2017', doi('10.1186/s12970-017-0177-8')],
+      [
+        'Tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011)',
+        'https://nepa.unicamp.br/publicacoes/tabela-taco-pdf/',
+      ],
+      [
+        'Medidas caseiras: IBGE, POF 2008 a 2009',
+        'https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf',
+      ],
+      [
+        'Peso da carne crua e pronta: USDA Food Buying Guide',
+        'https://foodbuyingguide.fns.usda.gov/FoodComponents/ResourceMeat',
+      ],
+      [
+        'Preços: cesta básica Procon-SP e Dieese, setembro de 2026',
+        'https://www.procon.sp.gov.br/wp-content/uploads/2026/10/' +
+          'CB-setembro-2026-com-comparativo-anual.pdf',
+      ],
+    ],
+  ],
+  [
+    'Corpo e medidas',
+    [
+      ['Gordura pela cintura (RFM), 2018', doi('10.1038/s41598-018-29362-1')],
+      ['Gordura pelo IMC (CUN-BAE), 2012', doi('10.2337/dc11-1334')],
+      ['Cintura e altura: risco, 2010', doi('10.1017/S0954422410000144')],
+      ['Exercício e gordura da barriga, 2021', doi('10.1111/obr.13273')],
+      ['Cintura como sinal de saúde, 2020', doi('10.1038/s41574-019-0310-7')],
+      ['Panturrilha e músculo, 2021', doi('10.1093/ajcn/nqab029')],
+      ['Exercício para perder peso: ACSM, 2009', doi('10.1249/MSS.0b013e3181949333')],
+    ],
+  ],
+];
+(() => {
+  const caixa = document.getElementById('refS');
+  if (!caixa) return;
+  const link = ([nome, url]: any) =>
+    `<li><a href="${url}" target="_blank" rel="noopener">${nome}</a></li>`;
+  const grupo = (titulo: any, pares: any) => {
+    const unicos = [...new Map(pares.map((x: any) => [x[1], x])).values()];
+    return `<details><summary>${titulo}</summary><ul>${unicos.map(link).join('')}</ul></details>`;
+  };
+  const porque = window.Porque;
+  const itens = porque ? [...porque.TREINO, ...porque.DIETA, porque.FALA, porque.PRESSAO] : [];
+  const grupos = [
+    ['Por que esse treino?', itens.flatMap(i => i.f.map(([n, d]: any) => [n, doi(d)]))],
+    ['Saúde e remédios', Object.values(SRC)],
+    ...OUTRAS,
+    ['Sono', (globalThis.Sono?.FONTES || []).map(([n, d]: any) => [n, doi(d)])],
+    ...(globalThis.ObjPlanos || []).map((p: any) => ['Plano: ' + p.nome, p.fontes]),
+  ];
+  caixa.innerHTML =
+    '<details><summary><h2>Fontes científicas</h2></summary>' +
+    '<p class="dim small">Os estudos e diretrizes por trás das regras do app.</p>' +
+    grupos.map(([t, f]) => grupo(t, f)).join('') +
+    '</details>';
+})();
