@@ -1,20 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { DatabaseSync } from 'node:sqlite';
 import worker from '../src/worker.ts';
-import { consumir, rede, POR_APARELHO, POR_REDE, DOACOES_NO_TOTAL } from '../src/limite.ts';
+import { consumir, rede, LIVRE, OCUPADO } from '../src/limite.ts';
+import { POR_APARELHO, POR_REDE, DOACOES_NO_TOTAL } from '../src/limite.ts';
 
-// D1 de mentira em cima de um SQLite de verdade: testa as instruções como elas são.
-function banco() {
-  const db = new DatabaseSync(':memory:');
-  const comando = (sql, valores = []) => ({
-    bind: (...v) => comando(sql, v),
-    rodar: () => ({ results: db.prepare(sql).all(...valores) }),
-  });
+// KV de mentira. "umaPorSegundo" imita a recusa do KV a gravações seguidas na mesma chave.
+function espaco(umaPorSegundo = false) {
+  const dados = new Map();
+  const gravadas = new Set();
   return {
-    db,
-    prepare: sql => comando(sql),
-    batch: async lista => lista.map(c => c.rodar()),
+    dados,
+    gravadas,
+    get: async k => dados.get(k) ?? null,
+    put: async (k, v) => {
+      if (umaPorSegundo && gravadas.has(k)) throw new Error('KV PUT failed: 429 Too Many Requests');
+      gravadas.add(k);
+      dados.set(k, v);
+    },
+    delete: async k => void dados.delete(k),
   };
 }
 
@@ -23,12 +26,11 @@ const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const prato = '{"comida":true,"itens":[{"nome":"Feijão","gramas":100}],"dica":"Boa!","x":"extra"}';
 
 function ambiente(extra = {}) {
-  const kv = new Map();
+  const FOTOS = espaco();
   const pedidos = [];
   return {
-    kv,
     pedidos,
-    COTA: banco(),
+    fotos: () => [...FOTOS.dados.keys()].filter(k => k.startsWith('foto:')),
     MODELO: 'm',
     AI: {
       run: async (_, entrada) => {
@@ -36,11 +38,7 @@ function ambiente(extra = {}) {
         return { response: prato };
       },
     },
-    FOTOS: {
-      get: async k => kv.get(k) ?? null,
-      put: async (k, v) => void kv.set(k, v),
-      delete: async k => void kv.delete(k),
-    },
+    FOTOS,
     ...extra,
   };
 }
@@ -84,41 +82,40 @@ test('sem código, a rede inteira divide um limite', async () => {
   assert.equal(await erroDe(await pedir(env, 'inventado')), 'limite_dia');
 });
 
-test('pedidos simultâneos não passam do máximo', async () => {
-  const db = banco();
-  const r = await Promise.all(Array.from({ length: 30 }, () => consumir(db, [conta('a', 5)])));
-  assert.equal(r.filter(x => x === -1).length, 5);
+test('rajada no mesmo instante não passa sem contar', async () => {
+  const kv = espaco(true);
+  const r = await Promise.all(Array.from({ length: 30 }, () => consumir(kv, 'g', [conta('a', 5)])));
+  assert.equal(r.filter(x => x === LIVRE).length, 1);
+  assert.equal(r.filter(x => x === OCUPADO).length, 29);
 });
 
 test('conta cheia não gasta a outra', async () => {
-  const db = banco();
-  await consumir(db, [conta('a', 1), conta('r', 2)]);
-  assert.equal(await consumir(db, [conta('a', 1), conta('r', 2)]), 0);
-  assert.equal(await consumir(db, [conta('b', 1), conta('r', 2)]), -1);
-  assert.equal(await consumir(db, [conta('c', 1), conta('r', 2)]), 1);
+  const kv = espaco();
+  const usar = (a, r) => consumir(kv, 'g', [conta(a, 1), conta(r, 2)]);
+  await usar('a', 'r');
+  assert.equal(await usar('a', 'r'), 0);
+  assert.equal(await usar('b', 'r'), LIVRE);
+  assert.equal(await usar('c', 'r'), 1);
 });
 
-test('no dia seguinte zera e apaga o que era antigo', async () => {
-  const db = banco();
-  const hoje = new Date('2026-12-26T23:59:00Z');
-  const amanha = new Date('2026-12-27T00:01:00Z');
-  assert.equal(await consumir(db, [conta('a', 1)], hoje), -1);
-  assert.equal(await consumir(db, [conta('a', 1)], hoje), 0);
-  assert.equal(await consumir(db, [conta('a', 1)], amanha), -1);
-  for (const tabela of ['uso', 'sal'])
-    assert.equal(db.db.prepare(`SELECT count(*) n FROM ${tabela}`).get().n, 1);
+test('no dia seguinte começa do zero', async () => {
+  const kv = espaco();
+  const usar = quando => consumir(kv, 'g', [conta('a', 1)], new Date(quando));
+  assert.equal(await usar('2026-12-26T23:59:00Z'), LIVRE);
+  assert.equal(await usar('2026-12-26T23:59:30Z'), 0);
+  assert.equal(await usar('2026-12-27T00:01:00Z'), LIVRE);
 });
 
-test('o banco não guarda IP nem código em claro', async () => {
+test('o armazenamento não guarda IP nem código em claro', async () => {
   const env = ambiente();
   await pedir(env, id(1));
-  const tudo = JSON.stringify(env.COTA.db.prepare('SELECT * FROM uso').all());
+  const tudo = JSON.stringify([...env.FOTOS.dados]);
   assert.doesNotMatch(tudo, /203\.0\.113|000000000001|prato/);
 });
 
-test('se o banco falhar, a análise continua', async () => {
-  const COTA = { prepare: () => ({ bind: () => ({}) }), batch: async () => Promise.reject('fora') };
-  assert.equal((await pedir(ambiente({ COTA }), id(1))).status, 200);
+test('se o armazenamento falhar, a análise continua', async () => {
+  const FOTOS = { get: async () => Promise.reject(new Error('fora')), put: async () => {} };
+  assert.equal((await pedir(ambiente({ FOTOS }), id(1))).status, 200);
 });
 
 test('no IPv6 conta o bloco da casa', () => {
@@ -150,5 +147,5 @@ test('doações têm limite no total e o que não é JPEG é recusado', async ()
   for (let i = 0; i < DOACOES_NO_TOTAL; i++)
     assert.equal((await doar(i, `10.0.${i}.1`)).status, 201);
   assert.equal((await doar(500, '10.1.0.1')).status, 429);
-  assert.equal(env.kv.size, DOACOES_NO_TOTAL);
+  assert.equal(env.fotos().length, DOACOES_NO_TOTAL);
 });
