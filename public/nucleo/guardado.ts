@@ -36,6 +36,24 @@ const Guardado = {
     return Guardado.gravar(chave, JSON.stringify(valor));
   },
 
+  /** Texto que não abre como objeto sai da chave e fica à parte, para o próximo salvamento
+   *  não passar por cima. Mudar de chave, em vez de copiar, funciona sem espaço livre. */
+  separarEstragado(chave: string) {
+    const texto = Guardado.ler(chave);
+    if (!texto) return;
+    try {
+      const v = JSON.parse(texto);
+      if (v === null || (typeof v === 'object' && !Array.isArray(v))) return;
+      Erros.anotar('guardado.separarEstragado ' + chave, new TypeError('formato'));
+    } catch (e) {
+      Erros.anotar('guardado.separarEstragado ' + chave, e);
+    }
+    Guardado.apagar(chave);
+    /* o prefixo é outro para a cópia não entrar no backup */
+    const copia = `passo-estragado-${new Date().toISOString()}`;
+    if (!Guardado.gravar(copia, texto)) Guardado.gravar(chave, texto);
+  },
+
   apagar(chave: string) {
     try {
       localStorage.removeItem(chave);

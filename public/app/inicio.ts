@@ -82,6 +82,7 @@ function render() {
   }[status]!;
 }
 function useLocal() {
+  Guardado.separarEstragado(KEY);
   const s = Guardado.lerJson<any>(KEY, {});
   prof = s.prof || null;
   docs = s.docs || {};

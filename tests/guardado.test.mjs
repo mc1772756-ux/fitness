@@ -56,3 +56,36 @@ test('guarda no máximo 50 erros, os mais novos', () => {
   assert.equal(Erros.lista().length, 50);
   assert.equal(Erros.lista().at(-1).onde, 'lugar59');
 });
+
+const copias = l => [...l.m].filter(([k]) => k.startsWith('passo-estragado-')).map(([, v]) => v);
+
+test('dados estragados ficam guardados à parte, sem o conteúdo na lista de erros', () => {
+  for (const ruim of ['{"prof": {"peso": 80kg', '[1,2]', '"texto"']) {
+    const l = memoria({ 'passo-prato-v1': ruim });
+    const { Guardado, Erros } = criar(l);
+    Guardado.separarEstragado('passo-prato-v1');
+    Guardado.gravar('passo-prato-v1', '{"docs":{}}');
+    Guardado.separarEstragado('passo-prato-v1');
+    assert.deepEqual(copias(l), [ruim]);
+    assert.equal(l.m.get('passo-prato-v1'), '{"docs":{}}');
+    assert.equal(Erros.lista().length, 1);
+    assert.ok(!l.m.get('passo-erros').includes('80kg'));
+  }
+});
+
+test('dados bons ou ausentes não são mexidos; sem espaço para separar, o texto volta', () => {
+  const l = memoria({ bom: '{"docs":{}}' });
+  const a = criar(l);
+  a.Guardado.separarEstragado('bom');
+  a.Guardado.separarEstragado('nada');
+  assert.deepEqual([...l.m], [['bom', '{"docs":{}}']]);
+
+  const cheio = memoria({ ruim: '{x' });
+  const gravar = cheio.setItem;
+  cheio.setItem = (k, v) => {
+    if (k !== 'ruim') throw new DOMException('cheio', 'QuotaExceededError');
+    gravar(k, v);
+  };
+  criar(cheio).Guardado.separarEstragado('ruim');
+  assert.equal(cheio.m.get('ruim'), '{x');
+});
