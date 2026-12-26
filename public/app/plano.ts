@@ -759,7 +759,8 @@ const poupar = (dt?: string) =>
     return {
       ...d,
       sets: Math.max(1, cheio - corte - (poupar(dt) ? 1 : 0)),
-      reps: d.reps + 2 * k + aj.reps,
+      /* pressão e coração: a diretriz de hipertensão para em 15 repetições */
+      reps: Math.min(c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
       sec: d.sec + 5 * k + aj.sec,
       rest: d.rest + Math.max(pausa, aj.rest),
       st,

@@ -229,7 +229,7 @@ novo(
 );
 novo(
   'mesa',
-  { nivel: 1, musc: 'a', eq: [], evitar: ['coluna', 'gest'] },
+  { nivel: 1, musc: 'a', eq: [], evitar: ['coluna', 'gest', 'pressao'] },
   {
     n: 'Segurar as pernas em mesa',
     m: 'Abdômen',

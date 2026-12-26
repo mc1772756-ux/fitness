@@ -12,7 +12,7 @@ function doseManual(id: string) {
   return {
     ...base,
     sets: entre(item.sets, 1, pressao || p.care.d.gest ? 3 : 5, base.sets),
-    reps: entre(item.reps, 5, 20, base.reps),
+    reps: entre(item.reps, pressao ? 10 : 5, pressao ? 15 : 20, base.reps),
     sec: entre(item.sec, 10, pressao || p.care.d.gest ? 30 : 90, base.sec),
   };
 }

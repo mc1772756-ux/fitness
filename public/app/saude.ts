@@ -95,9 +95,21 @@ function care(p: Perfil) {
       'glp',
     );
     if (p.gi.includes('enjoo')) f('Com enjoo, evite porções grandes e frituras.', 'glp');
-    if (p.gi.includes('preso')) f('Com intestino preso, aumente água e fibras aos poucos.', 'glp');
+    /* rim, coração e outras condições: o app não manda beber mais por conta própria */
+    const agua = d.cardio || d.renal || d.outra;
+    if (p.gi.includes('preso'))
+      f(
+        agua
+          ? 'Com intestino preso, aumente as fibras aos poucos e pergunte ao médico sobre a água.'
+          : 'Com intestino preso, aumente água e fibras aos poucos.',
+        'glp',
+      );
     if (p.gi.includes('solto'))
-      f('Com diarreia, evite refeições grandes e gordurosas e reponha líquidos.', 'glp');
+      f(
+        'Com diarreia, evite refeições grandes e gordurosas e ' +
+          (agua ? 'pergunte ao médico quanto líquido repor.' : 'reponha líquidos.'),
+        'glp',
+      );
     f('Vômitos que não param ou dor forte na barriga precisam de atendimento no mesmo dia.');
   }
   if (m.betab) {
