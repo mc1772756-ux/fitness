@@ -406,8 +406,8 @@ F.onsubmit = e => {
       $('fErr').hidden = false;
       som('erro');
       if (id) {
-        const d = $(id as string).closest('details');
-        if (d) d.open = true;
+        for (let d = $(id as string).closest('details'); d; d = d.parentElement!.closest('details'))
+          d.open = true;
         $(id as string).focus();
       }
     };

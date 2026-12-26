@@ -70,8 +70,9 @@ const Remedios = (() => {
   function montar() {
     const nomes = window.REMEDIOS.map(r => `<option value="${esc(r.nome)}">`).join('');
     $('remSec').innerHTML =
-      `<h2>Meus remédios</h2><p class="dim small">Cadastre o que você toma e a que horas. O ` +
-      `app ajusta as refeições; dose e horário do remédio são com o médico.</p>` +
+      `<h2>Meus remédios</h2><p class="dim small explica">Cadastre o que você toma e a que ` +
+      `horas. O app ajusta as refeições.</p>` +
+      `<p class="dim small">Dose e horário do remédio são com o médico.</p>` +
       `<div id="remLista"></div><div id="remConflitos"></div>` +
       `<form id="remForm" autocomplete="off"><label>Remédio<input name="n" list="remNomes" ` +
       `maxlength="60" required></label><datalist id="remNomes">${nomes}</datalist>` +

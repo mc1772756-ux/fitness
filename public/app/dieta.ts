@@ -141,9 +141,9 @@ function renderDiet() {
   const n = docs['agua-' + d]?.n || 0,
     g = G.water || 0;
   $('waterTxt').textContent =
-    `${n} ${n == 1 ? 'copo' : 'copos'} de 250 ml${g ? `, de uma meta de ${g}` : ''}.`;
+    `${Agua.mostrar(n)} ${n == 1 ? 'copo' : 'copos'} de 250 ml${g ? `, de uma meta de ${g}` : ''}.`;
   $('cups').innerHTML = Array.from(
-    { length: Math.max(g, n) },
+    { length: Math.ceil(Math.max(g, n)) },
     (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`,
   ).join('');
   $('wMinus').hidden = !n;
@@ -160,8 +160,8 @@ $('meals').onclick = (e: MouseEvent) => {
 const water = (x: number) => {
   if (!ready()) return;
   const k = 'agua-' + today(),
-    n = Math.max(0, (docs[k]?.n || 0) + x);
-  save(k, n ? { type: 'agua', date: today(), n } : null);
+    agua = Agua.somar(docs[k], x);
+  save(k, agua.n ? { type: 'agua', date: today(), ...agua } : null);
 };
 tocoUnico($('wPlus'), () => water(1));
 $('wMinus').onclick = () => water(-1);

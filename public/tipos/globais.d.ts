@@ -6,6 +6,7 @@ declare var webkitSpeechRecognition: { new (): Reconhecedor };
 declare var claude: any;
 declare var ZXing: any;
 
+declare var Agua: ModAgua;
 declare var Aviso: ModAviso;
 declare var AvisoBaixar: ModAvisoBaixar;
 declare var Backup: ModBackup;

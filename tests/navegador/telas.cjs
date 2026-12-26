@@ -265,6 +265,7 @@ const casos = {
     ),
   'lista do que comi usa nomes curtos': () =>
     com({ aba: 'dieta' }, async p => {
+      await p.click('#outrosModos > summary');
       await p.click('#abreFala');
       await p.fill('#falaTexto', 'dois ovos e arroz');
       await p.click('#falaOk');
@@ -277,7 +278,7 @@ const casos = {
       A.equal(await ver(p, '#snCocIr'), false);
       A.equal(await ver(p, '#snH'), false);
       A.equal(await ver(p, '#snHoje [data-como="bem"]'), true);
-      await p.click('#dormir h2:has-text("Cochilo")');
+      await p.click('#gHora > summary');
       A.equal(await ver(p, '#snCocIr'), true);
       await p.click('#snMais');
       A.equal(await ver(p, '#snH'), true);
@@ -302,8 +303,9 @@ const casos = {
       async p => {
         A.equal(await ver(p, '#remForm'), false);
         A.equal(await ver(p, '#remConflitos .tip'), true);
-        A.equal(await p.locator('#remSec h2').getAttribute('data-resumo'), '2 cadastrados');
-        await p.click('#remSec h2');
+        A.equal(await p.locator('#remSec > h2').getAttribute('data-resumo'), '2 cadastrados');
+        // no começo do título, longe do "?"
+        await p.click('#remSec > h2', { position: { x: 30, y: 20 } });
         A.equal(await ver(p, '#remForm'), true);
       },
     ),
@@ -361,7 +363,7 @@ const casos = {
     com({ aba: 'agenda' }, async p => {
       await p.click('[data-abre=calendario]');
       await p.ir('exercicio');
-      A.equal(await ver(p, '#exList'), true);
+      A.equal(await ver(p, '#verLista'), true);
       A.equal(await p.locator('#voltarCartao').count(), 0);
     }),
   'avisos de saúde ficam fora dos cartões': () =>

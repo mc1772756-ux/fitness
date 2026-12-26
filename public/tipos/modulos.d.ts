@@ -1,5 +1,13 @@
 // O que cada módulo põe à disposição dos outros (window.X). Mudou a função: mude aqui também.
 
+interface ModAgua {
+  /** ml de um copo */
+  COPO: number;
+  somar: (antes: Registro | Partial<AguaDoDia> | undefined, x: number) => AguaDoDia;
+  copos: (ml: number) => number;
+  mostrar: (n: number) => string;
+}
+
 interface ModAviso {
   passo: ({ linha, ctx, id, comeco, pausado }: PedidoAviso) => void;
   calar: () => void;
@@ -656,6 +664,8 @@ interface ModSerieTempo {
 }
 
 interface ModSono {
+  /** a pergunta do sono está aberta neste dia */
+  perguntando: (hoje: string) => boolean;
   pintar: (c: PedidoSono) => void;
   leve: (docs: Record<string, Registro>, dia: string) => boolean;
   ruim: (r?: NoiteAnotada | undefined) => boolean;

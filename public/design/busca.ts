@@ -140,7 +140,8 @@
       const el = $(i.el!);
       if (!el) return;
       Design.mostrar?.(el);
-      el.closest('details')?.setAttribute('open', '');
+      // abre todos os blocos recolhidos em volta do alvo
+      for (let d = el.closest('details'); d; d = d.parentElement!.closest('details')) d.open = true;
       const alvo = el.closest('.chips,section,#verS,form') || el;
       alvo.scrollIntoView({ block: 'center' });
     }, 80);

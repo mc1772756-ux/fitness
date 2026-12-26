@@ -53,8 +53,10 @@
           ? `${s.h} h`
           : s?.como
             ? ({ bem: 'Bem', medio: 'Médio', mal: 'Mal' } as Record<string, string>)[s.como]
-            : 'Sem resposta',
-        horas / 8,
+            : Sono.perguntando(hj)
+              ? 'Sem resposta'
+              : 'Normal',
+        s || Sono.perguntando(hj) ? horas / 8 : 1,
         '#6a5cf0',
       ],
     ];

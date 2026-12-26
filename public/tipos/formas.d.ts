@@ -1352,3 +1352,9 @@ interface EscolhaFalada {
   tudo?: boolean;
   alerta?: boolean;
 }
+
+/** Copos de água do dia; u guarda cada acréscimo, para desfazer o último. */
+interface AguaDoDia {
+  n: number;
+  u: number[];
+}

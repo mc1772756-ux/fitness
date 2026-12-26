@@ -158,8 +158,9 @@ function renderAg() {
     L.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))
       .map(([h, t]) => `<li><time>${h}</time><div>${t}</div></li>`)
       .join('') +
-      (ag ? `<li><time>Água</time><div>${ag.n} ${ag.n == 1 ? 'copo' : 'copos'}</div></li>` : '') ||
-    '<li><time>–</time><div>Nada anotado neste dia.</div></li>';
+      (ag
+        ? `<li><time>Água</time><div>${Agua.mostrar(ag.n)} ${ag.n == 1 ? 'copo' : 'copos'}</div></li>`
+        : '') || '<li><time>–</time><div>Nada anotado neste dia.</div></li>';
   $('sem').innerHTML = Array.from({ length: 6 }, (_, i) => {
     const x = soma(seg0(hj), -7 * i),
       f = na(x),
