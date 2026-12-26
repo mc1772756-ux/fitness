@@ -119,6 +119,7 @@ const FILES = [
   'musicas/core.js',
   'musicas/eletronica.js',
   'musicas/pop.js',
+  'musicas/mais.js',
   'plano/corpo.js',
   'plano/musculos.js',
   'plano/porque.js',

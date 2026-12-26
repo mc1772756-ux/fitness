@@ -5,7 +5,7 @@
   const CHAVE = 'passo-prato-musica-cfg';
   const PADRAO = {
     ritmo: 1,
-    genero: 'rock',
+    genero: 'variado',
     musica: 1,
     avisos: 1,
     voz: 1,
@@ -25,11 +25,12 @@
   const vol = (qual: string) => Number(cfg[qual] ?? 1);
 
   const GENEROS = [
+    ['variado', 'Variado (todos)'],
     ['rock', 'Rock'],
     ['eletronica', 'Eletrônica'],
     ['pop', 'Pop'],
   ];
-  const genero = () => cfg.genero || 'rock';
+  const genero = () => cfg.genero || 'variado';
 
   /* O mesmo seletor de estilo aparece em "Músicas do app" e em Perfil › Sons */
   function seletorGenero(caixa: HTMLElement, aoMudar?: () => void) {
@@ -49,8 +50,21 @@
     caixa.append(l);
   }
 
+  /* Conta os dias em que tocou: pela data, segunda e quarta repetiam a mesma música */
+  function rodada(dia: number) {
+    if (cfg.dia !== dia) {
+      cfg.dia = dia;
+      cfg.rodada = (Number(cfg.rodada) || 0) + 1;
+      guardar();
+    }
+    return Number(cfg.rodada);
+  }
+
   /* Entre as músicas do exercício: tira as puladas e prefere as curtidas */
-  function escolher(lista: Musica[], n: number) {
+  function escolher(lista: Musica[], dia: number, id = '') {
+    /* cada exercício começa num ponto diferente, para o treino misturar os estilos */
+    let n = rodada(dia);
+    for (const letra of id) n += letra.charCodeAt(0);
     const sobram = lista.filter(m => !cfg.puladas.includes(m.nome!));
     const base = sobram.length ? sobram : lista;
     const curtidas = base.filter(m => cfg.curtidas.includes(m.nome!));

@@ -9,6 +9,8 @@
   const SOBRA_MINIMA = 35;
   /* mesmo no volume máximo, a faixa fica abaixo da voz */
   const NIVEL = 0.75;
+  /* guarda onde cada playlist parou */
+  const CHAVE = 'passo-prato-faixa-';
   /* música baixa enquanto a voz fala */
   const COM_VOZ = 0.25;
 
@@ -85,6 +87,8 @@
 
   function tocarFaixa() {
     const { arq, v } = atual!.lista[atual!.i];
+    /* a próxima caminhada começa na faixa seguinte, não sempre na primeira */
+    Guardado.gravar(CHAVE + atual!.tipo, String(atual!.i + 1));
     audio.src = `passos/${arq}${v ? `?v=${v}` : ''}`;
     audio.volume = atual!.cruzando ? 0 : volume();
     /* arquivo que não abre é tratado em onerror */
@@ -174,7 +178,9 @@
     window.parar?.(); /* a do treino, se estiver tocando */
     document.querySelector('#snSom audio')?.pause();
     window.Extra?.sessao();
-    atual = { tipo, segundos, reserva, lista: listas[tipo], i: 0, antes: 0, falhas: 0 };
+    const lista = listas[tipo];
+    const i = (Number(Guardado.ler(CHAVE + tipo)) || 0) % lista.length;
+    atual = { tipo, segundos, reserva, lista, i, antes: 0, falhas: 0 };
     tocarFaixa();
   }
 

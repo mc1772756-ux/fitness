@@ -92,6 +92,41 @@
         f.curta(i / 2, s.raiz + 24 + s.notas[1 + (i % 2)], 0.18, i % 2 ? 0.22 : 0.15, 0.45);
       }
     },
+    /* eletrônica de pista: bumbo em todo tempo, palmas e acordes soltos */
+    eletronica2(p: PartesCompasso, f: Ferramentas, s: Momento) {
+      const { bat, baixo } = p;
+      for (let x = 0; x < (s.enche ? 2 : 4); x++) bat(x, 36, 0.9);
+      for (const x of [1, 3]) if (!s.enche || x < 2) bat(x, 38, 0.6);
+      for (let i = 0; i < (s.enche ? 2 : 4); i++) bat(i + 0.5, 46, 0.3, 0.3);
+      for (const q of [0.5, 1.5, 2.25, 2.5, 3.5]) baixo(q, s.raiz, 0.22, 0.8);
+      if (p.camadas < 2 || s.queda) return;
+      for (const q of [0.5, 1.75, 3])
+        s.notas.forEach(x => f.teclas(q, s.raiz + 12 + x, 0.5, s.refrao ? 0.3 : 0.22, 0.15));
+      if (!s.refrao) return;
+      for (let i = 0; i < 16; i++)
+        f.curta(i / 4, s.raiz + 24 + s.notas[i % 3], 0.14, 0.16, i % 2 ? 0.4 : -0.4);
+    },
+    /* pop brasileiro no balanço do baião */
+    pop2(p: PartesCompasso, f: Ferramentas, s: Momento) {
+      const { bat, baixo } = p;
+      for (const x of [0, 0.75, 2, 2.75]) if (!s.enche || x < 2) bat(x, 36, x % 1 ? 0.6 : 0.9);
+      for (const x of [1.5, 3.5]) if (!s.enche || x < 2) bat(x, 38, 0.55, -0.2);
+      for (let i = 0; i < (s.enche ? 4 : 8); i++) bat(i / 2, 42, i % 2 ? 0.45 : 0.22, 0.35);
+      for (const [q, semi] of [
+        [0, 0],
+        [0.75, 0],
+        [2, 7],
+        [2.75, 7],
+        [3.5, 12],
+      ])
+        baixo(q, s.raiz + semi, 0.5, 0.75);
+      if (p.camadas < 2 || s.queda) return;
+      for (const q of [0.5, 1.5, 2.5, 3.5])
+        s.notas.forEach((x, k) => f.teclas(q + k * 0.004, s.raiz + 12 + x, 0.35, 0.3, -0.2));
+      [0, 0.75, 1.5, 2, 2.75, 3.5].forEach((q, i) =>
+        f.curta(q, s.raiz + 24 + s.notas[[0, 1, 2, 2, 1, 0][i]], 0.2, 0.2, 0.4),
+      );
+    },
   };
 
   /* Toca o compasso n: 16 compassos de estrofe (4), refrão (4), estrofe (4) e refrão (4) */
@@ -109,7 +144,7 @@
     };
     const f = ferramentas(p);
     if (fase === 0 && s.refrao) p.bat(0, 49, 0.55, -0.3);
-    ARRANJOS[genero](p, f, s);
+    ARRANJOS[genero + (m.arranjo ?? '')](p, f, s);
     if (s.enche) virada(p);
     /* melodia: no refrão, na segunda estrofe e no final */
     if (p.camadas < 3 || !(s.refrao || parte === 2 || p.final)) return;
