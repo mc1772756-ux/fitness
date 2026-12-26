@@ -153,13 +153,13 @@ function renderAg() {
         `${MK[v.k][0]}: ${esc(mv(v))}`,
       ]);
     }
-  const ag = docs['agua-' + dSel];
+  const ag = Agua.doDia(docs, dSel);
   $('dia').innerHTML =
     L.sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0))
       .map(([h, t]) => `<li><time>${h}</time><div>${t}</div></li>`)
       .join('') +
       (ag
-        ? `<li><time>Água</time><div>${Agua.mostrar(ag.n)} ${ag.n == 1 ? 'copo' : 'copos'}</div></li>`
+        ? `<li><time>Água</time><div>${Agua.mostrar(ag)} ${ag == 1 ? 'copo' : 'copos'}</div></li>`
         : '') || '<li><time>–</time><div>Nada anotado neste dia.</div></li>';
   $('sem').innerHTML = Array.from({ length: 6 }, (_, i) => {
     const x = soma(seg0(hj), -7 * i),

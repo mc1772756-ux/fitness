@@ -35,7 +35,9 @@
 
   /* os pratos de hoje: o que foi registrado e o que o cardápio sugere */
   function candidatos() {
-    const comidos = mealsOf(today()).flatMap(([, m]) => m.items.map((x: ItemRefeicao) => x.n));
+    const comidos = mealsOf(today())
+      .filter(([, m]) => !m.bebida)
+      .flatMap(([, m]) => m.items.map((x: ItemRefeicao) => x.n));
     const menu = pf().care.d.renal ? [] : sugeridos();
     return [...new Set([...comidos, ...menu])];
   }

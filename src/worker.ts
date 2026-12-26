@@ -1,6 +1,6 @@
 // Recebe a foto (ou a descrição) do prato e devolve a estimativa de calorias e proteínas.
 // O pedido à IA fica em instrucoes.ts.
-import { buildPrompt } from './instrucoes.ts';
+import { buildPrompt, BEBIDAS, PEDIDO_COPO } from './instrucoes.ts';
 import { consumir, idValido, rede, LIVRE, OCUPADO, type Conta } from './limite.ts';
 import {
   APAGADAS_POR_REDE,
@@ -65,6 +65,12 @@ function soPrato(r: any) {
     proteina: n(x?.proteina),
   }));
   return { comida: !!r?.comida, itens, dica: String(r?.dica || '').slice(0, 300) };
+}
+
+// Do copo saem só a bebida (um nome da lista) e o volume.
+function soCopo(r: any) {
+  const ml = Math.min(2000, Math.max(0, Math.round(Number(r?.ml) || 0)));
+  return { bebida: BEBIDAS.includes(r?.bebida) ? (r.bebida as string) : '', ml };
 }
 
 const redeDe = (request: Request) => rede(request.headers.get('cf-connecting-ip') || 'local');
@@ -163,7 +169,9 @@ async function analisar(request: Request, env: Env) {
   const imagem = body.imagem || null;
   const texto = String(body.texto || '').slice(0, 500);
   if (imagem && !ehJpeg(imagem)) return json({ erro: 'invalido' }, 400);
-  if (!imagem && texto.length < 3) return json({ erro: 'invalido' }, 400);
+  // foto do copo: mesmo caminho e mesmo limite diário da foto do prato
+  const copo = body.modo === 'copo';
+  if (!imagem && (copo || texto.length < 3)) return json({ erro: 'invalido' }, 400);
 
   // Só pedido válido conta. Sem código do aparelho, todos da rede dividem uma conta só.
   const casa = redeDe(request);
@@ -176,7 +184,7 @@ async function analisar(request: Request, env: Env) {
   if (estourou !== LIVRE) return json({ erro: ['limite_dia', 'limite_rede'][estourou] }, 429);
 
   const content: unknown[] = [
-    { type: 'text', text: buildPrompt({ ...body, temFoto: !!imagem, texto }) },
+    { type: 'text', text: copo ? PEDIDO_COPO : buildPrompt({ ...body, temFoto: !!imagem, texto }) },
   ];
   if (imagem) content.push({ type: 'image_url', image_url: { url: imagem } });
 
@@ -187,7 +195,8 @@ async function analisar(request: Request, env: Env) {
       temperature: 0.2,
       chat_template_kwargs: { enable_thinking: false },
     });
-    return json(soPrato(parseAnswer(out as Resposta)));
+    const lido = parseAnswer(out as Resposta);
+    return json(copo ? soCopo(lido) : soPrato(lido));
   } catch (e) {
     const msg = String((e as Error)?.message || e);
     console.error('falha na análise:', msg.slice(0, 300));

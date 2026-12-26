@@ -5,7 +5,16 @@ interface ModAgua {
   COPO: number;
   somar: (antes: Registro | Partial<AguaDoDia> | undefined, x: number) => AguaDoDia;
   copos: (ml: number) => number;
+  /** copos do dia, com a água das bebidas */
+  doDia: (docs: Record<string, Registro>, dia: string) => number;
   mostrar: (n: number) => string;
+}
+
+interface ModBebidas {
+  LISTA: Bebida[];
+  medir: (bebida: Bebida, ml: number) => BebidaMedida;
+  /** posição na lista e volume do que a IA viu; null quando não viu bebida */
+  daFoto: (r: { bebida?: unknown; ml?: unknown } | null) => { i: number; ml: number } | null;
 }
 
 interface ModAviso {

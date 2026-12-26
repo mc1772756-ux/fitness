@@ -49,7 +49,7 @@
   }
 
   function pintar() {
-    const n = docs['agua-' + today()]?.n || 0;
+    const n = Agua.doDia(docs, today());
     const meta = goals().water || 0;
     $('waterTxt').textContent =
       `${Agua.mostrar(n)}${meta ? ` de ${meta}` : ''} ${(meta || n) == 1 ? 'copo' : 'copos'}`;

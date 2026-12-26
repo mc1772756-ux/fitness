@@ -138,7 +138,7 @@ function renderDiet() {
         .join('')
     : '<p style="margin-top:10px">Nenhuma refeição anotada. Fotografe o ' +
       'próximo prato ou use uma sugestão do cardápio abaixo.</p>';
-  const n = docs['agua-' + d]?.n || 0,
+  const n = Agua.doDia(docs, d),
     g = G.water || 0;
   $('waterTxt').textContent =
     `${Agua.mostrar(n)} ${n == 1 ? 'copo' : 'copos'} de 250 ml${g ? `, de uma meta de ${g}` : ''}.`;
@@ -146,7 +146,7 @@ function renderDiet() {
     { length: Math.ceil(Math.max(g, n)) },
     (_, i) => `<i class="${i < n ? 'f' : ''}"></i>`,
   ).join('');
-  $('wMinus').hidden = !n;
+  $('wMinus').hidden = !docs['agua-' + d]?.n;
   window.Repetir?.render({ docs, hide, esc, R, sum, ready, addMeal });
   renderMenu();
 }

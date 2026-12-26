@@ -40,6 +40,47 @@ export const PORCOES = [
 
 const porcoes = PORCOES.map(p => `${p.nome}, 1 ${p.medida}: ${p.gramas} g`).join('; ');
 
+// Nomes iguais aos de public/cardapio/bebidas.ts; um teste confere.
+export const BEBIDAS = [
+  'Água',
+  'Suco de laranja',
+  'Suco de uva integral',
+  'Suco de maçã',
+  'Suco de abacaxi',
+  'Néctar de manga',
+  'Suco de tangerina',
+  'Outro suco',
+  'Leite integral',
+  'Leite semidesnatado',
+  'Leite desnatado',
+  'Leite de soja sem açúcar',
+  'Leite achocolatado',
+  'Iogurte de morango',
+  'Refrigerante cola',
+  'Refrigerante guaraná',
+  'Refrigerante laranja',
+  'Refrigerante limão',
+  'Refrigerante zero',
+  'Água de coco',
+  'Café sem açúcar',
+  'Chá sem açúcar',
+  'Caldo de cana',
+  'Isotônico',
+  'Cerveja',
+];
+
+export const PEDIDO_COPO = [
+  'Analise a foto de uma bebida: copo, xícara, lata ou garrafa.',
+  'Estime o volume de líquido em ml. Referências: xícara de café 50, copo americano 190, ' +
+    'copo comum 250, lata 350, garrafa pequena 500. Copo pela metade conta só o líquido. ' +
+    'Se houver rótulo com o volume, use o rótulo.',
+  `Escolha o nome da bebida nesta lista: ${BEBIDAS.join('; ')}.`,
+  'Se não der para saber qual é o suco ou a bebida, use "Outro suco". Sem rótulo, não ' +
+    'adivinhe o tipo de leite (use "Leite integral") nem se o refrigerante é zero.',
+  'Responda só com JSON neste formato: {"bebida":"Suco de laranja","ml":250}.',
+  'Se não houver bebida, responda {"bebida":"","ml":0}.',
+].join('\n');
+
 export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Pedido) {
   // Só os códigos conhecidos, cada um uma vez: o pedido à IA tem tamanho limitado.
   const marcadas = Array.isArray(dieta) ? dieta : [];

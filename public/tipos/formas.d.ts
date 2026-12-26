@@ -1360,3 +1360,12 @@ interface AguaDoDia {
   n: number;
   u: number[];
 }
+
+/** Bebida pronta: nome, % de água, kcal e proteína por 100 ml, tamanho comum em ml. */
+type Bebida = [string, number, number, number, number];
+
+/** Uma bebida num tamanho: o item da refeição e a água em copos. */
+interface BebidaMedida {
+  item: ItemRefeicao;
+  agua: number;
+}

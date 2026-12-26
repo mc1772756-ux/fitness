@@ -44,6 +44,16 @@ test('analisa um prato descrito em texto', async () => {
   assert.equal((await r.json()).itens.length, 1);
 });
 
+test('foto do copo devolve só a bebida da lista e o volume', async () => {
+  const resposta = '{"bebida":"Vitamina estranha","ml":300,"extra":"x"}';
+  const env = ambiente({ AI: { run: async () => ({ response: resposta }) } });
+  const imagem = 'data:image/jpeg;base64,/9j/AAAA';
+  const r = await worker.fetch(post('/api/prato', { modo: 'copo', imagem }), env);
+  assert.deepEqual(await r.json(), { bebida: '', ml: 300 });
+  const semFoto = await worker.fetch(post('/api/prato', { modo: 'copo', texto: 'suco' }), env);
+  assert.equal(semFoto.status, 400);
+});
+
 test('recusa outro site, corpo vazio e foto sem permissão', async () => {
   assert.equal(
     (await worker.fetch(post('/api/prato', { texto: 'x' }, 'http://outro.test'), ambiente()))

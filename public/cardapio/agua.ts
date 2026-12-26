@@ -10,9 +10,17 @@
     if (x > 0) u.push(x);
     return { n: total, u };
   }
+  // água do dia: os copos anotados mais a água das bebidas
+  function doDia(docs: Record<string, Registro>, dia: string): number {
+    const bebidas = Object.values(docs)
+      .filter(v => v.type === 'meal' && v.date === dia)
+      .reduce((s, v) => s + (+v.agua || 0), 0);
+    return redondo((docs['agua-' + dia]?.n || 0) + bebidas);
+  }
   window.Agua = {
     COPO,
     somar,
+    doDia,
     copos: (ml: number) => redondo(ml / COPO),
     mostrar: (n: number) => redondo(n).toLocaleString('pt-BR'),
   };

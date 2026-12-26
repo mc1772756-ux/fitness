@@ -59,6 +59,7 @@
       return (
         dia(v.date) &&
         Array.isArray(v.items) &&
+        (v.agua === undefined || num(v.agua)) &&
         v.items.every((x: any) => objeto(x) && typeof x.n === 'string' && num(x.kcal) && num(x.p))
       );
     if (v.type === 'treino') {

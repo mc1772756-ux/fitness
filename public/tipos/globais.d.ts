@@ -7,6 +7,7 @@ declare var claude: any;
 declare var ZXing: any;
 
 declare var Agua: ModAgua;
+declare var Bebidas: ModBebidas;
 declare var Aviso: ModAviso;
 declare var AvisoBaixar: ModAvisoBaixar;
 declare var Backup: ModBackup;

@@ -31,7 +31,7 @@
     ['Música e playlists', 'spotify youtube rock', 'exercicio', 'musS'],
     ['Cardápio', 'comida refeicao receita', 'dieta', 'menuSec'],
     ['Lista de compras', 'mercado feira', 'dieta', 'semSec'],
-    ['Água', 'copo beber', 'dieta', 'wPlus'],
+    ['Água', 'copo beber refrigerante suco bebida', 'dieta', 'wPlus'],
     ['Sono', 'dormir noite', 'dormir', 'dormir'],
   ];
   function indice() {

@@ -36,7 +36,12 @@
       const d = +m.date!.slice(8);
       dias.set(d, (dias.get(d) || 0) + g);
     }
-    return [...dias].sort((a, b) => a[0] - b[0]).map(([d, g]): Ponto => [d, Math.round(g)]);
+    // um dia só com bebida anotada não diz quanta proteína se comeu
+    const comDeFato = new Set(refeicoes.filter(m => !m.bebida).map(m => +m.date!.slice(8)));
+    return [...dias]
+      .filter(([d]) => comDeFato.has(d))
+      .sort((a, b) => a[0] - b[0])
+      .map(([d, g]): Ponto => [d, Math.round(g)]);
   };
 
   const cargas = (lista: Registro[]) => {

@@ -5,7 +5,7 @@ window.Repetir = {
   frequentes(docs: Record<string, Registro>, max = 4) {
     const M = new Map<string, RefeicaoFrequente>();
     for (const v of Object.values(docs)) {
-      if (v.type != 'meal' || !v.items?.length) continue;
+      if (v.type != 'meal' || v.bebida || !v.items?.length) continue;
       const k = v.items
           .map((x: ItemRefeicao) => x.n + '*' + (x.q ?? 1))
           .sort()

@@ -111,6 +111,18 @@ html.curto #nut > div > span {
 #minhaGarrafa input {
   max-width: 140px;
 }
+#bebidas label.ghost {
+  flex: 1 1 auto;
+  text-align: center;
+  cursor: pointer;
+}
+#bebidaOk {
+  width: 100%;
+}
+#bebidas label {
+  display: block;
+  margin-top: 8px;
+}
 
 /* Exercício */
 #verLista {

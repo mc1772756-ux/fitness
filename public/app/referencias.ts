@@ -68,6 +68,11 @@ const OUTRAS: [string, string[][]][] = [
         'Tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011)',
         'https://nepa.unicamp.br/publicacoes/tabela-taco-pdf/',
       ],
+      ['Bebidas fora da TACO: USDA FoodData Central', 'https://fdc.nal.usda.gov/'],
+      [
+        'Bebidas fora da TACO: CoFID, Reino Unido',
+        'https://www.gov.uk/government/publications/composition-of-foods-integrated-dataset-cofid',
+      ],
       [
         'Medidas caseiras: IBGE, POF 2008 a 2009',
         'https://biblioteca.ibge.gov.br/visualizacao/livros/liv50000.pdf',

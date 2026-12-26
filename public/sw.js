@@ -99,6 +99,7 @@ const FILES = [
   'design/padrao.css',
   'design/curto.css',
   'cardapio/agua.js',
+  'cardapio/bebidas.js',
   'design/duvida.js',
   'design/dieta-curta.js',
   'design/agua.js',
