@@ -9,10 +9,13 @@
     musica: 1,
     avisos: 1,
     voz: 1,
-    curtidas: [] as any[],
-    puladas: [] as any[],
+    curtidas: [] as string[],
+    puladas: [] as string[],
   };
-  const cfg: Record<string, any> = { ...PADRAO, ...Guardado.lerJson(CHAVE, {}) };
+  const cfg: typeof PADRAO & Record<string, unknown> = {
+    ...PADRAO,
+    ...Guardado.lerJson(CHAVE, {}),
+  };
 
   function guardar() {
     Guardado.gravarJson(CHAVE, cfg);
@@ -29,7 +32,7 @@
   const genero = () => cfg.genero || 'rock';
 
   /* O mesmo seletor de estilo aparece em "Músicas do app" e em Perfil › Sons */
-  function seletorGenero(caixa: HTMLElement, aoMudar?: any) {
+  function seletorGenero(caixa: HTMLElement, aoMudar?: () => void) {
     const l = document.createElement('label');
     const s = document.createElement('select');
     s.className = 'generoMusica';
@@ -47,17 +50,17 @@
   }
 
   /* Entre as músicas do exercício: tira as puladas e prefere as curtidas */
-  function escolher(lista: any, n: number) {
-    const sobram = lista.filter((m: any) => !cfg.puladas.includes(m.nome));
+  function escolher(lista: Musica[], n: number) {
+    const sobram = lista.filter(m => !cfg.puladas.includes(m.nome!));
     const base = sobram.length ? sobram : lista;
-    const curtidas = base.filter((m: any) => cfg.curtidas.includes(m.nome));
+    const curtidas = base.filter(m => cfg.curtidas.includes(m.nome!));
     // em dois de cada três treinos toca uma curtida
     const usar = curtidas.length && n % 3 !== 2 ? curtidas : base;
     return usar[n % usar.length];
   }
 
   /* "1, 2, 3" nas baquetas. Devolve o momento em que a música começa */
-  function contagem(c: any, saida: any, t: number) {
+  function contagem(c: BaseAudioContext, saida: AudioNode, t: number) {
     if (!window.Banda?.pronta?.()) return t;
     for (let i = 0; i < 3; i++) {
       Banda.nota(c, saida, t + i * 0.6, 'd42', { v: 0.9 });
@@ -71,8 +74,8 @@
     const g = c.createGain();
     g.gain.value = 0.4 * vol('musica');
     g.connect(c.destination);
-    const t: any = c.currentTime + 0.05;
-    const notas = fim
+    const t = c.currentTime + 0.05;
+    const notas: [number, string][] = fim
       ? [
           [0, 'g43'],
           [0.2, 'g46'],
@@ -91,19 +94,19 @@
   }
 
   /* Tela acesa durante o treino: os cronômetros e a música não param */
-  let trava: any = null;
+  let trava: WakeLockSentinel | null = null;
   let quero = false;
   async function acordar(ligar: boolean) {
     quero = ligar;
     if (!ligar) {
-      trava?.release().catch((e: any) => Erros.anotar('musica-extra.acordar', e));
+      trava?.release().catch(e => Erros.anotar('musica-extra.acordar', e));
       trava = null;
       return;
     }
     try {
       const nova = await navigator.wakeLock?.request('screen');
       if (quero && nova) {
-        trava?.release().catch((e: any) => Erros.anotar('musica-extra.acordar', e));
+        trava?.release().catch(e => Erros.anotar('musica-extra.acordar', e));
         trava = nova;
       } else nova?.release();
     } catch (e) {
@@ -124,7 +127,7 @@
   }
 
   /* Botões Curtir e Pular abaixo do nome da música */
-  function botoes(caixa: any, nome: any, trocar: any) {
+  function botoes(caixa: HTMLElement, nome: string | undefined, trocar: () => void) {
     if (!nome) return;
     const linha = document.createElement('span');
     linha.className = 'row';
@@ -133,21 +136,21 @@
     curtir.type = pular.type = 'button';
     curtir.className = pular.className = 'link';
     const pintar = () => {
-      const sim: any = cfg.curtidas.includes(nome);
+      const sim = cfg.curtidas.includes(nome);
       curtir.textContent = sim ? '♥ Curtida' : '♡ Curtir';
-      curtir.setAttribute('aria-pressed', sim);
+      curtir.setAttribute('aria-pressed', sim as unknown as string);
     };
     curtir.onclick = () => {
       const sim = cfg.curtidas.includes(nome);
-      cfg.curtidas = sim ? cfg.curtidas.filter((x: any) => x !== nome) : [...cfg.curtidas, nome];
-      cfg.puladas = cfg.puladas.filter((x: any) => x !== nome);
+      cfg.curtidas = sim ? cfg.curtidas.filter(x => x !== nome) : [...cfg.curtidas, nome];
+      cfg.puladas = cfg.puladas.filter(x => x !== nome);
       guardar();
       pintar();
     };
     pular.textContent = 'Pular música';
     pular.onclick = () => {
       cfg.puladas = [...new Set([...cfg.puladas, nome])];
-      cfg.curtidas = cfg.curtidas.filter((x: any) => x !== nome);
+      cfg.curtidas = cfg.curtidas.filter(x => x !== nome);
       guardar();
       trocar();
     };
@@ -160,7 +163,7 @@
      por isso continua com o celular bloqueado ---------- */
   const MINUTOS = 10;
 
-  function wav(d: any, sr: number) {
+  function wav(d: Float32Array<ArrayBuffer>, sr: number) {
     const bytes = new ArrayBuffer(44 + d.length * 2);
     const v = new DataView(bytes);
     const texto = (pos: number, s: string) => {
@@ -224,7 +227,7 @@
     return wav(tudo, sr);
   }
 
-  function dormir(caixa: any) {
+  function dormir(caixa: HTMLElement) {
     const botao = document.createElement('button');
     botao.type = 'button';
     botao.className = 'ghost';
@@ -249,19 +252,19 @@
             artist: 'Passo e Prato',
           });
         }
-        await audio.play().catch((e: any) => Erros.anotar('musica-extra.dormir', e));
+        await audio.play().catch(e => Erros.anotar('musica-extra.dormir', e));
       } catch {
         botao.disabled = false;
         botao.textContent = 'Não consegui preparar. Tentar de novo';
       }
     };
-    caixa.append(botao, audio);
+    caixa.append(botao, audio as unknown as Node);
   }
 
   /* Teste de 1 minuto: a música toca do mesmo jeito que no treino,
      para a pessoa bloquear a tela e ver se o celular a mantém */
-  let pararTeste: any = null;
-  const calarTeste: any = () => pararTeste?.();
+  let pararTeste: (() => void) | null = null;
+  const calarTeste = () => pararTeste?.();
 
   function testeTelaBloqueada(caixa: HTMLElement) {
     const botao = document.createElement('button');
@@ -321,7 +324,7 @@
 
   /* Volumes separados e ritmo, na seção Sons do perfil */
   function controles(caixa: HTMLElement) {
-    const campo = (rotulo: string, el: any) => {
+    const campo = (rotulo: string, el: HTMLElement) => {
       const l = document.createElement('label');
       l.append(rotulo, el);
       caixa.append(l);
@@ -331,27 +334,27 @@
       ['voz', 'Volume da voz'],
       ['avisos', 'Volume dos avisos'],
     ]) {
-      const r: any = document.createElement('input');
+      const r = document.createElement('input');
       r.type = 'range';
-      r.min = 0;
-      r.max = 1;
-      r.step = 0.1;
-      r.value = vol(chave);
+      r.min = 0 as unknown as string;
+      r.max = 1 as unknown as string;
+      r.step = 0.1 as unknown as string;
+      r.value = vol(chave) as unknown as string;
       r.oninput = () => {
         cfg[chave] = Number(r.value);
         guardar();
       };
       campo(rotulo, r);
     }
-    const s: any = document.createElement('select');
+    const s = document.createElement('select');
     for (const [v, t] of [
       [0.8, 'Lenta'],
       [1, 'Normal'],
       [1.2, 'Rápida'],
-    ] as any[]) {
+    ] as unknown as [string, string][]) {
       s.add(new Option(t, v));
     }
-    s.value = ritmo();
+    s.value = ritmo() as unknown as string;
     s.onchange = () => {
       cfg.ritmo = Number(s.value);
       guardar();

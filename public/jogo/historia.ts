@@ -4,21 +4,29 @@
 (() => {
   const CENAS = 3; // treinos mínimos para fechar um capítulo
 
-  const dia = (d: any) => Date.parse(d + 'T12:00Z') / 864e5;
-  const semana = (d: any) => Math.floor((dia(d) + 3) / 7); // vira na segunda
-  const respostas = (l: any) => l.filter((t: any) => t.fb).length;
+  const dia = (d: string) => Date.parse(d + 'T12:00Z') / 864e5;
+  const semana = (d: string) => Math.floor((dia(d) + 3) / 7); // vira na segunda
+  const respostas = (l: Registro[]) => l.filter(t => t.fb).length;
   // pares de treinos seguidos com pelo menos um dia de folga entre eles
-  const folgas = (l: any) =>
-    l.filter((t: any, i: number) => i && dia(t.date) - dia(l[i - 1].date) >= 2);
-  const semanas = (l: any) => new Set(l.map((t: any) => semana(t.date))).size;
-  const duplas = (l: any) =>
-    folgas(l).filter((t: any) => {
+  const folgas = (l: Registro[]) =>
+    l.filter((t, i) => i && dia(t.date!) - dia(l[i - 1].date!) >= 2);
+  const semanas = (l: Registro[]) => new Set(l.map(t => semana(t.date!))).size;
+  const duplas = (l: Registro[]) =>
+    folgas(l).filter(t => {
       const antes = l[l.indexOf(t) - 1];
-      return semana(antes.date) === semana(t.date);
+      return semana(antes.date!) === semana(t.date!);
     }).length;
 
+  interface Capitulo {
+    t: string;
+    m: string;
+    bpm: number;
+    cenas: string[];
+    meta: [string, (l: Registro[]) => number, number];
+    fim: string;
+  }
   // m: música (id do acervo da banda). meta: [texto, quanto falta medir, alvo]
-  const CAPITULOS = [
+  const CAPITULOS: Capitulo[] = [
     {
       t: 'O mapa na gaveta',
       m: 'marcha',
@@ -40,7 +48,7 @@
         'Uma ponte de madeira range. Você atravessa sem pressa.',
         'Um pescador desenha no chão o caminho até a serra.',
       ],
-      meta: ['Deixe um dia de folga entre dois treinos', (l: any) => folgas(l).length, 1],
+      meta: ['Deixe um dia de folga entre dois treinos', l => folgas(l).length, 1],
       fim: 'Farol dormiu o dia todo e acordou pronto. Folga faz parte.',
     },
     {
@@ -112,17 +120,17 @@
         'Você chega ao Mirante. Farol deita ao seu lado.',
         'No verso do mapa há outra rota, até um farol na praia.',
       ],
-      meta: ['Deixe folga entre treinos duas vezes', (l: any) => folgas(l).length, 2],
+      meta: ['Deixe folga entre treinos duas vezes', l => folgas(l).length, 2],
       fim: 'Fim da primeira jornada. A próxima começa quando você quiser.',
     },
   ];
 
   /* lista: treinos que contam, em ordem de data */
-  function calc(lista: any) {
-    const feitos = [];
+  function calc(lista: Registro[]) {
+    const feitos: Capitulo[] = [];
     let resto = lista;
     for (const c of CAPITULOS) {
-      const [texto, medir, alvo]: any = c.meta;
+      const [texto, medir, alvo] = c.meta;
       let fim = 0;
       for (let n = CENAS; n <= resto.length && !fim; n++) {
         if (medir(resto.slice(0, n)) >= alvo) fim = n;
@@ -138,16 +146,16 @@
       feitos.push(c);
       resto = resto.slice(fim);
     }
-    return { feitos, total: CAPITULOS.length, atual: null as any };
+    return { feitos, total: CAPITULOS.length, atual: null };
   }
 
   /* ---------- Trilha sonora (usa a banda do app, se existir) ---------- */
-  let som: any = null; // { ac, timer, botao }
+  let som: { ac: AudioContext; botao: Element; timer: number } | null = null; // { ac, timer, botao }
 
   function parar() {
     if (!som) return;
     clearInterval(som.timer);
-    som.ac.close().catch((e: any) => Erros.anotar('historia.parar', e));
+    som.ac.close().catch(e => Erros.anotar('historia.parar', e));
     som.botao.textContent = 'Ouvir a trilha';
     som.botao.setAttribute('aria-pressed', 'false');
     som = null;
@@ -157,7 +165,7 @@
     return Guardado.ler('passo-prato-som') === '0';
   };
 
-  async function tocar(c: any, botao: Element, hoje: any, avisar: any) {
+  async function tocar(c: Capitulo, botao: Element, hoje: string, avisar: (texto: string) => void) {
     if (som) {
       parar();
       return;
@@ -210,7 +218,7 @@
 
   /* ---------- Tela ---------- */
   let ultimo = '';
-  function pintar({ ligado, lista, hoje }: any) {
+  function pintar({ ligado, lista, hoje }: { ligado: boolean; lista: Registro[]; hoje: string }) {
     let caixa = document.getElementById('historia');
     if (!caixa) {
       const antes = document.getElementById('jogo');
@@ -230,18 +238,18 @@
     const h = calc(lista),
       a = h.atual;
     const cap = a ? a.c : h.feitos.at(-1);
-    const nome = window.Banda?.faixaDe?.(cap.m, hoje, 0)?.nome;
+    const nome = window.Banda?.faixaDe?.(cap!.m, hoje, 0)?.nome;
     const antigos = (a ? h.feitos : h.feitos.slice(0, -1))
       .map(c => `<li><b>${c.t}</b><br>${c.cenas.join(' ')} ${c.fim}</li>`)
       .join('');
-    const lidas = a ? a.c.cenas.slice(0, a.cenas) : cap.cenas;
-    const cenas = lidas.map((x: any) => `<p>${x}</p>`).join('');
+    const lidas = a ? a.c.cenas.slice(0, a.cenas) : cap!.cenas;
+    const cenas = lidas.map(x => `<p>${x}</p>`).join('');
     const desafio = a
       ? `<p><b>Desafio:</b> ${a.meta} <span class="dim">(${a.tem} de ` +
         `${a.alvo})</span></p>
 <p class="small dim">Para fechar o capítulo: ` +
         `${CENAS} treinos (${a.cenas} de ${CENAS}) e o desafio.</p>`
-      : `<p>${cap.fim}</p>`;
+      : `<p>${cap!.fim}</p>`;
     const dor =
       lista.at(-1)?.fb === 'dor'
         ? '<p class="tip">No último treino houve dor. Descansar também é ' +
@@ -251,7 +259,7 @@
     const html = `<h2>Campanha: rumo ao Mirante</h2>
 <p class="dim">Capítulo ${Math.min(h.feitos.length + 1, h.total)} de ${h.total}</p>
 ${passado}
-<div class="note" style="margin-top:8px"><h3>${cap.t}</h3>
+<div class="note" style="margin-top:8px"><h3>${cap!.t}</h3>
 ${cenas || '<p>Marque um treino como feito para abrir a primeira cena.</p>'}
 ${desafio}${dor}</div>
 ${
@@ -274,7 +282,7 @@ ${
     const botao = caixa.querySelector('#trilha');
     if (botao) {
       botao.onclick = () =>
-        tocar(cap, botao, hoje, (m: any) => {
+        tocar(cap!, botao, hoje, m => {
           const aviso = document.createElement('p');
           aviso.className = 'tip';
           aviso.setAttribute('role', 'status');

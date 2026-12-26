@@ -18,7 +18,10 @@
   const comPose = (letras: string, faz: any) => {
     const tinha = corpo;
     corpo = pf().sexo;
-    EX._mapa = { n: '', k: [{ ...UP, a: 112, b: 100, a2: 68, b2: 80, pin: ['f', 100, 134] }] };
+    EX._mapa = {
+      n: '',
+      k: [{ ...UP, a: 112, b: 100, a2: 68, b2: 80, pin: ['f', 100, 134] }],
+    } as unknown as Exercicio;
     HL._mapa = letras;
     const r = faz();
     delete EX._mapa;

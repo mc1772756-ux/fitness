@@ -3,43 +3,43 @@
 interface EventTarget {
   closest(seletor: string): any;
   value: any;
-  name: any;
-  checked: any;
+  name: string;
+  checked: boolean;
   dataset: any;
-  matches: any;
-  id: any;
-  error: any;
+  matches: (seletor: string) => boolean;
+  id: string;
+  error: DOMException | null;
   result: any;
 }
 interface Element {
-  onclick: any;
+  onclick: ((e: MouseEvent) => any) | null;
   onchange: any;
-  oninput: any;
-  onsubmit: any;
-  onkeydown: any;
-  onpointerdown: any;
+  oninput: ((e: Event) => any) | null;
+  onsubmit: ((e: SubmitEvent) => any) | null;
+  onkeydown: ((e: KeyboardEvent) => any) | null;
+  onpointerdown: ((e: PointerEvent) => any) | null;
   style: any;
-  hidden: any;
-  disabled: any;
-  open: any;
-  files: any;
-  returnValue: any;
-  innerText: any;
-  offsetTop: any;
-  offsetWidth: any;
-  offsetHeight: any;
-  offsetParent: any;
-  currentTime: any;
-  src: any;
-  href: any;
-  download: any;
-  accept: any;
-  type: any;
-  placeholder: any;
-  elements: any;
-  options: any;
-  pause: any;
-  play: any;
+  hidden: boolean;
+  disabled: boolean;
+  open: boolean;
+  files: FileList | null;
+  returnValue: string;
+  innerText: string;
+  offsetTop: number;
+  offsetWidth: number;
+  offsetHeight: number;
+  offsetParent: Element | null;
+  currentTime: number;
+  src: string;
+  href: string;
+  download: string;
+  accept: string;
+  type: string;
+  placeholder: string;
+  elements: HTMLFormControlsCollection;
+  options: HTMLOptionsCollection;
+  pause: () => void;
+  play: () => Promise<void>;
   focus(o?: FocusOptions): void;
   blur(): void;
   click(): void;
@@ -54,6 +54,6 @@ interface Element {
 }
 interface Event {
   detail: any;
-  key: any;
-  data: any;
+  key: string;
+  data: string;
 }

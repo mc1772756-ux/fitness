@@ -1,13 +1,13 @@
 /* Comer fora ou pedir: escolhe o lugar, vê o que rende mais proteína e registra o que comeu. */
-const Fora: any = (() => {
+const Fora = (() => {
   const VISIVEIS = 4;
-  let lugar: any = null;
+  let lugar: string | null = null;
 
-  function valores(ingredientes: any) {
+  function valores(ingredientes: Record<string, number>) {
     let kcal = 0,
       p = 0;
-    for (const [apelido, g] of Object.entries<number>(ingredientes)) {
-      const a = window.TABELA.find((x: any) => x[0] == window.FORA_DADOS.TACO[apelido]);
+    for (const [apelido, g] of Object.entries(ingredientes)) {
+      const a = window.TABELA!.find(x => x[0] == window.FORA_DADOS.TACO[apelido])!;
       kcal += (a[1] * g) / 100;
       p += (a[2] * g) / 100;
     }
@@ -18,18 +18,18 @@ const Fora: any = (() => {
   function pode(p: Perfil, marcas: string) {
     const m = marcas.split(' ').filter(Boolean);
     const libera = Proteina.permitidos(p);
-    if (m.some((k: any) => !libera(k))) return false;
+    if (m.some(k => !libera(k))) return false;
     const semGluten = p.dieta.includes('g') || /gl[uú]ten|trigo/i.test(p.evitar);
     if (semGluten && m.includes('trigo')) return false;
     return !(p.care.d.gest && m.includes('cru'));
   }
 
   /* "atum" no "não como" tira o sashimi de atum, que só tem a marca peixe */
-  const escrito = (p: Perfil, nome: any) =>
+  const escrito = (p: Perfil, nome: string) =>
     p.evitar
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
-      .map((s: any) => semAcento(s.trim()).replace(/s$/, ''))
-      .some((s: any) => s.length > 2 && semAcento(nome).includes(s));
+      .map(s => semAcento(s.trim()).replace(/s$/, ''))
+      .some(s => s.length > 2 && semAcento(nome).includes(s));
 
   function avisos(p: Perfil) {
     const c = p.care,
@@ -53,26 +53,26 @@ const Fora: any = (() => {
     return `<p>Hoje ainda cabem cerca de <b>${falta} kcal</b> e faltam <b>${prot} g</b> de proteína.</p>`;
   }
 
-  function pratos(p: Perfil, l: any) {
+  function pratos(p: Perfil, l: LugarFora) {
     return l.pratos
-      .filter(([nome, , marcas]: any) => pode(p, marcas) && !escrito(p, nome))
-      .map(([nome, ing]: any) => ({ nome, ...valores(ing) }))
-      .sort((a: any, b: any) => b.p / (b.kcal || 1) - a.p / (a.kcal || 1));
+      .filter(([nome, , marcas]) => pode(p, marcas) && !escrito(p, nome))
+      .map(([nome, ing]): OpcaoFora => ({ nome, ...valores(ing) }))
+      .sort((a, b) => b.p / (b.kcal || 1) - a.p / (a.kcal || 1));
   }
 
   function render(p: Perfil) {
     const caixa = $('foraLista');
     if (!caixa) return;
     const { LUGARES } = window.FORA_DADOS;
-    const l: any = LUGARES.find((x: any) => x.id == lugar);
+    const l = LUGARES.find(x => x.id == lugar);
     $('foraLugares').innerHTML = LUGARES.map(
-      (x: any) =>
+      x =>
         `<button class="ghost" data-lugar="${x.id}" aria-pressed="${x.id == lugar}">` +
         `${esc(x.nome)}</button>`,
     ).join('');
     if (!l) return (caixa.innerHTML = '');
     const lista = pratos(p, l);
-    const linha = (x: any) =>
+    const linha = (x: OpcaoFora) =>
       `<div class="item"><div><p>${esc(x.nome)}</p>` +
       (p.nums == 'nao'
         ? ''
@@ -96,16 +96,16 @@ const Fora: any = (() => {
         : '<p>Nenhum prato daqui atende às suas restrições.</p>');
   }
 
-  $('foraSec').onclick = (e: any) => {
-    const b = e.target.closest('button');
+  $('foraSec').onclick = e => {
+    const b = e.target!.closest('button');
     if (!b) return;
     if (b.dataset.lugar) {
       lugar = b.dataset.lugar == lugar ? null : b.dataset.lugar;
       return render(pf());
     }
     if (!b.dataset.comi || !ready()) return;
-    const l: any = window.FORA_DADOS.LUGARES.find((x: any) => x.id == lugar);
-    const [nome, ing] = l.pratos.find((x: any) => x[0] == b.dataset.comi);
+    const l = window.FORA_DADOS.LUGARES.find(x => x.id == lugar)!;
+    const [nome, ing] = l.pratos.find(x => x[0] == b.dataset.comi)!;
     addMeal('Comer fora', [{ n: nome, ...valores(ing), q: 1 }]);
   };
 

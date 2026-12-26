@@ -75,7 +75,7 @@ function mostrarPasso(g: Guiado) {
   const s = g.steps[g.i];
   const n = s.rest ? g.steps[g.i + 1] : s;
   const q = g.dose(n.id!);
-  const cam = !!(s.s && window.Treinador?.suporta(s.id));
+  const cam = !!(s.s && window.Treinador?.suporta(s.id!));
   const v: Visto = { s, n, e: EX[n.id!], q, cam };
   /* cada passo tem a sua pausa */
   const pausa = { ligada: false };
@@ -94,7 +94,7 @@ function mostrarPasso(g: Guiado) {
 function ligarMusica(g: Guiado, { s, n }: Visto, pausa: { ligada: boolean }) {
   const lista = s.warm ? 'ignicao' : s.cool ? 'calmaria' : playlistDe(g.dt, g.curto);
   const [pl, ideia] = PLAYLISTS[lista];
-  const mu = window.Banda?.faixaDe(n.id, g.dt);
+  const mu = window.Banda?.faixaDe(n.id!, g.dt);
   $('faixa').innerHTML =
     `♪ <b>${pl}</b>${mu ? ` · ${esc(mu.nome)}<br>${esc(mu.frase)}` : `<br>${ideia}`}`;
   $('faixa').hidden = !rockLig;

@@ -28,15 +28,15 @@
   }
 
   // Nada é calculado para menores de 18 anos nem para gestantes.
-  const adulto = (p: any) => +p.idade >= 18 && !(p.doe || []).includes('gest');
+  const adulto = (p: Perfil) => +p.idade >= 18 && !(p.doe || []).includes('gest');
 
-  const cinturaValida = (p: any) => {
+  const cinturaValida = (p: Perfil) => {
     const c = +p.cintura;
     return c >= 40 && c <= 200 ? c : 0;
   };
 
   // p: perfil. Devolve null quando não dá para informar com segurança.
-  function ver(p: any) {
+  function ver(p: Perfil) {
     if (!adulto(p)) return null;
     const idade = +p.idade;
     const peso = +p.peso;
@@ -61,7 +61,7 @@
     return { magra, origem, alta: 100 - magra > (mulher ? 35 : 25) };
   }
 
-  const risco = (p: any) => adulto(p) && +p.altura > 0 && cinturaValida(p) >= p.altura / 2;
+  const risco = (p: Perfil) => adulto(p) && +p.altura > 0 && cinturaValida(p) >= p.altura / 2;
 
   const ORIGEM: Record<string, string> = {
     bio: 'pela sua bioimpedância',
@@ -69,7 +69,7 @@
     imc: 'estimativa por IMC, idade e sexo, que pode errar em vários pontos',
   };
 
-  function texto(p: any) {
+  function texto(p: Perfil) {
     const partes = [];
     const r = ver(p);
     if (r) {

@@ -1,20 +1,20 @@
 /* Encaixe entre remédios e refeições. Só contas: não lê nem escreve na tela. */
 const Encaixe = (() => {
-  const limpo = (s: any) =>
+  const limpo = (s?: string | null) =>
     String(s || '')
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
       .trim();
-  const min = (h: any) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
-  const hora = (m: any) => {
+  const min = (h: string) => +h.slice(0, 2) * 60 + +h.slice(3, 5);
+  const hora = (m: number) => {
     const t = ((m % 1440) + 1440) % 1440;
     return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
   };
   /* acha pelo nome digitado; o apelido mais comprido vence ("semaglutida oral" e "semaglutida") */
-  function achar(texto: any) {
+  function achar(texto: string) {
     const t = ` ${limpo(texto).replace(/[^a-z0-9]+/g, ' ')} `;
-    let melhor = null,
+    let melhor: InfoRemedio | null = null,
       tam = 0;
     for (const r of window.REMEDIOS)
       for (const n of r.nomes) {
@@ -28,7 +28,7 @@ const Encaixe = (() => {
       }
     return melhor;
   }
-  const SEM: Record<string, any> = {
+  const SEM: Record<string, EvitarNaRefeicao> = {
     ferro: {
       comidas: ['leite', 'iogurte', 'queijo', 'mussarela', 'ricota', 'ovo', 'ovof'],
       nome: /caf[eé](?! da manh)|\bch[aá]\b|leite|iogurte/i,
@@ -36,38 +36,40 @@ const Encaixe = (() => {
   };
 
   /* horas que o remédio b precisa guardar do remédio a: [antes, depois, regra específica?] */
-  function faixa(a: any, b: any) {
-    const e = a.info?.longe?.[b.info?.g] || a.info?.longe?.[limpo(b.info?.nome)];
+  function faixa(a: RemedioNaConta, b: RemedioNaConta): [number, number, boolean] {
+    const e = a.info?.longe?.[b.info?.g!] || a.info?.longe?.[limpo(b.info?.nome)];
     const geral = a.info?.longe?.todos || [0, (a.info?.so || 0) / 60];
-    return e ? [...e, true] : [...geral, false];
+    return e
+      ? ([...e, true] as unknown as [number, number, boolean])
+      : ([...geral, false] as unknown as [number, number, boolean]);
   }
   /* minutos de um horário ao outro pelo lado mais curto: de 23:30 a 01:00 são 90 */
   const distancia = (de: number, ate: number) => ((((ate - de + 720) % 1440) + 1440) % 1440) - 720;
-  const colide = (a: any, b: any, t: any) => {
+  const colide = (a: RemedioNaConta, b: RemedioNaConta, t: number) => {
     const [antes, depois] = faixa(a, b);
     const d = distancia(a.t, t);
     return d >= 0 ? d < depois * 60 : -d < antes * 60;
   };
   /* primeiro horário, a partir de "de", que respeita todos os outros; nunca de madrugada.
      Remédio tomado com comida só vai para horário de refeição. */
-  function vaga(m: any, de: number, itens: any, refeicoes: any) {
+  function vaga(m: RemedioNaConta, de: number, itens: RemedioNaConta[], refeicoes: number[]) {
     const comComida = m.q == 'com' || m.q == 'depois';
     const meias = Array.from({ length: 48 }, (_, k) => k * 30);
     const opcoes = comComida ? refeicoes : [...refeicoes, ...meias];
-    const livre = (t: any) =>
+    const livre = (t: number) =>
       t >= Math.max(de, 360) &&
       t <= 1380 &&
-      itens.every((o: any) => o === m || (!colide(o, m, t) && !colide({ ...m, t }, o, o.t)));
+      itens.every(o => o === m || (!colide(o, m, t) && !colide({ ...m, t }, o, o.t)));
     return opcoes.filter(livre).sort((x: number, y: number) => x - y)[0] ?? null;
   }
 
   /* lista: [{n, h, r}] cadastrada; refeicoes: [{i, nome, h}] que a pessoa faz hoje */
-  function analisar(lista: any, refeicoes: any) {
-    const notas: Record<string, any> = {},
-      novaHora: Record<string, any> = {},
-      sem: Record<string, any> = {},
-      conflitos = [],
-      itens = lista.map((m: any) => {
+  function analisar(lista: RemedioDaPessoa[], refeicoes: RefeicaoDoDia[]) {
+    const notas: Record<string, string[]> = {},
+      novaHora: Record<string, number> = {},
+      sem: Record<string, EvitarNaRefeicao> = {},
+      conflitos: { texto: string; sugestao?: string }[] = [],
+      itens = lista.map((m): RemedioNaConta => {
         const info = achar(m.n);
         /* sem informação, vale o que a pessoa leu na receita */
         const q = info?.q || m.r || '';
@@ -75,13 +77,13 @@ const Encaixe = (() => {
         return { n: m.n.trim(), h: m.h, t: min(m.h), info, q, w };
       });
     const nota = (i: string | number, texto: string) => (notas[i] ??= []).push(texto);
-    const horaDe = (r: any) => novaHora[r.i] ?? min(r.h);
-    const conflito = (m: any, texto: string, sugestao: string) =>
+    const horaDe = (r: RefeicaoDoDia) => novaHora[r.i] ?? min(r.h);
+    const conflito = (m: RemedioNaConta, texto: string, sugestao: string) =>
       conflitos.push({ texto, sugestao: m.info && !m.info.risco ? sugestao : '' });
 
     /* 1) o app ajusta a refeição: horário e conteúdo */
     /* os de jejum por último: as refeições já estão no horário novo */
-    const jejum = (m: any) => (m.q == 'jejum' || m.q == 'antes' ? 1 : 0);
+    const jejum = (m: RemedioNaConta) => (m.q == 'jejum' || m.q == 'antes' ? 1 : 0);
     for (const m of [...itens].sort((a, b) => jejum(a) - jejum(b))) {
       if (!refeicoes.length) break;
       const perto = [...refeicoes].sort(
@@ -89,8 +91,8 @@ const Encaixe = (() => {
       )[0];
       const dist = Math.abs(horaDe(perto) - m.t);
       if (m.q == 'jejum' || m.q == 'antes') {
-        const antes = refeicoes.find((r: any) => horaDe(r) <= m.t && m.t - horaDe(r) < 120);
-        const depois = refeicoes.find((r: any) => horaDe(r) > m.t);
+        const antes = refeicoes.find(r => horaDe(r) <= m.t && m.t - horaDe(r) < 120);
+        const depois = refeicoes.find(r => horaDe(r) > m.t);
         if (antes)
           conflito(
             m,
@@ -120,7 +122,7 @@ const Encaixe = (() => {
       }
     }
     for (const m of itens) {
-      const regra = SEM[m.info?.sem];
+      const regra = SEM[m.info?.sem!];
       if (!regra) continue;
       for (const r of refeicoes) {
         if (Math.abs(horaDe(r) - m.t) > 60) continue;
@@ -133,7 +135,7 @@ const Encaixe = (() => {
     for (const a of itens)
       for (const b of itens) {
         if (a === b || !a.info) continue;
-        if (a.info.com2?.[b.info?.nome]) conflitos.push({ texto: a.info.com2[b.info.nome] });
+        if (a.info.com2?.[b.info?.nome!]) conflitos.push({ texto: a.info.com2[b.info!.nome] });
         const [antes, depois, especifica] = faixa(a, b);
         const d = distancia(a.t, b.t);
         const junto = d >= 0 ? d < depois * 60 : -d < antes * 60;

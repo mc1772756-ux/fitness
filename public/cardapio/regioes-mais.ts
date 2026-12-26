@@ -213,7 +213,7 @@
   for (const [r, blocos] of Object.entries(mais)) {
     blocos.forEach((linhas, i) => {
       window.REGIOES.menu[r][i] += '\n' + linhas.join('\n');
-      window.RECEITAS.novas.push(...linhas.map(l => l.split('|')[0]));
+      window.RECEITAS.novas!.push(...linhas.map(l => l.split('|')[0]));
     });
   }
 })();

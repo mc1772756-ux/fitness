@@ -2,8 +2,8 @@
    Enquanto a parte de saúde não é respondida, o app sugere só o mais leve. */
 (() => {
   const CHAVE = 'passo-prato-bv';
-  let dlg: any,
-    ctx: any,
+  let dlg: HTMLDialogElement | null,
+    ctx: PedidoBv,
     passo = 0,
     visto = false;
   const lido = () => {
@@ -13,7 +13,7 @@
     visto = true;
     Guardado.gravar(CHAVE, '1');
   };
-  const q: any = (s: any) => dlg.querySelector(s);
+  const q = (s: string) => dlg!.querySelector(s)!;
 
   // Repete as opções do Perfil, para as duas telas dizerem sempre a mesma coisa.
   const opcoes = (nome: string, tipo: string) =>
@@ -34,7 +34,7 @@
     `<details class="ajuda"><summary>${titulo}</summary>${opcoes(nome, 'checkbox')}</details>`;
   const caixa = (nome: string, tipo: string, valor: string, texto: string) =>
     `<label><input type="${tipo}" name="${nome}" value="${valor}"><span>${texto}</span></label>`;
-  const pergunta = (sexo?: any) =>
+  const pergunta = (sexo?: string) =>
     sexo === 'm'
       ? 'Tem alguma doença, usa remédio ou sente dor?'
       : 'Tem alguma doença, usa remédio, sente dor, está grávida ou amamentando?';
@@ -89,12 +89,12 @@
       const i = f.querySelector(`input[name="${n}"][value="${v}"]`);
       if (i) i.checked = true;
     }
-    f.onsubmit = (e: any) => {
+    f.onsubmit = e => {
       e.preventDefault();
       avancar();
     };
     q('#bvVolta').onclick = () => ir(passo - 1);
-    q('#bvDepois').onclick = () => dlg.close();
+    q('#bvDepois').onclick = () => dlg!.close();
     // Fechar sem concluir (botão ou Esc) guarda o que já foi digitado e válido, ainda como pendente.
     dlg.addEventListener('close', () => {
       if (visto) return;
@@ -102,35 +102,36 @@
       ctx.salvar({ ...parcial(), pendente: '1' });
     });
     // "Não" desmarca tudo; "Sim" abre as listas.
-    f.addEventListener('change', (e: any) => {
+    f.addEventListener('change', e => {
       // Gravidez e amamentação somem (e desmarcam) quando a pessoa escolhe Masculino.
-      if (e.target.name === 'sexo') {
+      if (e.target!.name === 'sexo') {
         const g = f.querySelector('input[name="doe"][value="gest"]');
-        const homem = e.target.value === 'm';
-        g.closest('label').hidden = homem;
-        if (homem) g.checked = false;
-        q('#bvPergunta').textContent = pergunta(e.target.value);
+        const homem = e.target!.value === 'm';
+        g!.closest('label')!.hidden = homem;
+        if (homem) g!.checked = false;
+        q('#bvPergunta').textContent = pergunta(e.target!.value);
       }
-      if (e.target.name !== 'tem') return;
-      const sim = e.target.value === 'sim';
+      if (e.target!.name !== 'tem') return;
+      const sim = e.target!.value === 'sim';
       q('#bvListas').hidden = !sim;
       if (!sim)
-        f.querySelectorAll('[name=doe],[name=rem],[name=lim]').forEach((i: any) => {
+        f.querySelectorAll('[name=doe],[name=rem],[name=lim]').forEach(i => {
           i.checked = false;
         });
       erro('');
     });
   }
 
-  function dados() {
-    const d = new FormData(q('form'));
-    const o: any = {};
-    for (const n of ['obj', 'sexo', 'nivel', 'local']) if (d.get(n)) o[n] = d.get(n);
+  function dados(): Record<string, string> {
+    const d = new FormData(q('form') as HTMLFormElement);
+    const o: Record<string, string> = {};
+    for (const n of ['obj', 'sexo', 'nivel', 'local']) if (d.get(n)) o[n] = d.get(n) as string;
     for (const n of ['idade', 'peso', 'altura'])
       o[n] = String(d.get(n) || '')
         .trim()
         .replace(',', '.');
-    if (+o.altura > 0 && +o.altura < 3) o.altura = String(Math.round(o.altura * 100));
+    if (+o.altura! > 0 && +o.altura! < 3)
+      o.altura = String(Math.round((o.altura as unknown as number) * 100));
     return o;
   }
 
@@ -143,7 +144,7 @@
     const [, a, b] = LIMITES.find(x => x[0] === k)!;
     return !(+v >= a && +v <= b);
   };
-  function erroBasico(o: any) {
+  function erroBasico(o: Record<string, string>) {
     for (const [k, a, b, n] of LIMITES)
       if (fora(k, o[k])) return `Confira ${n}: use um valor entre ${a} e ${b}.`;
     return '';
@@ -151,9 +152,9 @@
 
   // O que vale guardar ao sair sem concluir: campos válidos. Saúde só com a autorização marcada.
   function parcial() {
-    const o: any = dados(),
-      d = new FormData(q('form')),
-      out: Record<string, any> = {};
+    const o = dados(),
+      d = new FormData(q('form') as HTMLFormElement),
+      out: RespostasBv = {};
     for (const n of ['obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
     for (const [k] of LIMITES) if (!fora(k, o[k])) out[k] = o[k];
     if (d.get('ok'))
@@ -173,21 +174,21 @@
 
   function ir(n: number) {
     passo = n;
-    dlg.querySelectorAll('section').forEach((s: any) => {
-      s.hidden = +s.dataset.p !== n;
+    dlg!.querySelectorAll('section').forEach(s => {
+      s.hidden = +s.dataset.p! !== n;
     });
     q('#bvN').textContent = `Passo ${n + 1} de 3. Leva cerca de 1 minuto.`;
     q('#bvVolta').hidden = n === 0;
     q('#bvOk').textContent = n === 2 ? 'Ver meu plano' : 'Continuar';
     erro('');
-    dlg.scrollTop = 0;
+    dlg!.scrollTop = 0;
   }
 
   function avancar() {
     const o = dados();
     if (passo === 0 && erroBasico(o)) return erro(erroBasico(o));
     if (passo < 2) return ir(passo + 1);
-    const d = new FormData(q('form'));
+    const d = new FormData(q('form') as HTMLFormElement);
     const saude = { doe: d.getAll('doe'), rem: d.getAll('rem'), lim: d.getAll('lim') };
     const marcou = saude.doe.length || saude.rem.length || saude.lim.length;
     const tem = d.get('tem');
@@ -198,17 +199,17 @@
     marcar();
     const semrem = tem === 'nao' ? ['1'] : [];
     ctx.salvar({ ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' });
-    dlg.close();
+    dlg!.close();
   }
 
   window.BoasVindas = {
     // O app chama a cada desenho da tela; só abre para quem nunca preencheu nem registrou nada.
-    talvez(c: any) {
+    talvez(c: PedidoBv) {
       ctx = c;
       if (dlg || visto || !c.loaded || c.prof || Object.keys(c.docs).length || lido()) return;
       montar();
       ir(0);
-      dlg.showModal();
+      dlg!.showModal();
     },
   };
 })();

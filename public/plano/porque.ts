@@ -142,13 +142,14 @@
     'Mandar ao médico ou nutricionista em doença renal e em IMC abaixo de 18,5.',
   ];
 
-  const item = (i: any) => `<details><summary>${i.t}</summary><p>${i.x}</p></details>`;
+  const item = (i: { t: string; x: string }) =>
+    `<details><summary>${i.t}</summary><p>${i.x}</p></details>`;
 
   // Parte que abre e fecha dentro da seção.
   const grupo = (titulo: string, corpo: string) =>
     `<details class="grupo"><summary><h3>${titulo}</h3></summary>${corpo}</details>`;
 
-  function montar(perfil: any) {
+  function montar(perfil: Perfil) {
     const c = perfil.care;
     const treino = [...TREINO];
     if (c?.d?.has || c?.d?.cardio) treino.push(PRESSAO);
@@ -169,14 +170,14 @@
   }
 
   let ultimo = '';
-  function mostrar(caixa: any, perfil: any) {
+  function mostrar(caixa: HTMLElement, perfil: Perfil) {
     if (!caixa) return;
     const html = montar(perfil);
     if (html === ultimo) return; // não fecha o que a pessoa abriu
     ultimo = html;
     const aberta = caixa.querySelector?.('.tudo')?.open;
     caixa.innerHTML = html;
-    if (aberta) caixa.querySelector('.tudo').open = true;
+    if (aberta) caixa.querySelector('.tudo')!.open = true;
     caixa.hidden = false;
   }
 

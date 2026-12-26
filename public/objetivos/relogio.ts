@@ -1,14 +1,14 @@
 // Cronômetro de intervalos: conta pelo relógio do aparelho e avisa a cada troca.
 (() => {
-  let t: any = null,
+  let t: ReturnType<typeof setInterval> | undefined | null = null,
     som = null,
-    trava: any = null,
+    trava: WakeLockSentinel | null = null,
     vez = 0;
 
-  const tempo = (s: any) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const tempo = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
   // Onde estamos depois de x segundos.
-  function posicao(blocos: any, x: number) {
+  function posicao(blocos: Trecho[], x: number) {
     let soma = 0;
     for (let i = 0; i < blocos.length; i++) {
       soma += blocos[i][1];
@@ -46,8 +46,7 @@
     try {
       const nova = await navigator.wakeLock?.request('screen');
       // Se o cronômetro parou enquanto o pedido esperava, solta na hora.
-      if (minha !== vez)
-        nova?.release().catch((e: any) => Erros.anotar('objetivos/relogio.telaAcesa', e));
+      if (minha !== vez) nova?.release().catch(e => Erros.anotar('objetivos/relogio.telaAcesa', e));
       else trava = nova;
     } catch (e) {
       Erros.anotar('objetivos/relogio.telaAcesa', e);
@@ -55,14 +54,14 @@
   }
 
   function parar() {
-    clearInterval(t);
+    clearInterval(t!);
     t = null;
     vez++;
-    trava?.release().catch((e: any) => Erros.anotar('objetivos/relogio.parar', e));
+    trava?.release().catch(e => Erros.anotar('objetivos/relogio.parar', e));
     trava = null;
   }
 
-  function montar(caixa: any, blocos: any, fim: any) {
+  function montar(caixa: Element, blocos: Trecho[], fim: () => void) {
     parar();
     caixa.innerHTML =
       '<p class="tip" data-q role="status"></p>' +
@@ -84,24 +83,24 @@
         return fim();
       }
       if (i !== anterior) {
-        el('q').textContent = blocos[i][0];
+        el('q')!.textContent = blocos[i][0];
         const prox = blocos[i + 1];
-        el('p').textContent = prox
+        el('p')!.textContent = prox
           ? `Depois: ${prox[0].toLowerCase()} ${tempo(prox[1])}`
           : 'Último trecho.';
         if (anterior >= 0) avisar();
         anterior = i;
       }
-      el('r').textContent = tempo(resta);
+      el('r')!.textContent = tempo(resta);
     };
-    el('pausa').onclick = () => {
+    el('pausa')!.onclick = () => {
       if (parado) {
         ini += Date.now() - parado;
         parado = 0;
       } else parado = Date.now();
-      el('pausa').textContent = parado ? 'Continuar' : 'Pausar';
+      el('pausa')!.textContent = parado ? 'Continuar' : 'Pausar';
     };
-    el('pula').onclick = () => {
+    el('pula')!.onclick = () => {
       ini -= posicao(blocos, ((parado || Date.now()) - ini) / 1000).resta * 1000;
       tic();
     };
@@ -115,7 +114,7 @@
     tic();
   }
 
-  const rodando: any = () => t !== null;
+  const rodando = () => t !== null;
 
   globalThis.ObjRelogio = { montar, parar, rodando, posicao, tempo };
 })();

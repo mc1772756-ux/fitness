@@ -38,7 +38,7 @@
     const { v, dt } = treino();
     /* session() recebe o dia da semana (0 a 6), não a data */
     const wd = new Date(dt + 'T12:00Z').getUTCDay();
-    const ids = ['marcha', ...session(v, wd), 'alongar'];
+    const ids = ['marcha', ...session(v!, wd), 'alongar'];
     const dia = today();
     return ids.flatMap(id => {
       const m = Banda.faixaDe(id, dia);
@@ -75,7 +75,7 @@
       Musicas.tocar(doTreino(), 0);
       return;
     }
-    const segundos = minutosDe(tipo) * 60;
+    const segundos = minutosDe(tipo)! * 60;
     const daBanda = () => {
       const lista = doCardio(tipo, Math.ceil(segundos / POR_MUSICA));
       Musicas.tocar(lista, 0, { passo: PASSOS[tipo], leve: true, segundos });
@@ -98,9 +98,9 @@
   function duracao(tipo: string) {
     const s = document.createElement('select');
     s.setAttribute('aria-label', `Minutos de ${tipo}`);
-    const opcoes = [...new Set([...MINUTOS[tipo], minutosDe(tipo)])].sort((a, b) => a - b);
-    for (const min of opcoes) s.add(new Option(`${min} min`, min));
-    s.value = minutosDe(tipo);
+    const opcoes = [...new Set([...MINUTOS[tipo], minutosDe(tipo)])].sort((a, b) => a! - b!);
+    for (const min of opcoes) s.add(new Option(`${min} min`, min as any));
+    s.value = minutosDe(tipo) as any;
     s.style.width = 'auto';
     s.onchange = () => {
       escolhidos[tipo] = Number(s.value);

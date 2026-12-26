@@ -113,7 +113,7 @@ function renderAg() {
         pl.k == 'forca'
           ? `Cerca de ${mins(pl.v, wd, dSel)} minutos` +
             `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}`
-          : (poupar(dSel) ? Math.max(10, pl.min - 10) : pl.min) + ' minutos em ritmo firme'
+          : (poupar(dSel) ? Math.max(10, pl.min! - 10) : pl.min) + ' minutos em ritmo firme'
       }${quando ? `<br><span class="dim">${quando}</span>` : ''}`,
     ]);
   }
@@ -136,7 +136,7 @@ function renderAg() {
           `` +
             MENU[i][0] +
             (fixaDe(p, i, wd)
-              ? `<br><span class="dim">${esc(fixaDe(p, i, wd).o || 'Refeição fixa')}</span>`
+              ? `<br><span class="dim">${esc(fixaDe(p, i, wd)!.o || 'Refeição fixa')}</span>`
               : '') +
             (dSel == hj && !fixaDe(p, i, wd) && !p.care.d.renal && pickOf(i)[0]
               ? '<br><span class="dim">Sugestão: ' + pickOf(i)[0][0] + '</span>'
@@ -354,7 +354,7 @@ $('somOn').onchange = (e: any) => {
 $('modoJogoS').hidden = !window.Jogo;
 
 /* ---------- Restaurar backup: junta com o que já existe e desfaz se alguma tela quebrar ---------- */
-function importar(p: Perfil, d: any) {
+function importar(p: Perfil | null, d: Docs) {
   if (!ready()) return 'Seus dados ainda estão carregando. Tente em alguns segundos.';
   const antes = [prof, docs];
   const desfazer = () => {

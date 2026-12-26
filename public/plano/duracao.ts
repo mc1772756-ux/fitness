@@ -6,14 +6,14 @@
   const ULTIMOS = 5; // treinos medidos que entram na conta
   const CONFIANCA = 3; // treinos para a correção valer por inteiro
 
-  const previsto = (series: any) =>
+  const previsto = (series: SeriePrevista[]) =>
     series.reduce(
-      (soma: any, s: any) => soma + (s.lado ? SERIE_POR_LADO : SERIE) + s.descanso,
+      (soma: number, s: SeriePrevista) => soma + (s.lado ? SERIE_POR_LADO : SERIE) + s.descanso,
       FIXO,
     );
 
   // Devolve tempo real / previsto, ou null se o treino não serve de medida.
-  function medir(segundos: number, feitas: any, planejadas: number) {
+  function medir(segundos: number, feitas: SeriePrevista[], planejadas: number) {
     if (feitas.length < planejadas / 2) return null;
     const ritmo = segundos / previsto(feitas);
     // fora desta faixa: toques seguidos para pular, ou app esquecido aberto

@@ -1,8 +1,8 @@
 /* "Falar o que comi": ouve uma frase, mostra os itens para conferir e só salva quando a pessoa
    mandar. Usa o reconhecimento de voz do navegador (grátis); sem ele, dá para escrever. */
-const FalaTela: any = (() => {
+const FalaTela = (() => {
   const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let rec: any = null;
+  let rec: Reconhecedor | null = null;
 
   const aviso = (t: string) => {
     $('falaAviso').textContent = t;
@@ -25,7 +25,7 @@ const FalaTela: any = (() => {
   }
 
   function parar() {
-    const r: any = rec;
+    const r = rec as Reconhecedor | null;
     rec = null;
     r?.abort();
     $('falaMic').textContent = 'Falar';
@@ -34,16 +34,16 @@ const FalaTela: any = (() => {
   /* uma frase só: o microfone fecha sozinho depois dela */
   function ouvir() {
     if (rec) return parar();
-    const r = new Rec();
+    const r: Reconhecedor = new Rec();
     r.lang = 'pt-BR';
     r.continuous = false;
     r.interimResults = false;
-    r.onresult = (e: any) => {
+    r.onresult = e => {
       $('falaTexto').value = [...e.results].map(x => x[0].transcript).join(' ');
       parar();
       entender();
     };
-    r.onerror = (e: any) => {
+    r.onerror = e => {
       parar();
       if (e.error == 'no-speech') return aviso('Não ouvi nada. Toque em Falar de novo.');
       if (e.error != 'aborted') Microfone.explicar(e.error, aviso);
@@ -61,7 +61,7 @@ const FalaTela: any = (() => {
     }
   }
 
-  function montar(box: any) {
+  function montar(box: Element) {
     box.insertAdjacentHTML(
       'afterbegin',
       `<div id="fala"><label>O que você comeu?<textarea id="falaTexto" rows="2" maxlength="300" ` +

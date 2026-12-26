@@ -3,7 +3,7 @@
 // Só aparece e só veste o boneco com o modo jogo ligado.
 (() => {
   // [id, parte, nome, treinos para liberar, cor]
-  const ITENS = [
+  const ITENS: Roupa[] = [
     ['faixa', 'cabeca', 'Faixa na testa', 1, '#e8432e'],
     ['trilha', 'roupa', 'Roupa Trilha', 3, '#1f7a53'],
     ['munhequeiras', 'pulso', 'Munhequeiras', 5, '#ffc21a'],
@@ -23,42 +23,42 @@
     ['meia', 'Meias', 'Nada'],
     ['peito', 'Peito', 'Nada'],
   ];
-  const item = (id: any) => ITENS.find(i => i[0] === id);
-  const liberados = (n: any) => ITENS.filter(i => n >= i[3]);
-  const proximo = (n: any) => ITENS.find(i => i[3] > n) ?? null;
+  const item = (id: string) => ITENS.find(i => i[0] === id);
+  const liberados = (n: number) => ITENS.filter(i => n >= i[3]);
+  const proximo = (n: number) => ITENS.find(i => i[3] > n) ?? null;
   // liberados entre um número de treinos e outro
   const novos = (antes: number, depois: number) =>
-    ITENS.filter((i: any) => i[3] > antes && i[3] <= depois);
+    ITENS.filter(i => i[3] > antes && i[3] <= depois);
 
   // o que o boneco veste: só o que está liberado, um item por parte
-  function vestido(veste: any, n: any) {
-    const r: Record<string, any> = {};
+  function vestido(veste: Record<string, string> | undefined, n: number) {
+    const r: Record<string, Roupa> = {};
     for (const [parte] of PARTES) {
-      const i = item(veste?.[parte]);
+      const i = item(veste?.[parte]!);
       if (i && i[1] === parte && n >= i[3]) r[parte] = i;
     }
     return r;
   }
 
-  let usando: Record<string, any> = {};
+  let usando: Record<string, Roupa> = {};
 
   /* ---------- Desenho ---------- */
   const K = 'var(--k)';
-  const n1 = (v: any) => v.toFixed(1);
-  const linha = (pts: any) => pts.map((p: any) => `${n1(p[0])} ${n1(p[1])}`).join('L');
-  const area = (pts: any, cor: any, w = 0.8) =>
+  const n1 = (v: number) => v.toFixed(1);
+  const linha = (pts: Ponto2D[]) => pts.map(p => `${n1(p[0])} ${n1(p[1])}`).join('L');
+  const area = (pts: Ponto2D[], cor: string | number, w = 0.8) =>
     `<path d="M${linha(pts)}Z" fill="${cor}" stroke="${K}" ` +
     `stroke-width="${w}" stroke-linejoin="round"/>`;
 
   // contorno convexo de um grupo de pontos
-  function casco(pts: any) {
+  function casco(pts: Ponto2D[]) {
     const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
     const giro = (o: number[], a: number[], b: number[]) =>
       (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-    const metade = (lista: any) => {
-      const h = [];
+    const metade = (lista: Ponto2D[]) => {
+      const h: Ponto2D[] = [];
       for (const q of lista) {
-        while (h.length > 1 && giro(h.at(-2), h.at(-1), q) <= 0) h.pop();
+        while (h.length > 1 && giro(h.at(-2)!, h.at(-1)!, q) <= 0) h.pop();
         h.push(q);
       }
       h.pop();
@@ -68,7 +68,21 @@
   }
 
   // o: {por, tela, cab, olha, co, d}
-  function cabeca({ por, tela, cab, olha, co, d }: any) {
+  function cabeca({
+    por,
+    tela,
+    cab,
+    olha,
+    co,
+    d,
+  }: {
+    por: PorDesenho;
+    tela: (p: Ponto3D) => Ponto2D;
+    cab: (s: number, f: number, l: number) => Ponto3D;
+    olha: number;
+    co: number;
+    d: number;
+  }) {
     const i = usando.cabeca;
     if (!i) return;
     const cor = i[4];
@@ -98,15 +112,15 @@
 
   // faixa em volta de um membro, de "de" até "ate" entre os pontos 3D A e B
   function anel(
-    por: any,
-    cam: any,
-    A: any,
-    B: any,
+    por: PorDesenho,
+    cam: Parameters<typeof Forma.tubo>[0],
+    A: Ponto3D,
+    B: Ponto3D,
     de: number,
     ate: number,
     raio: number,
-    cor: any,
-    d: any,
+    cor: string | number,
+    d: number,
   ) {
     const em = (u: number) => [0, 1, 2].map(j => lerp(A[j], B[j], u));
     const t = Forma.tubo(cam, em(de), em(ate), [
@@ -117,19 +131,47 @@
   }
 
   // o: {por, cam, joelho, tornozelo, d, mas}
-  function perna({ por, cam, joelho, tornozelo, d, mas }: any) {
+  function perna({
+    por,
+    cam,
+    joelho,
+    tornozelo,
+    d,
+    mas,
+  }: {
+    por: PorDesenho;
+    cam: Parameters<typeof Forma.tubo>[0];
+    joelho: Ponto3D;
+    tornozelo: Ponto3D;
+    d: number;
+    mas: boolean;
+  }) {
     const i = usando.meia;
     if (i) anel(por, cam, joelho, tornozelo, 0.62, 0.97, mas ? 3 : 2.7, i[4], d + 0.02);
   }
 
   // o: {por, cam, cotovelo, mao, d, mas}
-  function braco({ por, cam, cotovelo, mao, d, mas }: any) {
+  function braco({
+    por,
+    cam,
+    cotovelo,
+    mao,
+    d,
+    mas,
+  }: {
+    por: PorDesenho;
+    cam: Parameters<typeof Forma.tubo>[0];
+    cotovelo: Ponto3D;
+    mao: Ponto3D;
+    d: number;
+    mas: boolean;
+  }) {
     const i = usando.pulso;
     if (i) anel(por, cam, cotovelo, mao, 0.76, 0.95, mas ? 2.5 : 2.2, i[4], d + 0.02);
   }
 
   // o: {por, t (tubo do tronco), d}
-  function peito({ por, t, d }: any) {
+  function peito({ por, t, d }: { por: PorDesenho; t: ReturnType<typeof Forma.tubo>; d: number }) {
     const i = usando.peito;
     if (!i || t.vista(0) < -0.1) return;
     const m = t.ponto(0.66, 0, 1.12);
@@ -145,8 +187,9 @@
   // cores de roupa e tênis: variáveis que o desenho do boneco já usa
   function cores() {
     const raiz = document.documentElement.style;
-    const { roupa, tenis }: any = usando;
-    const poe = (v: string, c: any) => (c ? raiz.setProperty(v, c) : raiz.removeProperty(v));
+    const { roupa, tenis } = usando;
+    const poe = (v: string, c: string | undefined) =>
+      c ? raiz.setProperty(v, c) : raiz.removeProperty(v);
     poe('--roupa', roupa?.[4]);
     poe('--roupa2', roupa && `color-mix(in srgb, ${roupa[4]}, #000 35%)`);
     poe('--tenis', tenis?.[4]);
@@ -161,7 +204,7 @@
   /* ---------- Tela ---------- */
   let ultimo = '';
   let chaveAntes = '';
-  let estado: any = null;
+  let estado: PedidoGuarda | null = null;
 
   function caixaNaTela() {
     let caixa = document.getElementById('guarda');
@@ -180,13 +223,13 @@
   }
 
   // o: {ligado, lista (treinos que contam), veste, vestir(parte, id)}
-  function pintar(o: any) {
+  function pintar(o: PedidoGuarda) {
     estado = o;
     const n = o.lista.length;
     usando = o.ligado ? vestido(o.veste, n) : {};
     cores();
     const chave = Object.values(usando)
-      .map((i: any) => i[0])
+      .map(i => i[0])
       .join();
     if (chave !== chaveAntes) {
       chaveAntes = chave;
@@ -199,7 +242,7 @@
       caixa.innerHTML = ultimo = '';
       return;
     }
-    const p: any = proximo(n);
+    const p = proximo(n);
     const falta = p ? p[3] - n : 0;
     const grupos = PARTES.map(([parte, titulo, nada]) => {
       const tem = liberados(n).filter(i => i[1] === parte);
@@ -236,7 +279,8 @@
           `<ul style="list-style:none;padding:0">${trancados}</ul></details>`
         : '');
     if (html === ultimo) return;
-    const foco: any = caixa.contains(document.activeElement) && document.activeElement;
+    const foco = (caixa.contains(document.activeElement) &&
+      document.activeElement) as HTMLInputElement | null;
     const volta = foco?.name && `[name="${foco.name}"][value="${foco.value}"]`;
     caixa.innerHTML = ultimo = html;
     if (volta) caixa.querySelector(volta)?.focus();
@@ -248,7 +292,7 @@
     document.getElementById('fimRoupa')?.remove();
     if (!alvo || !estado?.ligado || !e.detail?.date) return;
     const com = estado.lista;
-    const sem = com.filter((t: any) => t.date !== e.detail.date);
+    const sem = com.filter(t => t.date !== e.detail.date);
     const lib = novos(sem.length, com.length);
     if (!lib.length) return;
     const bloco = document.createElement('div');

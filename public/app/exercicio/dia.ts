@@ -24,13 +24,13 @@ function diaDoTreino(): DiaEx {
     dt = dateOf(sel),
     d = planOf(dt, W);
   const forca = d.k == 'forca';
-  const caminhada = () => (poupar(dt) ? Math.max(10, d.min - 10) : d.min);
+  const caminhada = () => (poupar(dt) ? Math.max(10, d.min! - 10) : d.min);
   const D = dose();
   const E = evo();
   let M = 10;
-  const ids = forca ? session(d.v) : [d.k == 'caminhada' ? 'caminhada' : 'alongar'];
+  const ids = forca ? session(d.v!) : [d.k == 'caminhada' ? 'caminhada' : 'alongar'];
   if (forca) M = mins(d.v, sel, dt);
-  else if (d.k == 'caminhada') M = caminhada() + Resposta.minutosExtras(dt);
+  else if (d.k == 'caminhada') M = caminhada()! + Resposta.minutosExtras(dt);
   return {
     p,
     W,

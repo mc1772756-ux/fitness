@@ -4,7 +4,7 @@ window.pintarRelatorio = () => {
   const p = base();
   const nomes = (campo: string) =>
     p[campo]
-      .map((x: any) => $(`${campo}-${x}`)?.nextElementSibling!.textContent)
+      .map((x: string) => $(`${campo}-${x}`)?.nextElementSibling!.textContent)
       .filter(Boolean)
       .join(', ') || 'não informado';
   const semNumeros = pf().nums === 'nao';
@@ -31,7 +31,7 @@ window.pintarRelatorio = () => {
       `Remédios: ${nomes('rem')}${p.outrem ? '; ' + p.outrem : ''}.`,
       `Lesões ou cirurgias: ${p.lesao || 'não informado'}.`,
     ],
-    nome: (id: any) => EX[id]?.n || id,
+    nome: (id: string) => EX[id]?.n || id,
     meta: semNumeros ? 0 : goals().p || 0,
     semNumeros,
   });

@@ -13,7 +13,7 @@
     'Guia da serra',
     'Lenda do Mirante',
   ];
-  const segunda = (d: any) => {
+  const segunda = (d: string) => {
     const x = new Date(d + 'T12:00Z');
     x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7));
     return x.toISOString().slice(0, 10);
@@ -22,39 +22,39 @@
 
   /* Treinos que contam: um por dia e até TETO por semana */
   function porSemana(docs: Record<string, Registro>, hoje: string) {
-    const semanas: Record<string, any> = {};
+    const semanas: Record<string, Registro[] | Map<string, Registro>> = {};
     for (const v of Object.values(docs)) {
       if (v?.type !== 'treino' || !v.date || v.date > hoje) continue;
-      (semanas[segunda(v.date)] ??= new Map()).set(v.date, v);
+      ((semanas[segunda(v.date)] ??= new Map()) as Map<string, Registro>).set(v.date, v);
     }
     for (const k of Object.keys(semanas)) {
       semanas[k] = [...semanas[k].values()]
-        .sort((a, b) => (a.date < b.date ? -1 : 1))
+        .sort((a, b) => (a.date! < b.date! ? -1 : 1))
         .slice(0, TETO);
     }
-    return semanas;
+    return semanas as Record<string, Registro[]>;
   }
-  const contadas = (docs: Record<string, Registro>, hoje: any) =>
+  const contadas = (docs: Record<string, Registro>, hoje: string) =>
     Object.values(porSemana(docs, hoje))
       .flat()
-      .sort((a: any, b: any) => (a.date < b.date ? -1 : 1));
+      .sort((a, b) => (a.date! < b.date! ? -1 : 1));
 
-  function calc(docs: Record<string, Registro>, hoje: any) {
-    const semanas: any = porSemana(docs, hoje);
+  function calc(docs: Record<string, Registro>, hoje: string) {
+    const semanas = porSemana(docs, hoje);
     let xp = 0,
       sessoes = 0;
-    const missoes = (l: any) => [
+    const missoes = (l: Registro[]) => [
       { t: 'Fazer o primeiro treino da semana', ok: l.length >= 1, xp: 5 },
       { t: `Completar ${META} treinos na semana`, ok: l.length >= META, xp: 20 },
       // treino com dor conta como treino, mas não dá bônus
       {
         t: 'Contar como foi um treino',
-        ok: l.some((t: any) => t.fb && t.fb != 'dor'),
+        ok: l.some(t => t.fb && t.fb != 'dor'),
         xp: 5,
       },
     ];
     for (const m of Object.values(semanas)) {
-      const l: any = m;
+      const l = m;
       sessoes += l.length;
       xp += l.length * POR_SESSAO + missoes(l).reduce((s, x) => s + (x.ok ? x.xp : 0), 0);
     }
@@ -74,7 +74,7 @@
   }
 
   let ultimo = '';
-  function pintar({ docs, hoje, save, ready }: any) {
+  function pintar({ docs, hoje, save, ready }: PedidoJogo) {
     const caixa = document.getElementById('jogo'),
       chave = document.getElementById('jogoOn');
     if (!caixa || !chave) return;
@@ -98,7 +98,7 @@
         ligado,
         lista,
         veste: docs.jogo?.veste,
-        vestir(parte: any, id: any) {
+        vestir(parte: string, id: string) {
           if (!ready()) return;
           const veste = { ...docs.jogo?.veste, [parte]: id };
           save('jogo', { type: 'jogo', on: true, veste });

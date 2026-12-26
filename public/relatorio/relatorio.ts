@@ -15,31 +15,36 @@
     'novembro',
     'dezembro',
   ];
-  const nomeMes = (m: any) => `${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}`;
-  const xml = (s: any) => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
-  let ctx: any,
+  const nomeMes = (m: string) => `${MESES[+m.slice(5) - 1]} de ${m.slice(0, 4)}`;
+  const xml = (s: string) => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
+  let ctx: PedidoRelatorio,
     escolhido = '',
     antigo = '';
 
   // Caneta que desenha em SVG, na cor do texto da página.
-  function telaSvg(larg: number, alto: any, desenho: any, rotulo: string) {
+  function telaSvg(
+    larg: number,
+    alto: number,
+    desenho: NonNullable<BlocoRelatorio['desenho']>,
+    rotulo: string,
+  ) {
     const partes: string[] = [];
     const anc: Record<string, string> = { fim: 'end', meio: 'middle' };
     desenho(
       {
-        texto: (x: any, y: any, s: any, { tam, ancora }: any) =>
+        texto: (x, y, s, { tam, ancora }) =>
           partes.push(
             `<text x="${x}" y="${y}" font-size="${tam}" ` +
-              `text-anchor="${anc[ancora] || 'start'}" fill="currentColor">${xml(s)}</text>`,
+              `text-anchor="${anc[ancora!] || 'start'}" fill="currentColor">${xml(s)}</text>`,
           ),
-        linha: (x1: any, y1: any, x2: any, y2: any, { fraca, tracejada }: any = {}) =>
+        linha: (x1, y1, x2, y2, { fraca, tracejada } = {}) =>
           partes.push(
             `<line x1="${x1}" ` +
               (`y1="${y1}" x2="${x2}" y2="${y2}" stroke="` +
                 `${fraca ? 'var(--line)' : 'currentColor'}" `) +
               `stroke-width="${fraca ? 1 : 2}"${tracejada ? ' stroke-dasharray="5 4"' : ''}/>`,
           ),
-        barra: (x: any, y: any, l: any, a: any) =>
+        barra: (x, y, l, a) =>
           partes.push(`<rect x="${x}" y="${y}" width="${l}" height="${a}" fill="var(--accent)"/>`),
       },
       larg,
@@ -50,7 +55,7 @@
     );
   }
 
-  const blocos: any = () => RelBlocos.montar(RelDados.mes(ctx.docs, escolhido), ctx);
+  const blocos = () => RelBlocos.montar(RelDados.mes(ctx.docs, escolhido), ctx);
 
   function gerarPdf() {
     const { criar, quebrar, LARG, ALT } = RelPdf;
@@ -58,7 +63,7 @@
       margem = 40,
       util = LARG - 2 * margem;
     let y = margem;
-    const cabe = (h: any) => {
+    const cabe = (h: number) => {
       if (y + h > ALT - margem) {
         pdf.novaPagina();
         y = margem;
@@ -80,9 +85,9 @@
       escrever(b.titulo, 13, true);
       for (const l of b.linhas) escrever(l);
       if (b.desenho) {
-        cabe(b.alto);
+        cabe(b.alto!);
         b.desenho(pdf.caneta(margem, y), util);
-        y += b.alto;
+        y += b.alto!;
       }
     }
     y += 16;
@@ -112,15 +117,17 @@
   }
 
   function html() {
-    const opcoes: any = RelDados.meses(ctx.docs, ctx.hoje).map(
-      (m: any) =>
+    const opcoes = RelDados.meses(ctx.docs, ctx.hoje).map(
+      (m: string) =>
         `<option value="${m}"${m === escolhido ? ' selected' : ''}>${nomeMes(m)}</option>`,
     );
     const corpo = blocos().map(
-      (b: any) =>
+      (b: BlocoRelatorio) =>
         `<div style="margin-top:20px"><h3>${xml(b.titulo)}</h3>` +
-        b.linhas.map((l: any) => `<p class="small" style="margin-top:4px">${xml(l)}</p>`).join('') +
-        (b.desenho ? telaSvg(340, b.alto, b.desenho, `${b.titulo}. ${b.linhas[0]}`) : '') +
+        b.linhas
+          .map((l: string) => `<p class="small" style="margin-top:4px">${xml(l)}</p>`)
+          .join('') +
+        (b.desenho ? telaSvg(340, b.alto!, b.desenho, `${b.titulo}. ${b.linhas[0]}`) : '') +
         '</div>',
     );
     // No claude.ai o download é bloqueado; o botão só aparece no site.
@@ -139,7 +146,7 @@
   }
 
   // c: { docs, hoje, ficha: [texto], nome(id), meta, semNumeros }
-  function pintar(c: any) {
+  function pintar(c: PedidoRelatorio) {
     const el = document.getElementById('relS');
     if (!el) return;
     ctx = c;
@@ -150,13 +157,13 @@
     const focado = el.contains(document.activeElement) && document.activeElement!.id;
     el.innerHTML = antigo = novo;
     if (focado) document.getElementById(focado)?.focus();
-    el.onchange = (e: any) => {
-      if (e.target.id !== 'relMes') return;
-      escolhido = e.target.value;
+    el.onchange = (e: Event) => {
+      if (e.target!.id !== 'relMes') return;
+      escolhido = e.target!.value;
       pintar(ctx);
     };
-    el.onclick = (e: any) => {
-      const acao = e.target.closest('[data-rel]')?.dataset.rel;
+    el.onclick = e => {
+      const acao = e.target!.closest('[data-rel]')?.dataset.rel;
       if (acao === 'baixar') baixar(gerarPdf());
       if (acao === 'enviar') enviar();
     };

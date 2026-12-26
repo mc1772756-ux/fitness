@@ -1,7 +1,7 @@
 /* Transforma "dois ovos, arroz, feijão e um bife" em itens com gramas.
    Só contas: não lê nem escreve na tela. Valores vêm da TACO (tabela/dados.js) ou do FOOD. */
 const Fala = (() => {
-  const limpo = (s: any) =>
+  const limpo = (s: string) =>
     s
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -9,7 +9,7 @@ const Fala = (() => {
 
   /* [o que a pessoa diz, alimento, gramas de uma unidade ou porção, gramas por medida]
      "F:chave" usa o FOOD do cardápio para o que a TACO não tem pronto. */
-  const APELIDOS = [
+  const APELIDOS: [string, string | null, number, Record<string, number>?][] = [
     ['arroz integral', 'Arroz, integral, cozido', 100, { colher: 25 }],
     ['arroz', 'Arroz, tipo 1, cozido', 100, { colher: 25 }],
     ['feijao preto', 'Feijão, preto, cozido', 100, { colher: 17 }],
@@ -96,8 +96,8 @@ const Fala = (() => {
   const UNIDADE = 'unidades?|pedacos?|bifes?|files?|gomos?|porc(?:ao|oes)|potes?';
   const MEDIDA = 'colher(?:es)?|conchas?|copos?|xicaras?|fatias?|latas?|pratos?|gramas?|g';
 
-  function alimento(nome: any) {
-    if (!nome.startsWith('F:')) return window.TABELA.find((a: any) => a[0] == nome);
+  function alimento(nome: string): AlimentoTaco {
+    if (!nome.startsWith('F:')) return window.TABELA.find(a => a[0] == nome)!;
     const f = window.FOOD[nome.slice(2)];
     return [f[0], f[1], f[2], []];
   }
@@ -105,32 +105,30 @@ const Fala = (() => {
   /* o apelido mais comprido que aparece no trecho, no singular ou no plural */
   function achar(trecho: string) {
     const t = ` ${trecho.replace(/(\S)(es|s)\b/g, '$1$2')} `;
-    const bate = (a: any) =>
+    const bate = (a: string) =>
       new RegExp(` ${a.split(' ').join('(?:s|es)? ')}(?:s|es)? `).test(t) ||
       (a == 'pao' && / paes /.test(t));
-    return APELIDOS.filter(([a]) => bate(a)).sort(
-      (x: any, y: any) => y[0]!.length - x[0]!.length,
-    )[0];
+    return APELIDOS.filter(([a]) => bate(a)).sort((x, y) => y[0]!.length - x[0]!.length)[0];
   }
 
   function quantidade(trecho: string) {
     const n = trecho.match(/\d+(?:[.,]\d+)?/);
     let q = n ? +n[0].replace(',', '.') : null;
     if (q === null) {
-      const palavra = trecho.split(' ').find((p: any) => p in NUMEROS);
+      const palavra = trecho.split(' ').find(p => p in NUMEROS);
       q = palavra ? NUMEROS[palavra] : 1;
     }
     return /\be (meio|meia)\b/.test(trecho) && q! >= 1 ? q! + 0.5 : q;
   }
 
   /* um trecho vira {alimento, gramas} ou null */
-  function item(trecho: any) {
+  function item(trecho: string) {
     const achado = achar(trecho);
     if (!achado?.[1]) return null;
-    const [, nome, porcao, proprias]: any = achado;
+    const [, nome, porcao, proprias] = achado;
     const med = trecho.match(new RegExp(`\\b(?:${MEDIDA})\\b`))?.[0];
     const q = quantidade(trecho);
-    let um: any = porcao;
+    let um = porcao;
     if (med) {
       if (/^g/.test(med)) um = 1;
       else {
@@ -140,10 +138,10 @@ const Fala = (() => {
     }
     const gramas = Math.round(um! * q!);
     if (!(gramas > 0 && gramas <= 3000)) return null;
-    return { alimento: alimento(nome), gramas };
+    return { alimento: alimento(nome!), gramas };
   }
 
-  function interpretar(frase: any) {
+  function interpretar(frase: string) {
     const itens = [],
       naoAchei = [];
     const trechos = limpo(frase)

@@ -4,18 +4,19 @@
   const APP = 'passo-e-prato',
     VERSAO = 1,
     MAX = 200 * 1024 * 1024;
-  const objeto = (v: any) => !!v && typeof v === 'object' && !Array.isArray(v);
-  const num = (v: any) => typeof v === 'number' && Number.isFinite(v);
-  const dia = (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+  const objeto = (v: unknown): v is Record<string, any> =>
+    !!v && typeof v === 'object' && !Array.isArray(v);
+  const num = (v: unknown) => typeof v === 'number' && Number.isFinite(v);
+  const dia = (v: unknown): v is string => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
   // Tudo o que o app guarda no aparelho entra no backup, inclusive o que outras partes criarem com
   // este prefixo.
-  const preferencia = (k: any) =>
+  const preferencia = (k: string) =>
     /^passo-prato-[\w-]+$/.test(k) && k !== 'passo-prato-v1' && k !== 'passo-prato-instalar';
   // Os textos vão parar na tela: tira < e > e chaves que mexem no protótipo.
   const limpar = (v: any, n = 0): any => {
     if (typeof v === 'string') return v.replace(/[<>]/g, '');
     if (n > 8) return null;
-    if (Array.isArray(v)) return v.map((x: any) => limpar(x, n + 1));
+    if (Array.isArray(v)) return v.map(x => limpar(x, n + 1));
     if (!objeto(v)) return v;
     return Object.fromEntries(
       Object.entries(v)
@@ -23,25 +24,25 @@
         .map(([k, x]) => [k, limpar(x, n + 1)]),
     );
   };
-  const lista = (s: any) => {
+  const lista = (s: string) => {
     try {
-      const x = JSON.parse(s);
+      const x = JSON.parse(s!);
       return Array.isArray(x) && x.every(i => typeof i === 'string');
     } catch {
       return false;
     }
   };
-  const VALORES: Record<string, any> = {
-    'passo-prato-cor': (v: any) => ['hora', 'viva', 'fria'].includes(v),
-    'passo-prato-som': (v: any) => v === '0' || v === '1',
-    'passo-prato-rock': (v: any) => v === '0' || v === '1',
+  const VALORES: Record<string, (v: string) => boolean> = {
+    'passo-prato-cor': v => ['hora', 'viva', 'fria'].includes(v),
+    'passo-prato-som': v => v === '0' || v === '1',
+    'passo-prato-rock': v => v === '0' || v === '1',
     'passo-prato-musica': lista,
     'passo-prato-fotos': lista,
   };
   // Chaves novas passam se forem texto simples, sem caracteres que quebrem a tela.
   const simples = (v: string) => v.length < 1e5 && !/[<>`\\]/.test(v);
   const valorOk = (k: string, v: string) => (k in VALORES ? VALORES[k](v) : simples(v));
-  const fotoOk = (f: any) =>
+  const fotoOk = (f: unknown): f is FotoProgresso =>
     objeto(f) &&
     /^[\w-]{1,60}$/.test(f.id) &&
     dia(f.data) &&
@@ -51,7 +52,7 @@
 
   // Confere o formato do que o app conhece. Tipos novos (de versões com mais funções)
   // passam como estão.
-  function docOk(v: any, { ex = [], mk = [] }: { ex?: string[]; mk?: string[] }) {
+  function docOk(v: unknown, { ex = [], mk = [] }: ContextoBackup): v is Registro {
     if (!objeto(v) || typeof v.type !== 'string' || ('date' in v && !dia(v.date))) return false;
     if (v.type === 'meal')
       return (
@@ -68,7 +69,7 @@
         dia(v.date) &&
         typeof v.kind === 'string' &&
         (v.ids === undefined ||
-          (Array.isArray(v.ids) && (!ex.length || v.ids.every((i: any) => ex.includes(i)))))
+          (Array.isArray(v.ids) && (!ex.length || v.ids.every(i => ex.includes(i)))))
       );
     if (v.type === 'med')
       return (
@@ -93,7 +94,7 @@
     return true;
   }
 
-  function perfilOk(p: any, { def = {}, ex = [] }: any) {
+  function perfilOk(p: unknown, { def = {}, ex = [] }: ContextoBackup) {
     if (!objeto(p)) return null;
     const o: any = {};
     for (const [k, v] of Object.entries(p)) {
@@ -124,13 +125,18 @@
     if (o.meta == 'eu' && !(+o.mprot >= 20 && +o.mprot <= 350)) delete o.meta;
     if (o.troca && ex.length)
       o.troca = Object.fromEntries(
-        Object.entries(o.troca).filter(([a, b]: any) => ex.includes(a) && ex.includes(b)),
+        Object.entries(o.troca as Record<string, string>).filter(
+          ([a, b]) => ex.includes(a) && ex.includes(b),
+        ),
       );
     return o;
   }
 
   // Lê o texto do arquivo. Devolve { erro } ou os dados já conferidos.
-  function ler(texto: string, ctx = {}) {
+  function ler(
+    texto: string,
+    ctx: ContextoBackup = {},
+  ): { erro: string } | (BackupLido & { erro?: undefined }) {
     let j;
     try {
       j = JSON.parse(texto);
@@ -148,7 +154,7 @@
           'app. Atualize o app e tente de novo.',
       };
     if (!objeto(j.docs)) return { erro: 'Este backup está incompleto.' };
-    const docs: Record<string, any> = {};
+    const docs: Docs = {};
     let ignorados = 0;
     for (const [id, bruto] of Object.entries(j.docs)) {
       const v = limpar(bruto);
@@ -169,14 +175,19 @@
     const lista = Array.isArray(j.fotos) ? j.fotos : [];
     const fotos = lista
       .filter(fotoOk)
-      .map(({ id, data, pose, img }: any) => ({ id, data, pose, img }));
+      .map(({ id, data, pose, img }: FotoProgresso) => ({ id, data, pose, img }));
     ignorados += lista.length - fotos.length;
     if (!prof && !Object.keys(docs).length && !fotos.length)
       return { erro: 'Este backup não tem dados para restaurar.' };
     return { prof, docs, local, fotos, ignorados, criado: dia(j.criado) ? j.criado : '' };
   }
 
-  function montar({ prof, docs }: any, local: any, fotos: any, criado: string) {
+  function montar(
+    { prof, docs }: DadosBackup,
+    local: Record<string, string | null>,
+    fotos: FotoProgresso[],
+    criado: string,
+  ) {
     return JSON.stringify({
       app: APP,
       versao: VERSAO,
@@ -189,36 +200,36 @@
   }
 
   // Os códigos das fotos doadas se somam, para dar para apagar todas no aparelho novo.
-  function juntarCodigos(a: any, b: any) {
-    const lista = (s: any) => {
+  function juntarCodigos(a: string | null, b: string | null) {
+    const lista = (s: string) => {
       try {
-        const x = JSON.parse(s);
+        const x = JSON.parse(s!);
         return Array.isArray(x) ? x.filter(i => typeof i === 'string') : [];
       } catch {
         return [];
       }
     };
-    return JSON.stringify([...new Set([...lista(a), ...lista(b)])]);
+    return JSON.stringify([...new Set([...lista(a!), ...lista(b!)])]);
   }
 
   // Preferência restaurada: a do arquivo vale, menos nos casos em que se perderia algo.
-  function juntar(k: string, atual: any, doArquivo: any) {
+  function juntar(k: string, atual: string | null, doArquivo: string) {
     if (k === 'passo-prato-fotos') return juntarCodigos(atual, doArquivo);
     // restaurar um arquivo velho não faz o lembrete esquecer um backup mais recente
-    if (k === 'passo-prato-backup-data' && atual > doArquivo) return atual;
+    if (k === 'passo-prato-backup-data' && atual! > doArquivo) return atual;
     return doArquivo;
   }
 
-  let api: any = null,
-    lido: any = null;
+  let api: ApiBackup | null = null,
+    lido: BackupLido | null = null;
   const $ = (id: string) => document.getElementById(id);
   const preferencias = () => {
-    const o: Record<string, any> = {};
+    const o: Record<string, string | null> = {};
     for (const k of Guardado.chaves()) if (preferencia(k)) o[k] = Guardado.ler(k);
     return o;
   };
   const hoje = () => new Date().toLocaleDateString('sv');
-  const msg = (t: any) => {
+  const msg = (t: string) => {
     $('bkMsg')!.textContent = t;
   };
   const plural = (n: number, um: string, varios: string) => `${n} ${n === 1 ? um : varios}`;
@@ -253,7 +264,7 @@
     // pede ao navegador para não apagar os dados quando faltar espaço
     if (!pediu && Object.keys(docs).length) {
       pediu = true;
-      navigator.storage?.persist?.().catch((e: any) => Erros.anotar('backup.lembrar', e));
+      navigator.storage?.persist?.().catch(e => Erros.anotar('backup.lembrar', e));
     }
     const mostrar = !adiado && vencido(docs, ler1(), hoje());
     caixa.hidden = !mostrar;
@@ -265,7 +276,7 @@
         <button class="link" type="button" id="bkDepois">Depois</button>
       </div>`;
     $('bkAgora')!.onclick = async () => {
-      if (await salvar()) api.toast('Backup salvo. O arquivo tem dados de saúde: guarde bem.');
+      if (await salvar()) api!.toast('Backup salvo. O arquivo tem dados de saúde: guarde bem.');
     };
     $('bkDepois')!.onclick = () => {
       adiado = true;
@@ -275,8 +286,8 @@
   }
 
   async function salvar() {
-    if (!api.pronto()) return;
-    let fotos = [];
+    if (!api!.pronto()) return;
+    let fotos: FotoProgresso[] = [];
     try {
       if ($('bkFotos')!.checked) fotos = await window.Fotos.todas();
     } catch {
@@ -286,7 +297,7 @@
     const nome = `passo-e-prato-backup-${hoje()}.json`;
     let arquivo;
     try {
-      const texto: any = montar(api.dados(), preferencias(), fotos, hoje());
+      const texto = montar(api!.dados(), preferencias(), fotos, hoje());
       arquivo = new Blob([texto], { type: 'application/json' });
     } catch {
       arquivo = null;
@@ -310,9 +321,9 @@
     return true;
   }
 
-  async function escolher(e: any) {
-    const f = e.target.files[0];
-    e.target.value = '';
+  async function escolher(e: Event) {
+    const f = (e.target as unknown as Element).files![0];
+    e.target!.value = '';
     lido = null;
     $('bkConf')!.hidden = true;
     if (!f) return;
@@ -320,11 +331,11 @@
       msg('Arquivo grande demais para ser um backup do app.');
       return;
     }
-    let r: any;
+    let r: BackupLido & { erro?: string };
     try {
-      r = ler(await f.text(), api.ctx);
+      r = ler(await f.text(), api!.ctx) as BackupLido;
     } catch {
-      r = { erro: 'Não consegui ler este arquivo.' };
+      r = { erro: 'Não consegui ler este arquivo.' } as typeof r;
     }
     if (r.erro) {
       msg(r.erro + ' Nada foi alterado.');
@@ -347,11 +358,11 @@
   }
 
   async function restaurar() {
-    const r: any = lido;
+    const r = lido as BackupLido | null;
     if (!r) return;
     lido = null;
     $('bkConf')!.hidden = true;
-    const erro: any = api.importar(r.prof, r.docs);
+    const erro = api!.importar(r.prof, r.docs);
     if (erro) {
       msg(erro);
       return;
@@ -369,14 +380,14 @@
       try {
         const atual = Guardado.ler(k),
           novo = juntar(k, atual, v);
-        if (atual !== novo && Guardado.gravar(k, novo)) mudou = true;
+        if (atual !== novo && Guardado.gravar(k, novo!)) mudou = true;
       } catch (e) {
         Erros.anotar('backup.restaurar', e);
       }
     }
     const fim = 'Dados restaurados.' + aviso;
     // As preferências (sons, cores, música) só são lidas na abertura do app.
-    if (mudou && !api.conta()) {
+    if (mudou && !api!.conta()) {
       try {
         sessionStorage.setItem('passo-prato-restaurado', fim);
         location.reload();
@@ -388,7 +399,7 @@
     msg(fim);
   }
 
-  function iniciar(a: any) {
+  function iniciar(a: ApiBackup) {
     api = a;
     const s = $('bkS');
     if (!s || window.claude) return;

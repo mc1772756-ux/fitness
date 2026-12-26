@@ -25,7 +25,10 @@
     const braco = pulo
       ? { a: -58, b: -96, a2: -122, b2: -84 }
       : { a: 40, b: -80, a2: 140, b2: -100 };
-    EX._fim = { n: '', k: [{ ...UP, ...braco, pin: ['f', 100, pulo ? 122 : 134] }] };
+    EX._fim = {
+      n: '',
+      k: [{ ...UP, ...braco, pin: ['f', 100, pulo ? 122 : 134] }],
+    } as unknown as Exercicio;
     HL._fim = '';
     const svg = draw('_fim', 0, giro);
     delete EX._fim;

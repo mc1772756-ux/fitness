@@ -13,25 +13,25 @@
   const RESERVA = ['perdigueiro', 'marcha'];
 
   // O nível da pessoa, ou o mais fácil permitido do mesmo grupo.
-  const doGrupo = (grupo: string[], nivel: number, pode: any) =>
+  const doGrupo = (grupo: string[], nivel: number, pode: Serve) =>
     grupo
       .slice(0, nivel + 1)
       .reverse()
       .find(pode);
 
-  const candidatos = (nivel: any, pode: any): string[] => {
+  const candidatos = (nivel: number, pode: Serve): string[] => {
     const lista = GRUPOS.map(g => doGrupo(g, nivel, pode)).filter(Boolean) as string[];
     return [...new Set([...lista, ...RESERVA.filter(pode)])];
   };
 
   // Segundos de uma série, na mesma conta que o app usa para prever a duração.
-  const serie = (ex: any) => (ex.side ? 65 : 42);
+  const serie = (ex: Exercicio) => (ex.side ? 65 : 42);
 
   /**
    * minutos: 5 ou 10. nivel: 0, 1 ou 2. cuidado: pressão, coração ou 70+.
    * pode(id), dose(id) e EX vêm do app.
    */
-  function montar(minutos: number, { nivel, cuidado, pode, dose, EX }: any) {
+  function montar(minutos: number, { nivel, cuidado, pode, dose, EX }: PedidoViagem) {
     const sets = minutos > 5 ? 2 : 1;
     const aquecer = minutos > 5 || cuidado ? 120 : 60;
     const alongar = 60;

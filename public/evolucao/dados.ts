@@ -2,8 +2,8 @@
 (() => {
   const MARCOS = [1, 10, 25, 50, 100, 200, 300, 500];
 
-  const num = (x: any) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
-  const quando = (a: any, b: any) => a.date.localeCompare(b.date) || a.at - b.at;
+  const num = (x: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
+  const quando = (a: Registro, b: Registro) => a.date!.localeCompare(b.date!) || a.at! - b.at!;
   const doTipo = (docs: Record<string, Registro>, tipo: string) =>
     Object.values(docs)
       .filter(v => v.type === tipo && v.date)
@@ -16,7 +16,7 @@
       const sinal = d > 0 ? '+' : '−';
       return {
         tipo: 'peso',
-        date: v.date,
+        date: v.date!,
         kg: v.a,
         titulo: `${num(v.a)} kg`,
         nota: !i
@@ -29,8 +29,8 @@
   }
 
   // Recorde: mais peso que antes, ou o mesmo peso com mais repetições.
-  function cargas(docs: Record<string, Registro>, nomes: any) {
-    const melhor: Record<string, any> = {};
+  function cargas(docs: Record<string, Registro>, nomes: PedidoLinha['nomes']) {
+    const melhor: Record<string, Registro> = {};
     const saida = [];
     for (const v of doTipo(docs, 'carga')) {
       const m = melhor[v.id];
@@ -39,7 +39,7 @@
       if (!m) continue;
       saida.push({
         tipo: 'recorde',
-        date: v.date,
+        date: v.date!,
         titulo: `${num(v.kg)} kg × ${v.reps}`,
         nome: nomes(v.id),
         nota: `Antes: ${num(m.kg)} kg × ${m.reps}`,
@@ -53,24 +53,24 @@
       const n = i + 1;
       if (!MARCOS.includes(n)) return [];
       const titulo = n === 1 ? 'Primeiro treino' : `${n}º treino`;
-      return [{ tipo: 'marco', date: v.date, titulo, nota: `${v.min} minutos` }];
+      return [{ tipo: 'marco', date: v.date!, titulo, nota: `${v.min} minutos` }];
     });
   }
 
   // Várias fotos do mesmo dia viram um só ponto na linha.
-  function albuns(fotos: any) {
-    const dias: Record<string, any> = {};
+  function albuns(fotos: FotoProgresso[]) {
+    const dias: Record<string, FotoProgresso[]> = {};
     for (const f of fotos) (dias[f.data] ||= []).push(f);
     return Object.entries(dias).map(([date, lista]) => ({ tipo: 'foto', date, lista }));
   }
 
-  function eventos({ docs, fotos = [], nomes, semPeso = false }: any) {
+  function eventos({ docs, fotos = [], nomes, semPeso = false }: PedidoLinha): EventoLinha[] {
     return [
       ...marcos(docs),
       ...(semPeso ? [] : pesos(docs)),
       ...albuns(fotos),
       ...cargas(docs, nomes),
-    ].sort((a, b: any) => a.date!.localeCompare(b.date));
+    ].sort((a, b) => a.date.localeCompare(b.date));
   }
 
   globalThis.LinhaDados = { eventos, num };

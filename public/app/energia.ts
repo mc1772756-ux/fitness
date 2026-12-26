@@ -47,7 +47,7 @@ function renderGasto(G: any) {
   const barrado =
     novo &&
     ((novo.passo < 0 && +p.idade >= 65) || (novo.passo > 0 && p.obj == 'musculo' && imc(p) >= 30));
-  $('ajuste').hidden = !novo || barrado;
+  $('ajuste').hidden = (!novo || barrado) as boolean;
   if (!novo || barrado) return;
   const kg = Math.abs((novo.ritmo / 100) * p.peso).toLocaleString('pt-BR', {
     maximumFractionDigits: 1,

@@ -7,9 +7,9 @@
     ['lado', 'Lado'],
     ['costas', 'Costas'],
   ];
-  let banco = null,
-    lista: any = [],
-    apagarId: any = null,
+  let banco: Promise<IDBDatabase> | null = null,
+    lista: FotoProgresso[] = [],
+    apagarId: string | null = null,
     antes = '',
     depois = '';
 
@@ -23,27 +23,30 @@
         erro(p.error);
       };
     }));
-  async function mexer(modo: string, fn: any) {
+  async function mexer<T>(
+    modo: IDBTransactionMode,
+    fn: (s: IDBObjectStore) => IDBRequest<T> | void,
+  ) {
     const db = await abrir();
-    return new Promise<any>((ok, erro) => {
+    return new Promise<T>((ok, erro) => {
       const t = db.transaction('fotos', modo),
         r = fn(t.objectStore('fotos'));
-      t.oncomplete = () => ok(r?.result);
+      t.oncomplete = () => ok(r?.result as T);
       t.onerror = t.onabort = () => erro(t.error);
     });
   }
   const todas = async () =>
-    (await mexer('readonly', (s: any) => s.getAll())).sort(
-      (a: any, b: any) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id),
+    (await mexer('readonly', (s): IDBRequest<FotoProgresso[]> => s.getAll())).sort(
+      (a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id),
     );
-  async function somar(novas: any) {
-    await mexer('readwrite', (s: any) => {
-      novas.forEach((f: any) => s.put(f));
+  async function somar(novas: FotoProgresso[]) {
+    await mexer('readwrite', s => {
+      novas.forEach(f => s.put(f));
     });
     await desenhar();
   }
-  async function apagar(id?: any) {
-    await mexer('readwrite', (s: any) => {
+  async function apagar(id?: string) {
+    await mexer('readwrite', s => {
       if (id) s.delete(id);
       else s.clear();
     });
@@ -51,7 +54,7 @@
   }
 
   // Reduz para no máximo 1280 px, já na orientação certa.
-  async function encolher(arquivo: any) {
+  async function encolher(arquivo: File) {
     const u = URL.createObjectURL(arquivo),
       img = new Image();
     try {
@@ -68,12 +71,12 @@
     }
   }
 
-  const br = (d: any) => d.split('-').reverse().join('/');
-  const nome = (p: any) => POSES.find(([v]) => v === p)![1];
+  const br = (d: string) => d.split('-').reverse().join('/');
+  const nome = (p: string) => POSES.find(([v]) => v === p)![1];
   const msg = (t: string) => {
     $('pgMsg')!.textContent = t;
   };
-  const foto = (f: any) => {
+  const foto = (f: FotoProgresso) => {
     const pose = nome(f.pose).toLowerCase();
     return `
       <figure style="margin:0">
@@ -86,7 +89,7 @@
   // Compara duas fotos da mesma posição. Começa pela mais antiga e a mais nova.
   function comparar() {
     const pose = $('pgVer')!.value,
-      l: any = lista.filter((f: any) => f.pose === pose),
+      l = lista.filter(f => f.pose === pose),
       box = $('pgComp');
     if (l.length < 2) {
       box!.innerHTML = l.length
@@ -94,12 +97,12 @@
         : '<p class="small dim">Nenhuma foto nesta posição.</p>';
       return;
     }
-    const a = l.find((f: any) => f.id === antes) || l[0],
-      d = l.find((f: any) => f.id === depois) || l.at(-1);
-    const op = (sel: any) =>
+    const a = l.find(f => f.id === antes) || l[0],
+      d = l.find(f => f.id === depois) || l.at(-1);
+    const op = (sel: FotoProgresso | undefined) =>
       l
         .map(
-          (f: any, i: any) =>
+          (f, i) =>
             `<option value="${f.id}"${f === sel ? ' selected' : ''}>` +
             `${br(f.data)} (${i + 1})</option>`,
         )
@@ -110,13 +113,13 @@
         <label>Antes<select id="pgA">${op(a)}</select></label>
         <label>Depois<select id="pgD">${op(d)}</select></label>
       </div>
-      <div style="${duas};margin-top:8px">${foto(a)}${foto(d)}</div>`;
-    $('pgA')!.onchange = (e: any) => {
-      antes = e.target.value;
+      <div style="${duas};margin-top:8px">${foto(a)}${foto(d!)}</div>`;
+    $('pgA')!.onchange = (e: Event) => {
+      antes = e.target!.value;
       comparar();
     };
-    $('pgD')!.onchange = (e: any) => {
-      depois = e.target.value;
+    $('pgD')!.onchange = (e: Event) => {
+      depois = e.target!.value;
       comparar();
     };
   }
@@ -125,7 +128,7 @@
     if (!$('pgLista')) return;
     lista = await todas();
     $('pgTem')!.hidden = !lista.length;
-    const linha: any = (f: any) => `
+    const linha = (f: FotoProgresso) => `
       <div class="item">
         <div style="display:flex;gap:12px;align-items:center">
           <img src="${f.img}" alt=""
@@ -140,9 +143,9 @@
     comparar();
   }
 
-  async function adicionar(e: any) {
-    const f = e.target.files[0];
-    e.target.value = '';
+  async function adicionar(e: Event) {
+    const f = (e.target as unknown as Element).files![0];
+    e.target!.value = '';
     if (!f) return;
     const data = $('pgData')!.value,
       pose = $('pgPose')!.value;
@@ -204,8 +207,8 @@
       antes = depois = '';
       comparar();
     };
-    $('pgLista')!.onclick = (e: any) => {
-      const id = e.target.closest('[data-f]')?.dataset.f;
+    $('pgLista')!.onclick = e => {
+      const id = e.target!.closest('[data-f]')?.dataset.f;
       if (!id) return;
       if (apagarId !== id) {
         apagarId = id;

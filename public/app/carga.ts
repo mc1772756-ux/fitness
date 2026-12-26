@@ -6,7 +6,7 @@ const cansou = (id: any) =>
     .filter(t => !t.dif || t.dif.includes(id))
     .at(-1)?.fb == 'dificil';
 /* Guia de carga */
-function cargaHTML(id: string | number, E: any) {
+function cargaHTML(id: string, E: any) {
   const h = cargas(id),
     u = h.at(-1),
     g = sugestaoDe(id, E);

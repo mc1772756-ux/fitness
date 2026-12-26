@@ -32,7 +32,7 @@ function weekPlan() {
         ? 15
         : clamp(Math.ceil(goal / w.length / 5) * 5 + 5 * (evo().caminhada?.st || 0), 15, 60)
       : 0;
-  const o: Record<string, any> = {};
+  const o: Record<string, DiaPlano> = {};
   st.forEach((d, i) => (o[d] = { k: 'forca', v: 'AB'[i % 2] }));
   w.forEach(d => (o[d] = { k: 'caminhada', min }));
   o[rest] = { k: 'descanso' };
@@ -347,7 +347,7 @@ function trocar(de: any, para: string | number) {
   }
   toast('Trocado por ' + EX[para].n.toLowerCase() + '.');
 }
-const dose = () => {
+const dose = (): Dose => {
   const p = pf(),
     l = L[p.nivel],
     h = p.care.d.has || p.care.d.cardio;
@@ -361,7 +361,7 @@ const dose = () => {
 /* @evolucao: função pura, testada em tests/.
    Lê os treinos registrados e devolve o degrau (0 a 4) de cada exercício */
 function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: any) {
-  const R: Record<string, any> = {},
+  const R: Record<string, Grau> = {},
     n = (d: any) =>
       Date.UTC(
         ...((d.split('-') as any[]).map((x, i) => (i == 1 ? x - 1 : +x)) as [
@@ -386,9 +386,9 @@ function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: any) {
   ))
     for (const id of t.ids || []) {
       if (zera[id] >= t.at!) continue;
-      const e = (R[id] ??= { st: 0, f: 0, dor: false, ult: t.date });
+      const e = (R[id] ??= { st: 0, f: 0, dor: false, ult: t.date! });
       parado(e, t.date);
-      e.ult = t.date;
+      e.ult = t.date!;
       if (t.fb == 'dor') {
         e.al = false;
         e.f = 0;
@@ -650,7 +650,7 @@ function plano12({ ini, hoje, treinos, porSemana }: any) {
 }
 /* @fim */
 const treinosFeitos = () => Object.values(docs).filter(v => v.type == 'treino');
-const planOf = (dt: string, W: any = weekPlan()) => {
+const planOf = (dt: string, W = weekPlan()): DiaPlano => {
   const m = docs['remarca-' + dt];
   if (m) return { k: 'forca', v: m.v };
   if (Object.values(docs).some(v => v.type == 'remarca' && v.from == dt))
@@ -712,7 +712,7 @@ const lento = (p: Perfil) =>
     +p.idade >= 60 ||
     p.hist == 'nunca'
   );
-const evo: any = () => {
+const evo = () => {
   const p = pf();
   return evoluir(
     Object.values(docs).filter(v => v.type == 'treino' && v.ids),
@@ -721,7 +721,7 @@ const evo: any = () => {
 };
 const poupar = (dt: any) =>
     !!dt && (docs['treino-' + dt] ? !!docs['treino-' + dt].leve : !!window.Sono?.leve(docs, dt)),
-  doseDe = (id: any, E: any = evo(), dt?: any) => {
+  doseDe = (id: string, E: Record<string, Grau> = evo(), dt?: any) => {
     const d = doseManual(id),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,

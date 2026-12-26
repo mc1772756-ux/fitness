@@ -1,26 +1,32 @@
 // Tela dos planos por objetivo, na aba Exercício.
 (() => {
   const R = () => globalThis.ObjRegras;
-  let ctx: any = null,
-    escolhido: any = null,
-    fazendo: any = null,
+  let ctx = null as unknown as PedidoObjetivos,
+    escolhido: string | null = null,
+    fazendo: string | null = null,
     ultimo = '',
     aviso = '';
 
   const caixa = () => document.getElementById('objS');
-  const doc: any = () => ctx.docs.objetivo || { type: 'objetivo', ativo: null as any, planos: {} };
+  const doc = () =>
+    (ctx.docs.objetivo || { type: 'objetivo', ativo: null, planos: {} }) as DocObjetivo;
 
   // mais: campos do objetivo todo, como o alerta que vale para qualquer plano.
-  function gravar(ativo: any, id?: any, estado?: any, mais?: any) {
+  function gravar(
+    ativo: string | null,
+    id?: string,
+    estado?: EstadoPrograma,
+    mais?: { alerta: boolean } | { alerta?: undefined },
+  ) {
     if (!ctx.ready()) return false;
     const d = doc(),
       planos = { ...d.planos };
-    if (id) planos[id] = estado;
+    if (id) planos[id] = estado!;
     ctx.save('objetivo', { ...d, ...mais, ativo, planos });
     return true;
   }
 
-  const lista = (itens: any) => `<ul>${itens.map((x: any) => `<li>${x}</li>`).join('')}</ul>`;
+  const lista = (itens: string[]) => `<ul>${itens.map(x => `<li>${x}</li>`).join('')}</ul>`;
   const botao = (a: string, texto: string, classe = 'ghost') =>
     `<button type="button" class="${classe}" data-a="${a}">${texto}</button>`;
   const caixinha = (nome: string, texto: string) =>
@@ -29,7 +35,7 @@
     `<span>${texto}</span></label>`;
 
   // Pós-parto só aparece para quem informou que é mulher. O progresso fica guardado.
-  const serve: any = (p: any) => !p.parto || R().informouMulher(ctx.p);
+  const serve = (p: PlanoObjetivo) => !p.parto || R().informouMulher(ctx.p);
 
   // Seção recolhida, como "Por que esse treino?": o título fica sempre à vista.
   const dobra = (titulo: string, corpo: string) =>
@@ -38,7 +44,7 @@
   function menu() {
     const d = doc();
     const itens = globalThis.ObjPlanos.filter(serve).map(
-      (p: any) =>
+      (p: PlanoObjetivo) =>
         `<p style="margin-top:12px">` +
         botao('ver:' + p.id, p.nome) +
         (`<br><span class="dim small">${p.resumo}` +
@@ -51,8 +57,8 @@
     );
   }
 
-  function formulario(p: any) {
-    const motivo: any = R().impede(p, ctx.p);
+  function formulario(p: PlanoObjetivo) {
+    const motivo = R().impede(p, ctx.p);
     const topo = `<h2>${p.nome}</h2><p>${p.resumo}</p>`;
     if (motivo) {
       return `${topo}<p class="tip">${motivo}</p>${botao('fechar', 'Voltar')}`;
@@ -64,7 +70,7 @@
     if (p.regioes) {
       campos +=
         '<label>Onde foi a lesão<select name="regiao">' +
-        p.regioes.map(([id, n]: any) => `<option value="${id}">${n}</option>`).join('') +
+        p.regioes.map(([id, n]) => `<option value="${id}">${n}</option>`).join('') +
         '</select></label>';
     }
     if (p.antes) {
@@ -92,20 +98,20 @@
     );
   }
 
-  const campo = (t: any) =>
+  const campo = (t: TesteObjetivo) =>
     `<label>${t.rotulo} (${t.un}), se quiser` +
     `<input data-teste="${t.id}" inputmode="decimal" autocomplete="off"></label>`;
 
-  function historico(e: any) {
+  function historico(e: EstadoPrograma) {
     if (!e.testes?.length) return '';
-    const linhas = e.testes.map((t: any) => {
+    const linhas = e.testes.map(t => {
       const [a, m, d] = t.data.split('-');
       return `${d}/${m}: ${t.rotulo}: <b>${String(t.v).replace('.', ',')} ${t.un}</b>`;
     });
     return `<details><summary>Seus testes</summary>${lista(linhas)}</details>`;
   }
 
-  function pergunta(p: any, s: any) {
+  function pergunta(p: PlanoObjetivo, s: SessaoObjetivo) {
     const testes = (s.testes || []).map(campo).join('');
     return (
       (testes ? `<div data-testes>${testes}<p role="alert" class="tip"></p></div>` : '') +
@@ -117,12 +123,12 @@
     );
   }
 
-  function sessao(p: any, e: any, a: any) {
+  function sessao(p: PlanoObjetivo, e: EstadoPrograma, a: ReturnType<ModObjRegras['atual']>) {
     const s = a.sessao;
     let h =
-      `<p><b>${s.titulo}</b> <span class="dim">treino ${a.indice + 1} de ${a.total}</span></p>` +
+      `<p><b>${s!.titulo}</b> <span class="dim">treino ${a.indice! + 1} de ${a.total}</span></p>` +
       `<progress max="${a.total}" value="${a.indice}" style="width:100%" ` +
-      `aria-label="Progresso no plano"></progress>${lista(s.itens)}`;
+      `aria-label="Progresso no plano"></progress>${lista(s!.itens)}`;
     if (a.trava) {
       h += `<p class="tip">A próxima fase abre em ${a.trava} semana(s). Repita esta.</p>`;
     }
@@ -133,16 +139,16 @@
         `<div class="row">${botao('cicatriz', 'Sim, cicatrizou')}</div>` +
         '<p class="small dim">Se ainda não, repita o treino abaixo.</p></div>';
     }
-    const cuidados: any = [...p.dicas, ...ctx.p.care.T];
+    const cuidados: string[] = [...p.dicas, ...ctx.p.care.T];
     h +=
       `<div class="note"><h3>Pare se tiver</h3>${lista(p.sinais)}` +
       '<p>Dor no peito, falta de ar ou desmaio: ligue 192.</p></div>' +
       `<details><summary>Cuidados e dicas</summary>${lista(cuidados)}</details>`;
-    if (fazendo === 'fim') return h + pergunta(p, s);
+    if (fazendo === 'fim') return h + pergunta(p, s!);
     if (fazendo === 'sim') {
       return (
         h +
-        (s.blocos ? '<div data-relogio></div>' : '') +
+        (s!.blocos ? '<div data-relogio></div>' : '') +
         `<div class="row">${botao('terminei', 'Terminei', 'btn')}` +
         `${botao('alerta', 'Parei por um sinal de alerta')}</div>`
       );
@@ -153,9 +159,9 @@
     return h + `<div class="row">${botao('comecar', 'Começar treino do plano', 'btn')}</div>`;
   }
 
-  function ativo(p: any, e: any) {
-    const motivo: any = R().impede(p, ctx.p),
-      a: any = R().atual(p, e, ctx.hoje);
+  function ativo(p: PlanoObjetivo, e: EstadoPrograma) {
+    const motivo = R().impede(p, ctx.p),
+      a = R().atual(p, e, ctx.hoje);
     const rodape =
       '<div class="row" style="margin-top:14px">' +
       (e.passo ? botao('voltar', 'Repetir a anterior', 'link') : '') +
@@ -195,13 +201,13 @@
     const d = doc(),
       ativoSalvo = R().achar(d.ativo),
       p = ativoSalvo && serve(ativoSalvo) ? ativoSalvo : null;
-    if (escolhido && !serve(R().achar(escolhido))) escolhido = null;
-    const html: any = d.alerta
+    if (escolhido && !serve(R().achar(escolhido)!)) escolhido = null;
+    const html = d.alerta
       ? parado()
       : p && d.planos[p.id]
         ? ativo(p, d.planos[p.id])
         : escolhido
-          ? formulario(R().achar(escolhido))
+          ? formulario(R().achar(escolhido)!)
           : menu();
     if (html === ultimo) return;
     // Aberta continua aberta; quem vem do formulário também vê o plano aberto.
@@ -211,8 +217,8 @@
     if (aberta) el.querySelector('.tudo')?.setAttribute('open', '');
     const r = el.querySelector('[data-relogio]');
     if (r) {
-      const s = R().atual(p, d.planos[p.id], ctx.hoje).sessao;
-      globalThis.ObjRelogio.montar(r, s.blocos, () => {
+      const s = R().atual(p!, d.planos[p!.id], ctx.hoje).sessao;
+      globalThis.ObjRelogio.montar(r, s!.blocos!, () => {
         fazendo = 'fim';
         desenhar();
       });
@@ -227,31 +233,31 @@
   }
 
   // Junta os testes digitados ao estado. null = número inválido, mantém a tela.
-  function comTestes(p: any, e: any) {
+  function comTestes(p: PlanoObjetivo, e: EstadoPrograma) {
     const el = caixa()!.querySelector('[data-testes]');
     if (!el) return e;
     const valores = Object.fromEntries(
       [...el.querySelectorAll('[data-teste]')].map(i => [i.dataset.teste, i.value]),
     );
-    const s: any = R().atual(p, e, ctx.hoje).sessao;
-    const r: any = R().anotar(e, s, valores, ctx.hoje);
+    const s = R().atual(p, e, ctx.hoje).sessao;
+    const r = R().anotar(e, s!, valores, ctx.hoje);
     if (r.erro) el.querySelector('[role=alert]')!.textContent = r.erro;
     return r.estado || null;
   }
 
-  function terminar(p: any, antes: any, resultado: string) {
+  function terminar(p: PlanoObjetivo, antes: EstadoPrograma, resultado: string) {
     // Sem os dados carregados, mantém a pergunta na tela.
     if (!ctx.ready()) return;
     // Com alerta, o aviso de parar vem antes de qualquer número digitado.
     const e = resultado === 'alerta' ? comTestes(p, antes) || antes : comTestes(p, antes);
     if (!e) return;
-    const novo: any = R().registrar(p, e, resultado, ctx.hoje);
+    const novo = R().registrar(p, e, resultado, ctx.hoje);
     limpar();
     gravar(p.id, p.id, novo, resultado === 'alerta' ? { alerta: true } : {});
   }
 
-  function clicar(ev: any) {
-    const b = ev.target.closest('[data-a]');
+  function clicar(ev: Event) {
+    const b = ev.target!.closest('[data-a]');
     if (!b) return;
     const [a, v] = b.dataset.a.split(':');
     const d = doc(),
@@ -266,7 +272,7 @@
       escolhido = null;
       limpar();
     } else if (a === 'cicatriz') {
-      gravar(p.id, p.id, { ...e, cicatrizado: true });
+      gravar(p!.id, p!.id, { ...e!, cicatrizado: true });
     } else if (a === 'comecar') {
       const ir = () => {
         fazendo = 'sim';
@@ -277,17 +283,17 @@
     } else if (a === 'terminei') {
       globalThis.ObjRelogio.parar();
       fazendo = 'fim';
-    } else if (a === 'alerta') terminar(p, e, 'alerta');
-    else if (a === 'fim') terminar(p, e, v);
+    } else if (a === 'alerta') terminar(p!, e!, 'alerta');
+    else if (a === 'fim') terminar(p!, e!, v);
     else if (a === 'voltar') {
       limpar();
-      gravar(p.id, p.id, R().voltar(e));
+      gravar(p!.id, p!.id, R().voltar(e!));
     } else if (a === 'sair') {
       escolhido = null;
       limpar();
       gravar(null);
-    } else if (a === 'piorou') gravar(p.id, p.id, { ...R().voltar(e, 2), viu: ctx.hoje });
-    else if (a === 'igual') gravar(p.id, p.id, { ...e, viu: ctx.hoje });
+    } else if (a === 'piorou') gravar(p!.id, p!.id, { ...R().voltar(e!, 2), viu: ctx.hoje });
+    else if (a === 'igual') gravar(p!.id, p!.id, { ...e!, viu: ctx.hoje });
     else if (a === 'zerar') {
       if (!b.dataset.go) {
         b.dataset.go = 1;
@@ -295,44 +301,44 @@
         return;
       }
       limpar();
-      escolhido = p.id;
+      escolhido = p!.id;
       const planos = { ...d.planos };
       // Os testes anotados ficam guardados para o recomeço.
       const testes = { ...d.testes };
-      if (planos[p.id]?.testes) testes[p.id] = planos[p.id].testes;
-      delete planos[p.id];
-      if (ctx.ready()) ctx.save('objetivo', { ...d, ativo: null as any, planos, testes });
+      if (planos[p!.id]?.testes) testes[p!.id] = planos[p!.id].testes!;
+      delete planos[p!.id];
+      if (ctx.ready()) ctx.save('objetivo', { ...d, ativo: null, planos, testes });
     }
     desenhar();
   }
 
-  function enviar(ev: any) {
+  function enviar(ev: Event) {
     ev.preventDefault();
-    const f = ev.target,
+    const f = ev.target as HTMLFormElement,
       d = doc(),
       v = Object.fromEntries(new FormData(f));
-    if (f.matches('[data-volta]')) {
+    if (f!.matches('[data-volta]')) {
       aviso = v.lib ? '' : 'Marque a liberação para voltar.';
       if (v.lib) {
         const planos = Object.fromEntries(
-          Object.entries(d.planos).map(([id, e]: any) => [id, e.pausa ? R().retomar(e, true) : e]),
+          Object.entries(d.planos).map(([id, e]) => [id, e.pausa ? R().retomar(e, true) : e]),
         );
         if (ctx.ready()) ctx.save('objetivo', { ...d, alerta: false, planos });
       }
     } else {
-      const p: any = R().achar(escolhido);
-      const r: any = R().iniciar(p, ctx.p, v, ctx.hoje, d.alerta);
+      const p = R().achar(escolhido);
+      const r = R().iniciar(p!, ctx.p, v, ctx.hoje, d.alerta);
       aviso = '';
       if (r.estado) {
         // Sem os dados carregados, o formulário fica como está.
-        const antigos = d.testes?.[p.id];
+        const antigos = d.testes?.[p!.id];
         const estado = antigos ? { ...r.estado, testes: antigos } : r.estado;
-        if (!gravar(p.id, p.id, estado)) return;
+        if (!gravar(p!.id, p!.id, estado)) return;
         escolhido = null;
       }
       // Mostra o erro sem apagar o que a pessoa já marcou.
       if (r.erro) {
-        f.querySelector('[role=alert]').textContent = r.erro;
+        f!.querySelector('[role=alert]')!.textContent = r.erro;
         return;
       }
     }
@@ -341,7 +347,7 @@
   }
 
   // c: { docs, hoje, save, ready, p (perfil com care), antes (conferência de pressão) }
-  function pintar(c: any) {
+  function pintar(c: PedidoObjetivos) {
     ctx = c;
     const el = caixa();
     if (!el) return;

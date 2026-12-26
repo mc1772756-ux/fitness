@@ -4,7 +4,7 @@
    Cada prato: [nome, ingredientes {apelido: gramas}, marcas].
    Marcas: carne, porco, frango, peixe, queijo, ovo, leite, trigo, cru (peixe cru), sal, frito, acucar. */
 {
-  const TACO = {
+  const TACO: Record<string, string> = {
     arroz: 'Arroz, tipo 1, cozido',
     pao: 'Pão, trigo, francês',
     salmaoCru: 'Salmão, sem pele, fresco, cru',
@@ -44,8 +44,8 @@
     suco: 'Laranja, pêra, suco',
     feijao: 'Feijão, carioca, cozido',
   };
-  const pizza = (extra: any) => ({ pao: 60, tomate: 30, azeite: 3, ...extra });
-  const LUGARES = [
+  const pizza = (extra: Record<string, number>) => ({ pao: 60, tomate: 30, azeite: 3, ...extra });
+  const LUGARES: LugarFora[] = [
     {
       id: 'japones',
       nome: 'Japonês e sushi',

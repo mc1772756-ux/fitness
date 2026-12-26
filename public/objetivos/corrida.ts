@@ -1,16 +1,20 @@
 // Primeira corrida de 5 km em 12 semanas. Semanas 1 a 9: plano Couch to 5K do NHS.
 // Semanas 10 a 12: aumento leve, escolha do app, para chegar aos 5 km.
 (() => {
-  const C = (m: number) => ['Corra', Math.round(m * 60)];
-  const A = (m: number) => ['Caminhe', Math.round(m * 60)];
-  const vezes = (n: number, bloco: any) => Array.from({ length: n }, () => bloco).flat();
-  const treino = (blocos: any) => [['Aquecimento', 300], ...blocos, ['Volta à calma', 300]];
-  const min = (s: any) => String(Math.round(s / 6) / 10).replace('.', ',') + ' min';
-  const frase = (blocos: any) =>
-    blocos.map(([q, s]: any) => `${q.toLowerCase()} ${min(s)}`).join(', ');
-  const maiuscula = (t: any) => t[0].toUpperCase() + t.slice(1) + '.';
+  const C = (m: number): Trecho => ['Corra', Math.round(m * 60)];
+  const A = (m: number): Trecho => ['Caminhe', Math.round(m * 60)];
+  const vezes = <T>(n: number, bloco: T[]): T[] => Array.from({ length: n }, () => bloco).flat();
+  const treino = (blocos: Trecho[]): Trecho[] => [
+    ['Aquecimento', 300],
+    ...blocos,
+    ['Volta à calma', 300],
+  ];
+  const min = (s: number) => String(Math.round(s / 6) / 10).replace('.', ',') + ' min';
+  const frase = (blocos: Trecho[]) =>
+    blocos.map(([q, s]) => `${q.toLowerCase()} ${min(s)}`).join(', ');
+  const maiuscula = (t: string) => t[0].toUpperCase() + t.slice(1) + '.';
   // Junta os pares repetidos do começo: "7 vezes: corra 1 min, caminhe 1,5 min".
-  function texto(blocos: any) {
+  function texto(blocos: Trecho[]) {
     const par = frase(blocos.slice(0, 2));
     let n = 1;
     while (frase(blocos.slice(n * 2, n * 2 + 2)) === par) n++;
@@ -18,7 +22,7 @@
     return `${n} vezes: ${par}. Depois ${frase(blocos.slice(n * 2))}.`;
   }
   const fase = (s: number) => (s <= 4 ? 'alternar' : s <= 8 ? 'correr seguido' : 'chegar aos 5 km');
-  const sessao = (semana: number, blocos: any) => ({
+  const sessao = (semana: number, blocos: Trecho[]): SessaoObjetivo => ({
     titulo: `Semana ${semana} de 12: ${fase(semana)}`,
     blocos: treino(blocos),
     itens: [
@@ -27,7 +31,7 @@
       'Caminhe 5 minutos para terminar. Corra devagar, em ritmo de conversa.',
     ],
   });
-  const tres = (semana: number, blocos: any) => vezes(3, [sessao(semana, blocos)]);
+  const tres = (semana: number, blocos: Trecho[]) => vezes(3, [sessao(semana, blocos)]);
   const sessoes = [
     ...tres(1, [...vezes(7, [C(1), A(1.5)]), C(1)]),
     ...tres(2, [...vezes(5, [C(1.5), A(2)]), C(1.5)]),
@@ -55,7 +59,11 @@
   // Testes no fim de cada fase. Os índices são os das sessões das semanas 4, 8 e 12.
   const km = { id: 'km', rotulo: 'Distância de hoje', un: 'km', min: 0.3, max: 20 };
   const tempo = { id: 't5k', rotulo: 'Tempo para 5 km', un: 'min', min: 14, max: 90 };
-  const testar = (i: number, testes: any, dica: string) => {
+  const testar = (
+    i: number,
+    testes: { id: string; rotulo: string; un: string; min: number; max: number }[],
+    dica: string,
+  ) => {
     sessoes[i] = { ...sessoes[i], testes, itens: [...sessoes[i].itens, dica] };
   };
   const leve = 'Dia leve, para chegar descansado ao teste.';

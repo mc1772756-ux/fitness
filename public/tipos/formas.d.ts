@@ -1,0 +1,616 @@
+// Formas de dados que passam de um módulo para outro. As dos registros ficam em dominio.d.ts.
+
+type Docs = Record<string, Registro>;
+/** Diz se um exercício serve para a pessoa. */
+type Serve = (id: string) => boolean;
+/** Um valor por dia: [dia do mês, valor]. */
+type Ponto = [number, number];
+
+/** Uma série na conta de duração: por lado? E o descanso, em segundos. */
+interface SeriePrevista {
+  lado: boolean;
+  descanso: number;
+}
+
+/** Correção da meta de calorias pelo peso (perfil.ajuste). */
+interface AjusteMeta {
+  obj: string;
+  date: string;
+  kcal: number;
+  fase?: string;
+}
+
+/** Horário ocupado da semana (perfil.compromissos). */
+interface Compromisso {
+  de: string;
+  ate: string;
+  dias: (string | number)[];
+  /** minutos de deslocamento */
+  ida?: string | number;
+  nome?: string;
+}
+
+/** Refeição fixa ou impossível (perfil.refrotina): 0 café, 1 almoço, 2 lanche, 3 jantar. */
+interface RefeicaoFixa {
+  i: string | number;
+  dias: (string | number)[];
+  [campo: string]: any;
+}
+
+/** Treino curto, de Viagem.montar(). */
+interface OpcoesCurto {
+  sets: number;
+  rest: number;
+  aquecer: number;
+  alongar: number;
+  semPeso: boolean;
+}
+
+/** O que o relatório do mês recebe do app. */
+interface PedidoRelatorio {
+  docs: Docs;
+  hoje: string;
+  ficha: string[];
+  nome: (id: string) => string;
+  meta: number;
+  semNumeros: boolean;
+}
+
+/** O mês resumido, de RelDados.mes(). */
+interface MesResumido {
+  dias: number;
+  peso: Ponto[];
+  cintura: Ponto[];
+  glicemia: Ponto[];
+  maxima: Ponto[];
+  minima: Ponto[];
+  sono: Ponto[];
+  /** noites que a pessoa dormiu bem, mais ou menos e mal */
+  noites: number[];
+  mediaSono: number | null;
+  prot: Ponto[];
+  mediaProt: number | null;
+  forca: number;
+  caminhadas: number;
+  minutos: number;
+  dores: number;
+  semanas: number[];
+  cargas: { id: string; ini: Registro; fim: Registro }[];
+}
+
+interface OpcoesTexto {
+  tam?: number;
+  forte?: boolean;
+  ancora?: 'fim' | 'meio';
+}
+interface OpcoesLinha {
+  fraca?: boolean;
+  tracejada?: boolean;
+}
+/** Desenha o relatório: na tela (SVG) ou no PDF. */
+interface Caneta {
+  texto: (x: number, y: number, s: string, o: OpcoesTexto) => void;
+  linha: (x1: number, y1: number, x2: number, y2: number, o?: OpcoesLinha) => void;
+  barra: (x: number, y: number, l: number, a: number) => void;
+}
+interface SerieGrafico {
+  pontos: Ponto[];
+  tracejada?: boolean;
+}
+interface BlocoRelatorio {
+  titulo: string;
+  linhas: string[];
+  alto?: number;
+  desenho?: (p: Caneta, larg: number) => void;
+}
+
+/** Foto de progresso, guardada só no aparelho. */
+interface FotoProgresso {
+  id: string;
+  data: string;
+  pose: string;
+  img: string;
+}
+
+/** Um ponto da linha do tempo. */
+interface EventoLinha {
+  tipo: string;
+  date: string;
+  titulo?: string;
+  nota?: string;
+  nome?: string;
+  kg?: number;
+  lista?: FotoProgresso[];
+}
+interface PedidoLinha {
+  docs: Docs;
+  hoje: string;
+  nomes: (id: string) => string;
+  semPeso?: boolean;
+  fotos?: FotoProgresso[];
+}
+
+/** Um remédio de REMEDIOS (remedios/lista.ts) e o que se sabe do horário dele. */
+interface InfoRemedio {
+  nome: string;
+  nomes: string[];
+  /** fonte */
+  f: string | null;
+  /** jejum, antes, com, depois */
+  q?: string;
+  /** minutos de espera antes de comer */
+  w?: number;
+  g?: string;
+  /** minutos longe de qualquer outro */
+  so?: number;
+  /** horas [antes, depois] longe de cada grupo */
+  longe?: Record<string, number[]>;
+  /** aviso por tomar junto com outro */
+  com2?: Record<string, string>;
+  /** o que evitar na refeição, como ferro */
+  sem?: string;
+  risco?: any;
+  [extra: string]: any;
+}
+/** Remédio cadastrado: nome, hora e o que a pessoa leu na receita. */
+interface RemedioDaPessoa {
+  n: string;
+  h: string;
+  r?: string;
+}
+interface RemedioNaConta {
+  n: string;
+  h: string;
+  /** hora em minutos */
+  t: number;
+  info: InfoRemedio | null;
+  q: string;
+  w: number;
+}
+interface RefeicaoDoDia {
+  i: number;
+  nome: string;
+  h: string;
+}
+interface EvitarNaRefeicao {
+  comidas: string[];
+  nome: RegExp;
+}
+
+/** Um trecho do cronômetro: o que fazer e por quantos segundos. */
+type Trecho = [string, number];
+/** Um teste no fim da sessão, como o tempo pendurado na barra. */
+interface TesteObjetivo {
+  id: string;
+  rotulo: string;
+  /** unidade */
+  un: string;
+  min: number;
+  max: number;
+}
+interface TesteFeito {
+  id: string;
+  rotulo: string;
+  un: string;
+  v: number;
+  data: string;
+}
+interface SessaoObjetivo {
+  titulo: string;
+  itens: string[];
+  /** semanas depois do parto para abrir a fase */
+  semanas?: number;
+  blocos?: Trecho[];
+  testes?: TesteObjetivo[];
+}
+/** Onde a pessoa está num programa (docs.objetivo.planos). */
+interface EstadoPrograma {
+  /** treinos já feitos */
+  passo: number;
+  /** dia do último */
+  ult?: string;
+  regiao?: string;
+  /** data do parto */
+  parto?: string;
+  cicatrizado?: boolean;
+  /** parou por um sinal de alerta */
+  pausa?: boolean;
+  /** dia em que respondeu se a dor piorou */
+  viu?: string;
+  testes?: TesteFeito[];
+}
+/** O registro 'objetivo' do diário. */
+interface DocObjetivo extends Registro {
+  ativo: string | null;
+  planos: Record<string, EstadoPrograma>;
+  testes?: Record<string, TesteFeito[]>;
+  alerta?: boolean;
+}
+/** Programa de 12 semanas: um item de ObjPlanos (objetivos/). */
+interface PlanoObjetivo {
+  id: string;
+  nome: string;
+  resumo: string;
+  /** dias de descanso entre um treino e outro */
+  folga: number;
+  idadeMin: number;
+  sessoes: SessaoObjetivo[];
+  sessoesDe?: (regiao?: string) => SessaoObjetivo[];
+  regioes?: string[][];
+  /** limitações do Perfil que pedem liberação antes */
+  cuidaCom: string[];
+  /** pergunta sobre sintomas, antes de começar */
+  antes?: string;
+  sinais: string[];
+  dicas: string[];
+  fontes: string[][];
+  /** pede a liberação de um profissional */
+  libera?: boolean;
+  parto?: boolean;
+  /** pergunta se a dor piorou desde o último treino */
+  piora?: boolean;
+  impacto?: boolean;
+  perdaDePeso?: boolean;
+}
+/** O que a tela dos programas recebe do app. */
+interface PedidoObjetivos {
+  docs: Docs;
+  hoje: string;
+  save: typeof save;
+  ready: typeof ready;
+  p: Perfil;
+  /** conferência de pressão antes do treino */
+  antes: (f: () => void) => void;
+}
+/** O que um programa ativo pede do resto do app (plano/foco.ts). */
+interface Programa {
+  areas?: string[];
+  obj?: string;
+  ritmo?: string;
+  dica?: string;
+}
+/** Monta as opções de um campo do Perfil. */
+type Chips = (nome: string, tipo: string, opcoes: string[][]) => string;
+interface PedidoFoco {
+  docs: Docs;
+  hoje: string;
+  plano: (id: string) => PlanoObjetivo | undefined;
+  dias: number[];
+  reavaliar: string | null;
+}
+interface PedidoAjuste {
+  docs: Docs;
+  hoje: string;
+  ajuste: AjusteMeta | null;
+  obj: string;
+  /** multiplicador da meta sobre o gasto */
+  f: number;
+  meta: number;
+  /** menor meta permitida */
+  piso: number;
+}
+interface PedidoHorario {
+  compromissos: Compromisso[] | null;
+  wd: number;
+  duracao: number;
+  pref: string;
+  acorda: string;
+  dorme: string;
+}
+interface PedidoViagem {
+  nivel: number;
+  /** pressão alta, coração ou 70 anos ou mais */
+  cuidado: boolean;
+  pode: Serve;
+  dose: (id: string) => Dose;
+  EX: Record<string, Exercicio>;
+}
+
+/** Nota de riff: tempo, semitons sobre o tom, duração e 1 se abafada (musicas/FORMATO.md). */
+type Nota = number[];
+interface Batida {
+  bu: number[];
+  cx: number[];
+  chimbal: number;
+}
+/** A música de um exercício. Formato em musicas/FORMATO.md. */
+interface Musica {
+  nome?: string;
+  frase?: string;
+  genero?: string;
+  timbre?: string;
+  /** nota MIDI da tônica */
+  tom: number;
+  a: Nota[][];
+  b: Nota[][];
+  refrao: number[];
+  solo: Nota[][];
+  bateria: { a: Batida; refrao: Batida };
+  calma?: number[];
+}
+/** Gravação de instrumentos aberta, com o atraso do mp3. */
+interface Amostra {
+  buf: AudioBuffer;
+  desvio: number;
+}
+interface OpcoesNota {
+  v?: number;
+  dur?: number;
+  /** velocidade da amostra */
+  taxa?: number;
+  pan?: number;
+  corte?: number;
+  molhado?: AudioNode | null;
+  vibrato?: boolean;
+  som?: Amostra | null;
+}
+/** Como tocar um compasso numa faixa gravada. */
+interface PedidoFaixa {
+  n: number;
+  bpm: number;
+  camadas: number;
+  calmo?: boolean;
+  final?: boolean;
+  semBateria?: boolean;
+}
+interface PedidoCompasso extends Omit<PedidoFaixa, 'camadas'> {
+  id: string;
+  dia: string;
+  versao?: number;
+  ordem?: number;
+  /** 1 = baixo e bateria, 2 = com guitarra, 3 = banda completa */
+  camadas?: number;
+  /** compasso antes de voltar ao movimento */
+  ultimo?: boolean;
+  parte?: string;
+  leve?: boolean;
+}
+/** Faixa gravada (faixas/lista.js). */
+interface FaixaGravada {
+  arq: string;
+  v?: string;
+  bpm: number;
+  compassos: number;
+  ganho: number;
+}
+/** O que a banda entrega aos arranjos de cada gênero (banda/generos.ts). */
+interface PartesCompasso {
+  m: Musica;
+  n: number;
+  /** duração de um tempo, em segundos */
+  b: number;
+  leve: boolean;
+  camadas: number;
+  final: boolean;
+  sala: AudioNode;
+  bat: (tempo: number, peca: string | number, v: number, pan?: number) => void;
+  baixo: (tempo: number, nota: number, dur: number, v?: number) => void;
+  soar: (quando: number, nome: string, opcoes: OpcoesNota) => void;
+  afinar: (prefixo: string, bases: number[], m: number) => [string, number];
+  quando: (tempo: number) => number;
+}
+/** O momento da música: acorde do compasso e parte da forma. */
+interface Momento {
+  raiz: number;
+  notas: number[];
+  refrao: boolean;
+  enche: boolean;
+  queda: boolean;
+}
+
+/** Uma roupa ou acessório: id, parte do corpo, nome, treinos para liberar e cor. */
+type Roupa = [string, string, string, number, string];
+/** Ponto na tela, em pixels do desenho. */
+type Ponto2D = number[];
+type Ponto3D = number[];
+/** Põe um pedaço de SVG na profundidade d. */
+type PorDesenho = (d: number, svg: string) => void;
+interface PedidoJogo {
+  docs: Docs;
+  hoje: string;
+  save: typeof save;
+  ready: typeof ready;
+}
+/** O que o modo jogo pede ao guarda-roupa. */
+interface PedidoGuarda {
+  ligado: boolean;
+  /** treinos que contam */
+  lista: Registro[];
+  /** parte do corpo e o item escolhido */
+  veste?: Record<string, string>;
+  vestir: (parte: string, id: string) => void;
+}
+
+/** Ponto do corpo dado pelo detector, de 0 a 1. */
+interface PontoCorpo {
+  x: number;
+  y: number;
+  visibility?: number;
+}
+/** Ponto de um lado do corpo, já na proporção da imagem; v = o quanto está visível. */
+interface Junta {
+  x: number;
+  y: number;
+  v: number;
+}
+/** Regra de postura da câmera. */
+interface AvisoPostura {
+  tipo: string;
+  lim: number;
+  dica?: string;
+  med?: string;
+}
+/** Como a câmera conta um exercício. */
+interface RegraCamera {
+  confere: string;
+  avisos: AvisoPostura[];
+  /** conta segundos, não repetições */
+  tempo?: boolean;
+  med?: string;
+  de?: number;
+  ate?: number;
+  curto?: string;
+  /** junta que fica na altura do ombro */
+  deitado?: string;
+  inclinado?: number;
+  perna?: string;
+  frente?: boolean;
+  maoAcima?: boolean;
+  cotoveloAcima?: boolean;
+  joelhos?: number[];
+  fora?: string;
+}
+/** O resultado de um quadro da câmera. */
+interface QuadroCamera {
+  n: number;
+  seg: number;
+  ok: boolean;
+  aviso: string;
+  fim: boolean;
+}
+interface DetectorCorpo {
+  detectForVideo: (video: HTMLVideoElement, t: number) => { landmarks?: PontoCorpo[][] };
+}
+interface OpcoesCamera {
+  id: string;
+  nome: string;
+  meta?: number;
+  mudo?: boolean;
+  bip?: () => void;
+  aoConcluir?: (() => void) | null;
+  aoFechar?: () => void;
+}
+/** A câmera aberta agora. */
+interface SessaoCamera {
+  aoFechar?: () => void;
+  frente: boolean;
+  /** quando cada frase foi falada */
+  falado: Record<string, number>;
+  ultimoN: number;
+  completo: boolean;
+  stream?: MediaStream | null;
+  pedido?: number;
+  quadro?: number;
+  tempo?: number;
+  fimEm?: number;
+  avisoEm?: number;
+  trava?: WakeLockSentinel;
+  parar?: () => void;
+}
+
+/** O perfil e os registros, como o backup lê e grava. */
+interface DadosBackup {
+  prof: Perfil | null;
+  docs: Docs;
+}
+interface BackupLido extends DadosBackup {
+  local: Record<string, string>;
+  fotos: FotoProgresso[];
+  /** itens com defeito */
+  ignorados: number;
+  criado: string;
+}
+/** Valores padrão do perfil e os ids que existem, para conferir um backup. */
+interface ContextoBackup {
+  def?: Record<string, unknown>;
+  ex?: string[];
+  mk?: string[];
+}
+/** O que o app oferece à tela de backup. */
+interface ApiBackup {
+  dados: () => DadosBackup;
+  ctx: ContextoBackup;
+  pronto: () => boolean;
+  toast: (texto: string) => void;
+  /** devolve o texto do erro, ou vazio */
+  importar: (prof: DadosBackup['prof'], docs: Docs) => string | undefined;
+  conta: () => boolean;
+}
+
+/** Um item de refeição do diário: valores de uma porção e quantas porções. */
+interface ItemRefeicao {
+  /** nome */
+  n: string;
+  kcal: number;
+  /** proteína, em gramas */
+  p: number;
+  /** quantas porções */
+  q?: number;
+}
+/** Alimento da TACO (tabela/dados.js): nome, kcal e proteína em 100 g, e as medidas em gramas. */
+type AlimentoTaco = [string, number, number, [string, number][]];
+/** Produto lido pelo código de barras, por 100 g. */
+interface ProdutoLido {
+  nome: string;
+  kcal: number | null;
+  prot: number | null;
+  porcao: number;
+}
+/** O que o app usa da resposta do Open Food Facts. */
+interface ProdutoDaBase {
+  product_name?: string;
+  product_name_pt?: string;
+  brands?: string;
+  serving_quantity?: string | number;
+  nutriments?: Record<string, string | number | undefined>;
+}
+/** Lugar de comer fora: cada prato tem nome, gramas por ingrediente e marcas. */
+type PratoFora = [string, Record<string, number>, string];
+interface LugarFora {
+  id: string;
+  nome: string;
+  dica: string;
+  pratos: PratoFora[];
+}
+interface OpcaoFora {
+  nome: string;
+  kcal: number;
+  p: number;
+}
+/** Gramas da IA e gramas salvos pela pessoa. */
+type ParGramas = number[];
+interface CorrecaoGramas {
+  chave: string;
+  ia: number;
+  gramas: number;
+}
+/** Resposta da IA para uma foto ou texto de refeição, ainda sem conferir. */
+interface RespostaIA {
+  itens?: { nome?: string; gramas?: number; kcal?: number; proteina?: number }[];
+}
+/** Item da foto na tela, com o que a IA disse. */
+interface ItemDaFoto {
+  n: string;
+  gr: number;
+  kcal: number;
+  p: number;
+  q: number;
+  ia: number;
+  chave: string;
+  costume: boolean;
+}
+/** Reconhecimento de voz do navegador. */
+interface EventoFala {
+  results: Iterable<{ transcript: string }[] & { isFinal: boolean }>;
+  error: string;
+}
+interface Reconhecedor {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((e: EventoFala) => void) | null;
+  onerror: ((e: EventoFala) => void) | null;
+  onend: (() => void) | null;
+  onaudiostart: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+/** Respostas das boas-vindas. */
+type RespostasBv = Record<string, FormDataEntryValue | FormDataEntryValue[]>;
+interface PedidoBv {
+  loaded: boolean;
+  prof: Perfil | null;
+  docs: Docs;
+  salvar: (respostas: RespostasBv) => void;
+}

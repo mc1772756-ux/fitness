@@ -5,21 +5,21 @@
   if (window.claude?.use || !location.protocol.startsWith('http') || !sw) return;
   // sem cópia antes, é a primeira instalação, não uma versão nova
   let tinhaCopia = !!sw.controller;
-  let botao: any = null;
+  let botao: HTMLButtonElement | null = null;
 
   const digitando = () => {
     const campo = document.activeElement;
     return !!campo?.matches('textarea, input:not([type=checkbox], [type=radio])') && !!campo.value;
   };
-  const ocupado: any = () =>
+  const ocupado = () =>
     !!document.querySelector('dialog[open]') ||
     !!window.ObjRelogio?.rodando() ||
     digitando() ||
     dirty ||
     !!scan;
 
-  const mostrar: any = () => {
-    botao.hidden = ocupado();
+  const mostrar = () => {
+    botao!.hidden = ocupado();
   };
 
   function criar() {

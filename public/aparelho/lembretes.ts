@@ -9,12 +9,12 @@
   const ANTES_DE_DORMIR = 30;
   const DIA = 1440;
 
-  const minutos = (hora: any) => {
+  const minutos = (hora: string) => {
     const [h, m] = hora.split(':').map(Number);
     return h * 60 + m;
   };
 
-  const relogio = (total: any) => {
+  const relogio = (total: number) => {
     const t = (total + DIA) % DIA;
     const h = String(Math.floor(t / 60)).padStart(2, '0');
     const m = String(t % 60).padStart(2, '0');
@@ -22,10 +22,10 @@
   };
 
   const lerEscolha = () => {
-    return Guardado.lerJson<any>(CHAVE, {});
+    return Guardado.lerJson<Record<string, boolean>>(CHAVE, {});
   };
 
-  const horariosDeAgua = (perfil: any) => {
+  const horariosDeAgua = (perfil: Perfil) => {
     const cafe = minutos(perfil.hcafe || '07:00');
     let dorme = minutos(perfil.hdorme || '23:00');
     if (dorme <= cafe) dorme += DIA;
@@ -38,7 +38,19 @@
     return horas;
   };
 
-  const eventoDiario = ({ id, titulo, inicio, data, carimbo }: any) => [
+  const eventoDiario = ({
+    id,
+    titulo,
+    inicio,
+    data,
+    carimbo,
+  }: {
+    id: string;
+    titulo: string;
+    inicio: number;
+    data: string;
+    carimbo: string;
+  }) => [
     'BEGIN:VEVENT',
     `UID:${id}@passo-e-prato`,
     `SEQUENCE:${Math.floor(Date.now() / 60000)}`,
@@ -56,10 +68,10 @@
   ];
 
   // Quem tem limite de líquidos não recebe aviso para beber água.
-  const podeAgua = (perfil: any) => !perfil.care?.noWater && !perfil.care?.d?.renal;
+  const podeAgua = (perfil: Perfil) => !perfil.care?.noWater && !perfil.care?.d?.renal;
 
   // Linhas de eventos para somar ao calendário. `data` no formato AAAAMMDD.
-  const eventos = (perfil: any, data: any, carimbo: any) => {
+  const eventos = (perfil: Perfil, data: string, carimbo: string) => {
     const escolha = lerEscolha();
     const linhas = [];
     if (escolha.agua && podeAgua(perfil)) {

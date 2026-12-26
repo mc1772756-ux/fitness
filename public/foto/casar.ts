@@ -158,7 +158,7 @@ const Casar = (() => {
       'fatia|pedaco|cubo|rodela|tira|porcao|unidade|\\d+)$',
   );
   /* plural simples: "ovos" e "pães" viram "ovo" e "pao" */
-  const singular = (p: any) =>
+  const singular = (p: string) =>
     p
       .replace(/^paes$/, 'pao')
       .replace(/^franceses$/, 'frances')
@@ -166,7 +166,7 @@ const Casar = (() => {
       .replace(/gumes$/, 'gume')
       .replace(/oes$/, 'ao')
       .replace(/([^s])s$/, '$1');
-  const palavras = (nome: any) =>
+  const palavras = (nome: string) =>
     String(nome)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
@@ -176,23 +176,23 @@ const Casar = (() => {
       .split(/[^a-z0-9]+/)
       .filter(p => p && !LIGA.test(p))
       .map(singular);
-  const juntar = (lista: any) => [...new Set(lista)].sort().join(' ');
+  const juntar = (lista: string[]) => [...new Set(lista)].sort().join(' ');
 
   /* nome igual, com as palavras em qualquer ordem, vira sempre a mesma chave */
   const chave = (nome: string) => juntar(palavras(nome));
 
-  let indice;
+  let indice: Map<string, AlimentoTaco> | undefined;
   const montar = () => {
-    const tabela = new Map(window.TABELA.map((a: any) => [a[0], a]));
-    const m = new Map();
+    const tabela = new Map(window.TABELA.map((a): [string, AlimentoTaco] => [a[0], a]));
+    const m = new Map<string, AlimentoTaco>();
     for (const [alimento, nomes] of NOMES)
       for (const n of nomes.split('|'))
-        if (tabela.has(alimento)) m.set(chave(n), tabela.get(alimento));
+        if (tabela.has(alimento)) m.set(chave(n), tabela.get(alimento)!);
     return m;
   };
 
   /* devolve [nome, kcal, proteína] por 100 g, ou null */
-  function achar(nome: any) {
+  function achar(nome: string) {
     indice ??= montar();
     const p = palavras(nome);
     return indice.get(juntar(p)) || indice.get(juntar(p.filter(x => !NEUTRA.test(x)))) || null;

@@ -8,17 +8,17 @@ type Perfil = Omit<typeof DEF, 'peso' | 'altura' | 'idade' | 'cintura'> & {
   idade: any;
   cintura: any;
   /** cuidados de saúde, de care() */
-  care?: any;
+  care: ReturnType<typeof care>;
   /** partes do corpo com prioridade, de musculos.ts */
-  prioridade?: any[];
+  prioridade?: string[];
   /** faltam respostas de saúde: o app sugere só o mais leve */
   pend?: boolean;
   /** o objetivo foi sugerido pelo app */
   sug?: number;
   saude?: string;
-  parto?: any;
-  sinais?: any;
-  piora?: any;
+  parto?: string;
+  sinais?: string;
+  piora?: string;
   [extra: string]: any;
 };
 
@@ -30,6 +30,37 @@ interface Registro {
   /** hora em que foi salvo, em milissegundos */
   at?: number;
   [campo: string]: any;
+}
+
+/** Quanto fazer de um exercício, de doseDe(). */
+interface Dose {
+  sets: number;
+  reps: number;
+  sec: number;
+  /** descanso, em segundos */
+  rest: number;
+  st?: number;
+}
+
+/** O degrau de um exercício, de evoluir(). */
+interface Grau {
+  /** 0 a 4 */
+  st: number;
+  /** treinos fáceis seguidos */
+  f: number;
+  dor: boolean;
+  /** dia do último treino */
+  ult: string;
+  al?: boolean;
+  [extra: string]: any;
+}
+
+/** Um dia do plano: forca, caminhada ou descanso, com o treino (A ou B) ou os minutos. */
+interface DiaPlano {
+  k: string;
+  v?: string;
+  min?: number;
+  movido?: number;
 }
 
 /** Um exercício de EX: textos e as poses do boneco. */
@@ -65,5 +96,5 @@ interface Navigator {
 
 interface Element {
   content: any;
-  hash: any;
+  hash: string;
 }

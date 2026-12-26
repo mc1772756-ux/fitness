@@ -2,7 +2,7 @@
    Ao mudar uma função, atualize o texto aqui. */
 (() => {
   // Cada tema: [título, lista de frases]. Só texto fixo, sem dados da pessoa.
-  const TEMAS = [
+  const TEMAS: [string, string[]][] = [
     [
       'Instalar no celular',
       [
@@ -90,9 +90,9 @@
 #ajuda ul{margin:0 0 14px;padding-left:20px}
 #ajuda li{margin:6px 0}`;
 
-  const tema = ([titulo, frases]: any, i: any) =>
+  const tema = ([titulo, frases]: [string, string[]], i: number) =>
     `<details${i ? '' : ' open'}><summary>${titulo}</summary>` +
-    `<ul>${frases.map((f: any) => `<li>${f}</li>`).join('')}</ul></details>`;
+    `<ul>${frases.map(f => `<li>${f}</li>`).join('')}</ul></details>`;
 
   function criarJanela() {
     const css = document.createElement('style');

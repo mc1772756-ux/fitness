@@ -1,5 +1,5 @@
 /* Boneco 3D: contas com vetores e o esqueleto. */
-const B3D: any = (window.B3D = {});
+const B3D = (window.B3D = {} as ModB3D);
 
 B3D.V = {
   soma: (a: any, b: any) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],

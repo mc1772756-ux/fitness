@@ -26,14 +26,14 @@
   /* Superior e inferior: só com 4 ou mais dias de força. */
   const podeDividir = (p: Perfil) => hipertrofia(p) && p.dias.length >= 4;
 
-  function superior(p: Perfil, cs: any) {
+  function superior(p: Perfil, cs: boolean) {
     const peito = cs ? 'supino' : 'flexao';
     const costas = cs ? 'remadabaixa' : 'remada';
     /* dois empurrões: o peito fica perto de 10 séries por semana */
     return [peito, costas, 'desenvolvimento', 'joelhos', 'rosca', 'triceps', 'elevacaolateral'];
   }
 
-  function inferior(p: Perfil, cs: any) {
+  function inferior(p: Perfil, cs: boolean) {
     const nucleo = p.care.d.has || p.care.d.cardio ? 'inseto' : 'prancha';
     return cs
       ? ['legpress', 'terra', 'afundo', 'panturrilha', nucleo]
@@ -42,15 +42,15 @@
 
   /* Só divide se os dois dias ficam com pelo menos 3 exercícios possíveis. */
   /* com 70 anos ou mais, ou IMC 40 ou mais, nada de nível difícil (como nas trocas) */
-  const semDificil = (p: Perfil, serve: any) =>
-    +p.idade >= 70 || imc(p) >= 40 ? (id: any) => serve(id) && PESO_NIVEL(id) <= 2 : serve;
+  const semDificil = (p: Perfil, serve: Serve) =>
+    +p.idade >= 70 || imc(p) >= 40 ? (id: string) => serve(id) && PESO_NIVEL(id) <= 2 : serve;
 
-  const dividido = (p: Perfil, cs: any, serve: any) =>
+  const dividido = (p: Perfil, cs: boolean, serve: Serve) =>
     podeDividir(p) &&
     [superior, inferior].every(f => f(p, cs).filter(semDificil(p, serve)).length >= 3);
 
   /* Lista base do dia para ganhar músculo. */
-  function dividir(lista: any, v: string, cs: any, serve: any) {
+  function dividir(lista: string[], v: string, cs: boolean, serve: Serve) {
     const p = pf();
     if (!hipertrofia(p)) return lista;
     const cabe = semDificil(p, serve);
@@ -66,10 +66,10 @@
   }
 
   /* Datas de força desde a última pausa de 21 dias ou mais (a mesma que zera a evolução). */
-  function sequencia(hoje: any) {
-    const datas: any = treinosFeitos()
+  function sequencia(hoje: string) {
+    const datas = treinosFeitos()
       .filter(t => t.kind == 'forca')
-      .map(t => t.date)
+      .map(t => t.date!)
       .sort();
     let depois = hoje;
     let i = datas.length;
@@ -81,7 +81,7 @@
 
   /* Ciclo de 4 semanas (8 para quem evolui devagar). Parado no plano de 12 semanas,
      para a dose de uma semana continuar comparável com a da anterior. */
-  function ciclo(p: Perfil, hoje: any) {
+  function ciclo(p: Perfil, hoje: string) {
     const pl = plano();
     const datas = sequencia(hoje);
     if ((pl && !pl.fim) || !datas.length) return 0;
@@ -91,7 +91,7 @@
   }
 
   /* Variações do mesmo movimento: mesma família, músculo principal e tipo (tempo ou repetição). */
-  function variacoes(id: string, p: Perfil, serve: any) {
+  function variacoes(id: string, p: Perfil, serve: Serve) {
     const familia = FAMILIAS.find(f => f.includes(id));
     if (!familia) return [];
     const base = NV[id] || 1;
@@ -111,33 +111,31 @@
     );
   }
 
-  function girar(lista: any, p: Perfil, n: number, serve: any) {
+  function girar(lista: string[], p: Perfil, n: number, serve: Serve) {
     const escolhidos = new Set(Object.values(p.troca || {}));
-    const r: any = [];
-    lista.forEach((id: any, i: string | number) => {
+    const r: string[] = [];
+    lista.forEach((id, i) => {
       const fixo = escolhidos.has(id) || CARDIO.includes(id);
       const opcoes = fixo ? [id] : [id, ...variacoes(id, p, serve)];
-      const livres: any = opcoes.filter(x => !r.includes(x) && (x == id || !lista.includes(x)));
+      const livres = opcoes.filter(x => !r.includes(x) && (x == id || !lista.includes(x)));
       r.push(livres.length ? livres[n % livres.length] : lista[i]);
     });
     return r;
   }
 
   /* Ajuste final: apoio com IMC alto e variação por ciclo. Gestante segue a lista própria. */
-  function ajustar(lista: any, serve: any, hoje: any) {
+  function ajustar(lista: string[], serve: Serve, hoje: string) {
     const p = pf();
     if (p.pend || p.care.d.gest) return lista;
     let r = lista;
     if (pesado(p)) {
       /* o que a própria pessoa escolheu trocar fica como está */
       const dela = new Set(Object.values(p.troca || {}));
-      r = r.map((id: any) => {
+      r = r.map((id: string) => {
         const t = APOIO[id];
         return t && !dela.has(id) && serve(t) ? t : id;
       });
-      r = [...new Set(r)].filter(
-        (id: any) => dela.has(id) || !INFO[id]?.evitar.includes('impacto'),
-      );
+      r = [...new Set(r)].filter(id => dela.has(id) || !INFO[id]?.evitar.includes('impacto'));
     }
     return girar(r, p, ciclo(p, hoje), serve);
   }

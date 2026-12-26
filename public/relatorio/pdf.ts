@@ -11,16 +11,16 @@
     '—': '-',
     '…': '...',
   };
-  const limpa = (s: any) =>
+  const limpa = (s: string) =>
     String(s)
       .replace(/[’‘“”–—…]/g, c => TROCA[c])
       .replace(/[^\x20-\xff]/g, '?')
       .replace(/[\\()]/g, '\\$&');
-  const n = (v: any) => Math.round(v * 100) / 100;
+  const n = (v: number) => Math.round(v * 100) / 100;
   // Largura aproximada da Helvetica, suficiente para alinhar e quebrar linhas.
   const largura = (s: string, tam: number) => String(s).length * tam * 0.52;
 
-  function quebrar(s: any, tam: any, max: number) {
+  function quebrar(s: string, tam: number, max: number) {
     const linhas = [''];
     for (const palavra of String(s).split(/\s+/)) {
       const junta = (linhas.at(-1) + ' ' + palavra).trim();
@@ -31,11 +31,11 @@
   }
 
   function criar() {
-    const paginas: any[][] = [[]];
-    const por = (cmd: any) => paginas.at(-1)!.push(cmd);
+    const paginas: string[][] = [[]];
+    const por = (cmd: string) => paginas.at(-1)!.push(cmd);
 
-    const caneta = (ox: any, oy: number) => ({
-      texto(x: any, y: number, s: any, { tam = 11, forte, ancora }: any = {}) {
+    const caneta = (ox: number, oy: number): Caneta => ({
+      texto(x, y, s, { tam = 11, forte, ancora } = {}) {
         const recuo =
           ancora === 'fim' ? largura(s, tam) : ancora === 'meio' ? largura(s, tam) / 2 : 0;
         por(
@@ -43,13 +43,13 @@
             `(${limpa(s)}) Tj ET`,
         );
       },
-      linha(x1: any, y1: number, x2: any, y2: number, { fraca, tracejada }: any = {}) {
+      linha(x1, y1, x2, y2, { fraca, tracejada } = {}) {
         por(
           `q ${fraca ? '0.8 G 0.5 w' : '0 G 1.2 w'} ${tracejada ? '[4 3] 0 d' : ''} ` +
             `${n(ox + x1)} ${n(ALT - oy - y1)} m ${n(ox + x2)} ${n(ALT - oy - y2)} l S Q`,
         );
       },
-      barra(x: any, y: number, l: any, a: number) {
+      barra(x, y, l, a) {
         por(`q 0.25 g ${n(ox + x)} ${n(ALT - oy - y - a)} ${n(l)} ${n(a)} re f Q`);
       },
     });

@@ -9,9 +9,9 @@
   const EMENDA = 0.005;
   /* quantas músicas ficam abertas na memória */
   const GUARDADAS = 2;
-  const abertas = new Map();
+  const abertas = new Map<string, { camadas: AudioBuffer[] | null }>();
 
-  function baixar(c: any, info: any) {
+  function baixar(c: BaseAudioContext, info: FaixaGravada) {
     return Promise.all(
       CAMADAS.map(async nome => {
         const r = await fetch(`faixas/${info.arq}-${nome}.mp3${info.v ? `?v=${info.v}` : ''}`);
@@ -21,15 +21,15 @@
     );
   }
 
-  function abrir(c: any, info: any) {
+  function abrir(c: BaseAudioContext, info: FaixaGravada) {
     let f = abertas.get(info.arq);
     if (f) return f;
-    f = { camadas: null as any };
+    f = { camadas: null };
     abertas.set(info.arq, f);
-    while (abertas.size > GUARDADAS) abertas.delete(abertas.keys().next().value);
+    while (abertas.size > GUARDADAS) abertas.delete(abertas.keys().next().value!);
     baixar(c, info)
       .then(camadas => {
-        f.camadas = camadas;
+        f!.camadas = camadas;
       })
       .catch(() => abertas.delete(info.arq));
     return f;
@@ -37,13 +37,13 @@
 
   /* Um compasso tirado da faixa. A rampa de saída cruza com a de entrada do seguinte */
   function trecho(
-    c: any,
-    saida: any,
-    buffer: any,
+    c: BaseAudioContext,
+    saida: AudioNode,
+    buffer: AudioBuffer,
     t: number,
     inicio: number,
     dur: number,
-    ganho: any,
+    ganho: number,
   ) {
     const s = c.createBufferSource();
     const g = c.createGain();
@@ -58,11 +58,11 @@
 
   /* Devolve a duração do compasso, ou null para a banda tocar na hora */
   function compasso(
-    c: any,
-    saida: any,
-    t: any,
+    c: BaseAudioContext,
+    saida: AudioNode,
+    t: number,
     nome: string | number,
-    { n, bpm, camadas, calmo, final, semBateria }: any,
+    { n, bpm, camadas, calmo, final, semBateria }: PedidoFaixa,
   ) {
     const info = window.FAIXAS?.[nome];
     if (!info || calmo || final || semBateria || Math.abs(bpm - info.bpm) > 0.5) return null;
@@ -70,9 +70,7 @@
     if (!f.camadas) return null;
     const dur = 240 / info.bpm;
     const inicio = SOBRA + (n % info.compassos) * dur;
-    f.camadas
-      .slice(0, camadas)
-      .forEach((b: any) => trecho(c, saida, b, t, inicio, dur, info.ganho));
+    f.camadas.slice(0, camadas).forEach(b => trecho(c, saida, b, t, inicio, dur, info.ganho));
     return dur;
   }
 

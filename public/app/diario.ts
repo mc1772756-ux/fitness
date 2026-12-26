@@ -3,7 +3,7 @@ const dataBr = (d: any) => d.split('-').reverse().join('/');
 const kgTxt = (c: any) => `${virgula(c.kg)} kg × ${c.reps}`;
 const recorde = (lista: Registro[]) => [...lista].sort((a, b) => b.kg - a.kg || b.reps - a.reps)[0];
 /* Sugestão de carga com as regras de saúde: na gravidez não se busca subir */
-function sugestaoDe(id: string | number, E: any) {
+function sugestaoDe(id: string, E: Record<string, Grau>) {
   let g = sugerirCarga(cargas(id), doseDe(id, E).reps, {
     dor: !!E[id]?.dor,
     lento: lento(pf()),

@@ -71,7 +71,7 @@
       [2, 7, 1.9],
     ],
   ];
-  const REFRAO: any = [
+  const REFRAO = [
     [0, 7, -3, 5],
     [0, -3, 5, 7],
     [5, 7, 0, -3],
@@ -116,14 +116,15 @@
     ],
     [[0, 7, 3.5]],
   ];
-  const BAT: any = [
+  const BAT: [number[], number][] = [
     [[0, 2, 2.5], 42],
     [[0, 1.5, 2], 42],
     [[0, 1.5, 2, 3.5], 42],
     [[0, 0.75, 2, 2.75], 46],
     [[0, 2], 51],
   ];
-  const M: any = [
+  type Linha = [string, string, string, number, number[], number[], number, number[], number];
+  const M: Linha[] = [
     ['agachamento', 'Janela Aberta', 'Cante junto e siga.', 40, [0, 3], [1, 5], 0, [0, 2], 0],
     ['cadeira', 'Sol da Manhã', 'Vai no seu tempo.', 45, [3, 6], [5, 9], 2, [3, 5], 1],
     ['parede', 'Feira de Domingo', 'Um dia bom se constrói.', 44, [6, 9], [9, 3], 4, [6, 1], 2],
@@ -222,10 +223,10 @@
       nome,
       frase,
       tom,
-      a: a.map((i: any) => R[i]),
-      b: b.map((i: any) => R[i]),
+      a: a.map(i => R[i]),
+      b: b.map(i => R[i]),
       refrao: REFRAO[ref],
-      solo: solo.map((i: any) => SOLO[i]),
+      solo: solo.map(i => SOLO[i]),
       bateria: { a: { bu, cx: [1, 3], chimbal }, refrao: { bu, cx: [1, 3], chimbal: 51 } },
       calma: REFRAO[(ref + 3) % REFRAO.length],
     });

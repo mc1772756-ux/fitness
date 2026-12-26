@@ -1,6 +1,7 @@
 // Primeira barra fixa e fortalecimento para o futebol.
 (() => {
-  const repetir = (n: number, s: any) => Array.from({ length: n }, () => s);
+  const repetir = (n: number, s: { titulo: string; itens: string[] }) =>
+    Array.from({ length: n }, () => s);
   const fase = (n: number, titulo: string, itens: string[]) => repetir(n, { titulo, itens });
 
   // Barra: 3 sessões por semana, 2 semanas por fase. A 6ª sessão de cada fase tem um teste.
@@ -21,9 +22,9 @@
   };
   const descida = { id: 'descida', rotulo: 'Descida mais lenta', un: 's', min: 0, max: 60 };
   const barras = { id: 'barras', rotulo: 'Barras completas seguidas', un: 'reps', min: 0, max: 60 };
-  const comTeste = (sessoes: any) => {
+  const comTeste = (sessoes: { titulo: string; itens: string[] }[]) => {
     const testes = [pendurar, pendurar, alto, remada, descida, barras];
-    return sessoes.map((s: any, i: number) => {
+    return sessoes.map((s, i: number) => {
       const semana = Math.floor(i / 3) + 1;
       const nome = s.titulo.split(': ')[1];
       const n = Math.floor(i / 6);

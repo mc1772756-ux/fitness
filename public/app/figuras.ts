@@ -1,6 +1,6 @@
 /* ---------- Figuras: ângulos em graus (0 = direita, 90 = para baixo), interpolados entre poses ---------- */
 const UP = { t: -90, a: 90, b: 88, a2: 95, b2: 88, h: 90, s: 90, h2: 92, s2: 90, fa: 22, fa2: 22 };
-const EX: any = {
+const EX: Record<string, Exercicio> = {
   agachamento: {
     n: 'Agachamento',
     m: 'Pernas e glúteos',

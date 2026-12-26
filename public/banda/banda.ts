@@ -126,7 +126,7 @@
     return h;
   };
   /* A música de um exercício num dia. ordem = posição dele no treino, para não repetir riff no mesmo dia */
-  function musica(id: any, dia: string, ordem: number) {
+  function musica(id: string, dia: string, ordem: number) {
     const n = Math.round(Date.parse(dia + 'T00:00Z') / 864e5) || 0,
       h = semente(id + dia);
     const a = (n * 3 + ordem) % RIFFS.length;
@@ -141,26 +141,26 @@
   /* Acervo: uma música por exercício (public/musicas/*.js). Sem música cadastrada, a banda improvisa com musica() */
   /* Cada exercício pode ter várias músicas. A do dia muda a cada treino:
      com três músicas, segunda, quarta e sexta tocam uma diferente */
-  const ACERVO: Record<string, any> = {};
-  function cadastrar(id: string | number, m: any) {
+  const ACERVO: Record<string, Musica[]> = {};
+  function cadastrar(id: string, m: Musica) {
     (ACERVO[id] ??= []).push(m);
   }
   /* Gênero escolhido pela pessoa; sem música dele para o exercício, toca o rock */
   const generoEscolhido = () => window.Extra?.genero?.() ?? 'rock';
-  function lista(id: string | number) {
+  function lista(id: string) {
     const todas = ACERVO[id] ?? [];
-    const de = (g: any) => todas.filter((m: any) => (m.genero ?? 'rock') === g);
+    const de = (g: string) => todas.filter(m => (m.genero ?? 'rock') === g);
     const escolhidas = de(generoEscolhido());
     return escolhidas.length ? escolhidas : de('rock');
   }
-  function faixaDe(id: any, dia: string, versao: any) {
+  function faixaDe(id: string, dia: string, versao?: number) {
     const opcoes = lista(id);
     if (!opcoes.length) return null;
     const n = Math.round(Date.parse(dia + 'T00:00Z') / 864e5) || 0;
     if (versao == null && window.Extra) return Extra.escolher(opcoes, n);
     return opcoes[(versao ?? n) % opcoes.length];
   }
-  function improviso(id: any, dia: any, ordem: any) {
+  function improviso(id: string, dia: string, ordem: number): Musica {
     const m = musica(id, dia, ordem),
       solo = [];
     for (let k = 0; k < 4; k++) {
@@ -201,13 +201,13 @@
       },
     };
   }
-  const bancos: Record<string, any> = {};
-  let rock: any = null,
+  const bancos: Record<string, { som: Amostra | null; pedido?: Promise<boolean> | null }> = {};
+  let rock: Amostra | null = null,
     pedido = null,
-    sala: any = null;
+    sala: { saida: AudioNode; no: ConvolverNode } | null = null;
   /* Baixa e abre as amostras uma vez. Sem elas (arquivo aberto do disco, sem rede na 1ª vez), o app
      usa o som sintetizado */
-  function baixar(c: any, arquivo: string) {
+  function baixar(c: BaseAudioContext, arquivo: string) {
     return fetch(arquivo)
       .then(r => {
         if (!r.ok) throw 0;
@@ -223,9 +223,9 @@
         return { buf: b, desvio: atraso };
       });
   }
-  function carregarGenero(c: any, genero: string) {
+  function carregarGenero(c: BaseAudioContext, genero: string) {
     if (genero === 'rock') return Promise.resolve(true);
-    bancos[genero] ??= { som: null as any };
+    bancos[genero] ??= { som: null };
     const banco = bancos[genero];
     banco.pedido ??= baixar(c, `banda-${genero}.mp3`)
       .then(som => {
@@ -238,7 +238,7 @@
       });
     return banco.pedido;
   }
-  function carregar(c: any) {
+  function carregar(c: BaseAudioContext) {
     pedido ??= baixar(c, 'banda.mp3')
       .then(som => {
         rock = som;
@@ -252,7 +252,7 @@
     return Promise.all([pedido, carregarGenero(c, genero)]).then(r => r[0]);
   }
   /* Uma sala pequena, para os instrumentos soarem juntos */
-  function eco(c: any, saida: any) {
+  function eco(c: BaseAudioContext, saida: AudioNode) {
     if (sala?.saida === saida) return sala.no;
     const ir = c.createBuffer(2, (c.sampleRate * 0.7) | 0, c.sampleRate);
     for (let k = 0; k < 2; k++) {
@@ -268,11 +268,11 @@
     return cv;
   }
   function tocarNota(
-    c: any,
-    saida: any,
+    c: BaseAudioContext,
+    saida: AudioNode,
     t: number,
     nome: string | number,
-    { v = 1, dur, taxa = 1, pan = 0, corte, molhado, vibrato, som = rock }: any = {},
+    { v = 1, dur, taxa = 1, pan = 0, corte, molhado, vibrato, som = rock }: OpcoesNota = {},
   ) {
     const [ini, len] = MAPA[nome],
       s = c.createBufferSource(),
@@ -282,7 +282,7 @@
       fim = Math.min(dur ?? max, max),
       tau = corte ? 0.09 : 0.16,
       d = Math.min(fim + tau * 4, max);
-    s.buffer = som.buf;
+    s.buffer = som!.buf;
     s.playbackRate.value = taxa;
     if (vibrato && (dur ?? 0) > 0.5) {
       const o = c.createOscillator(),
@@ -302,7 +302,7 @@
     g.gain.setTargetAtTime(0, solta, tau);
     g.gain.setValueAtTime(vol * Math.exp(-(d - 0.02 - (solta - t)) / tau), t + d - 0.02);
     g.gain.linearRampToValueAtTime(0, t + d + 0.02);
-    let no = s;
+    let no: AudioNode = s;
     if (corte) {
       const f = c.createBiquadFilter();
       f.type = 'lowpass';
@@ -317,10 +317,10 @@
     }
     no.connect(saida);
     if (molhado) no.connect(molhado);
-    s.start(t, Math.max(0, ini + som.desvio), (d + 0.025) * taxa);
+    s.start(t, Math.max(0, ini + som!.desvio), (d + 0.025) * taxa);
   }
   /* nota MIDI -> amostra mais próxima e velocidade */
-  function afinar(prefixo: string, bases: number[], m: number) {
+  function afinar(prefixo: string, bases: number[], m: number): [string, number] {
     const b = bases.reduce((x: number, y: number) => (Math.abs(y - m) < Math.abs(x - m) ? y : x));
     return [prefixo + b, 2 ** ((m - b) / 12)];
   }
@@ -328,7 +328,7 @@
   const LEVES = new Set(['caminhada', 'marcha', 'marchasentada', 'bicicleta', 'escalador']);
   /* Agenda o compasso n a partir de t e devolve a duração. calmo = descanso; ultimo = compasso
      antes de voltar ao movimento */
-  function compasso(c: any, saida: any, t: number, opcoes: any) {
+  function compasso(c: BaseAudioContext, saida: AudioNode, t: number, opcoes: PedidoCompasso) {
     const { id, dia, versao, ordem = 0, calmo, n, bpm, ultimo } = opcoes;
     /* camadas: 1 = baixo e bateria, 2 = com guitarra, 3 = com solo (banda completa) */
     const { camadas = 3, final = false, semBateria = false } = opcoes;
@@ -341,16 +341,16 @@
       b = 60 / (calmo ? bpm / 2 : bpm);
     /* música com faixa gravada: usa a gravação quando ela já chegou */
     const pedido = { n, bpm, camadas, calmo, final, semBateria };
-    const gravado = so ? null : window.Faixas?.compasso(c, saida, t, m.nome, pedido);
+    const gravado = so ? null : window.Faixas?.compasso(c, saida, t, m.nome!, pedido);
     if (gravado) return gravado;
     const sl = eco(c, saida);
     /* sons do gênero da música; enquanto não chegam, os do rock */
     const genero = m.genero ?? 'rock';
     if (genero !== 'rock') carregarGenero(c, genero);
-    const som: any = bancos[genero]?.som ?? rock;
-    const soar = (quandoTocar: number, nome: any, opcoesNota: any) =>
+    const som = bancos[genero]?.som ?? rock;
+    const soar = (quandoTocar: number, nome: string, opcoesNota: OpcoesNota) =>
       tocarNota(c, saida, quandoTocar, nome, { ...opcoesNota, som });
-    const quando = (tempo: any) => Math.max(t, t + tempo * b + (Math.random() - 0.5) * 0.012);
+    const quando = (tempo: number) => Math.max(t, t + tempo * b + (Math.random() - 0.5) * 0.012);
     const bat = (tempo: number, peca: string | number, v: number, pan = 0) =>
       semBateria ||
       !toca('base') ||
@@ -364,7 +364,7 @@
       const [nome, taxa] = afinar('b', [28, 33, 38, 43], nota - 12);
       soar(quando(tempo), nome, { v, dur: dur * b, taxa });
     };
-    const guitarra = (tempo: number, nota: number, dur: number, abafado?: any) => {
+    const guitarra = (tempo: number, nota: number, dur: number, abafado?: number) => {
       if (camadas < 2 || !toca('guitarra')) return;
       /* surf e baladas pedem guitarra limpa (timbre: 'limpa' na música) */
       if (m.timbre === 'limpa') {
@@ -373,7 +373,7 @@
         return;
       }
       for (const lado of [-1, 1]) {
-        const [nome, taxa]: any = afinar(abafado ? 'm' : 'g', [40, 43, 46, 49], nota);
+        const [nome, taxa] = afinar(abafado ? 'm' : 'g', [40, 43, 46, 49], nota);
         soar(quando(tempo) + (lado > 0 ? 0.009 : 0), nome, {
           v: abafado ? 0.5 : 0.36,
           dur: abafado ? Math.min(0.3, dur * b) : dur * b,

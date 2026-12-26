@@ -14,7 +14,7 @@
     libera: true,
     parto: true,
     piora: true,
-    cuidaCom: [] as any[],
+    cuidaCom: [],
     sessoes: [
       ...fase(6, 0, 'Fase 1 de 4: recomeço', [
         assoalho,

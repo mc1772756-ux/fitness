@@ -5,10 +5,10 @@ const Leitor = {
   ZXING: 'codigo/vendor-zxing-0.21.3/zxing.min.js',
   API: 'https://world.openfoodfacts.org/api/v2/product/',
   CAMPOS: 'product_name,product_name_pt,brands,serving_quantity,nutriments',
-  fluxo: null as any,
+  fluxo: null as MediaStream | null,
   relogio: 0,
   pedido: 0,
-  produto: null as any,
+  produto: null as ProdutoLido | null,
 
   abrir() {
     const caixa = $('leitorBox');
@@ -38,9 +38,9 @@ const Leitor = {
       `rel="noopener">Open Food Facts</a>, licença ODbL, preenchidos por voluntários. ` +
       `Confira com o rótulo.</p>`;
     $('leCamera').onclick = () => (this.fluxo ? this.parar() : this.ligar());
-    $('leFoto').onchange = (e: any) => this.deFoto(e.target);
+    $('leFoto').onchange = (e: Event) => this.deFoto(e.target as unknown as Element);
     $('leBuscar').onclick = () => this.buscar($('leNumero').value);
-    $('leNumero').onkeydown = (e: any) => e.key == 'Enter' && this.buscar($('leNumero').value);
+    $('leNumero').onkeydown = e => e.key == 'Enter' && this.buscar($('leNumero').value);
   },
 
   avisar(texto: string) {
@@ -63,11 +63,11 @@ const Leitor = {
   },
 
   /* número lido no desenho, ou '' se não há código nele */
-  decodificar(tela: any) {
+  decodificar(tela: HTMLCanvasElement) {
     const Z = window.ZXing;
     const formatos = [Z.BarcodeFormat.EAN_13, Z.BarcodeFormat.EAN_8, Z.BarcodeFormat.UPC_A];
     formatos.push(Z.BarcodeFormat.UPC_E);
-    const dicas = new Map<any, any>([
+    const dicas = new Map<unknown, unknown>([
       [Z.DecodeHintType.POSSIBLE_FORMATS, formatos],
       [Z.DecodeHintType.TRY_HARDER, true],
     ]);
@@ -80,7 +80,7 @@ const Leitor = {
     }
   },
 
-  desenhar(origem: any, largura: number, altura: number) {
+  desenhar(origem: CanvasImageSource, largura: number, altura: number) {
     const escala = Math.min(1, 1000 / Math.max(largura, altura));
     const tela = document.createElement('canvas');
     tela.width = Math.round(largura * escala);
@@ -101,7 +101,7 @@ const Leitor = {
       /* a pessoa fechou a caixa enquanto a câmera abria */
       if (vez != this.pedido) return fluxo.getTracks().forEach(t => t.stop());
       this.fluxo = fluxo;
-      const video: any = $('leVideo');
+      const video = $('leVideo') as unknown as HTMLVideoElement;
       video.srcObject = fluxo;
       video.hidden = false;
       await video.play();
@@ -119,7 +119,7 @@ const Leitor = {
       if (!this.fluxo) return;
       /* saiu da aba Dieta: não deixa a câmera ligada */
       if ($('dieta').hidden || document.hidden) return this.parar();
-      const v: any = $('leVideo');
+      const v = $('leVideo') as unknown as HTMLVideoElement;
       const codigo = v.videoWidth
         ? this.decodificar(this.desenhar(v, v.videoWidth, v.videoHeight))
         : '';
@@ -132,17 +132,17 @@ const Leitor = {
   parar() {
     this.pedido++;
     clearTimeout(this.relogio);
-    this.fluxo?.getTracks().forEach((t: any) => t.stop());
+    this.fluxo?.getTracks().forEach(t => t.stop());
     this.fluxo = null;
-    const video: any = $('leVideo');
+    const video = $('leVideo') as unknown as HTMLVideoElement;
     if (!video) return;
     video.hidden = true;
     video.srcObject = null;
     $('leCamera').textContent = 'Abrir a câmera';
   },
 
-  async deFoto(campo: any) {
-    const arquivo = campo.files[0];
+  async deFoto(campo: Element) {
+    const arquivo = campo.files![0];
     campo.value = '';
     if (!arquivo) return;
     this.parar();
@@ -159,10 +159,10 @@ const Leitor = {
   },
 
   /* só o que o diário precisa, com os números dentro de limites possíveis */
-  ler(produto: any) {
+  ler(produto: ProdutoDaBase): ProdutoLido {
     const n = produto.nutriments || {};
-    const numero = (v: any, max: number) =>
-      v === '' || v == null || !(v >= 0 && v <= max) ? null : +v;
+    const numero = (v: string | number | null | undefined, max: number) =>
+      v === '' || v == null || !((v as number) >= 0 && (v as number) <= max) ? null : +v;
     const kj = numero(n.energy_100g, 3800);
     const nome = [produto.product_name_pt || produto.product_name, produto.brands]
       .filter(Boolean)
@@ -179,11 +179,11 @@ const Leitor = {
   GUARDADOS: 'leitor-produtos',
   MAXIMO: 200,
 
-  guardados() {
-    return Guardado.lerJson<any>(this.GUARDADOS, {});
+  guardados(): Record<string, ProdutoLido> {
+    return Guardado.lerJson(this.GUARDADOS, {});
   },
 
-  guardar(codigo: string, produto: any) {
+  guardar(codigo: string, produto: ProdutoLido) {
     const todos = Object.entries(this.guardados()).filter(([c]) => c != codigo);
     todos.push([codigo, produto]);
     Guardado.gravarJson(this.GUARDADOS, Object.fromEntries(todos.slice(-this.MAXIMO)));
@@ -194,8 +194,9 @@ const Leitor = {
     const salvo = this.guardados()[codigo];
     if (salvo) return salvo;
     const url = `${this.API}${codigo}?fields=${this.CAMPOS}`;
-    const resposta: any = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
-    if (!resposta.ok && resposta.status != 404) throw new Error(resposta.status);
+    const resposta = await fetch(url, { signal: AbortSignal.timeout?.(10000) });
+    if (!resposta.ok && resposta.status != 404)
+      throw new Error(resposta.status as unknown as string);
     const dados = await resposta.json();
     if (dados.status != 1) return null;
     const produto = this.ler(dados.product);
@@ -203,7 +204,7 @@ const Leitor = {
     return produto;
   },
 
-  async buscar(texto: any) {
+  async buscar(texto: string) {
     const codigo = String(texto).replace(/\D/g, '');
     if (codigo.length < 8 || codigo.length > 14)
       return this.avisar('O código tem de 8 a 14 números.');
@@ -218,22 +219,22 @@ const Leitor = {
     } catch {
       if (vez != this.pedido) return;
       this.avisar('Sem resposta da base. Digite os valores do rótulo.');
-      return this.mostrar({ nome: '', kcal: null as any, prot: null as any, porcao: 100 });
+      return this.mostrar({ nome: '', kcal: null, prot: null, porcao: 100 });
     }
     if (vez != this.pedido) return;
     if (!achado) this.avisar('Produto não cadastrado. Digite os valores do rótulo.');
     else if (achado.kcal == null || achado.prot == null) {
       this.avisar('Cadastro incompleto. Complete com o rótulo.');
     } else this.avisar('Produto encontrado. Confira com o rótulo.');
-    this.mostrar(achado || { nome: '', kcal: null as any, prot: null as any, porcao: 100 });
+    this.mostrar(achado || { nome: '', kcal: null, prot: null, porcao: 100 });
   },
 
-  campo(id: string, rotulo: string, valor: any, modo = 'decimal') {
+  campo(id: string, rotulo: string, valor: string | number | null, modo = 'decimal') {
     const v = valor == null ? '' : esc(String(valor));
     return `<label>${rotulo}<input id="${id}" inputmode="${modo}" value="${v}"></label>`;
   },
 
-  mostrar(p: any) {
+  mostrar(p: ProdutoLido) {
     const refeicoes = MENU.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
     $('leProduto').innerHTML =
       this.campo('leNome', 'Nome', p.nome, 'text') +

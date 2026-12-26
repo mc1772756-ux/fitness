@@ -1,25 +1,27 @@
 // Junta os registros de um mês. Só funções puras: nada é enviado para fora do aparelho.
 (() => {
-  const numero = (x: any) => (Number.isFinite(+x) && x !== '' && x !== null ? +x : null);
-  const media = (l: any) => (l.length ? l.reduce((s: any, x: any) => s + x, 0) / l.length : null);
-  const diasDoMes = (mes: any) => new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
-  const porData = (a: any, b: any) => (a.date + (a.at || 0) < b.date + (b.at || 0) ? -1 : 1);
+  const numero = (x: string | number | null | undefined) =>
+    Number.isFinite(+x!) && x !== '' && x !== null ? +x! : null;
+  const media = (l: number[]) => (l.length ? l.reduce((s, x) => s + x, 0) / l.length : null);
+  const diasDoMes = (mes: string) => new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0).getDate();
+  const porData = (a: Registro, b: Registro) =>
+    a.date! + (a.at || 0) < b.date! + (b.at || 0) ? -1 : 1;
 
-  const meses = (docs: Record<string, Registro>, hoje: any) =>
+  const meses = (docs: Record<string, Registro>, hoje: string) =>
     [
       ...new Set([
         hoje.slice(0, 7),
-        ...Object.values(docs)
+        ...(Object.values(docs)
           .map(v => v.date?.slice(0, 7))
-          .filter(m => m && m <= hoje.slice(0, 7)),
+          .filter(m => m && m <= hoje.slice(0, 7)) as string[]),
       ]),
     ]
       .sort()
       .reverse();
 
   // Um valor por dia: o último registrado vale.
-  const porDia = (lista: Registro[], ler: any) => {
-    const dias = new Map();
+  const porDia = (lista: Registro[], ler: (v: Registro) => number | null) => {
+    const dias = new Map<number, number>();
     for (const v of lista) {
       const y = ler(v);
       if (y !== null) dias.set(+v.date!.slice(8), y);
@@ -28,22 +30,22 @@
   };
 
   const proteina = (refeicoes: Registro[]) => {
-    const dias = new Map();
+    const dias = new Map<number, number>();
     for (const m of refeicoes) {
-      const g = m.items.reduce((s: number, x: any) => s + (+x.p || 0) * (x.q ?? 1), 0);
+      const g = m.items.reduce((s: number, x: ItemRefeicao) => s + (+x.p || 0) * (x.q ?? 1), 0);
       const d = +m.date!.slice(8);
       dias.set(d, (dias.get(d) || 0) + g);
     }
-    return [...dias].sort((a, b) => a[0] - b[0]).map(([d, g]) => [d, Math.round(g)]);
+    return [...dias].sort((a, b) => a[0] - b[0]).map(([d, g]): Ponto => [d, Math.round(g)]);
   };
 
   const cargas = (lista: Registro[]) => {
-    const ids = new Map();
+    const ids = new Map<string, Registro[]>();
     for (const c of lista) ids.set(c.id, [...(ids.get(c.id) || []), c]);
-    return [...ids].map(([id, l]) => ({ id, ini: l[0], fim: l.at(-1) }));
+    return [...ids].map(([id, l]) => ({ id, ini: l[0], fim: l.at(-1)! }));
   };
 
-  function mes(docs: Record<string, Registro>, m: any) {
+  function mes(docs: Record<string, Registro>, m: string): MesResumido {
     const todos = Object.values(docs)
       .filter(v => v.date?.startsWith(m))
       .sort(porData);
@@ -52,13 +54,13 @@
     const medida = (k: string) =>
       porDia(
         med.filter(v => v.k === k),
-        (v: any) => numero(v.a),
+        v => numero(v.a),
       );
     const sono = de('sono');
     const treinos = de('treino');
     const forca = treinos.filter(t => t.kind === 'forca');
     const prot = proteina(de('meal'));
-    const horas = porDia(sono, (v: any) => numero(v.h));
+    const horas = porDia(sono, v => numero(v.h));
     return {
       dias: diasDoMes(m),
       peso: medida('peso'),
@@ -67,7 +69,7 @@
       maxima: medida('pa'),
       minima: porDia(
         med.filter(v => v.k === 'pa'),
-        (v: any) => numero(v.b),
+        v => numero(v.b),
       ),
       sono: horas,
       noites: ['bem', 'medio', 'mal'].map(k => sono.filter(v => v.como === k).length),

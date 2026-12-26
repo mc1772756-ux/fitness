@@ -406,7 +406,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `e só mudar hábitos costuma não bastar.</p></details></section>
 <section ` +
       `class="small dim"><p>Orientação geral, sem diagnóstico.</p></section></div>`;
-    window.Extra?.dormir(aba.querySelector('#snSom'));
+    window.Extra?.dormir(aba.querySelector('#snSom')!);
     window.SonoSons?.sons(aba.querySelector('#snRuido'));
     // a música para dormir também não toca por cima dos sons e do cochilo
     aba.querySelector('#snSom')!.addEventListener('play', () => window.SonoSons?.parar(), true);

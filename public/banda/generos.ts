@@ -11,44 +11,46 @@
   /* os solos são escritos na escala menor; no pop (maior) a terça e a sétima mudam */
   const MAIOR: Record<string, number> = { 3: 4, 10: 9, 15: 16 };
 
-  function ferramentas(p: any) {
+  function ferramentas(p: PartesCompasso) {
     const { soar, afinar, quando, b, sala } = p;
     const tocar = (
       tipo: string,
       bases: number[],
-      tempo: any,
+      tempo: number,
       midi: number,
       dur: number,
-      v: any,
+      v: number,
       pan = 0,
-      eco = null,
+      eco: AudioNode | null = null,
     ) => {
       const [nome, taxa] = afinar(tipo, bases, midi);
       soar(quando(tempo), nome, { v, dur: dur * b, taxa, pan, molhado: eco });
     };
     return {
       /* pad na eletrônica, piano no pop */
-      teclas: (tempo: any, midi: any, dur: any, v: any, pan: any) =>
+      teclas: (tempo: number, midi: number, dur: number, v: number, pan: number) =>
         tocar('c', [52, 57, 64, 69], tempo, midi, dur, v, pan),
       /* sintetizador curto na eletrônica, violão abafado no pop */
-      curta: (tempo: any, midi: number, dur: any, v: any, pan: any) =>
+      curta: (tempo: number, midi: number, dur: number, v: number, pan: number) =>
         /* no banco dos gêneros, a amostra m40 soa duas oitavas acima (nota 64) */
         tocar('m', [40, 43, 46, 49], tempo, midi - 24, dur, v, pan),
-      melodia: (tempo: any, midi: any, dur: number, v: number) =>
+      melodia: (tempo: number, midi: number, dur: number, v: number) =>
         tocar('s', [64, 69, 74, 79], tempo, midi, dur, v, 0.1, sala),
-      golpe: (tempo: any, midi: number, dur: number, v: number) =>
+      golpe: (tempo: number, midi: number, dur: number, v: number) =>
         tocar('g', [40, 43, 46, 49], tempo, midi, dur, v, -0.2),
     };
   }
 
-  function virada(p: any) {
+  type Ferramentas = ReturnType<typeof ferramentas>;
+
+  function virada(p: PartesCompasso) {
     [38, 38, 50, 50, 47, 47, 43, 43].forEach((peca, i) =>
       p.bat(2 + i / 4, peca, 0.4 + i * 0.06, i / 10 - 0.3),
     );
   }
 
-  const ARRANJOS: Record<string, any> = {
-    eletronica(p: any, f: any, s: any) {
+  const ARRANJOS: Record<string, (p: PartesCompasso, f: Ferramentas, s: Momento) => void> = {
+    eletronica(p: PartesCompasso, f: Ferramentas, s: Momento) {
       const { bat, baixo } = p;
       for (const x of [0, 2]) bat(x, 36, 0.95);
       if (!s.enche) bat(1.5, 36, 0.5);
@@ -58,13 +60,13 @@
       /* baixo no contratempo */
       for (let i = 1; i < 8; i += 2) baixo(i / 2, s.raiz + (i === 7 ? 12 : 0), 0.35, 0.8);
       if (p.camadas < 2 || s.queda) return;
-      s.notas.forEach((x: any) => f.teclas(0, s.raiz + 12 + x, 3.9, s.refrao ? 0.22 : 0.17, 0));
+      s.notas.forEach(x => f.teclas(0, s.raiz + 12 + x, 3.9, s.refrao ? 0.22 : 0.17, 0));
       for (let i = 0; i < 8; i++) {
         const x = s.notas[[0, 1, 2, 1][i % 4]] + (i >= 4 ? 12 : 0);
         f.curta(i / 2, s.raiz + 24 + x, 0.3, s.refrao ? 0.3 : 0.2, i % 2 ? 0.35 : -0.35);
       }
     },
-    pop(p: any, f: any, s: any) {
+    pop(p: PartesCompasso, f: Ferramentas, s: Momento) {
       const { bat, baixo } = p;
       for (const x of [0, 1.5, 2]) if (!s.enche || x < 2) bat(x, 36, x === 1.5 ? 0.6 : 0.9);
       for (const x of [1, 3]) if (!s.enche || x < 2) bat(x, 38, 0.75);
@@ -85,9 +87,7 @@
         [3, 0.4, 0.22],
         [3.5, 0.4, 0.28],
       ])
-        s.notas.forEach((x: any, k: number) =>
-          f.teclas(q + k * 0.004, s.raiz + 12 + x, dur, v, -0.2),
-        );
+        s.notas.forEach((x, k) => f.teclas(q + k * 0.004, s.raiz + 12 + x, dur, v, -0.2));
       for (let i = 0; i < 8; i++) {
         f.curta(i / 2, s.raiz + 24 + s.notas[1 + (i % 2)], 0.18, i % 2 ? 0.22 : 0.15, 0.45);
       }
@@ -95,7 +95,7 @@
   };
 
   /* Toca o compasso n: 16 compassos de estrofe (4), refrão (4), estrofe (4) e refrão (4) */
-  function compasso(genero: string, p: any) {
+  function compasso(genero: string, p: PartesCompasso) {
     const { m, n } = p;
     const parte = (n >> 2) % 4;
     const fase = n % 4;

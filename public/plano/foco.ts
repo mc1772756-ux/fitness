@@ -30,7 +30,7 @@
     ['26', '6 meses'],
   ];
   // O que cada programa ativo pede do resto do app.
-  const PROGRAMAS: Record<string, any> = {
+  const PROGRAMAS: Record<string, Programa> = {
     corrida: { dica: 'Nos dias de corrida, coma uma fruta ou pão 1 a 2 horas antes.' },
     barra: { areas: ['c', 'b'], dica: 'O treino de força ganha mais costas e braços.' },
     futebol: { dica: 'Faça o programa antes do treino de bola.' },
@@ -43,8 +43,8 @@
     lesao: { ritmo: 'leve', dica: 'O treino fica no modo leve.' },
   };
 
-  const imc = (p: any) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
-  const nomeArea = (id: any) => AREAS.find(a => a[0] === id)?.[1].toLowerCase() || '';
+  const imc = (p: Perfil) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
+  const nomeArea = (id: string) => AREAS.find(a => a[0] === id)?.[1].toLowerCase() || '';
 
   // Programa em andamento, ou null. Alerta de saúde suspende a ligação.
   function ativo(docs: Record<string, Registro>) {
@@ -54,7 +54,7 @@
   }
 
   // Só quem não informou nenhum problema pode pedir ritmo puxado.
-  function podePuxar(p: any) {
+  function podePuxar(p: Perfil) {
     const idade = +p.idade,
       m = imc(p);
     return (
@@ -73,14 +73,14 @@
   }
 
   // Com alguma trava de saúde, o programa não muda o objetivo da dieta.
-  function podeEmagrecer(p: any) {
+  function podeEmagrecer(p: Perfil) {
     const c = p.care,
       trava = c.noDef || c.noGoal || c.block || c.d.ta || c.d.gest || c.d.cardio || c.d.dm1;
     return !p.pend && +p.idade >= 18 && imc(p) >= 18.5 && !trava;
   }
 
   // Ajusta o perfil calculado (p), sem mudar o que está salvo.
-  function aplicar(p: any, docs: Record<string, Registro>) {
+  function aplicar(p: Perfil, docs: Record<string, Registro>) {
     const a = ativo(docs),
       prog = a ? PROGRAMAS[a.id] : {};
     p.programa = a ? a.id : '';
@@ -93,8 +93,8 @@
   }
 
   // Calorias: multiplicador sobre o gasto, ou null para usar o padrão do objetivo.
-  function fator(p: any) {
-    const tabela: Record<string, any> = {
+  function fator(p: Perfil) {
+    const tabela: Record<string, Record<string, number>> = {
       emagrecer: { leve: 0.9, normal: 0.85, puxado: 0.8 },
       musculo: { leve: 1.05, normal: 1.1, puxado: 1.15 },
     };
@@ -102,15 +102,20 @@
   }
 
   // Séries a mais ou a menos por exercício.
-  const series = (p: any) =>
+  const series = (p: Perfil) =>
     (({ leve: -1, puxado: 1 }) as Record<string, number>)[p.ritmoFinal] || 0;
-  const descanso = (p: any) => (p.obj2 === 'forca' && !p.pend ? 30 : 0);
+  const descanso = (p: Perfil) => (p.obj2 === 'forca' && !p.pend ? 30 : 0);
 
   // Caminhada extra por semana para quem quer fôlego, só sem problema informado.
-  const minutos = (p: any) => (p.obj2 === 'folego' && podePuxar(p) ? 30 : 0);
+  const minutos = (p: Perfil) => (p.obj2 === 'folego' && podePuxar(p) ? 30 : 0);
 
   // Garante um exercício para cada área pedida. serve(id) já confere saúde e aparelhos.
-  function reforcar(lista: any, areas: any, serve: any, musculos: any) {
+  function reforcar(
+    lista: string[],
+    areas: string[],
+    serve: Serve,
+    musculos: Record<string, string>,
+  ) {
     const r = [...lista];
     for (const area of areas) {
       if (r.some(id => (musculos[id] || '').includes(area))) continue;
@@ -123,7 +128,7 @@
   }
 
   // Nota extra de uma receita conforme o objetivo (bem menor que a nota de saúde).
-  function nota(p: any, kcal: number, prot: number) {
+  function nota(p: Perfil, kcal: number, prot: number) {
     /* com doença, remédio ou 60+, a proteína segue só o teto de cada dia */
     if (!kcal || p.pend || (p.doe || []).length || (p.rem || []).length || +p.idade >= 60) return 0;
     const densa = (prot * 4) / kcal;
@@ -133,20 +138,26 @@
   }
 
   // Próximas datas do programa. Corrida e barriga caem nos dias sem força; o resto, na força.
-  function proximas(plano: any, estado: any, hoje: string, diasForca: number[], n = 6) {
+  function proximas(
+    plano: PlanoObjetivo,
+    estado: EstadoPrograma,
+    hoje: string,
+    diasForca: number[],
+    n = 6,
+  ) {
     const emForca = !['corrida', 'barriga'].includes(plano.id);
     const total = (plano.sessoesDe ? plano.sessoesDe(estado.regiao) : plano.sessoes).length;
     const falta = Math.min(n, Math.max(0, total - estado.passo));
     const soLivres = diasForca.length < 7;
     const datas = [];
-    let d: any = new Date(hoje + 'T12:00:00Z'),
+    let d = new Date(hoje + 'T12:00:00Z'),
       ult = estado.ult ? Date.parse(estado.ult + 'T12:00:00Z') : -Infinity;
     for (let i = 0; i < 120 && datas.length < falta; i++) {
       const forca = diasForca.includes(d.getUTCDay());
       const preferido = emForca ? forca || !diasForca.length : !forca || !soLivres;
-      const descansou = d - ult >= plano.folga * 864e5;
+      const descansou = +d - ult >= plano.folga * 864e5;
       // Se o dia preferido demorar demais, usa o primeiro dia já descansado.
-      if (descansou && (preferido || d - ult >= (plano.folga + 2) * 864e5)) {
+      if (descansou && (preferido || +d - ult >= (plano.folga + 2) * 864e5)) {
         datas.push(d.toISOString().slice(0, 10));
         ult = d.getTime();
       }
@@ -156,7 +167,7 @@
   }
 
   // O que o app sugere para quem não sabe o que marcar.
-  function sugestao(p: any) {
+  function sugestao(p: Perfil) {
     if (p.pend || !+p.idade) return { ritmo: '', texto: 'Preencha idade, peso e altura.' };
     const ritmo = ['nunca', '6m'].includes(p.hist) || +p.idade >= 60 ? 'leve' : 'normal';
     const programa =
@@ -176,7 +187,7 @@
   }
 
   // Campos do Perfil. chips e fs vêm do próprio formulário.
-  function html(chips: any, fs: any) {
+  function html(chips: Chips, fs: (l: string, h: string) => string) {
     const opcoes = AREAS.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
     return (
       '<details id="refinar"><summary>Ajustar o objetivo (opcional)</summary><div class="sec">' +
@@ -188,7 +199,7 @@
     );
   }
 
-  function dica(p: any) {
+  function dica(p: Perfil) {
     const partes = [sugestao(p).texto];
     if (p.ritmo === 'puxado' && !podePuxar(p)) {
       partes.push('Pelas suas respostas, o ritmo fica normal, por segurança.');
@@ -198,10 +209,10 @@
     return partes.join(' ');
   }
 
-  const br = (d: any) => d.split('-').reverse().slice(0, 2).join('/');
+  const br = (d: string) => d.split('-').reverse().slice(0, 2).join('/');
 
   // Cartão "Seu programa" na Agenda.
-  function pintar({ docs, hoje, plano, dias, reavaliar }: any) {
+  function pintar({ docs, hoje, plano, dias, reavaliar }: PedidoFoco) {
     const el = document.getElementById('focoAg');
     if (!el) return;
     const a = ativo(docs);

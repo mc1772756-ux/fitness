@@ -1,6 +1,6 @@
 // Volta depois de lesão. Só começa com liberação de um profissional de saúde.
 (() => {
-  const regioes: Record<string, any> = {
+  const regioes: Record<string, [string, string[]]> = {
     joelho: [
       'Joelho',
       [
@@ -49,7 +49,7 @@
   };
   const nomes = ['movimento', 'força leve', 'força', 'volta ao esporte'];
   const series = ['1 a 2 séries', '2 séries de 10', '3 séries de 8 a 12', '3 séries'];
-  const sessoes = (regiao: any) =>
+  const sessoes = (regiao: string) =>
     nomes.flatMap((nome, i) =>
       Array.from({ length: 6 }, () => ({
         titulo: `Fase ${i + 1} de 4: ${nome}`,
@@ -68,9 +68,9 @@
     idadeMin: 13,
     libera: true,
     piora: true,
-    cuidaCom: [] as any[],
+    cuidaCom: [],
     regioes: Object.entries(regioes).map(([id, [nome]]) => [id, nome]),
-    sessoesDe: (regiao: any) => sessoes(regioes[regiao] ? regiao : 'joelho'),
+    sessoesDe: (regiao?: string) => sessoes(regioes[regiao!] ? regiao! : 'joelho'),
     sessoes: sessoes('joelho'),
     antes:
       'Algum destes agora: não consegue apoiar o peso, parte deformada, dormência, ' +

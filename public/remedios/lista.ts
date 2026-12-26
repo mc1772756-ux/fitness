@@ -6,9 +6,9 @@
    so = minutos em que nenhum outro remédio deve ser tomado; g = grupo do próprio remédio;
    risco = o app nunca sugere outro horário; hipo = pode baixar demais a glicose. */
 {
-  const R: any = [];
-  const M = (c: any) => 'https://medlineplus.gov/druginfo/meds/' + c + '.html';
-  const r = (nomes: string, fonte: any, o = {}) => {
+  const R: InfoRemedio[] = [];
+  const M = (c: string) => 'https://medlineplus.gov/druginfo/meds/' + c + '.html';
+  const r = (nomes: string, fonte: string | null, o: Partial<InfoRemedio> = {}) => {
     const lista = nomes.split('|');
     R.push({
       nome: lista[0],

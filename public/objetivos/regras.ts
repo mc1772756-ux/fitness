@@ -1,20 +1,20 @@
 // Regras dos planos por objetivo: quem pode começar e como o plano avança.
 (() => {
   const DIA = 864e5;
-  const num = (d: any) => Date.parse(d + 'T12:00:00Z') / DIA;
-  const dias = (de: any, ate: any) => Math.round(num(ate) - num(de));
+  const num = (d: string) => Date.parse(d + 'T12:00:00Z') / DIA;
+  const dias = (de: string, ate: string) => Math.round(num(ate) - num(de));
   const DATA = /^\d{4}-\d{2}-\d{2}$/;
-  const achar = (id: any) => (globalThis.ObjPlanos || []).find((x: any) => x.id === id);
-  const sessoes = (plano: any, e: any) =>
+  const achar = (id: string | null) => (globalThis.ObjPlanos || []).find(x => x.id === id);
+  const sessoes = (plano: PlanoObjetivo, e: EstadoPrograma) =>
     plano.sessoesDe ? plano.sessoesDe(e.regiao) : plano.sessoes;
-  const semanasDoParto = (e: any, hoje: any) =>
-    DATA.test(e.parto || '') ? Math.floor(dias(e.parto, hoje) / 7) : null;
+  const semanasDoParto = (e: { parto?: string }, hoje: string) =>
+    DATA.test(e.parto || '') ? Math.floor(dias(e.parto!, hoje) / 7) : null;
 
   // Só vale o que a pessoa respondeu: perfil pendente ou sem idade não conta.
-  const informouMulher = (p: any) => p.sexo === 'f' && !p.pend;
+  const informouMulher = (p: Perfil) => p.sexo === 'f' && !p.pend;
 
   // Motivo que impede o plano, ou '' quando pode. p é o perfil com p.care.
-  function impede(plano: any, p: any) {
+  function impede(plano: PlanoObjetivo, p: Perfil) {
     if (plano.parto && !informouMulher(p)) {
       return 'Para este plano, responda o Perfil e marque o sexo feminino.';
     }
@@ -42,24 +42,30 @@
     return '';
   }
 
-  const imc = (p: any) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
+  const imc = (p: Perfil) => (+p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0);
 
   /* Corrida e saltos: idade, peso ou doença pedem avaliação antes.
      ACSM, triagem antes do exercício, 2015 (doi 10.1249/MSS.0000000000000664);
      os cortes de 65 anos e IMC 35 são uma margem de cuidado do app. */
-  function riscoImpacto(p: any) {
+  function riscoImpacto(p: Perfil) {
     const d = p.care?.d || {},
       m = p.care?.m || {};
     return +p.idade >= 65 || imc(p) >= 35 || !!(d.has || d.cardio || d.dm1 || d.dm2 || m.betab);
   }
 
-  const precisaLiberar = (plano: any, p: any) =>
+  const precisaLiberar = (plano: PlanoObjetivo, p: Perfil) =>
     !!plano.libera ||
-    (p.lim || []).some((x: any) => plano.cuidaCom.includes(x)) ||
+    (p.lim || []).some((x: string) => plano.cuidaCom.includes(x)) ||
     (!!plano.impacto && riscoImpacto(p));
 
   // Confere o formulário de início. Devolve o estado novo ou a mensagem de erro.
-  function iniciar(plano: any, p: any, form: any, hoje: any, alerta: any) {
+  function iniciar(
+    plano: PlanoObjetivo,
+    p: Perfil,
+    form: { [k: string]: FormDataEntryValue },
+    hoje: string,
+    alerta?: boolean,
+  ): { erro: string; estado?: undefined } | { estado: EstadoPrograma; erro?: undefined } {
     const erro = (m: string) => ({ erro: m });
     const motivo = impede(plano, p);
     if (motivo) return erro(motivo);
@@ -73,23 +79,23 @@
           : 'Responda à pergunta sobre os sintomas.',
       );
     }
-    const e: any = { passo: 0 };
+    const e: EstadoPrograma = { passo: 0 };
     if (plano.parto) {
-      const s = semanasDoParto({ parto: form.parto }, hoje);
+      const s = semanasDoParto({ parto: form.parto as string }, hoje);
       if (s === null || s < 0 || s > 104) return erro('Informe a data do parto.');
       if (s < 2) return erro('O plano começa 2 semanas depois do parto. Até lá, descanse.');
-      e.parto = form.parto;
+      e.parto = form.parto as string;
     }
     if (plano.regioes) {
-      if (!plano.regioes.some(([id]: any) => id === form.regiao)) return erro('Escolha o local.');
-      e.regiao = form.regiao;
+      if (!plano.regioes.some(([id]) => id === form.regiao)) return erro('Escolha o local.');
+      e.regiao = form.regiao as string;
     }
     return { estado: e };
   }
 
   // A sessão de hoje. trava = semanas que faltam para a próxima fase.
   // confirmar = falta dizer que pontos e cortes cicatrizaram.
-  function atual(plano: any, e: any, hoje: any) {
+  function atual(plano: PlanoObjetivo, e: EstadoPrograma, hoje: string) {
     const lista = sessoes(plano, e);
     if (e.passo >= lista.length) return { fim: true, total: lista.length };
     let i = e.passo,
@@ -97,9 +103,9 @@
       confirmar = false;
     if (plano.parto) {
       const s = semanasDoParto(e, hoje);
-      const aberta = (x: any) => x.semanas <= s! && (!x.semanas || e.cicatrizado);
+      const aberta = (x: SessaoObjetivo) => x.semanas! <= s! && (!x.semanas || e.cicatrizado);
       if (!aberta(lista[i])) {
-        trava = Math.max(0, lista[i].semanas - s!);
+        trava = Math.max(0, lista[i].semanas! - s!);
         confirmar = !trava;
         while (i > 0 && !aberta(lista[i])) i--;
       }
@@ -109,21 +115,27 @@
   }
 
   // resultado: 'ok', 'dor' (acima de 3 de 10) ou 'alerta' (sinal de perigo).
-  function registrar(plano: any, e: any, resultado: string, hoje: any) {
+  function registrar(plano: PlanoObjetivo, e: EstadoPrograma, resultado: string, hoje: string) {
     const novo = { ...e, ult: hoje };
     const a = atual(plano, e, hoje);
     if (a.fim) return novo;
     if (resultado === 'alerta') return { ...novo, pausa: true };
-    if (resultado === 'dor') return { ...novo, passo: Math.max(0, a.indice - 1) };
+    if (resultado === 'dor') return { ...novo, passo: Math.max(0, a.indice! - 1) };
     // Com a próxima fase travada, repete sem pular adiante.
     return { ...novo, passo: a.trava || a.confirmar ? e.passo : e.passo + 1 };
   }
 
-  const voltar = (e: any, n = 1) => ({ ...e, passo: Math.max(0, e.passo - n) });
-  const retomar = (e: any, lib: any) => (lib ? { ...voltar(e, 3), pausa: false } : e);
+  const voltar = (e: EstadoPrograma, n = 1) => ({ ...e, passo: Math.max(0, e.passo - n) });
+  const retomar = (e: EstadoPrograma, lib: boolean) =>
+    lib ? { ...voltar(e, 3), pausa: false } : e;
 
   // Guarda os testes preenchidos. Devolve o estado novo ou a mensagem de erro.
-  function anotar(e: any, sessao: any, valores: any, hoje: any) {
+  function anotar(
+    e: EstadoPrograma,
+    sessao: SessaoObjetivo,
+    valores: Record<string, string>,
+    hoje: string,
+  ) {
     const novos = [];
     for (const t of sessao.testes || []) {
       const texto = String(valores[t.id] ?? '')

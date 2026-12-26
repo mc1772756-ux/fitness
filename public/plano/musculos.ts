@@ -10,13 +10,13 @@
     panturrilha: ['Panturrilha', 20, 70],
   };
 
-  const adulto = (p: any) => +p.idade >= 18 && !(p.doe || []).includes('gest');
+  const adulto = (p: Perfil) => +p.idade >= 18 && !(p.doe || []).includes('gest');
 
   // Gordura em volta do músculo engana a fita: o estudo corrige pelo IMC.
   const ajuste = (imc: number) =>
     imc < 18.5 ? 4 : imc >= 40 ? -12 : imc >= 30 ? -7 : imc >= 25 ? -3 : 0;
 
-  function panturrilhaBaixa(p: any) {
+  function panturrilhaBaixa(p: Perfil) {
     const cm = +p.panturrilha;
     const imc = +p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0;
     if (!adulto(p) || !imc || !(cm >= 20 && cm <= 70)) return false;
@@ -24,17 +24,17 @@
   }
 
   // Grupos que pedem uma série a mais (letras usadas no treino: k = panturrilhas).
-  const prioridade = (p: any) => (panturrilhaBaixa(p) ? ['k'] : []);
+  const prioridade = (p: Perfil) => (panturrilhaBaixa(p) ? ['k'] : []);
 
   // Só para adulto abaixo de 60 anos, sem doença, remédio ou limitação informada.
-  function minutosExtra(p: any) {
+  function minutosExtra(p: Perfil) {
     const livre = !p.pend && !(p.doe || []).length && !(p.rem || []).length;
     const inteiro = !(p.lim || []).length && !p.lesao;
     const vale = p.obj === 'emagrecer' && p.nivel !== 'ini' && +p.idade < 60;
     return adulto(p) && livre && inteiro && vale ? 50 : 0;
   }
 
-  function texto(p: any) {
+  function texto(p: Perfil) {
     const partes = [];
     if (panturrilhaBaixa(p)) {
       partes.push(
@@ -52,7 +52,7 @@
   }
 
   // Devolve a mensagem de erro do primeiro campo fora da faixa, ou null.
-  function erro(o: any) {
+  function erro(o: Record<string, string>) {
     for (const [id, [nome, min, max]] of Object.entries(LIMITES)) {
       if (o[id] && !(+o[id] >= min && +o[id] <= max)) {
         return [`${nome}: use centímetros, de ${min} a ${max}, ou deixe em branco.`, id];

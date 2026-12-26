@@ -25,8 +25,8 @@ html[data-grande] #tut{zoom:1.2;max-height:calc((100dvh - 110px) / 1.2)}
 #tut p{margin:0 0 14px}
 #tut .row{justify-content:space-between}
 nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
-  let dlg: any,
-    passos: any = [],
+  let dlg: HTMLDialogElement,
+    passos: { link: Element; texto: string }[] = [],
     n = 0,
     antes = '',
     esperando = false;
@@ -37,11 +37,12 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   const marcar = () => {
     Guardado.gravar(CHAVE, '1');
   };
-  const q: any = (s: any) => dlg.querySelector(s);
+  const q = (s: string) => dlg!.querySelector(s)!;
   // Só as abas visíveis: o modo simples esconde a Agenda.
   const abas = () =>
     [...document.querySelectorAll('nav a[href^="#"]')].filter(a => a.getClientRects().length);
-  const destacar = (link: any) => abas().forEach(a => a.classList.toggle('tut-aqui', a === link));
+  const destacar = (link: Element | null) =>
+    abas().forEach(a => a.classList.toggle('tut-aqui', a === link));
 
   function montar() {
     if (dlg) return;
@@ -75,7 +76,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   // Se a aba mudar por fora (botão voltar), o cartão acompanha.
   addEventListener('hashchange', () => {
     if (!dlg?.open || location.hash === passos[n].link.hash) return;
-    const i: any = passos.findIndex((p: any) => p.link.hash === location.hash);
+    const i = passos.findIndex(p => p.link.hash === location.hash);
     ir(i < 0 ? n : i);
   });
 
@@ -88,7 +89,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
 
   function ir(i: number) {
     n = i;
-    const p: any = passos[n];
+    const p = passos[n];
     location.hash = p.link.hash;
     destacar(p.link);
     q('#tutN').textContent = `${n + 1} de ${passos.length}`;
@@ -127,7 +128,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   window.Tutorial = {
     abrir,
     // O app chama a cada desenho da tela; espera os dados e as boas-vindas.
-    talvez({ loaded }: any) {
+    talvez({ loaded }: { loaded: boolean }): ReturnType<typeof setTimeout> | void {
       botaoRever();
       if (!loaded || lido() || dlg?.open) return;
       // No app instalado, espera a tela de abertura sair.

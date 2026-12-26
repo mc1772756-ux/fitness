@@ -10,17 +10,19 @@ const Correcoes = (() => {
     Array.isArray(x) && x.length == 2 && x.every(n => n > 0 && n <= 3000);
 
   function ler() {
-    const pares = Object.entries(Guardado.lerJson(CHAVE, {})).filter(([, v]) => Array.isArray(v));
-    return new Map(pares.map(([k, v]: any) => [k, v.filter(par).slice(-GUARDA)]));
+    const pares = Object.entries(Guardado.lerJson<Record<string, ParGramas[]>>(CHAVE, {})).filter(
+      ([, v]) => Array.isArray(v),
+    );
+    return new Map(pares.map(([k, v]): [string, ParGramas[]] => [k, v.filter(par).slice(-GUARDA)]));
   }
 
-  function gravar(mapa: any) {
+  function gravar(mapa: Map<string, ParGramas[]>) {
     // sem espaço no aparelho: a refeição é salva do mesmo jeito, só não aprende
     Guardado.gravarJson(CHAVE, Object.fromEntries([...mapa].slice(-ALIMENTOS)));
   }
 
   /* itens: [{chave, ia, gramas}], com ia = o que a IA disse antes de qualquer ajuste */
-  function registrar(itens: any) {
+  function registrar(itens: CorrecaoGramas[]) {
     const mapa = ler();
     for (const { chave, ia, gramas } of itens) {
       const novo = [Math.round(ia), Math.round(gramas)];
@@ -33,10 +35,10 @@ const Correcoes = (() => {
   }
 
   /* gramas sugeridos, ou null enquanto não houver um costume claro */
-  function sugerir(chave: any, ia: number, mapa = ler()) {
-    const vezes = (mapa.get(chave) || []).map(([a, b]: any) => b / a);
-    const mais = vezes.filter((v: any) => v > 1 + FOLGA).length;
-    const menos = vezes.filter((v: any) => v < 1 - FOLGA).length;
+  function sugerir(chave: string, ia: number, mapa = ler()) {
+    const vezes = (mapa.get(chave) || []).map(([a, b]) => b / a);
+    const mais = vezes.filter(v => v > 1 + FOLGA).length;
+    const menos = vezes.filter(v => v < 1 - FOLGA).length;
     if (Math.max(mais, menos) < MINIMO) return null;
     vezes.sort((a: number, b: number) => a - b);
     const meio = (vezes[(vezes.length - 1) >> 1] + vezes[vezes.length >> 1]) / 2;

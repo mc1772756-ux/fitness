@@ -1,0 +1,850 @@
+// O que cada módulo põe à disposição dos outros (window.X). Mudou a função: mude aqui também.
+
+interface ModAviso {
+  passo: ({ linha, ctx, id, comeco, pausado }: any) => void;
+  calar: () => void;
+  fim: (ctx: any) => boolean;
+}
+
+interface ModAvisoBaixar {
+  perguntar: any;
+  semEspaco: (mb: any) => void;
+}
+
+interface ModBackup {
+  iniciar: (a: ApiBackup) => void;
+  lembrar: () => void;
+  vencido: (docs: Record<string, Registro>, ultimo: string, agora: string) => boolean;
+  ler: (
+    texto: string,
+    ctx?: ContextoBackup,
+  ) => { erro: string } | (BackupLido & { erro?: undefined });
+  montar: (
+    { prof, docs }: DadosBackup,
+    local: Record<string, string | null>,
+    fotos: FotoProgresso[],
+    criado: string,
+  ) => string;
+  juntarCodigos: (a: string | null, b: string | null) => string;
+}
+
+interface ModBaixar {
+  comecar: () => Promise<void>;
+}
+
+interface ModBanda {
+  carregar: (c: BaseAudioContext) => Promise<any>;
+  compasso: (c: BaseAudioContext, saida: AudioNode, t: number, opcoes: PedidoCompasso) => number;
+  nota: (
+    c: BaseAudioContext,
+    saida: AudioNode,
+    t: number,
+    nome: string | number,
+    { v, dur, taxa, pan, corte, molhado, vibrato, som }?: OpcoesNota,
+  ) => void;
+  musica: (
+    id: string,
+    dia: string,
+    ordem: number,
+  ) => {
+    tom: number;
+    a: number;
+    b: number;
+    batida: { bu: number[]; chimbal: number };
+    solo: number;
+  };
+  cadastrar: (id: string, m: Musica) => void;
+  faixaDe: (id: string, dia: string, versao?: number | undefined) => Musica | null;
+  lista: (id: string) => Musica[];
+  carregarGenero: (c: BaseAudioContext, genero: string) => Promise<boolean>;
+  ACERVO: Record<string, Musica[]>;
+  MAPA: Record<string, number[]>;
+  pronta: () => boolean;
+}
+
+interface ModBoasVindas {
+  talvez: (c: PedidoBv) => void;
+}
+
+interface ModBoneco3D {
+  pintar: (el: any, id: any, t: any, giro: any) => boolean;
+  usar: (sim: any) => void;
+  ligado: () => boolean;
+  repintar: () => void;
+  estado: () => string;
+}
+
+interface ModComecar {
+  usado?: boolean;
+  botao: (el: any) => void;
+  fechar: (recado?: string) => void;
+  entender: (texto: any) => 'alerta' | 'cancelar' | 'comecar' | null;
+}
+
+interface ModContagem {
+  criar: (
+    id: string,
+  ) => {
+    quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
+    zerar: () => void;
+  } | null;
+  angulo: (a: Junta, b: Junta, c: Junta) => number;
+  nota: (id: string) => string;
+  REGRAS: Record<string, RegraCamera>;
+}
+
+interface ModConversa {
+  iniciar: (dt: any) => void;
+  fechar: () => void;
+  entenderTreino: (texto: any) => 'dor' | 'alerta' | 'bom' | 'dificil' | 'facil' | null;
+  entenderDieta: (texto: any) => 'gostou' | 'naoGostou' | null;
+  FALAS: Record<string, string>;
+}
+
+interface ModDesign {
+  ler: (k: string, v?: string) => string;
+  gravar: (k: string, v: string) => void;
+  parado: MediaQueryList;
+  aoPintar: (f: any) => void;
+  escondido?: (el: any, aba: string) => any;
+  mostrar?: (el: any) => void;
+}
+
+interface ModDuracao {
+  previsto: (series: SeriePrevista[]) => number;
+  medir: (segundos: number, feitas: SeriePrevista[], planejadas: number) => number | null;
+  fator: (docs: Record<string, Registro>) => number;
+  temMedida: (docs: Record<string, Registro>) => boolean;
+}
+
+interface ModEnergia {
+  kcal: (met: number, peso: number, min: number) => number;
+  met: (tipo: string, p: Perfil) => number;
+  fator: ({
+    trabalho,
+    antigo,
+    semana,
+    bmr,
+  }: {
+    trabalho: string;
+    antigo: number;
+    semana: number;
+    bmr: number;
+  }) => number;
+  pesagens: (docs: Record<string, Registro>, hoje: string, desde?: string) => [string, number][];
+  ritmo: (lista: [string, number][]) => number | null;
+  propor: ({
+    docs,
+    hoje,
+    ajuste,
+    obj,
+    f,
+    meta,
+    piso,
+  }: PedidoAjuste) => { kcal: number; passo: number; ritmo: number } | null;
+  atual: (ajuste: AjusteMeta | null, obj: string, f: number) => number;
+  fase: (f: number) => 'perder' | 'ganhar' | 'manter';
+}
+
+interface ModEnfeites {
+  cabeca: ({
+    por,
+    tela,
+    cab,
+    olha,
+    co,
+    d,
+  }: {
+    por: PorDesenho;
+    tela: (p: Ponto3D) => Ponto2D;
+    cab: (s: number, f: number, l: number) => Ponto3D;
+    olha: number;
+    co: number;
+    d: number;
+  }) => void;
+  perna: ({
+    por,
+    cam,
+    joelho,
+    tornozelo,
+    d,
+    mas,
+  }: {
+    por: PorDesenho;
+    cam: any;
+    joelho: Ponto3D;
+    tornozelo: Ponto3D;
+    d: number;
+    mas: boolean;
+  }) => void;
+  braco: ({
+    por,
+    cam,
+    cotovelo,
+    mao,
+    d,
+    mas,
+  }: {
+    por: PorDesenho;
+    cam: any;
+    cotovelo: Ponto3D;
+    mao: Ponto3D;
+    d: number;
+    mas: boolean;
+  }) => void;
+  peito: ({
+    por,
+    t,
+    d,
+  }: {
+    por: PorDesenho;
+    t: {
+      contorno: (cap?: number) => string;
+      ponto: (u: any, ang: any, enc?: number) => any;
+      mancha: (pts: any, enc?: number) => string;
+      faixa: (sinal: any, de: any, ate: any) => string;
+      vista: (ang: any) => number;
+      escuro: number;
+      prof: number;
+    };
+    d: number;
+  }) => void;
+}
+
+interface ModExtra {
+  calarTeste: () => void | undefined;
+  ritmo: () => number;
+  genero: () => string;
+  vol: (qual: string) => number;
+  escolher: (lista: Musica[], n: number) => Musica;
+  contagem: (c: BaseAudioContext, saida: AudioNode, t: number) => number;
+  tema: (c: AudioContext, fim: boolean) => void;
+  acordar: (ligar: boolean) => Promise<void>;
+  sessao: () => void;
+  botoes: (caixa: HTMLElement, nome: string | undefined, trocar: () => void) => void;
+  dormir: (caixa: HTMLElement) => void;
+}
+
+interface ModFORA_DADOS {
+  TACO: Record<string, string>;
+  LUGARES: LugarFora[];
+}
+
+interface ModFaixas {
+  compasso: (
+    c: BaseAudioContext,
+    saida: AudioNode,
+    t: number,
+    nome: string | number,
+    { n, bpm, camadas, calmo, final, semBateria }: PedidoFaixa,
+  ) => number | null;
+}
+
+interface ModFalas {
+  carregar: (grupo: string | number) => any;
+  tocar: any;
+  calar: (soAviso?: boolean) => void;
+  ligado: () => boolean;
+  volume: () => number;
+}
+
+interface ModFoco {
+  ativo: (docs: Record<string, Registro>) => { id: any; estado: any } | null;
+  podePuxar: (p: Perfil) => boolean;
+  aplicar: (p: Perfil, docs: Record<string, Registro>) => Perfil;
+  fator: (p: Perfil) => number;
+  series: (p: Perfil) => number;
+  descanso: (p: Perfil) => 0 | 30;
+  minutos: (p: Perfil) => 0 | 30;
+  reforcar: (
+    lista: string[],
+    areas: string[],
+    serve: Serve,
+    musculos: Record<string, string>,
+  ) => string[];
+  nota: (p: Perfil, kcal: number, prot: number) => number;
+  proximas: (
+    plano: PlanoObjetivo,
+    estado: EstadoPrograma,
+    hoje: string,
+    diasForca: number[],
+    n?: number,
+  ) => string[];
+  sugestao: (p: Perfil) => { ritmo: string; texto: string };
+  html: (chips: Chips, fs: (l: string, h: string) => string) => string;
+  dica: (p: Perfil) => string;
+  pintar: ({ docs, hoje, plano, dias, reavaliar }: PedidoFoco) => void;
+}
+
+interface ModFotos {
+  iniciar: () => void;
+  todas: () => Promise<FotoProgresso[]>;
+  somar: (novas: FotoProgresso[]) => Promise<void>;
+  apagar: (id?: string | undefined) => Promise<void>;
+}
+
+interface ModFraseFim {
+  situacao: (d: any, sorte?: () => number) => string;
+  escolher: (d: any, sorte?: () => number) => string;
+}
+
+interface ModGeneros {
+  compasso: (genero: string, p: PartesCompasso) => void;
+}
+
+interface ModGravadas {
+  tem: (tipo: any) => boolean;
+  tocar: (tipo: string | number, segundos: any, reserva: any) => void;
+  parar: () => void;
+  suspender: () => (() => void) | null;
+  tocando: any;
+  restante: any;
+}
+
+interface ModGuarda {
+  ITENS: Roupa[];
+  PARTES: string[][];
+  liberados: (n: number) => Roupa[];
+  proximo: (n: number) => Roupa | null;
+  novos: (antes: number, depois: number) => Roupa[];
+  vestido: (veste: Record<string, string> | undefined, n: number) => Record<string, Roupa>;
+  pintar: (o: PedidoGuarda) => void;
+  usando: () => Record<string, Roupa>;
+}
+
+interface ModHistoria {
+  calc: (
+    lista: Registro[],
+  ) =>
+    | {
+        feitos: Capitulo[];
+        total: number;
+        atual: { c: Capitulo; cenas: number; meta: string; tem: number; alvo: number };
+      }
+    | { feitos: Capitulo[]; total: number; atual: null };
+  pintar: ({ ligado, lista, hoje }: { ligado: boolean; lista: Registro[]; hoje: string }) => void;
+  parar: () => void;
+  CAPITULOS: Capitulo[];
+}
+
+interface ModInteligente {
+  APOIO: Record<string, string>;
+  pesado: (p: Perfil) => boolean;
+  hipertrofia: (p: Perfil) => boolean;
+  dividido: (p: Perfil, cs: boolean, serve: Serve) => boolean;
+  dividir: (lista: string[], v: string, cs: boolean, serve: Serve) => string[];
+  ciclo: (p: Perfil, hoje: string) => number;
+  ajustar: (lista: string[], serve: Serve, hoje: string) => string[];
+}
+
+interface ModJogo {
+  calc: (
+    docs: Record<string, Registro>,
+    hoje: string,
+  ) => {
+    xp: number;
+    sessoes: number;
+    nivel: number;
+    nome: string;
+    base: number;
+    prox: number;
+    missoes: { t: string; ok: boolean; xp: number }[];
+    cheia: boolean;
+  };
+  contadas: (docs: Record<string, Registro>, hoje: string) => Registro[];
+  pintar: ({ docs, hoje, save, ready }: PedidoJogo) => void;
+}
+
+interface ModLembretes {
+  eventos: (perfil: Perfil, data: string, carimbo: string) => string[];
+  horariosDeAgua: (perfil: Perfil) => number[];
+}
+
+interface ModLinha {
+  pintar: (novos: PedidoLinha) => Promise<void>;
+}
+
+interface ModLinhaDados {
+  eventos: ({ docs, fotos, nomes, semPeso }: PedidoLinha) => EventoLinha[];
+  num: (x: number) => string;
+}
+
+interface ModMicrofone {
+  recado: (codigo: string) => string;
+  explicar: (codigo: string, mostrar: any) => void;
+}
+
+interface ModMusicas {
+  parar: () => void;
+  suspender: () => (() => void) | null;
+  tocar: (lista: any, inicio: any, plano?: {}) => Promise<void>;
+  tocando: any;
+  faixas: (chave: any, ids: any) => any;
+  pintar: () => void;
+  caminhar: () => void;
+  textoCaminhar: () => 'Parar a música' | 'Ouvir música para caminhar';
+}
+
+interface ModObjRegras {
+  anotar: (
+    e: EstadoPrograma,
+    sessao: SessaoObjetivo,
+    valores: Record<string, string>,
+    hoje: string,
+  ) => { erro: string; estado?: undefined } | { estado: EstadoPrograma; erro?: undefined };
+  achar: (id: string | null) => PlanoObjetivo | undefined;
+  informouMulher: (p: Perfil) => boolean;
+  sessoes: (plano: PlanoObjetivo, e: EstadoPrograma) => SessaoObjetivo[];
+  dias: (de: string, ate: string) => number;
+  semanasDoParto: (e: { parto?: string | undefined }, hoje: string) => number | null;
+  impede: (plano: PlanoObjetivo, p: Perfil) => string;
+  precisaLiberar: (plano: PlanoObjetivo, p: Perfil) => boolean;
+  iniciar: (
+    plano: PlanoObjetivo,
+    p: Perfil,
+    form: { [k: string]: FormDataEntryValue },
+    hoje: string,
+    alerta?: boolean | undefined,
+  ) => { erro: string; estado?: undefined } | { estado: EstadoPrograma; erro?: undefined };
+  atual: (
+    plano: PlanoObjetivo,
+    e: EstadoPrograma,
+    hoje: string,
+  ) =>
+    | {
+        fim: boolean;
+        total: number;
+        sessao?: undefined;
+        indice?: undefined;
+        trava?: undefined;
+        confirmar?: undefined;
+        falta?: undefined;
+      }
+    | {
+        sessao: SessaoObjetivo;
+        indice: number;
+        total: number;
+        trava: number;
+        confirmar: boolean;
+        falta: number;
+        fim?: undefined;
+      };
+  registrar: (
+    plano: PlanoObjetivo,
+    e: EstadoPrograma,
+    resultado: string,
+    hoje: string,
+  ) => {
+    ult: string;
+    passo: number;
+    regiao?: string | undefined;
+    parto?: string | undefined;
+    cicatrizado?: boolean | undefined;
+    pausa?: boolean | undefined;
+    viu?: string | undefined;
+    testes?: TesteFeito[] | undefined;
+  };
+  voltar: (
+    e: EstadoPrograma,
+    n?: number,
+  ) => {
+    passo: number;
+    ult?: string | undefined;
+    regiao?: string | undefined;
+    parto?: string | undefined;
+    cicatrizado?: boolean | undefined;
+    pausa?: boolean | undefined;
+    viu?: string | undefined;
+    testes?: TesteFeito[] | undefined;
+  };
+  retomar: (e: EstadoPrograma, lib: boolean) => EstadoPrograma;
+}
+
+interface ModObjRelogio {
+  montar: (caixa: Element, blocos: Trecho[], fim: () => void) => void;
+  parar: () => void;
+  rodando: () => boolean;
+  posicao: (blocos: Trecho[], x: number) => { i: number; resta: number };
+  tempo: (s: number) => string;
+}
+
+interface ModObjetivos {
+  pintar: (c: PedidoObjetivos) => void;
+}
+
+interface ModPORCOES {
+  pratos: any;
+  aplicar: (FOOD: any, MENU: any) => void;
+}
+
+interface ModPorque {
+  montar: (perfil: Perfil) => string;
+  mostrar: (caixa: HTMLElement, perfil: Perfil) => void;
+  TREINO: { t: string; x: string; f: string[][] }[];
+  DIETA: { t: string; x: string; f: string[][] }[];
+  FALA: { t: string; x: string; f: string[][] };
+  PRESSAO: { t: string; x: string; f: string[][] };
+}
+
+interface ModPrato {
+  candidatos: () => any[];
+  reconhecer: (texto: any, lista: any) => any;
+  recusar: (nome: string) => { novo: any };
+  desfazer: (nome: any) => void;
+  recusados: () => Set<any>;
+}
+
+interface ModPratos {
+  K: any;
+  n: any;
+  sorteio: any;
+  traco: any;
+  caminho: any;
+  linha: any;
+  circ: any;
+  oval: any;
+  em: any;
+  espalha: any;
+  monte: any;
+  peca: any;
+  cenas: any;
+  pecaDe: any;
+  panelada: any;
+  cozido: any;
+  estado: any;
+  mesa: any;
+  svg: any;
+  montar: any;
+  louca: any;
+  passos: any;
+  util: any;
+}
+
+interface ModRECEITAS {
+  novas?: any;
+  food: {
+    coxa: (string | number)[];
+    preto: (string | number)[];
+    fradinho: (string | number)[];
+    ricota: (string | number)[];
+    abobrinha: (string | number)[];
+    chuchu: (string | number)[];
+    repolho: (string | number)[];
+    beterraba: (string | number)[];
+    vagem: (string | number)[];
+    milho: (string | number)[];
+    pipoca: (string | number)[];
+    ervilha: (string | number)[];
+    cebola: (string | number)[];
+  };
+  menu: string[];
+  juntar?: any;
+}
+
+interface ModREGIOES {
+  nomes: any;
+  preco: any;
+  food: {
+    cara: (string | number)[];
+    acai: (string | number)[];
+    cupuacu: (string | number)[];
+    pintado: (string | number)[];
+    tucupi: (string | number)[];
+    maxixe: (string | number)[];
+    quiabo: (string | number)[];
+    caju: (string | number)[];
+    goiaba: (string | number)[];
+    pequi: (string | number)[];
+    musculo: (string | number)[];
+    polenta: (string | number)[];
+    pinhao: (string | number)[];
+  };
+  menu: any;
+}
+
+interface ModRelBlocos {
+  montar: (m: MesResumido, op: PedidoRelatorio) => BlocoRelatorio[];
+}
+
+interface ModRelDados {
+  meses: (docs: Record<string, Registro>, hoje: string) => string[];
+  mes: (docs: Record<string, Registro>, m: string) => MesResumido;
+}
+
+interface ModRelGraficos {
+  linhas: (p: Caneta, larg: number, alt: number, series: SerieGrafico[], dias: number) => void;
+  barras: (
+    p: Caneta,
+    larg: number,
+    alt: number,
+    pontos: Ponto[],
+    dias: number,
+    meta?: number | undefined,
+  ) => void;
+  curto: (v: number) => string;
+}
+
+interface ModRelPdf {
+  criar: () => {
+    caneta: (ox: number, oy: number) => Caneta;
+    bytes: () => Uint8Array<ArrayBuffer>;
+    novaPagina: () => number;
+  };
+  quebrar: (s: string, tam: number, max: number) => string[];
+  LARG: number;
+  ALT: number;
+}
+
+interface ModRelatorio {
+  pintar: (c: PedidoRelatorio) => void;
+  gerarPdf: () => File;
+}
+
+interface ModRepetir {
+  ultimo: number;
+  frequentes: (docs: Record<string, Registro>, max?: number) => any[];
+  render: ({ docs, hide, esc, R, sum, ready, addMeal }: any) => void;
+}
+
+interface ModRoteiro {
+  comecar: ({ el, itens, somLigado, musica, parar, seguir }: any) => any;
+  cancelar: () => void;
+  ativo: () => boolean;
+  frase: (itens: any) => string;
+}
+
+interface ModRoteiros {
+  alternar: (tipo: string) => void;
+  pintar: () => void;
+  doTreino: () => {
+    chave: string;
+    id: any;
+    versao: number;
+    nome: string | undefined;
+    calmo: boolean;
+  }[];
+  doCardio: (chave: string, quantas: number) => any[];
+}
+
+interface ModRotina {
+  ocupado: (compromissos: Compromisso[] | null, wd: number) => number[][];
+  livre: ({
+    compromissos,
+    wd,
+    duracao,
+    pref,
+    acorda,
+    dorme,
+  }: PedidoHorario) => { h: string; curto: boolean; mudou: boolean } | null;
+  refeicao: (lista: RefeicaoFixa[] | null, i: number, wd: number) => RefeicaoFixa | null;
+  estimar: (porte: string, i: number) => number[];
+}
+
+interface ModSerieTempo {
+  PREPARO: number;
+  anotar: (id: string | number, segundos: number, reps: number, lados: number) => void;
+  medido: (id: string | number) => any;
+  prever: (id: any, reps: number, lados: number) => number;
+  fases: ({ sec, lados, preparar, falta, lado }: any) => any;
+  relogio: (
+    lista: any,
+    { aoEntrar, aoMostrar, aoFim }: any,
+  ) => {
+    tique: () => void;
+    fase: () => any;
+    pausar(): void;
+    seguir(): void;
+    pular(sobra: number): void;
+  };
+}
+
+interface ModSono {
+  pintar: (c: any) => void;
+  leve: (docs: Record<string, Registro>, dia: string) => boolean;
+  ruim: (r: any) => boolean;
+  FONTES: string[][];
+}
+
+interface ModSonoAnalise {
+  FATORES: Record<string, string>;
+  valida: (v: any) => boolean;
+  minutos: (v: any) => number;
+  hhmm: (min: number) => string;
+  horas: (deitou: any, levantou: any) => number | undefined;
+  regularidade: (
+    docs: Record<string, Registro>,
+    hoje: any,
+  ) => {
+    deitar: { n: number; media: string; varia: number } | null;
+    levantar: { n: number; media: string; varia: number } | null;
+  };
+  fatores: (
+    docs: Record<string, Registro>,
+    hoje: any,
+    ruim: any,
+  ) => {
+    k: string;
+    nome: string;
+    com: { ruins: number; total: number };
+    sem: { ruins: number; total: number };
+  }[];
+  treinos: (
+    docs: Record<string, Registro>,
+    ruim: any,
+  ) => {
+    boa: { total: number; bem: number; pesado: number; dor: number };
+    ruim: { total: number; bem: number; pesado: number; dor: number };
+  };
+  planoDia: (
+    plano: any,
+    hoje: string,
+  ) => { dia: number; deitar: string; acordar: string; chegou: boolean; fim: boolean } | null;
+}
+
+interface ModSonoSons {
+  sons: (caixa: any) => void;
+  cochilo: (caixa: any, horaDeDeitar: any) => () => void;
+  tarde: (agora: number, deitar: number) => boolean;
+  parar: () => void;
+}
+
+interface ModTreinador {
+  abrir: (opcoes: OpcoesCamera) => Promise<void>;
+  fechar: () => void;
+  suporta: (id: string) => boolean;
+  disponivel: () => boolean;
+  nota: (id: string) => string;
+  carregar: (() => Promise<DetectorCorpo>) | null;
+}
+
+interface ModTutorial {
+  abrir: () => void;
+  talvez: ({ loaded }: { loaded: boolean }) => number | void;
+}
+
+interface ModVariar {
+  IGUAL: any;
+  PROTEINAS: any;
+  BASES: any;
+  nome: (k: string | number) => any;
+  proteina: (f: any) => any;
+  tipo: (f: any, refeicao: number) => any;
+  repetido: any;
+  melhores: (lista: any, refeicao: any, max?: number) => any[];
+  doDia: (top: any, dia: number) => any[];
+  semana: (o: any, refeicao: number, vezes: any, ontem: any) => number;
+  tipos: (f: any, refeicao: number) => any[];
+  reforco: (lista: any, proteina: any, kcal: number, dia: any, extras: any, casa: any) => any;
+}
+
+interface ModViagem {
+  montar: (
+    minutos: number,
+    { nivel, cuidado, pode, dose, EX }: PedidoViagem,
+  ) => {
+    ids: string[];
+    opcoes: { sets: number; rest: number; aquecer: number; alongar: number; semPeso: boolean };
+  };
+  botoes: () => string;
+}
+
+interface ModVoz {
+  semMic: () => void;
+  passo: (el: any, p: any) => void;
+  parar: () => void;
+  fim: () => void;
+  contar: (n: number) => void;
+  comando: (texto: any) => string | null;
+  pausarContagem: () => void;
+  falando: boolean;
+  ligada: boolean;
+}
+
+interface ModB3D {
+  V: {
+    soma: (a: any, b: any) => any[];
+    sub: (a: number[], b: number[]) => number[];
+    vezes: (a: number[], k: number) => number[];
+    ponto: (a: number[], b: number[]) => number;
+    cruz: (a: number[], b: number[]) => number[];
+    tam: (a: any) => number;
+    uni: (a: any) => number[];
+  };
+  M: {
+    um: number[][];
+    em: (m: number[][], v: number[]) => number[];
+    vezes: (a: any, b: any) => any;
+    x: (g: any) => number[][];
+    mirar: (d0: any, l0: any, d1: any, l1: any) => any;
+    eixo: (a: any, ang: number) => any[][];
+  };
+  Esqueleto: any;
+  cenario: {
+    fazer: (
+      art: any,
+      maos: any,
+      colchao?: number[],
+    ) => {
+      pos: any;
+      nor: any;
+      cor: any;
+      tubo: (a: any, b: any, raio: number, k: number, lados?: number) => void;
+      placa: (pts: any, esp: number, k: number) => void;
+    };
+  };
+  contato: {
+    preparar: (nomes: any, d: any) => { d: any; g: any };
+    pele: (c: any, { d }: any, lista: any) => any;
+    ajustar: (
+      c: any,
+      k: any,
+      art: any,
+      id: any,
+      mas: any,
+    ) => { presa: boolean; centro: any; eixo: any }[];
+  };
+  enfeites: {
+    preparar: (
+      ossos: any,
+      pos: any,
+      olho: number,
+    ) => {
+      olho: number;
+      altura: any;
+      peito: number;
+      testa: number;
+      topo: number;
+      pulso: any[][];
+      meia: any[][];
+      cabeca: any;
+      torax: any;
+    };
+    pintar: (gl: any, u: any, e: any, usando: any, rgb: any) => void;
+    pecas: (e: any, usando: any, rgb: any) => { cor: any; osso: any; pos: any[]; nor: any[] }[];
+  };
+  mov: {
+    posar: (c: any, art: any, id: any, mas: any) => void;
+    refazer: (c: any, art: any, mas: any) => void;
+    ponto: (q: number[], z?: number) => number[];
+    dePonto: (p: any) => number[];
+    S: number;
+  };
+  VERTICE: string;
+  PIXEL: string;
+  Visor: any;
+}
+
+interface ModCorpo {
+  ver: (p: Perfil) => { magra: number; origem: string; alta: boolean } | null;
+  risco: (p: Perfil) => boolean;
+  texto: (p: Perfil) => string;
+}
+
+interface ModMusculos {
+  LIMITES: Record<string, [string, number, number]>;
+  panturrilhaBaixa: (p: Perfil) => boolean;
+  prioridade: (p: Perfil) => string[];
+  minutosExtra: (p: Perfil) => 0 | 50;
+  texto: (p: Perfil) => string;
+  erro: (o: Record<string, string>) => string[] | null;
+}

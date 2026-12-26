@@ -65,7 +65,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.
 
-Tipos em `public/tipos/`: `dominio.d.ts` (Perfil, Registro, Exercício, Prato), `globais.d.ts`
+Tipos em `public/tipos/`: `dominio.d.ts` (Perfil, Registro, Exercício, Prato), `formas.d.ts`
+(outras formas que passam entre arquivos), `modulos.d.ts` (o que cada `window.X` oferece), `globais.d.ts`
 (o que um arquivo cria com `window.X` e os outros usam) e `tela.d.ts`. Arquivo que cria nome
 global novo: declarar em `globais.d.ts`.
 

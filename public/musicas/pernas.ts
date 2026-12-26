@@ -629,8 +629,11 @@ const toca = (
   b: number[][][],
   refrao: number[],
   solo: number[][][],
-  bateria: any,
-  extra?: any,
+  bateria: {
+    a: { bu: number[]; cx: number[]; chimbal: number };
+    refrao: { bu: number[]; cx: number[]; chimbal: number };
+  },
+  extra?: { timbre: string },
 ) => Banda.cadastrar(id, { nome, frase, tom, a, b, refrao, solo, bateria, ...extra });
 
 toca(

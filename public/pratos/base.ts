@@ -52,4 +52,4 @@ window.Pratos = (() => {
   };
 
   return { K, n, sorteio, traco, caminho, linha, circ, oval, em, espalha, monte, peca: {} };
-})();
+})() as ModPratos;

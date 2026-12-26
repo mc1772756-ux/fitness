@@ -16,16 +16,16 @@
     [24, 26],
     [26, 28],
   ];
-  let detector = null,
-    atual: any = null;
+  let detector: Promise<DetectorCorpo> | null = null,
+    atual: SessaoCamera | null = null;
 
   const disponivel = () =>
     !window.claude &&
     location.protocol.startsWith('http') &&
     !!navigator.mediaDevices?.getUserMedia;
-  const suporta = (id: any) => disponivel() && !!window.Contagem.REGRAS[id];
+  const suporta = (id: string) => disponivel() && !!window.Contagem.REGRAS[id];
 
-  async function carregar() {
+  async function carregar(): Promise<DetectorCorpo> {
     const { FilesetResolver, PoseLandmarker } = await import(VENDOR + 'vision_bundle.mjs');
     const arquivos = {
       wasmLoaderPath: VENDOR + 'vision_wasm_internal.js',
@@ -45,7 +45,7 @@
   }
   // Uma carga só; se falhar (sem internet na primeira vez), a próxima tentativa recomeça.
   const obterDetector = () =>
-    (detector ??= (window.Treinador.carregar || carregar)().catch((e: any) => {
+    (detector ??= (window.Treinador.carregar || carregar)().catch(e => {
       detector = null;
       throw e;
     }));
@@ -94,25 +94,25 @@
   }
 
   // opcoes: { id, nome, meta, segundos, mudo, bip(), aoConcluir() }
-  async function abrir(opcoes: any) {
+  async function abrir(opcoes: OpcoesCamera) {
     fechar();
     const d = dialogo(),
       $ = (s: string) => d.querySelector(s),
-      video: any = $('video'),
-      tela: any = $('canvas'),
-      g = tela!.getContext('2d');
+      video = $('video') as unknown as HTMLVideoElement | null,
+      tela = $('canvas') as unknown as HTMLCanvasElement | null,
+      g = tela!.getContext('2d')!;
     const conta = window.Contagem.criar(opcoes.id),
       R = window.Contagem.REGRAS[opcoes.id];
-    const s: any = (atual = {
+    const s: SessaoCamera = (atual = {
       aoFechar: opcoes.aoFechar,
       frente: true,
       falado: {},
       ultimoN: 0,
       completo: false,
     });
-    const vivo: any = () => atual === s;
+    const vivo = () => atual === s;
 
-    const falar = (texto: any) => {
+    const falar = (texto: string) => {
       if (opcoes.mudo || !window.speechSynthesis) return;
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(texto);
@@ -125,10 +125,10 @@
       u.onend = u.onerror = avisa(false);
       speechSynthesis.speak(u);
     };
-    const dizer = (texto: any) => {
+    const dizer = (texto: string) => {
       $('.msg')!.textContent = texto;
     };
-    const numero = (r: any) => {
+    const numero = (r: { n: number; seg: number }) => {
       $('.num')!.textContent =
         (R.tempo ? Math.floor(r.seg) + ' s' : r.n) +
         (opcoes.meta ? ` / ${opcoes.meta}${R.tempo ? ' s' : ''}` : '');
@@ -140,7 +140,7 @@
     };
 
     const parar = () => {
-      s.stream?.getTracks().forEach((t: any) => t.stop());
+      s.stream?.getTracks().forEach(t => t.stop());
       s.stream = null;
     };
     async function ligar() {
@@ -163,7 +163,7 @@
       await video!.play();
     }
 
-    function desenhar(pts: any, ok: any) {
+    function desenhar(pts: PontoCorpo[] | undefined, ok: boolean) {
       if (tela!.width !== video!.videoWidth) {
         tela!.width = video!.videoWidth;
         tela!.height = video!.videoHeight;
@@ -181,14 +181,14 @@
       }
     }
 
-    function passo(modelo: any) {
+    function passo(modelo: DetectorCorpo) {
       if (!vivo()) return;
       s.quadro = requestAnimationFrame(() => passo(modelo));
       if (video!.readyState < 2 || video!.currentTime === s.tempo) return;
       s.tempo = video!.currentTime;
       const t = performance.now(),
-        pts = modelo.detectForVideo(video, t).landmarks?.[0];
-      const r = conta.quadro(pts, t, video!.videoWidth / video!.videoHeight || 1);
+        pts = modelo.detectForVideo(video!, t).landmarks?.[0];
+      const r = conta!.quadro(pts, t, video!.videoWidth / video!.videoHeight || 1);
       desenhar(pts, r.ok);
       numero(r);
       if (s.completo) return;
@@ -219,12 +219,12 @@
       } else if (t - (s.avisoEm ?? -1e9) > 2000) dizer(R.tempo ? 'Segure firme' : 'Pode fazer');
     }
 
-    d.onclick = async (e: any) => {
-      const a = e.target.closest('[data-a]')?.dataset.a;
+    d.onclick = async e => {
+      const a = e.target!.closest('[data-a]')?.dataset.a;
       if (a === 'sair') fechar();
       else if (a === 'fim') concluir();
       else if (a === 'zerar') {
-        conta.zerar();
+        conta!.zerar();
         s.completo = false;
         clearTimeout(s.fimEm);
         numero({ n: 0, seg: 0 });
@@ -257,7 +257,7 @@
         if (vivo()) s.trava = w;
         else w.release();
       })
-      .catch((e: any) => Erros.anotar('camera/treinador.abrir', e));
+      .catch(e => Erros.anotar('camera/treinador.abrir', e));
 
     try {
       await ligar();
@@ -290,13 +290,13 @@
   }
 
   function fechar() {
-    const s: any = atual;
+    const s = atual;
     if (!s) return;
     atual = null;
-    cancelAnimationFrame(s.quadro);
+    cancelAnimationFrame(s.quadro!);
     clearTimeout(s.fimEm);
-    s.stream?.getTracks().forEach((t: any) => t.stop());
-    s.trava?.release().catch((e: any) => Erros.anotar('camera/treinador.fechar', e));
+    s.stream?.getTracks().forEach(t => t.stop());
+    s.trava?.release().catch(e => Erros.anotar('camera/treinador.fechar', e));
     s.aoFechar?.();
     window.speechSynthesis?.cancel();
     // fala cancelada nem sempre avisa o fim: solta a música aqui
@@ -310,7 +310,7 @@
     if (document.hidden) fechar();
   });
 
-  const nota = (id: any) => window.Contagem.nota(id);
+  const nota = (id: string) => window.Contagem.nota(id);
 
-  window.Treinador = { abrir, fechar, suporta, disponivel, nota, carregar: null as any };
+  window.Treinador = { abrir, fechar, suporta, disponivel, nota, carregar: null };
 })();

@@ -22,38 +22,37 @@
     ['recorde', 'Recordes'],
   ];
   let filtro = 'tudo',
-    dados = { docs: {}, hoje: '', semPeso: false, nomes: (id: any) => id },
-    fotos: any = [];
+    dados: PedidoLinha = { docs: {}, hoje: '', semPeso: false, nomes: id => id },
+    fotos: FotoProgresso[] = [];
 
-  const escapar = (s: any) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-  const data = (iso: any) => new Date(`${iso}T12:00`);
-  const dia = (iso: any) => `${+iso.slice(8)} de ${MESES[+iso.slice(5, 7) - 1].toLowerCase()}`;
-  const mes = (iso: any) => `${MESES[+iso.slice(5, 7) - 1]} de ${iso.slice(0, 4)}`;
-  const dias = (de: any, ate: string) =>
-    Math.round(((data(ate) as any) - (data(de) as any)) / 864e5) + 1;
-  const eventos: any = () => LinhaDados.eventos({ ...dados, fotos });
+  const escapar = (s?: string) => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+  const data = (iso: string) => new Date(`${iso}T12:00`);
+  const dia = (iso: string) => `${+iso.slice(8)} de ${MESES[+iso.slice(5, 7) - 1].toLowerCase()}`;
+  const mes = (iso: string) => `${MESES[+iso.slice(5, 7) - 1]} de ${iso.slice(0, 4)}`;
+  const dias = (de: string, ate: string) => Math.round((+data(ate) - +data(de)) / 864e5) + 1;
+  const eventos = () => LinhaDados.eventos({ ...dados, fotos });
 
-  function resumo(ev: any) {
-    const pesos = ev.filter((e: any) => e.tipo === 'peso');
-    const n = (t: string) => ev.filter((e: any) => e.tipo === t).length;
-    const treinos = Object.values(dados.docs).filter((v: any) => v.type === 'treino').length;
+  function resumo(ev: EventoLinha[]) {
+    const pesos = ev.filter(e => e.tipo === 'peso');
+    const n = (t: string) => ev.filter(e => e.tipo === t).length;
+    const treinos = Object.values(dados.docs).filter(v => v.type === 'treino').length;
     const blocos = [
       [dias(ev[0].date, dados.hoje), 'dias'],
       [treinos, treinos === 1 ? 'treino' : 'treinos'],
       [n('recorde'), n('recorde') === 1 ? 'recorde' : 'recordes'],
     ];
     if (pesos.length > 1) {
-      const d = pesos.at(-1).kg - pesos[0].kg;
+      const d = pesos.at(-1)!.kg! - pesos[0].kg!;
       const sinal = d > 0.04 ? '+' : d < -0.04 ? '−' : '';
       blocos.push([sinal + LinhaDados.num(Math.abs(d)), 'kg']);
     }
     return blocos.map(([v, t]) => `<div><b>${v}</b><span>${t}</span></div>`).join('');
   }
 
-  function imagens(lista: any) {
+  function imagens(lista: FotoProgresso[]) {
     return lista
       .map(
-        (f: any) => `
+        (f: FotoProgresso) => `
           <figure>
             <img src="${escapar(f.img)}" alt="Foto de ${escapar(f.pose)}" loading="lazy">
             <figcaption>${escapar(f.pose)}</figcaption>
@@ -62,10 +61,10 @@
       .join('');
   }
 
-  function cartao(e: any) {
+  function cartao(e: EventoLinha) {
     const corpo =
       e.tipo === 'foto'
-        ? `<div class="lt-fotos">${imagens(e.lista)}</div>`
+        ? `<div class="lt-fotos">${imagens(e.lista!)}</div>`
         : `${e.nome ? `<em>${escapar(e.nome)}</em>` : ''}
            <strong>${escapar(e.titulo)}</strong>
            <span>${escapar(e.nota)}</span>`;
@@ -79,11 +78,11 @@
       </li>`;
   }
 
-  function corpo(ev: any) {
-    const l = ev.filter((e: any) => filtro === 'tudo' || e.tipo === filtro);
+  function corpo(ev: EventoLinha[]) {
+    const l = ev.filter(e => filtro === 'tudo' || e.tipo === filtro);
     if (!l.length) return '<p class="lt-vazio">Nada anotado aqui ainda.</p>';
     let atual = '';
-    const itens = l.map((e: any) => {
+    const itens = l.map(e => {
       const m = mes(e.date);
       const titulo = m === atual ? '' : `<li class="lt-mes"><h3>${m}</h3></li>`;
       atual = m;
@@ -126,8 +125,8 @@
     document.body.append(d);
     $('ltFechar')!.onclick = () => d.close();
     $('ltFim')!.onclick = () => d.scrollTo({ top: d.scrollHeight, behavior: 'smooth' });
-    $('ltFiltros')!.onclick = (e: any) => {
-      const v = e.target.closest('[data-v]')?.dataset.v;
+    $('ltFiltros')!.onclick = e => {
+      const v = e.target!.closest('[data-v]')?.dataset.v;
       if (!v) return;
       filtro = v;
       desenharTela();
@@ -145,7 +144,7 @@
       <p class="dim" style="margin:6px 0 12px">
         ${
           ev.length
-            ? `Do seu primeiro dia, ${dia(ev[0].date)}, até hoje.`
+            ? `Do seu primeiro dia, ${dia(ev[0].date!)}, até hoje.`
             : 'Treine ou anote seu peso para começar sua linha.'
         }
       </p>
@@ -164,14 +163,14 @@
   }
 
   // Chamado a cada render(). As fotos vêm só do aparelho, quando o módulo delas existe.
-  async function pintar(novos: any) {
+  async function pintar(novos: PedidoLinha) {
     dados = novos;
     if (!$('linhaDlg')) criarTela();
     desenharChamada();
     desenharTela();
     try {
       const l = (await window.Fotos?.todas()) || [];
-      if (l.map((f: any) => f.id).join() === fotos.map((f: any) => f.id).join()) return;
+      if (l.map((f: FotoProgresso) => f.id).join() === fotos.map(f => f.id).join()) return;
       fotos = l;
       desenharChamada();
       desenharTela();
