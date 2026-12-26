@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+await import('../public/rotina.js');
+const { ocupado, livre, refeicao, estimar } = globalThis.Rotina;
+
+const aula = [{ n: 'Aula', dias: [1], de: '08:00', ate: '18:00', ida: '30' }];
+const noite = [{ n: 'Plantão', dias: [1], de: '19:00', ate: '07:00' }];
+const base = { wd: 1, duracao: 40, pref: '12:00', acorda: '06:00', dorme: '23:00' };
+
+test('soma o caminho e junta horários que se cruzam', () => {
+  assert.deepEqual(ocupado(aula, 1), [[450, 1110]]);
+  assert.deepEqual(ocupado(aula, 2), []);
+});
+
+test('turno que vira a noite ocupa a manhã seguinte', () => {
+  assert.deepEqual(ocupado(noite, 1), [[1140, 1440]]);
+  assert.deepEqual(ocupado(noite, 2), [[0, 420]]);
+});
+
+test('sem compromisso no dia, o horário escolhido fica', () => {
+  assert.equal(livre({ ...base, compromissos: aula, wd: 3 }).h, '12:00');
+});
+
+test('nunca cai dentro do horário ocupado', () => {
+  const t = livre({ ...base, compromissos: aula });
+  assert.equal(t.h, '06:45');
+  assert.equal(t.mudou, true);
+  assert.equal(livre({ ...base, compromissos: aula, pref: '19:00' }).h, '19:00');
+  assert.equal(livre({ ...base, compromissos: aula, pref: '17:00' }).h, '18:30');
+});
+
+test('brecha curta vira treino curto; sem brecha, nada', () => {
+  const cheio = [{ dias: [1], de: '06:00', ate: '21:40' }];
+  assert.deepEqual(livre({ ...base, compromissos: cheio }), {
+    h: '21:45',
+    curto: true,
+    mudou: true,
+  });
+  const tudo = [{ dias: [1], de: '05:00', ate: '23:30' }];
+  assert.equal(livre({ ...base, compromissos: tudo }), null);
+});
+
+test('refeição por dia da semana e estimativa por tamanho', () => {
+  const lista = [{ i: 1, tipo: 'fixa', dias: [1, 2] }];
+  assert.equal(refeicao(lista, 1, 2).tipo, 'fixa');
+  assert.equal(refeicao(lista, 1, 6), null);
+  assert.deepEqual(estimar('grande', 1), [850, 40]);
+  assert.deepEqual(estimar('', 0), [300, 12]);
+});

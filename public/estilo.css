@@ -1202,3 +1202,18 @@ html[data-simples] .chips span {
   width: 7em;
   margin-left: 8px;
 }
+
+/* Minha rotina */
+#rotS h3 {
+  margin: 22px 0 10px;
+}
+#rotS label {
+  display: block;
+  margin-bottom: 10px;
+}
+#rotS .chips {
+  margin-bottom: 12px;
+}
+#rotS .chips label {
+  margin-bottom: 0;
+}

@@ -24,6 +24,7 @@ function render() {
   ({ exercicio: renderEx, dieta: renderDiet, agenda: renderAg, perfil: renderMed })[tab]?.();
   window.Jogo?.pintar({ docs, hoje: today(), save, ready });
   window.Backup?.lembrar();
+  if (tab == 'perfil') renderRotina();
   window.pintarRelatorio?.();
   window.Linha?.pintar({
     docs,

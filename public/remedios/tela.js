@@ -1,7 +1,9 @@
 /* Meus remédios, refeições que a pessoa faz e "Não vou comer esta". */
 const Remedios = (() => {
   const lista = () => docs.remedios?.lista || [];
-  const faz = (p, i) => !p.refeicoes.length || p.refeicoes.includes(String(i));
+  /* wd: dia da semana; a rotina pode tirar a refeição só em alguns dias */
+  const faz = (p, i, wd) =>
+    (!p.refeicoes.length || p.refeicoes.includes(String(i))) && !window.naoDa?.(p, i, wd);
   const puladas = () => docs['pula-' + today()]?.i || [];
   const horas = p => [p.hcafe, p.halm, p.hlan, p.hjan];
   const refeicoes = (p, semHoje) =>
