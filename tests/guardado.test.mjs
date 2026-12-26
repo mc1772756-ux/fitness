@@ -8,14 +8,22 @@ const criar = localStorage =>
   new Function('localStorage', `${ler('erros')}${ler('guardado')}return { Erros, Guardado };`)(
     localStorage,
   );
-const memoria = (inicio = {}) => {
+const memoria = (inicio = {}, cabe = () => true) => {
   const m = new Map(Object.entries(inicio));
-  return {
+  const l = {
     m,
     getItem: k => m.get(k) ?? null,
-    setItem: (k, v) => void m.set(k, v),
+    setItem: (k, v) => {
+      if (!cabe(k, m)) throw new DOMException('cheio', 'QuotaExceededError');
+      m.set(k, v);
+    },
     removeItem: k => void m.delete(k),
   };
+  // como no navegador, Object.keys lista o que está guardado
+  return new Proxy(l, {
+    ownKeys: () => [...m.keys()],
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true }),
+  });
 };
 
 test('lê os dados no formato que as versões antigas gravaram', () => {
@@ -63,7 +71,10 @@ test('dados estragados ficam guardados à parte, sem o conteúdo na lista de err
   for (const ruim of ['{"prof": {"peso": 80kg', '[1,2]', '"texto"']) {
     const l = memoria({ 'passo-prato-v1': ruim });
     const { Guardado, Erros } = criar(l);
+    // abrir duas vezes sem salvar não repete a cópia nem mexe no original
     Guardado.separarEstragado('passo-prato-v1');
+    Guardado.separarEstragado('passo-prato-v1');
+    assert.equal(l.m.get('passo-prato-v1'), ruim);
     Guardado.gravar('passo-prato-v1', '{"docs":{}}');
     Guardado.separarEstragado('passo-prato-v1');
     assert.deepEqual(copias(l), [ruim]);
@@ -80,12 +91,15 @@ test('dados bons ou ausentes não são mexidos; sem espaço para separar, o text
   a.Guardado.separarEstragado('nada');
   assert.deepEqual([...l.m], [['bom', '{"docs":{}}']]);
 
-  const cheio = memoria({ ruim: '{x' });
-  const gravar = cheio.setItem;
-  cheio.setItem = (k, v) => {
-    if (k !== 'ruim') throw new DOMException('cheio', 'QuotaExceededError');
-    gravar(k, v);
-  };
-  criar(cheio).Guardado.separarEstragado('ruim');
-  assert.equal(cheio.m.get('ruim'), '{x');
+  // cabe um texto só: o original muda de chave; não cabe em outra: fica onde estava
+  for (const [cabe, chaves] of [
+    [k => k === 'ruim', ['ruim']],
+    [(k, m) => !m.has('ruim'), ['passo-estragado-']],
+  ]) {
+    const cheio = memoria({ ruim: '{x' }, cabe);
+    criar(cheio).Guardado.separarEstragado('ruim');
+    const achadas = [...cheio.m].filter(([, v]) => v === '{x').map(([k]) => k);
+    assert.equal(achadas.length, 1);
+    assert.ok(achadas[0].startsWith(chaves[0]));
+  }
 });

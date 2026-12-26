@@ -36,8 +36,8 @@ const Guardado = {
     return Guardado.gravar(chave, JSON.stringify(valor));
   },
 
-  /** Texto que não abre como objeto sai da chave e fica à parte, para o próximo salvamento
-   *  não passar por cima. Mudar de chave, em vez de copiar, funciona sem espaço livre. */
+  /** Texto que não abre como objeto ganha uma cópia em outra chave, para o próximo salvamento
+   *  não apagar o que havia. */
   separarEstragado(chave: string) {
     const texto = Guardado.ler(chave);
     if (!texto) return;
@@ -48,9 +48,14 @@ const Guardado = {
     } catch (e) {
       Erros.anotar('guardado.separarEstragado ' + chave, e);
     }
-    Guardado.apagar(chave);
     /* o prefixo é outro para a cópia não entrar no backup */
-    const copia = `passo-estragado-${new Date().toISOString()}`;
+    const prefixo = 'passo-estragado-';
+    const jaTem = (k: string) => k.startsWith(prefixo) && Guardado.ler(k) === texto;
+    if (Guardado.chaves().some(jaTem)) return;
+    const copia = prefixo + new Date().toISOString();
+    if (Guardado.gravar(copia, texto)) return;
+    /* sem espaço para os dois: muda o original de chave */
+    Guardado.apagar(chave);
     if (!Guardado.gravar(copia, texto)) Guardado.gravar(chave, texto);
   },
 
