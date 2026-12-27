@@ -671,6 +671,8 @@ const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
   }
   const pote = window.Marmita?.prato(i, today());
   if (pote) return [pote.x, 1, pote];
+  const trocado = window.Troca?.prato(i);
+  if (trocado) return [trocado.x, 1, trocado];
   const a = opts(i),
     o = (a.length && a[menuPick[i] % a.length]) as PratoPontuado | null;
   return [o && o.x, a.length, o];
@@ -775,8 +777,9 @@ function renderMenu() {
           }${linhaBebida}<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
           `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
-          `${botaoMarmita}<button class="link" data-pular="${i}">Não vou comer esta</button></div>` +
-          `${marmita}${avisos}`
+          `${botaoMarmita}${Troca.botao(i, x, o!)}` +
+          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>` +
+          `${Troca.html(i, x, o!)}${marmita}${avisos}`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
   }).join('');
@@ -866,7 +869,8 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
       (pools[d] ??= [])[i] = P;
       const nota = (o: PratoPontuado) =>
         o.sc +
-        (window.Favoritos?.pontos(o.x[0], uso[o.x[0]] || 0) || 0) -
+        (window.Favoritos?.pontos(o.x[0], uso[o.x[0]] || 0) || 0) +
+        (window.Safra?.pontos(o.f, Compra.mais(today(), inicio + d)) || 0) -
         (antes ? 6 : 3) * novos(o) -
         3 * (uso[o.x[0]] || 0) -
         Variar.semana(o, i, vezesTipo, ontem[i]) -
@@ -1017,10 +1021,13 @@ function medida(k: string, g: number) {
   if (LIQ.includes(k)) return mil(g) + ' L';
   return peso(g / (CRU[k] || 1)) + rotuloCru(k);
 }
-function listar(gramas: Gramas, fora: string[]) {
+function listar(gramas: Gramas, fora: string[], dia = today()) {
   const itens = Object.entries(gramas)
     .filter(([k]) => FOOD[k])
-    .map(([k, g]) => [k == 'ovo' ? 'Ovos' : FOOD[k][0], medida(k, g)])
+    .map(([k, g]) => [
+      k == 'ovo' ? 'Ovos' : FOOD[k][0],
+      medida(k, g) + (window.Safra?.tem(k, dia) ? ' · na safra' : ''),
+    ])
     .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
   const conhecidos = FORA.map(([, n]) => n);
   return [...itens, ...fora.filter(n => conhecidos.includes(n)).map(n => [n, 'a gosto'])];
@@ -1057,6 +1064,7 @@ function renderSemana() {
     docs['pula-' + today()],
     Favoritos.ler(),
     Marmita.ler(),
+    Troca.ler(),
     window.BebidaMenu?.escolhas(),
   ]);
   if (sig != semSig) {
@@ -1110,7 +1118,8 @@ function renderSemana() {
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
-    'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.';
+    'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.' +
+    '"Na safra" segue a CEAGESP, em São Paulo.';
   listaAtual = textoLista('Lista de compras (7 dias)', L);
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
@@ -1135,6 +1144,12 @@ function redesenharSemana() {
   semSig = '';
   renderMenu();
 }
+$('compraAviso').onclick = (e: MouseEvent) => {
+  const k = e.target!.closest('[data-voltou]')?.dataset.voltou;
+  if (!k) return;
+  Compra.voltou(k);
+  redesenharSemana();
+};
 $('proxCompra').onclick = (e: MouseEvent) => {
   const compra = Compra.ler(),
     r = compra?.prox;
@@ -1180,6 +1195,7 @@ $('menu').onclick = (e: MouseEvent) => {
   const alvo = b.dataset.pular ?? b.dataset.pula ?? b.dataset.volta ?? b.dataset.fica;
   if (alvo !== undefined) return pularClique(b, +alvo);
   if (b.dataset.fav) return favoritar(+b.dataset.fav);
+  if (Troca.clique(b)) return;
   if (b.dataset.marmita || b.dataset.dias || b.dataset.desfaz) return marmitaClique(b);
   const i = +b.dataset.eat;
   if (!ready()) return;

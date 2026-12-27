@@ -96,10 +96,27 @@ const Compra = {
     const tirar = (uso: Gramas) => {
       for (const k in uso) resta[k] = Math.max(0, (resta[k] || 0) - uso[k]);
     };
+    tirar(r!.acabou || {});
     for (let d = r!.de; d < today(); d = this.mais(d, 1))
       tirar(r!.gasto[d] || r!.refeito?.[d] || r!.previsto[d] || {});
     tirar(this.reservado);
     return resta;
+  },
+
+  /* acabou antes da hora: o que a conta ainda via em casa deixa de existir */
+  acabou(k: string) {
+    if (!this.ativa()) return;
+    const resta = this.estoque()[k] || 0,
+      r = this.ler()!;
+    if (resta) this.gravar({ ...r, acabou: { ...r.acabou, [k]: (r.acabou?.[k] || 0) + resta } });
+  },
+
+  /* comprou de novo, ou foi engano */
+  voltou(k: string) {
+    const r = this.ler();
+    if (!r?.acabou?.[k]) return;
+    const { [k]: _, ...acabou } = r.acabou;
+    this.gravar({ ...r, acabou });
   },
 
   /* O que sobra depois de separar o que os próximos dias vão usar: porção maior, reforço e troca

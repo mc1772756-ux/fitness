@@ -105,4 +105,6 @@ interface Window {
   CompraTela: typeof CompraTela;
   Favoritos: typeof Favoritos;
   Marmita: typeof Marmita;
+  Troca: typeof Troca;
+  Safra: typeof Safra;
 }

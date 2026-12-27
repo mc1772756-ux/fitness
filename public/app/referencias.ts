@@ -48,6 +48,11 @@ const SRC = {
     'Exercício na gravidez: diretriz canadense, 2019',
     'https://doi.org/10.1136/bjsports-2018-100056',
   ],
+  safra: [
+    'Frutas e verduras da época: mapa de sazonalidade da CEAGESP, 2025',
+    'https://ceagesp.gov.br/wp-content/uploads/2015/06/' +
+      'Mapa-Sazonalidade-Vol_04ABR25-vs-comunica%C3%A7%C3%A3o.pdf',
+  ],
 };
 /* Fontes usadas em textos das outras abas, agrupadas por assunto */
 const doi = (d: string) => 'https://doi.org/' + d;
