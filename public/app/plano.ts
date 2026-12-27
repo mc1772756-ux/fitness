@@ -254,16 +254,16 @@ function session(v: string, d = sel) {
   /* na divisão superior e inferior as pernas já descansam entre um dia e outro */
   const poupa = !meu && !dividiu && pernasDescansam(d);
   const meus = poupa ? pouparPernas(out, cs, l) : out;
-  const rotina = ajustarRotina(meus, p, cs);
+  const rotina = ajustarRotina(meu ? meus : semIndesejados(meus, cs), p, cs);
   if (meu) return rotina;
   const serveVar = (x: string) =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
   const lista = window.Inteligente?.ajustar(rotina, serveVar, today()) || rotina;
-  if (!window.Foco) return lista;
+  if (!window.Foco) return comPreferidos(lista, cs);
   /* área em foco: entra um exercício que a pessoa possa fazer com o que tem */
   const cabeNoFoco = (x: string) =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
-  return window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL);
+  return comPreferidos(window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL), cs);
 }
 /* Tira o que a pessoa não quer e inclui o que ficou para este treino */
 function ajustarRotina(lista: string[], p: Perfil, cs: boolean) {
@@ -423,7 +423,8 @@ function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: Opcoes
       if (t.curto) continue;
       e.al = false;
       e.dor = false;
-      if (t.leve && t.fb == 'facil') continue;
+      /* fácil em dia de sono ruim ou de cansaço não sobe o degrau */
+      if ((t.leve || t.cansado) && t.fb == 'facil') continue;
       if (t.fb == 'facil') {
         e.d = 0;
         if (++e.f >= precisa) {
@@ -758,7 +759,9 @@ const poupar = (dt?: string) =>
     /* faltou fôlego: o descanso cresce, então quem faz mais de 3 séries faz uma a menos */
     const longo = cheio > 3 && window.Resposta?.folego(dia!);
     const dificil = E[id]?.al || window.Resposta?.forca(dia!) || longo ? 1 : 0;
+    const humor = dt ? humorDe(dt) : 'normal';
     const corte = Math.max(
+      humor == 'cansado' ? 1 : 0,
       noPlano && pl.leve ? 1 : 0,
       window.Pausa?.corte(cheio, dt!) || 0,
       dificil,
@@ -766,9 +769,11 @@ const poupar = (dt?: string) =>
     /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
     const aj = window.Ajuste?.de(id) || { rest: 0, reps: 0, sec: 0 };
     const pausa = window.Resposta?.folego(dia!) ? 30 : 0;
+    /* disposto: 1 série a mais, dentro dos mesmos tetos e só sem nenhum outro corte */
+    const mais = humor == 'disposto' && !corte && !poupar(dt) && podeSubir() ? 1 : 0;
     return {
       ...d,
-      sets: Math.max(1, cheio - corte - (poupar(dt) ? 1 : 0)),
+      sets: Math.max(1, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0)),
       /* pressão e coração: a diretriz de hipertensão para em 15 repetições */
       reps: Math.min(c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
       sec: d.sec + 5 * k + aj.sec,

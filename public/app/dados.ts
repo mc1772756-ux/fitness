@@ -57,6 +57,7 @@ const DEF = {
   plano: null as { ini: string } | null,
   manual: null as TreinoManual | null,
   fora: [] as string[],
+  gosta: [] as string[],
   depois: [] as string[],
   hcafe: '07:00',
   halm: '12:30',

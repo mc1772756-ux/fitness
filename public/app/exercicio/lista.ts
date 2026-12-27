@@ -31,7 +31,7 @@ function itemDoDia(x: DiaEx, id: string) {
     (e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : '') +
     camera +
     (forca && comPeso(id) ? cargaHTML(id, E) : '') +
-    (forca ? trocasDoItem(id, ids) + variacoesHTML(id, ids) : '') +
+    (forca ? gostoHTML(id) + trocasDoItem(id, ids) + variacoesHTML(id, ids) : '') +
     '</div></div></details>'
   );
 }
@@ -61,7 +61,7 @@ function listaDoDia(x: DiaEx) {
       : '';
   const sig =
     ids.join() +
-    JSON.stringify(p.lim) +
+    JSON.stringify([p.lim, p.gosta, humorDe(x.dt)]) +
     !!p.care.d.gest +
     JSON.stringify(D) +
     JSON.stringify(E) +

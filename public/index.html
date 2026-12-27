@@ -49,6 +49,15 @@
               >
             </div>
             <p id="blk" class="tip" style="color: inherit" hidden></p>
+            <div class="chips" id="humor" role="group" aria-label="Como você está hoje" hidden>
+              <label
+                ><input type="radio" name="humor" value="disposto" /><span>Disposto</span></label
+              ><label><input type="radio" name="humor" value="normal" /><span>Normal</span></label
+              ><label
+                ><input type="radio" name="humor" value="cansado" /><span>Cansado</span></label
+              >
+            </div>
+            <p id="humorT" class="small" hidden></p>
             <div class="row" id="exBtns"></div>
           </div>
         </div>
@@ -70,12 +79,30 @@
         <div id="acordarAviso" hidden></div>
         <section class="b" id="jogo" hidden></section>
         <section class="b" id="objS"></section>
+        <section class="b" id="pausaS">
+          <details class="quanto">
+            <summary><h2>Pausa de 2 minutos</h2></summary>
+            <p class="dim">Para quem fica sentado: quatro movimentos leves, sem suar.</p>
+            <div class="row" style="margin: 10px 0">
+              <button class="ghost" id="pausaIr">Começar pausa</button>
+            </div>
+            <label style="display: flex; gap: 12px; align-items: center"
+              ><input type="checkbox" id="pausaAviso" style="width: 24px; height: 24px" />Lembrar no
+              calendário, em dias úteis</label
+            >
+            <button class="link" id="pausaIcs">Baixar calendário (treinos e lembretes)</button>
+          </details>
+        </section>
         <div class="cols">
           <section>
             <h2 id="listTitle"></h2>
             <p class="dim" id="listSub" style="margin-top: 6px"></p>
             <div id="exList" style="margin-top: 8px"></div>
             <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
+            <details class="quanto" id="gostos">
+              <summary><h2>Meus gostos</h2></summary>
+              <div id="gostosLista"></div>
+            </details>
           </section>
           <aside>
             <details class="quanto">
@@ -609,6 +636,8 @@
     <script src="app/exercicio/semana.js"></script>
     <script src="app/exercicio/lista.js"></script>
     <script src="app/playlist.js"></script>
+    <script src="app/gosto.js"></script>
+    <script src="app/humor.js"></script>
     <script src="app/carga.js"></script>
     <script src="app/serie.js"></script>
     <script src="app/volume.js"></script>
@@ -622,6 +651,7 @@
     <script src="app/baixar.js"></script>
     <script src="app/serie-tempo.js"></script>
     <script src="app/treino.js"></script>
+    <script src="app/pausa-ativa.js"></script>
     <script src="app/guiado/fim.js"></script>
     <script src="app/guiado/musica.js"></script>
     <script src="app/guiado/alongar.js"></script>

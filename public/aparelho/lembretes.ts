@@ -8,6 +8,8 @@
   const MAX_COPOS = 5;
   const ANTES_DE_DORMIR = 30;
   const DIA = 1440;
+  /* pausas para quem fica sentado, só em dia útil */
+  const PAUSAS = ['10:00', '11:30', '14:30', '16:00'];
 
   const minutos = (hora: string) => {
     const [h, m] = hora.split(':').map(Number);
@@ -44,12 +46,14 @@
     inicio,
     data,
     carimbo,
+    regra = 'FREQ=DAILY',
   }: {
     id: string;
     titulo: string;
     inicio: number;
     data: string;
     carimbo: string;
+    regra?: string;
   }) => [
     'BEGIN:VEVENT',
     `UID:${id}@passo-e-prato`,
@@ -57,7 +61,7 @@
     `DTSTAMP:${carimbo}`,
     `DTSTART:${data}T${relogio(inicio)}`,
     'DURATION:PT5M',
-    'RRULE:FREQ=DAILY',
+    `RRULE:${regra}`,
     `SUMMARY:${titulo}`,
     'BEGIN:VALARM',
     'ACTION:DISPLAY',
@@ -69,6 +73,13 @@
 
   // Quem tem limite de líquidos não recebe aviso para beber água.
   const podeAgua = (perfil: Perfil) => !perfil.care?.noWater && !perfil.care?.d?.renal;
+
+  // O primeiro evento de uma série de dias úteis precisa cair num dia útil.
+  const diaUtil = (data: string) => {
+    const d = new Date(Date.UTC(+data.slice(0, 4), +data.slice(4, 6) - 1, +data.slice(6, 8)));
+    while (d.getUTCDay() % 6 == 0) d.setUTCDate(d.getUTCDate() + 1);
+    return d.toISOString().slice(0, 10).replace(/-/g, '');
+  };
 
   // Linhas de eventos para somar ao calendário. `data` no formato AAAAMMDD.
   const eventos = (perfil: Perfil, data: string, carimbo: string) => {
@@ -84,6 +95,15 @@
       const inicio = minutos(perfil.hdorme || '23:00') - ANTES_DE_DORMIR;
       const titulo = 'Hora de se preparar para dormir';
       linhas.push(...eventoDiario({ id: 'sono', titulo, inicio, data, carimbo }));
+    }
+    if (escolha.pausa) {
+      const titulo = 'Pausa de 2 minutos: levante e se mexa';
+      const regra = 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR';
+      PAUSAS.forEach((hora, i) => {
+        const inicio = minutos(hora);
+        const id = `pausa${i}`;
+        linhas.push(...eventoDiario({ id, titulo, inicio, data: diaUtil(data), carimbo, regra }));
+      });
     }
     return linhas;
   };

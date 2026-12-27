@@ -112,7 +112,7 @@
   }
 
   function girar(lista: string[], p: Perfil, n: number, serve: Serve) {
-    const escolhidos = new Set(Object.values(p.troca || {}));
+    const escolhidos = new Set([...Object.values(p.troca || {}), ...(p.gosta || [])]);
     const r: string[] = [];
     lista.forEach((id, i) => {
       const fixo = escolhidos.has(id) || CARDIO.includes(id);

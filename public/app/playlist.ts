@@ -60,6 +60,9 @@ function renderEx() {
   figuraDoDia(x);
   tituloDoDia(x);
   botoesNaTela(x);
+  humorNaTela(x);
+  pintarGostos();
+  pausaNaTela(x.p);
   remarcarNaTela(x);
   avisosDoDia(x);
   marcarDia(x);
