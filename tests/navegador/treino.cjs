@@ -203,7 +203,7 @@ rodar({
       }
       A.ok(n >= 40 && n <= 50, 'passos ' + n);
       A.ok(vistos.has('Descanse'), 'sem descanso');
-      A.ok(vistos.has('Alongamento leve'), 'sem alongamento final');
+      A.ok(vistos.has('Abrir o peito em pé'), 'sem alongamento final');
       const d = (await p.dados()).docs['treino-2026-12-23'];
       A.equal(d.kind, 'forca');
       A.ok(d.min >= 1);

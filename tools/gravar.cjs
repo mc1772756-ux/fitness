@@ -179,7 +179,7 @@ async function camada({ id, nome, so, bpm, compassos, sr, extras }) {
   }
   const lista = `${DESTINO}/lista.js`;
   const atual = fs.existsSync(lista)
-    ? JSON.parse(fs.readFileSync(lista, 'utf8').split('window.FAIXAS = ')[1].replace(/;\s*$/, ''))
+    ? new Function(`const window = {};${fs.readFileSync(lista, 'utf8')};return window.FAIXAS`)()
     : {};
   atual[nome] = { arq: slug, bpm, compassos: COMPASSOS, ganho: Number((1 / reduz).toFixed(3)) };
   fs.writeFileSync(

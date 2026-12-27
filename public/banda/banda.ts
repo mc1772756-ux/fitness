@@ -140,7 +140,7 @@
   }
   /* Acervo: uma música por exercício (public/musicas/*.js). Sem música cadastrada, a banda improvisa com musica() */
   /* Cada exercício pode ter várias músicas. A do dia muda a cada treino:
-     com três músicas, segunda, quarta e sexta tocam uma diferente */
+     musica-extra.ts anda uma posição a cada dia de treino */
   const ACERVO: Record<string, Musica[]> = {};
   function cadastrar(id: string, m: Musica) {
     (ACERVO[id] ??= []).push(m);
@@ -149,6 +149,7 @@
   const generoEscolhido = () => window.Extra?.genero?.() ?? 'rock';
   function lista(id: string) {
     const todas = ACERVO[id] ?? [];
+    if (generoEscolhido() === 'variado') return todas;
     const de = (g: string) => todas.filter(m => (m.genero ?? 'rock') === g);
     const escolhidas = de(generoEscolhido());
     return escolhidas.length ? escolhidas : de('rock');
@@ -157,7 +158,7 @@
     const opcoes = lista(id);
     if (!opcoes.length) return null;
     const n = Math.round(Date.parse(dia + 'T00:00Z') / 864e5) || 0;
-    if (versao == null && window.Extra) return Extra.escolher(opcoes, n);
+    if (versao == null && window.Extra) return Extra.escolher(opcoes, n, id);
     return opcoes[(versao ?? n) % opcoes.length];
   }
   function improviso(id: string, dia: string, ordem: number): Musica {
@@ -248,8 +249,10 @@
         pedido = null;
         return false;
       });
-    const genero = generoEscolhido();
-    return Promise.all([pedido, carregarGenero(c, genero)]).then(r => r[0]);
+    const escolhido = String(generoEscolhido());
+    const generos = escolhido === 'variado' ? ['eletronica', 'pop'] : [escolhido];
+    const extras = generos.map(g => carregarGenero(c, g));
+    return Promise.all([pedido, ...extras]).then(r => r[0]!);
   }
   /* Uma sala pequena, para os instrumentos soarem juntos */
   function eco(c: BaseAudioContext, saida: AudioNode) {
@@ -288,6 +291,8 @@
       const o = c.createOscillator(),
         a = c.createGain();
       o.frequency.value = 5.5;
+      /* sem isto o ganho começa em 1 e a nota varre o tom, como disco arrastado */
+      a.gain.value = 0;
       a.gain.setValueAtTime(0, t + 0.25);
       a.gain.linearRampToValueAtTime(taxa * 0.012, t + 0.5);
       o.connect(a).connect(s.playbackRate);

@@ -84,6 +84,10 @@
 #dlg.cheio .clock {
   font-size: min(42vw, 210px);
 }
+/* no alongamento o relógio encolhe: a explicação e ele cabem acima do botão */
+#dlg .play.calma .clock {
+  font-size: 84px;
+}
 #dlg.cheio .reps {
   display: flex;
   align-items: baseline;

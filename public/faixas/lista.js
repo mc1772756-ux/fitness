@@ -2,9 +2,9 @@
 window.FAIXAS = {
   'Motor Lento': {
     arq: 'motor-lento',
-    v: '27a708b1f901f0fe',
+    v: '9162e5a1508a13c3',
     bpm: 160,
     compassos: 32,
-    ganho: 1.269,
+    ganho: 1.264,
   },
 };

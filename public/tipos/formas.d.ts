@@ -330,6 +330,8 @@ interface Musica {
   nome?: string;
   frase?: string;
   genero?: string;
+  /** segundo arranjo do mesmo gênero (banda/generos.ts) */
+  arranjo?: number;
   timbre?: string;
   /** nota MIDI da tônica */
   tom: number;

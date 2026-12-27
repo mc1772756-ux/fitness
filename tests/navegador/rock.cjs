@@ -8,6 +8,9 @@ const { abrir, rodar } = require('./lib.cjs'),
 // Desliga os sons de "som" (localStorage passo-prato-som=0) para só contar o rock.
 function espiao() {
   localStorage.setItem('passo-prato-som', '0');
+  // estes testes conferem as amostras do rock
+  if (!localStorage.getItem('passo-prato-musica-cfg'))
+    localStorage.setItem('passo-prato-musica-cfg', JSON.stringify({ genero: 'rock' }));
   window.__osc = [];
   window.__not = [];
   window.__iv = new Set();

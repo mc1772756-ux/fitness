@@ -237,7 +237,7 @@ interface ModExtra {
   ritmo: () => number;
   genero: () => string;
   vol: (qual: string) => number;
-  escolher: (lista: Musica[], n: number) => Musica;
+  escolher: (lista: Musica[], n: number, id?: string) => Musica;
   contagem: (c: BaseAudioContext, saida: AudioNode, t: number) => number;
   tema: (c: AudioContext, fim: boolean) => void;
   acordar: (ligar: boolean) => Promise<void>;

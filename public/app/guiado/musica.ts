@@ -19,7 +19,7 @@ function musicaDoPasso(g: Guiado) {
   const x = s.rest ? g.steps[g.i + 1] : s;
   const q = g.dose(x.id!);
   const c = $('clk')?.textContent.split(':');
-  tocar(x.id!, {
+  tocar(s.cool ? 'alongar' : x.id!, {
     calmo: !!(s.rest || s.cool),
     dia: g.dt,
     ordem: Math.max(0, [...new Set(g.steps.map(y => y.id).filter(Boolean))].indexOf(x.id)),

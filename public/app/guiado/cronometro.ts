@@ -3,8 +3,8 @@
 function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) {
   const lista = SerieTempo.fases({
     sec: s.sec,
-    lados: e.side && (s.s || s.leve) ? 2 : 1,
-    preparar: !!(s.s || s.leve),
+    lados: e.side && (s.s || s.leve || s.cool) ? 2 : 1,
+    preparar: !!(s.s || s.leve || s.cool),
     falta: s.falta,
     lado: s.lado,
   });

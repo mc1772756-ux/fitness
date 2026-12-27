@@ -330,7 +330,7 @@ rodar({
       A.equal(passos[0].h, 'Marcha no lugar');
       A.equal(passos[0].c, '2:00', 'aquecimento não é de 2 minutos');
       A.match(passos[0].d, /Aqueça por 2 minutos/);
-      A.match(passos.at(-1).d, /Feche com 1 minuto de alongamento/);
+      A.match(passos.at(-1).d, /Alongamento 2 de 2: 20 segundos/);
     },
   ),
   'Q02 treino de 15 min: tempo estimado até 15 minutos (descansos e aquecimento medidos; cada série de repetições conta 40 s)':
