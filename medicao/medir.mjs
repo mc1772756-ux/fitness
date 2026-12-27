@@ -8,10 +8,13 @@ import { parseAnswer } from '../src/worker.ts';
 import { buildPrompt as pedidoNovo } from './pedido-novo.ts';
 import { acertou, regrasDoApp, resumir, semTabela, totais } from './contas.mjs';
 
-// tira espaço, quebra de linha e "Bearer" que vêm junto ao colar o segredo
-const limpar = v => (v || '').replace(/^\s*Bearer\s+/i, '').replace(/\s/g, '');
-const conta = limpar(process.env.CLOUDFLARE_ACCOUNT_ID);
-const chave = limpar(process.env.CLOUDFLARE_API_TOKEN);
+// quem cola o comando "curl" inteiro da Cloudflare no segredo também é entendido:
+// daqui sai só o código de 32 letras e números e a chave que vem depois de "Bearer"
+const colado = v => (v || '').trim();
+const idColado = colado(process.env.CLOUDFLARE_ACCOUNT_ID);
+const tokenColado = colado(process.env.CLOUDFLARE_API_TOKEN);
+const conta = (idColado.match(/\b[0-9a-f]{32}\b/i) || [idColado])[0];
+const chave = (tokenColado.match(/Bearer\s+([\w-]+)/i) || [0, tokenColado])[1].replace(/\s/g, '');
 const lista = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
 const config = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const MODELO = config.match(/"MODELO": "([^"]+)"/)[1];
@@ -43,7 +46,10 @@ async function perguntar(texto, imagem) {
   });
   const corpo = await r.json();
   if (r.ok) return parseAnswer(corpo.result);
-  const aviso = JSON.stringify(corpo.errors || r.status).slice(0, 300);
+  // o registro é público: nem o ID da conta nem a chave saem nele
+  const aviso = JSON.stringify(corpo.errors || r.status)
+    .replace(/accounts\/.*?\/ai\/run/g, 'accounts/***/ai/run')
+    .slice(0, 300);
   const parar = [401, 403].includes(r.status) || /neurons|daily|allocation|quota/i.test(aviso);
   throw Object.assign(new Error(aviso), { parar });
 }
