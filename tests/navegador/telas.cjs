@@ -101,7 +101,7 @@ const casos = {
       A.equal(await ver(p, '#fontes'), true);
     }),
   'com letra grande, o boneco 3D fica do tamanho do quadro': () =>
-    com({ aba: 'perfil', boneco3d: true }, async p => {
+    com({ aba: 'ajustes', boneco3d: true }, async p => {
       // 'sim' impede que a máquina de teste, sem placa de vídeo, desista do 3D por lentidão
       await p.evaluate(() => localStorage.setItem('passo-prato-3d', 'sim'));
       await p.check('#letraOn');
@@ -371,7 +371,7 @@ const casos = {
       A.equal(await ver(p, '#careT'), true);
     }),
   'modo simples esconde os cartões de extras': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
       await p.ir('exercicio');
       // as músicas do app continuam; os botões para outros apps somem
@@ -409,7 +409,7 @@ const casos = {
       A.equal(await p.locator('#fim').count(), 0);
     }),
   'busca não oferece o que o modo simples esconde': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
       await p.click('#lupa');
       for (const q of ['playlists', 'compras', 'modo jogo', 'calendario']) {

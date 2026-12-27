@@ -48,6 +48,11 @@ const SRC = {
     'Exercício na gravidez: diretriz canadense, 2019',
     'https://doi.org/10.1136/bjsports-2018-100056',
   ],
+  safra: [
+    'Frutas e verduras da época: mapa de sazonalidade da CEAGESP, 2025',
+    'https://ceagesp.gov.br/wp-content/uploads/2015/06/' +
+      'Mapa-Sazonalidade-Vol_04ABR25-vs-comunica%C3%A7%C3%A3o.pdf',
+  ],
 };
 /* Fontes usadas em textos das outras abas, agrupadas por assunto */
 const doi = (d: string) => 'https://doi.org/' + d;
@@ -57,6 +62,7 @@ const OUTRAS: [string, string[][]][] = [
     [
       ['Séries por semana e músculo, 2017', doi('10.1080/02640414.2016.1210197')],
       ['Frequência semanal de treino, 2016', doi('10.1007/s40279-016-0543-8')],
+      ['Descanso entre séries: ACSM, 2009', doi('10.1249/MSS.0b013e3181915670')],
       ['Atividade física: OMS, 2020', 'https://www.who.int/publications/i/item/9789240015128'],
     ],
   ],
@@ -81,6 +87,16 @@ const OUTRAS: [string, string[][]][] = [
       [
         'Peso da carne crua e pronta: USDA Food Buying Guide',
         'https://foodbuyingguide.fns.usda.gov/FoodComponents/ResourceMeat',
+      ],
+      [
+        'Marmita na geladeira e no congelador: USDA FSIS',
+        'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/' +
+          'food-safety-basics/leftovers-and-food-safety',
+      ],
+      [
+        'O que não congela bem: Oregon State University',
+        'https://extension.oregonstate.edu/food/home-food-safety-storage/' +
+          'foods-do-not-freeze-well-sp-50-766',
       ],
       [
         'Preços: cesta básica Procon-SP e Dieese, setembro de 2026',

@@ -198,7 +198,7 @@
         dizer('Série completa');
         falar('Série completa');
         opcoes.bip?.();
-        navigator.vibrate?.(200);
+        window.Vibrar?.(200);
         if (opcoes.aoConcluir) s.fimEm = setTimeout(concluir, 1800);
         return;
       }

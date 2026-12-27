@@ -543,7 +543,7 @@ const T = {
   'apagar tudo: um toque não apaga, dois toques apagam': async () => {
     const p = await abrir({
       http: true,
-      aba: 'perfil',
+      aba: 'ajustes',
       docs: { 'med-1': { type: 'med', date: '2026-12-20', at: 1, k: 'peso', a: 80 } },
     });
     try {

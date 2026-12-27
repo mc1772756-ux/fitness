@@ -35,6 +35,9 @@
   const VALORES: Record<string, (v: string) => boolean> = {
     'passo-prato-cor': v => ['hora', 'viva', 'fria'].includes(v),
     'passo-prato-som': v => v === '0' || v === '1',
+    'passo-prato-vibra': v => v === '0' || v === '1',
+    'passo-prato-descanso': v => ['curto', 'normal', 'longo'].includes(v),
+    'passo-prato-conferido': dia,
     'passo-prato-rock': v => v === '0' || v === '1',
     'passo-prato-musica': lista,
     'passo-prato-fotos': lista,
@@ -91,6 +94,7 @@
         Array.isArray(v.lista) &&
         v.lista.every((x: any) => objeto(x) && typeof x.n === 'string' && /^\d\d:\d\d$/.test(x.h))
       );
+    if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
     if (v.type === 'carga')
@@ -224,7 +228,9 @@
   function juntar(k: string, atual: string | null, doArquivo: string) {
     if (k === 'passo-prato-fotos') return juntarCodigos(atual, doArquivo);
     // restaurar um arquivo velho não faz o lembrete esquecer um backup mais recente
-    if (k === 'passo-prato-backup-data' && atual! > doArquivo) return atual;
+    // nem o aviso de perfil em dia volta antes da hora
+    const datas = ['passo-prato-backup-data', 'passo-prato-conferido'];
+    if (datas.includes(k) && atual! > doArquivo) return atual;
     return doArquivo;
   }
 

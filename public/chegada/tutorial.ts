@@ -10,8 +10,8 @@
     agenda: 'Seu plano de 12 semanas, sua evolução e os lembretes.',
     dormir: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
     perfil:
-      'Seus dados, saúde e aparência. O botão “Como usar o app” explica o resto, ' +
-      'e este tutorial também pode ser revisto aqui.',
+      'Seus dados e saúde. A engrenagem no alto abre os Ajustes, ' +
+      'onde este tutorial também pode ser revisto.',
   };
   const ESTILO = `
 #tut{width:min(92vw,420px);height:fit-content;min-height:0;
@@ -114,9 +114,9 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     q('#tutOk').focus();
   }
 
-  // Botão no fim do Perfil para rever quando quiser.
+  // Botão no fim dos Ajustes para rever quando quiser.
   function botaoRever() {
-    const perfil = document.getElementById('perfil');
+    const perfil = document.querySelector('#ajustes > .wrap');
     if (!perfil || document.getElementById('tutRever')) return;
     const b = document.createElement('button');
     b.type = 'button';

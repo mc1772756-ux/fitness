@@ -272,7 +272,7 @@ const T = {
     },
 
   '(d) modo jogo ligado no Perfil: aparece no treino e a história avança sem erro': async () => {
-    const p = await abrir({ aba: 'perfil' });
+    const p = await abrir({ aba: 'ajustes' });
     try {
       await p.locator('#jogoOn').check();
       await espera(p, 50);

@@ -51,6 +51,7 @@ declare var Objetivos: ModObjetivos;
 declare var PORCOES: ModPORCOES;
 declare var Porque: ModPorque;
 declare var Prato: ModPrato;
+declare var Cozinha: ModCozinha;
 declare var Pratos: ModPratos;
 declare var RECEITAS: ModRECEITAS;
 declare var REGIOES: ModREGIOES;
@@ -78,6 +79,7 @@ declare var pintarRelatorio: () => void;
 
 interface Window {
   Ajuste: typeof Ajuste;
+  Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;
   Casar: typeof Casar;
   Corpo: ModCorpo;
@@ -104,4 +106,8 @@ interface Window {
   parar: typeof parar;
   Compra: typeof Compra;
   CompraTela: typeof CompraTela;
+  Favoritos: typeof Favoritos;
+  Marmita: typeof Marmita;
+  Troca: typeof Troca;
+  Safra: typeof Safra;
 }

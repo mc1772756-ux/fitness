@@ -23,13 +23,16 @@ const arq = o => ({
   mimeType: 'application/json',
   buffer: Buffer.from(typeof o === 'string' ? o : JSON.stringify(o)),
 });
+// as fotos ficam no Perfil; o backup, nos Ajustes
 const addFoto = async (p, data, pose = 'frente') => {
+  await p.ir('perfil');
   await p.fill('#pgData', data);
   await p.selectOption('#pgPose', pose);
   await p.setInputFiles('#pgArq', FOTO());
   await p.waitForFunction(() =>
     document.getElementById('pgMsg').textContent.startsWith('Foto guardada'),
   );
+  await p.ir('ajustes');
 };
 const baixar = async p => {
   const [d] = await Promise.all([p.waitForEvent('download'), p.click('#bkSalvar')]);
@@ -40,9 +43,10 @@ const texto = (p, id) => p.textContent('#' + id);
 
 rodar({
   'fotos: adiciona, compara, guarda ao recarregar e apaga com dois toques': async () => {
-    const p = await abrir({ aba: 'perfil' });
+    const p = await abrir({ aba: 'ajustes' });
     await addFoto(p, '2026-10-01');
     await addFoto(p, HOJE);
+    await p.ir('perfil');
     assert.equal(await p.locator('#pgComp img').count(), 2);
     await p.reload();
     await p.waitForFunction(() => document.querySelectorAll('#pgLista .item').length === 2);
@@ -53,7 +57,7 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'backup: fotos só com a opção; restaura em aparelho novo': async () => {
-    const a = await abrir({ aba: 'perfil', docs: DOCS });
+    const a = await abrir({ aba: 'ajustes', docs: DOCS });
     await a.evaluate(() => localStorage.setItem('passo-prato-som', '0'));
     await addFoto(a, HOJE);
     const sem = JSON.parse(await baixar(a));
@@ -61,7 +65,7 @@ rodar({
     await a.check('#bkFotos');
     const com = await baixar(a);
     assert.equal(JSON.parse(com).fotos.length, 1);
-    const b = await abrir({ aba: 'perfil', prof: null });
+    const b = await abrir({ aba: 'ajustes', prof: null });
     await b.setInputFiles('#bkArq', arq(com));
     assert.match(await texto(b, 'bkResumo'), /3 registros, 1 foto e o perfil/);
     assert.equal((await b.dados()).prof, null, 'nada muda antes de confirmar');
@@ -78,7 +82,7 @@ rodar({
   },
   'restaurar não apaga o que já existe e cancelar não muda nada': async () => {
     const p = await abrir({
-      aba: 'perfil',
+      aba: 'ajustes',
       docs: { 'med-9': { type: 'med', date: HOJE, k: 'peso', a: 70, at: 9 } },
     });
     const f = { app: 'passo-e-prato', versao: 1, criado: HOJE, prof: null, docs: DOCS };
@@ -92,7 +96,7 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'arquivo inválido ou de outra versão não altera nada': async () => {
-    const p = await abrir({ aba: 'perfil', docs: DOCS });
+    const p = await abrir({ aba: 'ajustes', docs: DOCS });
     const antes = JSON.stringify(await p.dados());
     for (const ruim of ['lixo', '{"app":"passo-e-prato","versao":9,"docs":{}}', { app: 'outro' }]) {
       await p.setInputFiles('#bkArq', arq(ruim));
@@ -105,7 +109,7 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'arquivo que quebraria uma tela é desfeito': async () => {
-    const p = await abrir({ aba: 'perfil', docs: DOCS });
+    const p = await abrir({ aba: 'ajustes', docs: DOCS });
     const antes = JSON.stringify(await p.dados());
     await p.setInputFiles(
       '#bkArq',
@@ -123,7 +127,7 @@ rodar({
     assert.ok(d.prof && JSON.stringify(d.docs) === JSON.stringify(JSON.parse(antes).docs));
   },
   'apagar todos os dados leva as fotos': async () => {
-    const p = await abrir({ aba: 'perfil' });
+    const p = await abrir({ aba: 'ajustes' });
     await addFoto(p, HOJE);
     await p.click('#wipe');
     assert.equal(await p.locator('#pgLista .item').count(), 1);

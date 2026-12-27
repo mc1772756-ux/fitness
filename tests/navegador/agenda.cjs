@@ -519,7 +519,7 @@ rodar({
       A.notEqual(c.f, b.f);
     }),
   '24 Perfil > Cores: escolha persiste após recarregar (viva, fria, hora)': () =>
-    com('2026-12-23T10:00', { aba: 'perfil', http: true }, async p => {
+    com('2026-12-23T10:00', { aba: 'ajustes', http: true }, async p => {
       A.equal(await p.$eval('#cor input[value=hora]', i => i.checked), true);
       await p.check('#cor input[value=viva]');
       A.equal((await cores(p)).m, 'treino', 'viva às 10h');
@@ -603,17 +603,17 @@ rodar({
       await p.clock.runFor(3000);
       A.equal((await osc(p)) - o, 3, 'deveria tocar 3 bipes: 3, 2 e 1');
     }),
-  '30 sons: desligar em Perfil silencia e persiste após recarregar': () =>
-    com('2026-12-23T10:00', { aba: 'perfil', claude: SONS, http: true }, async p => {
+  '30 sons: desligar em Ajustes silencia e persiste após recarregar': () =>
+    com('2026-12-23T10:00', { aba: 'ajustes', claude: SONS, http: true }, async p => {
       A.equal(await p.isChecked('#somOn'), true, 'som deveria começar ligado');
       await p.uncheck('#somOn');
       const o = await osc(p);
-      await p.click('#copyR');
+      await p.click('#ajustes h1');
       A.equal(await osc(p), o, 'tocou com som desligado');
       await p.reload();
       A.equal(await p.isChecked('#somOn'), false, 'não persistiu');
       const o2 = await osc(p);
-      await p.click('#copyR');
+      await p.click('#ajustes h1');
       A.equal(await osc(p), o2, 'tocou depois de recarregar');
       A.equal(await p.evaluate(() => localStorage.getItem('passo-prato-som')), '0');
       await p.check('#somOn');

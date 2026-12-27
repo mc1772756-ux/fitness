@@ -1,9 +1,12 @@
 /* ---------- Navegação e início ---------- */
 function route(first?: number) {
   const h = location.hash.slice(1);
-  tab = ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil'].includes(h) ? h : 'exercicio';
+  tab = ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil', 'ajustes'].includes(h)
+    ? h
+    : 'exercicio';
   if (tab == 'agenda' && document.documentElement.hasAttribute('data-simples')) tab = 'exercicio';
-  for (const t of ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil']) $(t).hidden = t != tab;
+  for (const t of ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil', 'ajustes'])
+    $(t).hidden = t != tab;
   document
     .querySelectorAll('nav a')
     .forEach(a =>
@@ -22,14 +25,18 @@ function render() {
   if (!dirty) fillF(base());
   pintar();
   (
-    ({ exercicio: renderEx, dieta: renderDiet, agenda: renderAg, perfil: renderMed }) as Record<
-      string,
-      (() => void) | undefined
-    >
+    ({
+      exercicio: renderEx,
+      dieta: renderDiet,
+      agenda: renderAg,
+      perfil: renderMed,
+      ajustes: renderMed,
+    }) as Record<string, (() => void) | undefined>
   )[tab]?.();
   window.Jogo?.pintar({ docs, hoje: today(), save, ready });
   window.Backup?.lembrar();
   if (tab == 'perfil') renderRotina();
+  if (tab == 'ajustes') pintarPreferencias();
   window.pintarRelatorio?.();
   window.Linha?.pintar({
     docs,

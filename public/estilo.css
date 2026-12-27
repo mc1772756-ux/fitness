@@ -669,6 +669,28 @@ form {
   gap: 8px;
   align-content: start;
 }
+/* coração no título da refeição e resumo da marmita */
+.menu .titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.menu .coracao {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 26px;
+  line-height: 1;
+}
+.menu .coracao[aria-pressed='true'] {
+  color: var(--accent);
+}
+.menu .marmita ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.menu .marmita p {
+  margin: 6px 0;
+}
 /* agenda */
 .cal {
   display: grid;
@@ -1242,6 +1264,13 @@ html[data-simples] .chips span {
 }
 #leVideo[hidden] {
   display: none;
+}
+/* o nome e os valores usam a linha toda; os botões ficam embaixo */
+#scan .item {
+  grid-template-columns: minmax(0, 1fr);
+}
+#scan .step {
+  justify-content: flex-end;
 }
 #scan .gramas {
   display: block;

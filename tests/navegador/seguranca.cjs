@@ -78,7 +78,7 @@ rodar({
       A.equal(JSON.parse(envio.corpo).semNumeros, false);
     },
   ),
-  'apagar tudo leva as preferências pessoais': t({ aba: 'perfil' }, async p => {
+  'apagar tudo leva as preferências pessoais': t({ aba: 'ajustes' }, async p => {
     await p.evaluate(() => {
       localStorage.setItem('passo-lembretes', '{"agua":true}');
       localStorage.setItem('passo-prato-musica', '["a"]');
