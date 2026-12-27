@@ -111,6 +111,13 @@
       );
     }
   }
+  /* o botão ao lado de "Tirar foto" abre o painel, para conferir o resultado */
+  $('copoTopo').onchange = (e: Event) => {
+    if (!(e.target as HTMLInputElement).files?.length) return;
+    caixa.open = true;
+    caixa.scrollIntoView({ block: 'center' });
+    analisar(e);
+  };
   $('copoCam').onchange = $('copoGal').onchange = analisar;
 
   tocoUnico($('bebidaOk'), () => {

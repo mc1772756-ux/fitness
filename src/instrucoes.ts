@@ -113,6 +113,8 @@ export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Ped
       'manteiga e queijo derretido são itens próprios. Em comida refogada ou com brilho de ' +
       'gordura, some um único item "Óleo de soja", em geral de 4 a 8 g no prato todo. ' +
       'Frituras, empanados e couve refogada já contam o próprio óleo.',
+    'Cheddar (laranja) é "Queijo cheddar" ou "Cheddar cremoso", não queijo prato. ' +
+      'Torta salgada: "Empadão de frango", "Empadão de carne" ou "Torta de carne".',
     `Objetivo da pessoa: ${OBJETIVOS[alvo]}.`,
     restr.length ? `Restrições: ${restr.join(', ')}.` : '',
     'Responda só com JSON neste formato: {"comida":true,' +

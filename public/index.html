@@ -28,6 +28,7 @@
     <link rel="stylesheet" href="retro/retro.css" />
     <link rel="stylesheet" href="design/padrao.css" />
     <link rel="stylesheet" href="design/curto.css" />
+    <link rel="stylesheet" href="design/refeicao.css" />
   </head>
   <body>
     <nav aria-label="Seções">
@@ -173,6 +174,12 @@
                     id="cam"
                     accept="image/*"
                     capture="environment" /></label
+                ><label class="ghost drop lado"
+                  >Foto da bebida<input
+                    type="file"
+                    id="copoTopo"
+                    accept="image/*"
+                    capture="environment" /></label
                 ><label class="ghost drop"
                   >Escolher da galeria<input type="file" id="gal" accept="image/*"
                 /></label>
@@ -196,6 +203,7 @@
             <span class="dim small" id="goalNote"></span>
           </div>
           <div class="nut" id="nut"></div>
+          <p id="falta" hidden></p>
           <p class="small dim" id="nutSrc" hidden>São estimativas, não uma prescrição.</p>
           <div id="deslizeBox"></div>
           <div id="gasto" hidden>
@@ -217,6 +225,7 @@
           <section>
             <h2>Refeições de hoje</h2>
             <div id="meals"></div>
+            <p class="small dim">Segure uma refeição para ver mais opções.</p>
             <div id="repetir" style="margin-top: 22px" hidden>
               <h3>Repetir com um toque</h3>
               <div id="repLista"></div>
@@ -691,6 +700,7 @@
     <script src="app/foto-tela.js"></script>
     <script src="app/foto.js"></script>
     <script src="tabela/dados.js"></script>
+    <script src="tabela/extras.js"></script>
     <script src="tabela/tela.js"></script>
     <script src="foto/casar.js"></script>
     <script src="foto/correcoes.js"></script>
@@ -702,6 +712,10 @@
     <script src="fora/tela.js"></script>
     <script src="cardapio/despensa.js"></script>
     <script src="cardapio/proteina.js"></script>
+    <script src="cardapio/falta.js"></script>
+    <script src="cardapio/caseira.js"></script>
+    <script src="cardapio/segurar.js"></script>
+    <script src="cardapio/refeicao-rapida.js"></script>
     <script src="codigo/leitor.js"></script>
     <script src="app/instalar.js"></script>
     <script src="app/perfil.js"></script>

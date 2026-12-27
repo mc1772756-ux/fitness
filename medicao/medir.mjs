@@ -13,6 +13,11 @@ const lista = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'))
 const config = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const MODELO = config.match(/"MODELO": "([^"]+)"/)[1];
 const { Leitura } = regrasDoApp();
+// um segredo colado errado iria parar no relatório, que qualquer pessoa pode baixar
+if (!/^[0-9a-f]{32}$/.test(conta ?? '') || !/^[\w-]{20,}$/.test(chave ?? '')) {
+  console.error('CLOUDFLARE_ACCOUNT_ID ou CLOUDFLARE_API_TOKEN com formato errado.');
+  process.exit(1);
+}
 
 async function foto(url) {
   const r = await fetch(url, { headers: { 'user-agent': 'medicao-de-fotos/1.0' } });

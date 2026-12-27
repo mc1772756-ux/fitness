@@ -9,6 +9,7 @@ const codigo = [
   'nucleo/erros.js',
   'nucleo/guardado.js',
   'tabela/dados.js',
+  'tabela/extras.js',
   'foto/casar.js',
   'foto/correcoes.js',
   'foto/unidades.js',

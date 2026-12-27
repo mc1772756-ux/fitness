@@ -267,7 +267,7 @@ $('f').innerHTML =
 let fp: Record<string, number> = {};
 const drawFp = () => {
   $('fpref').innerHTML = Object.entries(FOOD)
-    .filter(([k]) => !['azeite', 'whey', 'ovof', 'cerveja'].includes(k))
+    .filter(([k]) => !['azeite', 'whey', 'ovof', 'cerveja', ...(window.EXTRAS ?? [])].includes(k))
     .map(
       ([k, f]) =>
         `<button type="button" class="fchip" data-k="${k}" data-v="` +

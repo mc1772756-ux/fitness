@@ -26,16 +26,6 @@ const Proteina = (() => {
       { tofu: 2, lentilha: 1.5, amendoim: 1 },
     ],
   ];
-  /* lanches para completar o dia, do mais simples ao mais reforçado */
-  const LANCHES = [
-    { iogurte: 1 },
-    { ovo: 2 },
-    { leite: 1, amendoim: 1 },
-    { iogurte: 1, ovo: 2 },
-    { frango: 1 },
-    { tofu: 2, amendoim: 1 },
-  ];
-
   function permitidos(p: Perfil) {
     const termos = p.evitar
       .toLowerCase()
@@ -106,31 +96,6 @@ const Proteina = (() => {
   const linha = (itens: Porcao[], prot: number) =>
     `<li>${itens.map(item).join(' + ')}: <b>${Math.round(prot)} g</b></li>`;
 
-  function hoje(
-    meta: number,
-    comido: number,
-    refeicao: number,
-    pode: (k: string) => boolean,
-    temPrato: boolean,
-  ) {
-    const falta = Math.round(meta - comido);
-    if (!comido || falta < 5) return '';
-    const inicio = `<p><b>Hoje faltam ${falta} g.</b> `;
-    if (falta >= refeicao && temPrato)
-      return inicio + 'Faça uma das refeições acima e um lanche.</p>';
-    const lanches = LANCHES.map(l => Object.entries(l))
-      .filter(itens => itens.every(([k]) => pode(k)))
-      .filter(itens => total(itens) >= falta * 0.9)
-      .slice(0, 2);
-    if (!lanches.length)
-      return inicio + (temPrato ? 'Uma das refeições acima completa.</p>' : '</p>');
-    return (
-      inicio +
-      'Um lanche completa:</p>' +
-      `<ul>${lanches.map(l => linha(l, total(l))).join('')}</ul>`
-    );
-  }
-
   function exemplos(opcoes: { itens: Porcao[]; prot: number }[]) {
     if (!opcoes.length)
       return (
@@ -151,7 +116,7 @@ const Proteina = (() => {
     );
   }
 
-  function render(meta: { p?: number }, comido: number) {
+  function render(meta: { p?: number }) {
     const caixa = $('protPrato');
     if (!caixa) return;
     const p = pf();
@@ -169,7 +134,6 @@ const Proteina = (() => {
       `jantar.</p>` +
       exemplos(opcoes) +
       (curtas ? `<p class="dim small">Para fechar o dia, inclua um lanche com proteína.</p>` : '') +
-      hoje(meta.p!, comido, refeicao, pode, opcoes.length > 0) +
       acima(p);
   }
 

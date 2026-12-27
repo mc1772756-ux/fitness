@@ -47,13 +47,15 @@ function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
   // contado em unidades: mostra quantas, e os botões andam de uma em uma
   const un = x.un ? Math.round(x.un * x.q * 10) / 10 : 0;
   const nun = String(un).replace('.', ',');
+  const g = (x.gr ?? 0) * x.q;
+  const peso = g ? (window.Caseira?.gramas(x.n, g) ?? R(g) + ' g') : '';
   const quantas = un ? `${nun} ${un > 1 ? 'unidades' : 'unidade'}, ` : '';
   const valores = hide
     ? ''
     : `${x.gr ? ', ' : ''}${R(x.kcal * x.q)} kcal, ${R(x.p * x.q)} g de proteína`;
   return (
     `<div class="item"><div><b>${nome}</b><br><span class="dim">` +
-    `${quantas}${x.por ? esc(x.por) + ', ' : ''}${x.gr ? R(x.gr * x.q) + ' g' : ''}${valores}</span>` +
+    `${quantas}${x.por && !peso.startsWith('<') ? esc(x.por) + ', ' : ''}${peso}${valores}</span>` +
     (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia!)} g)</span>` : '') +
     (x.gr
       ? '<label class="gramas">Gramas<input type="number" inputmode="numeric" ' +
