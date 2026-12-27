@@ -22,6 +22,8 @@
     'banda.mp3',
     'vozes/voz-conversa.json',
     'vozes/voz-conversa.mp3',
+    'vozes/voz-intro.json',
+    'vozes/voz-intro.mp3',
     'vozes/voz-fim.json',
     'vozes/voz-fim.mp3',
     'banda-eletronica.mp3',
