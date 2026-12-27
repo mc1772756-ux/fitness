@@ -54,7 +54,9 @@ async function commons(busca, n) {
     iiprop: 'url',
     iiurlwidth: '500',
   });
+  await new Promise(ok => setTimeout(ok, 8000));
   const r = await fetch(`https://commons.wikimedia.org/w/api.php?${q}`, agente);
+  if (!r.ok) throw new Error(`busca: ${r.status}`);
   const p = Object.values((await r.json()).query?.pages || {})[n];
   if (!p) return null;
   const f = await fetch(p.imageinfo[0].thumburl, agente);
@@ -73,23 +75,19 @@ const comparar = async (nome, imagem, vezes) => {
 };
 try {
   for (const busca of [
-    'guarana soda',
-    'coca cola',
-    'fanta',
-    'sprite drink',
+    'Guaraná Antarctica',
+    'guaraná refrigerante',
+    'Coca-Cola bottle',
+    'Fanta bottle',
     'orange juice',
-    'milk glass',
-    'strawberry milkshake',
-    'watermelon juice',
-    'iced tea glass',
-    'beer glass',
+    'glass of milk',
   ]) {
     try {
       const f = await commons(busca, 0);
       if (f) await comparar(f.titulo, f.imagem, 1);
       else linhas.push(`${busca}: sem foto`);
     } catch (e) {
-      linhas.push(`${busca}: ${e.message.startsWith('IA') ? e.message : 'falhou'}`);
+      linhas.push(`${busca}: ${e.message.slice(0, 40)}`);
     }
   }
 } catch (e) {
