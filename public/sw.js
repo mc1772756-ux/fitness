@@ -105,6 +105,7 @@ const FILES = [
   'cardapio/desconto.js',
   'cardapio/bebida-menu.js',
   'design/duvida.js',
+  'app/atalhos.js',
   'design/dieta-curta.js',
   'design/agua.js',
   'design/lista-curta.js',
