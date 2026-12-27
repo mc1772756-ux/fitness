@@ -4,7 +4,13 @@ const humorDe = (dt: string): string => docs['humor-' + dt]?.v || 'normal';
 const podeSubir = () => {
   const p = pf();
   return (
-    !p.pend && !lento(p) && !p.care.d.has && !p.care.d.cardio && !p.care.d.gest && !p.care.hipo
+    !p.pend &&
+    !lento(p) &&
+    imc(p) < 40 &&
+    !p.care.d.has &&
+    !p.care.d.cardio &&
+    !p.care.d.gest &&
+    !p.care.hipo
   );
 };
 function textoHumor(v: string) {

@@ -69,7 +69,8 @@ test('cansado tira uma série, disposto soma uma, normal não muda', () => {
 });
 
 test('disposto não soma série para quem pede cuidado', () => {
-  for (const perfil of [{ idade: '66' }, { doe: ['has'] }, { lim: ['joelho'] }]) {
+  const pedem = [{ idade: '66' }, { doe: ['has'] }, { lim: ['joelho'] }, { peso: '130' }];
+  for (const perfil of pedem) {
     const app = abrir(perfil);
     assert.deepEqual(series(app, 'disposto'), series(app), JSON.stringify(perfil));
   }

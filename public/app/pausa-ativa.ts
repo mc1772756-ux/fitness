@@ -4,7 +4,7 @@
 const PAUSA_SEG = 30;
 const PAUSA_ATIVA = ['marcha', 'cadeira', 'panturrilha', 'alongapeito'];
 const pausaMovimentos = () => {
-  const r = PAUSA_ATIVA.filter(id => podeEx(id) && !doeu(id));
+  const r = PAUSA_ATIVA.filter(id => podeEx(id) && !doeu(id) && !pf().fora.includes(id));
   return r.length ? r : ['marchasentada'];
 };
 function fazerPausa() {
