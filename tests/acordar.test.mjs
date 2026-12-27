@@ -25,13 +25,10 @@ test('sem resposta, nada muda', () => {
 
 test('acordar mais tarde atrasa café, treino da manhã e almoço colado', () => {
   const r = ajustar(P, '10:00');
-  assert.deepEqual([r.hcafe, r.hora, r.halm, r.hlan, r.hjan], [
-    '10:30',
-    '11:00',
-    '13:00',
-    '16:00',
-    '19:30',
-  ]);
+  assert.deepEqual(
+    [r.hcafe, r.hora, r.halm, r.hlan, r.hjan],
+    ['10:30', '11:00', '13:00', '16:00', '19:30'],
+  );
 });
 
 test('acordar mais cedo adianta café e treino, sem mexer no resto', () => {

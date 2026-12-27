@@ -120,7 +120,16 @@ function pouparPernas(lista: string[], cs: boolean, l: number) {
   return r.length >= 3 ? r : lista;
 }
 /* movimentos que completam o treino quando a dor ou o aparelho tiram outros */
-const ENCHER = ['ponte', 'perdigueiro', 'inseto', 'marcha', 'cadeira', 'panturrilha', 'remadabaixa', 'puxada'];
+const ENCHER = [
+  'ponte',
+  'perdigueiro',
+  'inseto',
+  'marcha',
+  'cadeira',
+  'panturrilha',
+  'remadabaixa',
+  'puxada',
+];
 
 function session(v: string, d = sel) {
   const p = pf(),
