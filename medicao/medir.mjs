@@ -34,7 +34,12 @@ async function perguntar(texto, imagem) {
     }),
   });
   if (!r.ok) throw new Error(`IA: ${r.status}`);
-  const x = parseAnswer((await r.json()).result);
+  let x;
+  try {
+    x = parseAnswer((await r.json()).result);
+  } catch {
+    return 'resposta ilegível';
+  }
   return `${x.bebida || '-'} ${x.ml} ml`;
 }
 
@@ -42,27 +47,18 @@ const dataUrl = buf => `data:image/jpeg;base64,${buf.toString('base64')}`;
 const agente = { headers: { 'user-agent': 'medicao-de-fotos/1.0' } };
 
 // outras bebidas do Wikimedia Commons, para ver se o nome novo atrapalha as demais
-async function commons(busca, n) {
-  const q = new URLSearchParams({
-    action: 'query',
-    format: 'json',
-    generator: 'search',
-    gsrsearch: `filetype:bitmap ${busca}`,
-    gsrnamespace: '6',
-    gsrlimit: '2',
-    prop: 'imageinfo',
-    iiprop: 'url',
-    iiurlwidth: '500',
-  });
-  await new Promise(ok => setTimeout(ok, 8000));
-  const r = await fetch(`https://commons.wikimedia.org/w/api.php?${q}`, agente);
+// a foto principal do artigo da Wikipédia
+async function artigo(nome) {
+  const [lingua, titulo] = nome.split(':');
+  const base = `https://${lingua}.wikipedia.org/api/rest_v1/page/summary/`;
+  const r = await fetch(base + encodeURIComponent(titulo), agente);
   if (!r.ok) throw new Error(`busca: ${r.status}`);
-  const p = Object.values((await r.json()).query?.pages || {})[n];
-  if (!p) return null;
-  const f = await fetch(p.imageinfo[0].thumburl, agente);
+  const url = (await r.json()).thumbnail?.source;
+  if (!url) return null;
+  await new Promise(ok => setTimeout(ok, 3000));
+  const f = await fetch(url, agente);
   if (!f.ok) throw new Error(`foto: ${f.status}`);
-  await new Promise(ok => setTimeout(ok, 1500));
-  return { titulo: p.title, imagem: dataUrl(Buffer.from(await f.arrayBuffer())) };
+  return { titulo: nome, imagem: dataUrl(Buffer.from(await f.arrayBuffer())) };
 }
 
 const linhas = [`novo difere do atual: ${novo !== PEDIDO_COPO && novo.includes('Jesus')}`];
@@ -75,15 +71,17 @@ const comparar = async (nome, imagem, vezes) => {
 };
 try {
   for (const busca of [
-    'Guaraná Antarctica',
-    'guaraná refrigerante',
-    'Coca-Cola bottle',
-    'Fanta bottle',
-    'orange juice',
-    'glass of milk',
+    'pt:Guaraná_Antarctica',
+    'pt:Kuat',
+    'en:Guaraná_Antarctica',
+    'en:Coca-Cola',
+    'en:Fanta',
+    'en:Orange_juice',
+    'en:Milk',
+    'en:Strawberry_juice',
   ]) {
     try {
-      const f = await commons(busca, 0);
+      const f = await artigo(busca);
       if (f) await comparar(f.titulo, f.imagem, 1);
       else linhas.push(`${busca}: sem foto`);
     } catch (e) {
