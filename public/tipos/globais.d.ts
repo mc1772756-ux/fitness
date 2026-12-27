@@ -65,6 +65,31 @@ declare var RelGraficos: ModRelGraficos;
 declare var RelPdf: ModRelPdf;
 declare var Relatorio: ModRelatorio;
 declare var Repetir: ModRepetir;
+declare var EXTRAS: string[];
+declare var Caseira: {
+  de(nome: string, gramas: number): string | null;
+  gramas(nome: string, gramas: number): string;
+  escrever(unidade: string, vezes: number): string | null;
+};
+declare var Falta: {
+  texto(
+    meta: { kcal?: number; p?: number },
+    comido: { kcal: number; p: number },
+    pode: (k: string) => boolean,
+  ): string;
+};
+declare var Segurar: {
+  ligar(
+    caixa: HTMLElement,
+    alvo: string,
+    opcoes: (el: HTMLElement) => [string, () => void][],
+  ): void;
+  fechar(): void;
+};
+declare var RefeicaoRapida: {
+  escalar(m: Registro, vez: number): Registro;
+  deOntem(docs: Docs, dia: string, nome: string): ItemRefeicao[];
+};
 declare var Roteiro: ModRoteiro;
 declare var Roteiros: ModRoteiros;
 declare var Rotina: ModRotina;

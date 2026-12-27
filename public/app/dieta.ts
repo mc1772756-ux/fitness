@@ -102,7 +102,11 @@ function renderDiet() {
     T = sum(ms.flatMap(m => m[1].items)),
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
-  window.Proteina?.render(G, T.p);
+  window.Proteina?.render(G);
+  const falta =
+    hide || pf().care.d.renal ? '' : (window.Falta?.texto(G, T, Proteina.permitidos(pf())) ?? '');
+  $('falta').hidden = !falta;
+  $('falta').textContent = falta;
   window.Fora?.render(pf());
   renderGasto(G);
   const C = pf().care;
@@ -127,7 +131,8 @@ function renderDiet() {
         .map(([id, m]) => {
           const s = sum(m.items);
           return (
-            `<div class="item"><div><h3>${esc(m.name)}</h3><span class="dim">` +
+            `<div class="item segura"><div><h3>${esc(m.name)}` +
+            `${m.vez == 0.5 ? ' (metade)' : m.vez == 2 ? ' (dobro)' : ''}</h3><span class="dim">` +
             `${esc(m.items.map((x: ItemRefeicao) => x.n).join(', '))}</span></div><div ` +
             `class="row" style="flex-wrap:nowrap;gap:8px">` +
             `${hide ? '' : `<b>${R(s.kcal)} kcal</b>`}<button class="x" ` +
@@ -608,6 +613,7 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   return o;
 }
 /* quantas porções do prato, num dia em que as outras são f */
+const gramasDe = (nome: string, g: number) => window.Caseira?.gramas(nome, g) ?? `${g} g`;
 const fatorDe = (o: PratoPontuado, f: number) => (o.fixa ? 1 : (o.marmita ?? f));
 const vezes = (f: number) => f.toLocaleString('pt-BR');
 const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
@@ -771,7 +777,10 @@ function renderMenu() {
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries<number>(
                   x[5],
                 )
-                  .map(([k]) => `${FOOD[k][0]} ${Math.round(porcao!.gramas(k) / 5) * 5} g`)
+                  .map(
+                    ([k]) =>
+                      `${FOOD[k][0]} ${gramasDe(FOOD[k][0], Math.round(porcao!.gramas(k) / 5) * 5)}`,
+                  )
                   .join(', ')}.</p><p class="texto-preparo">${x[6]}</p></details>`
               : ''
           }${linhaBebida}<div ` +

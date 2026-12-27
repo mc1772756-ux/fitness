@@ -10,9 +10,10 @@ const window = {
     leite: ['Leite', 61, 3.2],
   },
 };
-new Function('window', ler('tabela/dados.js') + ler('fala/interpretar.js') + ler('fora/dados.js'))(
-  window,
-);
+const codigo = ['tabela/dados.js', 'tabela/extras.js', 'fala/interpretar.js', 'fora/dados.js']
+  .map(ler)
+  .join('\n');
+new Function('window', codigo)(window);
 const { interpretar, APELIDOS, alimento } = window.Fala;
 const ver = f => interpretar(f).itens.map(x => [x.alimento[0], x.gramas]);
 

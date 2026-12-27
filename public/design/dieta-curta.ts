@@ -7,7 +7,7 @@
   outros.innerHTML = '<summary class="ghost">Outras formas</summary><div></div>';
   outros
     .querySelector('div')!
-    .append(...[...linha.children].filter(e => !e.classList.contains('btn')));
+    .append(...[...linha.children].filter(e => !e.matches('.btn, .lado')));
   linha.append(outros);
   document.documentElement.classList.add('curto');
 
