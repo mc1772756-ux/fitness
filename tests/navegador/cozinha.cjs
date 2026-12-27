@@ -56,7 +56,10 @@ rodar({
     }),
   'recusada ao abrir, um toque pede de novo, sem frase na tela': () =>
     com(async p => {
+      await p.waitForFunction(() => window.acesa === 1);
       await clicar(p, 'fechar');
+      // o aviso de "fechou" chega depois: reabrir antes disso deixaria a trava antiga de pé
+      await p.waitForFunction(() => window.acesa === 0);
       await p.evaluate(() => {
         const pedir = navigator.wakeLock.request;
         navigator.wakeLock.request = async () => {
