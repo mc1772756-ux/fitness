@@ -94,6 +94,7 @@
         Array.isArray(v.lista) &&
         v.lista.every((x: any) => objeto(x) && typeof x.n === 'string' && /^\d\d:\d\d$/.test(x.h))
       );
+    if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
     if (v.type === 'carga')
