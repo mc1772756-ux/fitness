@@ -8,7 +8,10 @@ import { parseAnswer } from '../src/worker.ts';
 import { buildPrompt as pedidoNovo } from './pedido-novo.ts';
 import { acertou, regrasDoApp, resumir, semTabela, totais } from './contas.mjs';
 
-const { CLOUDFLARE_ACCOUNT_ID: conta, CLOUDFLARE_API_TOKEN: chave } = process.env;
+// tira espaço, quebra de linha e "Bearer" que vêm junto ao colar o segredo
+const limpar = v => (v || '').replace(/^\s*Bearer\s+/i, '').replace(/\s/g, '');
+const conta = limpar(process.env.CLOUDFLARE_ACCOUNT_ID);
+const chave = limpar(process.env.CLOUDFLARE_API_TOKEN);
 const lista = f => JSON.parse(readFileSync(new URL(f, import.meta.url), 'utf8'));
 const config = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
 const MODELO = config.match(/"MODELO": "([^"]+)"/)[1];
@@ -90,6 +93,36 @@ if (!conta || !chave) {
   console.error('Faltam CLOUDFLARE_ACCOUNT_ID e CLOUDFLARE_API_TOKEN. Veja medicao/README.md.');
   process.exit(1);
 }
+// só letras, números e sinais comuns cabem num cabeçalho; o valor nunca é mostrado
+const estranho = v => /[^\x21-\x7e]/.test(v);
+if (estranho(conta) || estranho(chave)) {
+  const qual = estranho(chave) ? 'CLOUDFLARE_API_TOKEN' : 'CLOUDFLARE_ACCOUNT_ID';
+  console.log(`::error title=segredo::${qual} tem caractere inválido. Copie e salve de novo.`);
+  process.exit(1);
+}
+// foto dos 2 mistos, 3 leituras de cada pedido: mede a contagem de unidades
+const mistos = readFileSync(new URL('mistos.jpg', import.meta.url)).toString('base64');
+const contagem = [];
+for (let i = 1; i <= 3; i++) {
+  try {
+    const imagem = `data:image/jpeg;base64,${mistos}`;
+    for (const [nome, texto] of [
+      ['atual', buildPrompt(pedido)],
+      ['novo', pedidoNovo(pedido)],
+    ]) {
+      const r = await perguntar(texto, imagem);
+      const ia = semTabela(r).map((x, n) => `${r.itens[n].unidades ?? '-'}x ${x.n} ${x.gr} g`);
+      const app = Leitura.itens(r, false).map(
+        x => `${x.n} ${x.un ?? '-'} un ${x.gr} g ${x.kcal} kcal ${x.p} g prot`,
+      );
+      contagem.push(`${nome} ${i}: IA [${ia}] app [${app}]`);
+    }
+  } catch (e) {
+    contagem.push(`leitura ${i}: ${e.message}`);
+    if (e.parar) break;
+  }
+}
+console.log(`::notice title=mistos::${contagem.join('%0A')}`);
 // os pesados primeiro: se a cota acabar, são os que mais dizem
 const b = await todas(lista('pratos-pesados.json'), pesado);
 const a = b.parou ? { saida: [], parou: true } : await todas(lista('fotos-comuns.json'), comum);
