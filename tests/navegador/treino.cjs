@@ -182,7 +182,6 @@ rodar({
     await p.click('#mark');
     await p.click('[data-fb="facil"]');
     await p.click('#unmark');
-    await p.click('#unmark');
     A.equal((await p.dados()).docs['treino-2026-12-23'], undefined);
     A.equal(await p.locator('#go').count(), 1);
     A.equal(await q(p, '#weekSum'), '0 de 6 treinos feitos');

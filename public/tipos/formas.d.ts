@@ -308,6 +308,8 @@ interface PedidoHorario {
   pref: string;
   acorda: string;
   dorme: string;
+  /** café, almoço, lanche e jantar */
+  refeicoes?: (string | undefined)[];
 }
 interface PedidoViagem {
   nivel: number;

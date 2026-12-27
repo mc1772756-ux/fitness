@@ -73,8 +73,12 @@ const Pausa = {
       `<h3>Semana leve</h3><p>${(l as { motivo: string }).motivo} Nesta semana os treinos vêm com 1 série a menos ` +
       'e sem aumentar peso. Pare cada série sobrando 2 ou 3 repetições.</p>' +
       '<button class="link" id="lvNao">Treinar normal</button>';
-    $('lvNao').onclick = () =>
-      ready() && save('semleve-' + segD(dt), { type: 'semleve', date: dt });
+    $('lvNao').onclick = () => {
+      if (!ready()) return;
+      const chave = 'semleve-' + segD(dt);
+      save(chave, { type: 'semleve', date: dt });
+      toast('Semana normal.', 'Desfazer', () => save(chave, null));
+    };
   },
 };
 window.Pausa = Pausa;

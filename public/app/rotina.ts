@@ -20,10 +20,15 @@ function pratoFixo(r: RefeicaoFixa, i: number): PratoPontuado {
     fixa: r,
   };
 }
-/* Horário do treino num dia da semana. Sem compromissos, é o "Melhor horário" do Perfil. */
+/* Horário do treino num dia da semana: o "Melhor horário", fora dos compromissos e sem
+   colar nas refeições */
 function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
   const p = dt ? pfDia(dt) : pf();
-  if (!window.Rotina || !p.compromissos.length) return { h: p.hora, curto: false, mudou: false };
+  if (!window.Rotina) return { h: p.hora, curto: false, mudou: false };
+  /* quem pode ter hipoglicemia treina perto da refeição: aí o app não afasta */
+  const refeicoes = p.care.hipo
+    ? []
+    : [p.hcafe, p.halm, p.hlan, p.hjan].map((h, i) => (naoDa(p, i, wd) ? '' : h));
   return Rotina.livre({
     compromissos: p.compromissos,
     wd,
@@ -31,6 +36,7 @@ function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
     pref: p.hora,
     acorda: p.hacorda || p.hcafe,
     dorme: p.hdorme,
+    refeicoes,
   });
 }
 /* frase do treino de um dia: onde ele cabe */
@@ -38,7 +44,16 @@ function quandoTreino(wd: number, duracao: number | undefined, dt?: string) {
   const t = horaTreino(wd, duracao, dt);
   if (!t) return 'Sem horário livre neste dia: troque o dia do treino ou descanse.';
   if (t.curto) return `Só há uma brecha curta, às ${t.h}: faça o treino de 15 minutos.`;
+  if (t.junto) return `Melhor às ${t.h}, para não colar no ${t.junto}.`;
   return t.mudou ? `No seu horário livre, às ${t.h}.` : '';
+}
+/* minutos livres de agora até o próximo compromisso de hoje, já com o caminho */
+function tempoAte(p: Perfil, agora: number, wd: number) {
+  const faltam = p.compromissos
+    .filter(c => c.dias.map(Number).includes(wd))
+    .map(c => emMin(c.de) - (+c.ida! || 0) - agora)
+    .filter(m => m >= 0);
+  return faltam.length ? Math.min(...faltam) : null;
 }
 /* ---------- Tela no Perfil ---------- */
 const DIAS_R: [number, string][] = [
@@ -187,11 +202,13 @@ function montarRotina() {
   $('rotLista').onclick = e => {
     const b = e.target!.closest('[data-tirar]');
     if (!b) return;
-    const k = b.dataset.tirar;
+    const k = b.dataset.tirar,
+      antes = base()[k];
     salvarRotina(
       k,
-      base()[k].filter((_: unknown, n: number) => n != b.dataset.n),
+      antes.filter((_: unknown, n: number) => n != b.dataset.n),
     );
+    toast('Removido da rotina.', 'Desfazer', () => salvarRotina(k, antes));
   };
 }
 function renderRotina() {

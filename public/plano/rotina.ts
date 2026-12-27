@@ -3,6 +3,9 @@
   const DIA = 1440;
   const MARGEM = 60; // o treino termina pelo menos 1 hora antes de dormir
   const CURTO = 15;
+  /* minutos entre o começo da refeição e o treino (fonte no Perfil; 30 no lanche é do app) */
+  const DEPOIS = [30, 60, 30, 60];
+  const NOMES = ['café', 'almoço', 'lanche', 'jantar'];
 
   const min = (hm?: string) => {
     const [h, m] = String(hm || '').split(':');
@@ -61,20 +64,39 @@
     return melhor;
   }
 
-  // { h: 'HH:MM', curto, mudou } para o dia, ou null quando não há nenhuma brecha.
-  function livre({ compromissos, wd, duracao, pref, acorda, dorme }: PedidoHorario) {
-    const cortes = ocupado(compromissos, wd);
+  const bate = (cortes: number[][], t: number, duracao: number) =>
+    cortes.some(([a, b]) => t < b && t + duracao > a);
+
+  /* refeicoes: horários 'HH:MM' de café, almoço, lanche e jantar; vazio = não conta */
+  function naMesa(refeicoes: (string | undefined)[] = []) {
+    return refeicoes.flatMap((h, i) => {
+      const m = min(h);
+      return Number.isNaN(m) ? [] : [[m, m + DEPOIS[i]!, i]];
+    });
+  }
+
+  // { h: 'HH:MM', curto, mudou, junto } para o dia, ou null quando não há nenhuma brecha.
+  function livre(pedido: PedidoHorario) {
+    const { compromissos, wd, duracao, pref, acorda, dorme, refeicoes } = pedido;
+    const cortes = ocupado(compromissos, wd),
+      mesa = naMesa(refeicoes);
     const p = min(pref);
-    if (!cortes.length) return { h: pref, curto: false, mudou: false };
+    const colada = mesa.find(([a, b]) => p < b! && p + duracao > a!);
+    if (!colada && !cortes.length) return { h: pref, curto: false, mudou: false };
     const inicio = Number.isNaN(min(acorda)) ? 360 : min(acorda);
     let fim = Number.isNaN(min(dorme)) ? 1380 : min(dorme);
     if (fim <= inicio) fim = DIA;
     fim -= MARGEM;
-    for (const [d, curto] of [[duracao, false] as const, [CURTO, true] as const]) {
-      const t = encaixar(cortes, d, p, inicio, fim);
-      if (t !== null) return { h: hora(t), curto, mudou: t !== p };
-    }
-    return null;
+    const tudo = [...cortes, ...mesa].sort((x, y) => x[0]! - y[0]!);
+    /* sem folga das refeições, vale só a rotina: melhor colado do que sem treino */
+    for (const [d, curto] of [[duracao, false] as const, [CURTO, true] as const])
+      for (const lista of [tudo, cortes]) {
+        const t = encaixar(lista, d, p, inicio, fim);
+        if (t === null) continue;
+        const junto = colada && !bate(cortes, p, duracao) ? NOMES[colada[2]!] : undefined;
+        return { h: hora(t), curto, mudou: t !== p, ...(t !== p && junto ? { junto } : {}) };
+      }
+    return cortes.length ? null : { h: pref, curto: false, mudou: false };
   }
 
   /* refeições do app: 0 café, 1 almoço, 2 lanche, 3 jantar */

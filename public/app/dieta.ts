@@ -1258,14 +1258,15 @@ $('reforco').onclick = (e: MouseEvent) => {
   addMeal('Reforço', [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
 };
 function addMeal(name: string, items: ItemRefeicao[]) {
-  save('ref-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6), {
+  const id = 'ref-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
+  save(id, {
     type: 'meal',
     date: today(),
     at: Date.now(),
     name,
     items,
   });
-  toast(name + ': refeição salva.');
+  toast(name + ': refeição salva.', 'Desfazer', () => save(id, null));
 }
 {
   const lf = (x: number, y: number, r: number, c: string) =>

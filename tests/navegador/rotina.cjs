@@ -57,9 +57,9 @@ rodar({
       A.doesNotMatch(await texto(p, '#menu'), /Lanche/);
       A.doesNotMatch(await texto(p, '#semDias'), /Lanche:/);
     }),
-  'sem rotina, nada muda': () =>
+  'sem rotina, o treino só se afasta do almoço': () =>
     com({}, async p => {
       await ir(p, 'exercicio');
-      A.match(await texto(p, '#exSub'), /12:00/);
+      A.match(await texto(p, '#exSub'), /11:45, para não colar no almoço/);
     }),
 });
