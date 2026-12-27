@@ -11,7 +11,9 @@ const Remedios = (() => {
       .filter(r => r.h && faz(p, r.i) && !(semHoje && puladas().includes(r.i)))
       .sort((a, b) => Encaixe.min(a.h) - Encaixe.min(b.h));
   /* quem afirmou que não usa remédio não vê o cadastro */
-  const escondido = (p: Perfil) => p.semrem.length && !p.rem.length && !p.outrem;
+  /* "nenhum" ou "não uso" escrito em "Outros remédios" não é um remédio */
+  const NADA = /^(nada|nenhum( rem[eé]dio)?|n[aã]o( uso( nenhum)?( rem[eé]dios?)?)?|-*)\.?$/i;
+  const escondido = (p: Perfil) => p.semrem.length && !p.rem.length && NADA.test(p.outrem.trim());
   const analise = (p: Perfil, semHoje: boolean) =>
     Encaixe.analisar(escondido(p) ? [] : lista(), refeicoes(p, semHoje));
   /* vale o cadastro e o que foi escrito em "Outros remédios" no perfil */
