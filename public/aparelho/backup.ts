@@ -227,7 +227,9 @@
   function juntar(k: string, atual: string | null, doArquivo: string) {
     if (k === 'passo-prato-fotos') return juntarCodigos(atual, doArquivo);
     // restaurar um arquivo velho não faz o lembrete esquecer um backup mais recente
-    if (k === 'passo-prato-backup-data' && atual! > doArquivo) return atual;
+    // nem o aviso de perfil em dia volta antes da hora
+    const datas = ['passo-prato-backup-data', 'passo-prato-conferido'];
+    if (datas.includes(k) && atual! > doArquivo) return atual;
     return doArquivo;
   }
 

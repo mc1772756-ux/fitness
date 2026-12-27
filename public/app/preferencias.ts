@@ -12,9 +12,16 @@ const escolhaDescanso = () => {
   const v = Guardado.ler('passo-prato-descanso') || '';
   return v in DESCANSO ? v : 'normal';
 };
-/* sem as respostas de saúde, com pressão, coração, gravidez ou 65+, não se encurta */
+/* sem as respostas de saúde, com pressão, coração, gravidez, risco de glicemia baixa,
+   betabloqueador ou 65+, não se encurta */
 const podeEncurtar = (p: ReturnType<typeof pf>) =>
-  !p.pend && !p.care.d.has && !p.care.d.cardio && !p.care.d.gest && !(+p.idade >= 65);
+  !p.pend &&
+  !p.care.d.has &&
+  !p.care.d.cardio &&
+  !p.care.d.gest &&
+  !p.care.hipo &&
+  !p.care.m.betab &&
+  !(+p.idade >= 65);
 function descansoEscolhido(normal: number, p: ReturnType<typeof pf>) {
   const v = escolhaDescanso();
   if (v == 'curto' && !podeEncurtar(p)) return normal;

@@ -48,6 +48,12 @@ const T = {
       await p.evaluate(() => localStorage.setItem('passo-prato-descanso', 'curto'));
       A.equal(await descanso(p), 90);
     }),
+  'com insulina ou betabloqueador não há descanso curto': async () => {
+    for (const rem of ['insulina', 'betab'])
+      await com({ aba: 'ajustes', prof: { rem: [rem], ok: ['1'] } }, async p => {
+        A.equal(await p.isVisible('#descanso input[value=curto] + span'), false, rem);
+      });
+  },
   'sem perfil não há descanso curto': () =>
     com({ aba: 'ajustes', prof: null }, async p => {
       A.equal(await p.isVisible('#descanso input[value=curto] + span'), false);
