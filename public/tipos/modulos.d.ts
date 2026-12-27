@@ -681,7 +681,7 @@ interface ModRotina {
     pref,
     acorda,
     dorme,
-  }: PedidoHorario) => { h: string; curto: boolean; mudou: boolean } | null;
+  }: PedidoHorario) => { h: string; curto: boolean; mudou: boolean; junto?: string } | null;
   refeicao: (lista: RefeicaoFixa[] | null, i: number, wd: number) => RefeicaoFixa | null;
   estimar: (porte: string, i: number) => number[];
 }
@@ -924,6 +924,9 @@ interface ModMusculos {
 type ChaveRetro = 'nenhum' | 'recorde' | 'mais' | 'menos' | 'muitos' | 'normal';
 
 interface ModFrases {
+  comecar: string;
+  volta: string;
+  fim: string;
   deslize: string[];
   retro: Record<ChaveRetro, string>;
 }

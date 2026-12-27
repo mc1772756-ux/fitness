@@ -100,6 +100,13 @@
     if (v.type === 'humor')
       return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
     if (v.type === 'deslize') return dia(v.date);
+    if (v.type === 'dia')
+      return (
+        dia(v.date) &&
+        ['forca', 'caminhada', 'descanso'].includes(String(v.k)) &&
+        (v.v === undefined || v.v === 'A' || v.v === 'B') &&
+        (v.min === undefined || num(v.min))
+      );
     if (v.type === 'carga')
       return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
     if (v.type === 'teste')

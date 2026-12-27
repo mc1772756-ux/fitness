@@ -38,6 +38,14 @@
       f: [['ACSM, 2009', '10.1249/MSS.0b013e3181915670']],
     },
     {
+      t: 'Por que o treino não fica colado nas refeições?',
+      x:
+        'A posição conjunta de entidades de nutrição e medicina do esporte indica comer de 1 ' +
+        'a 4 horas antes do exercício. No almoço e no jantar o app deixa pelo menos 1 hora. ' +
+        'Os 30 minutos do café e do lanche são escolha do app.',
+      f: [['Thomas, Erdman e Burke, 2016', '10.1016/j.jand.2015.12.006']],
+    },
+    {
       t: 'Por que aquecer?',
       x: 'Na maioria das medidas estudadas, quem aqueceu teve desempenho melhor.',
       f: [['Fradkin e colegas, 2010', '10.1519/JSC.0b013e3181c643a0']],

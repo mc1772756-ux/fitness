@@ -99,7 +99,7 @@ function remarcarNaTela({ p, W }: DiaEx) {
       ($('rmOk').onclick = () => {
         if (ready()) {
           save('remarca-' + rm!.para, { type: 'remarca', date: rm!.para, from: rm!.de, v: rm!.v });
-          toast('Treino remarcado.');
+          toast('Treino remarcado.', 'Desfazer', () => save('remarca-' + rm!.para, null));
         }
       });
   }
@@ -120,12 +120,30 @@ function avisosDoDia({ p, d }: DiaEx) {
 }
 function marcarDia({ dt, d, ids, M }: DiaEx) {
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
-  $('mark') && ($('mark').onclick = () => finish(dt, d.k, M, ids));
+  $('mark') && ($('mark').onclick = () => marcarFeito(dt, d.k, M, ids));
   $('unmark') &&
-    ($('unmark').onclick = (e: MouseEvent) =>
-      confirmar(
-        e.target as HTMLElement,
-        'Toque de novo para apagar',
-        () => ready() && save('treino-' + dt, null),
-      ));
+    ($('unmark').onclick = () => {
+      if (!ready()) return;
+      const antes = docs['treino-' + dt];
+      save('treino-' + dt, null);
+      toast('Treino desmarcado.', 'Desfazer', () => save('treino-' + dt, antes));
+    });
+}
+/* marcado sem querer: se a pergunta for pulada, dá para desfazer */
+function marcarFeito(dt: string, k: string, m: number, ids: string[]) {
+  const fila = base().depois;
+  finish(dt, k, m, ids);
+  if (!docs['treino-' + dt]) return;
+  const desfazer = () => {
+    save('treino-' + dt, null);
+    if (fila?.length) save('perfil', { ...(prof || {}), depois: fila });
+  };
+  $('dlg').addEventListener(
+    'close',
+    () => {
+      const feito = docs['treino-' + dt];
+      if (feito && !feito.fb) toast('Treino anotado.', 'Desfazer', desfazer);
+    },
+    { once: true },
+  );
 }

@@ -1,4 +1,14 @@
 /* ---------- Resumo de domingo ---------- */
+/* a frase do dia vira o resumo no domingo, quando não há treino por fazer */
+const semanaEmFrase = (k: string, done?: Registro) =>
+  new Date(today() + 'T12:00Z').getUTCDay() == 0 &&
+  (k == 'descanso' || !!done) &&
+  treinosFeitos().length > 0;
+function fraseDaSemana() {
+  const feitos = semanaDocs('treino');
+  const minutos = feitos.reduce((s, t) => s + (t.min || 0), 0);
+  return `Sua semana: ${feitos.length} de ${weekPlan().n} treinos, ${minutos} minutos no total.`;
+}
 /* Um único ajuste, escolhido pelo que mais pesa: dor, faltas, esforço, caminhada */
 function ajusteDaSemana(feitos: Registro[], planejados: number, andou: number, meta: number) {
   const p = pf();
@@ -34,9 +44,14 @@ function renderResumo() {
   const andou = feitos.filter(t => t.kind == 'caminhada').reduce((s, t) => s + (t.min || 0), 0);
   const forca = feitos.filter(t => t.kind == 'forca').length;
   const a = ajusteDaSemana(feitos, W.n, andou, W.walk);
+  /* se a frase do dia já conta a semana, aqui fica só o ajuste */
+  const jaDito = semanaEmFrase(planOf(today(), W).k, docs['treino-' + today()]);
   b.innerHTML =
-    `<h3>Resumo da semana</h3><p>${feitos.length} de ${W.n} treinos, ${minutos} minutos: ` +
-    `${forca} de força e ${andou} minutos de caminhada.</p>` +
+    `<h3>Resumo da semana</h3>` +
+    (jaDito
+      ? ''
+      : `<p>${feitos.length} de ${W.n} treinos, ${minutos} minutos: ` +
+        `${forca} de força e ${andou} minutos de caminhada.</p>`) +
     `<p><b>Um ajuste:</b> ${a.txt}</p><div class="row">` +
     (a.dias ? `<button class="btn" id="rsOk">Mudar para ${a.dias} dias</button>` : '') +
     '<button class="link" id="rsNao">Fechar</button></div>';

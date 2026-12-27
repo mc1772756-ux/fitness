@@ -671,6 +671,8 @@ function plano12({ ini, hoje, treinos, porSemana }: PedidoPlano12) {
 /* @fim */
 const treinosFeitos = () => Object.values(docs).filter(v => v.type == 'treino');
 const planOf = (dt: string, W = weekPlan()): DiaPlano => {
+  const t = docs['dia-' + dt];
+  if (t) return { k: t.k, v: t.v, min: t.min };
   const m = docs['remarca-' + dt];
   if (m) return { k: 'forca', v: m.v };
   if (Object.values(docs).some(v => v.type == 'remarca' && v.from == dt))

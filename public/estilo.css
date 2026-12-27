@@ -1296,3 +1296,15 @@ html[data-simples] .chips span {
 #rotS .chips label {
   margin-bottom: 0;
 }
+
+/* dias da semana: dá para arrastar um sobre o outro */
+#week [data-wd] {
+  touch-action: pan-y;
+  user-select: none;
+}
+#week .arrasta {
+  outline: 2px dashed currentColor;
+}
+.mudaDia .chips {
+  margin-top: 8px;
+}

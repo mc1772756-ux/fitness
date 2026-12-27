@@ -47,3 +47,25 @@ test('refeição por dia da semana e estimativa por tamanho', () => {
   assert.deepEqual(estimar('grande', 1), [850, 40]);
   assert.deepEqual(estimar('', 0), [300, 12]);
 });
+
+const mesa = ['07:00', '12:30', '16:00', '19:30'];
+
+test('treino não cola nas refeições e diz qual', () => {
+  const pedido = { ...base, compromissos: [], refeicoes: mesa };
+  assert.equal(livre({ ...pedido, pref: '18:30' }).h, '18:30');
+  assert.deepEqual(livre(pedido), { h: '11:45', curto: false, mudou: true, junto: 'almoço' });
+  assert.equal(livre({ ...pedido, pref: '20:00' }).h, '20:30');
+  assert.equal(livre({ ...pedido, pref: '18:30', duracao: 75 }).h, '18:15');
+});
+
+test('refeição não conta quando o horário vem vazio', () => {
+  assert.equal(livre({ ...base, compromissos: [], refeicoes: ['', '', '', ''] }).h, '12:00');
+});
+
+test('sem folga das refeições, vale a rotina: melhor colado que sem treino', () => {
+  const cheio = [
+    { dias: [1], de: '05:00', ate: '12:00' },
+    { dias: [1], de: '13:00', ate: '23:30' },
+  ];
+  assert.equal(livre({ ...base, compromissos: cheio, refeicoes: mesa }).h, '12:00');
+});

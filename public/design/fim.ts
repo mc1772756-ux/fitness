@@ -50,6 +50,10 @@
     const rec = recordes(treino.date);
     d.innerHTML =
       `<div class="fim-caixa"><h2>Treino feito!</h2>` +
+      /* com dor, o tom continua calmo */
+      (docs['treino-' + treino.date]?.fb == 'dor' || !window.Frases
+        ? ''
+        : `<p>${window.Frases.fim}</p>`) +
       `<svg class="stage" viewBox="40 -30 120 180" aria-hidden="true"></svg>` +
       `<dl><div><dt>Tempo</dt><dd>${treino.min} min</dd></div>` +
       `<div><dt>Exercícios</dt><dd>${treino.ids.length}</dd></div>` +

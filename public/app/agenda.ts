@@ -258,7 +258,12 @@ function renderPlano() {
   $('plOn') &&
     ($('plOn').onclick = () =>
       ready() && save('perfil', { ...(prof || {}), plano: { ini: today() } }));
-  $('plOff').onclick = () => ready() && save('perfil', { ...(prof || {}), plano: null });
+  $('plOff').onclick = () => {
+    if (!ready()) return;
+    const antes = prof?.plano;
+    save('perfil', { ...(prof || {}), plano: null });
+    toast('Plano encerrado.', 'Desfazer', () => save('perfil', { ...(prof || {}), plano: antes }));
+  };
 }
 const maisMin = (h: string, n: number) => {
   const [a, b] = h.split(':').map(Number),

@@ -275,7 +275,8 @@ function toast(m: string, label?: string, fn?: () => void) {
   }
   b.hidden = false;
   clearTimeout(tt);
-  tt = setTimeout(() => (b.hidden = true), 6000);
+  /* com "Desfazer", são 5 segundos */
+  tt = setTimeout(() => (b.hidden = true), label ? 5000 : 6000);
 }
 const mealsOf = (d: string) =>
   Object.entries(docs)

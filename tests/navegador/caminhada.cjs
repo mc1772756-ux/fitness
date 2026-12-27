@@ -52,7 +52,7 @@ rodar({
     }),
   'resumo de domingo sugere menos dias e aplica': () =>
     teste({ agora: domingo, docs: semana('bom', ['2026-12-21']) }, async p => {
-      A.match(await p.textContent('#resumo'), /1 de .* treinos, 30 minutos/);
+      A.match(await p.textContent('#exSub'), /1 de .* treinos, 30 minutos/);
       await p.click('#rsOk');
       const d = await p.dados();
       A.equal(d.prof.dias.length, 2);

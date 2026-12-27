@@ -243,6 +243,7 @@ const FILES = [
   'app/exercicio/botoes.js',
   'app/exercicio/semana.js',
   'app/exercicio/lista.js',
+  'app/exercicio/hoje.js',
   'app/playlist.js',
   'app/gosto.js',
   'app/humor.js',

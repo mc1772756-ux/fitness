@@ -71,7 +71,9 @@ function tituloDoDia({ p, dt, d, done, isT, ids, M }: DiaEx) {
         .replace('na domingo', 'no domingo')
         .replace('na sábado', 'no sábado')
     : pre + (d.k == 'forca' ? 'força, treino ' + d.v : TIPO_DIA[d.k]);
-  const atraso = isT && !done ? avisoHora(p) : '';
+  const wd = D8(dt).getDay();
+  const hora = (d.k != 'descanso' && horaTreino(wd, M, dt)?.h) || p.hora;
+  const atraso = isT && !done ? avisoHora({ ...p, hora }) : '';
   const quando = atraso ? '' : ` às ${p.hora}`;
   $('exSub').textContent = done
     ? 'Já está anotado.' + (isT ? ' Bom descanso.' : '')
@@ -96,9 +98,8 @@ function tituloDoDia({ p, dt, d, done, isT, ids, M }: DiaEx) {
       : d.k == 'caminhada'
         ? `${M} minutos em ritmo firme,${quando ? quando + ' ou' : ''} quando couber no dia.`
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
-  if (d.k != 'descanso' && !done && p.compromissos.length) {
-    const wd = D8(dt).getDay(),
-      livre = quandoTreino(wd, M, dt);
+  if (d.k != 'descanso' && !done) {
+    const livre = quandoTreino(wd, M, dt);
     if (livre) {
       $('exSub').textContent = $('exSub')
         .textContent.replace(` às ${p.hora} ou quando couber no dia`, '')
@@ -109,4 +110,6 @@ function tituloDoDia({ p, dt, d, done, isT, ids, M }: DiaEx) {
   if (d.k != 'descanso') $('exSub').textContent += atraso;
   const gasto = gastoTreino(p, d.k, d.k == 'descanso' ? 0 : M);
   if (gasto) $('exSub').textContent += ` Gasto estimado: perto de ${gasto} kcal.`;
+  /* domingo de descanso ou já feito: a semana em uma frase, no lugar da frase do dia */
+  if (isT && semanaEmFrase(d.k, done)) $('exSub').textContent = fraseDaSemana();
 }
