@@ -914,3 +914,39 @@ interface ModMusculos {
   texto: (p: Perfil) => string;
   erro: (o: Record<string, string>) => string[] | null;
 }
+
+type ChaveRetro = 'nenhum' | 'recorde' | 'mais' | 'menos' | 'muitos' | 'normal';
+
+interface ModFrases {
+  deslize: string[];
+  retro: Record<ChaveRetro, string>;
+}
+
+interface MesRetro {
+  treinos: number;
+  /** treinos do mês anterior */
+  antes: number;
+  minutos: number;
+  dias: number;
+  recordes: { nome: string; marca: string }[];
+  /** diferença em kg no mês; null sem dois pesos ou sem mostrar números */
+  peso: number | null;
+}
+
+interface ModRetroDados {
+  anterior: (m: string) => string;
+  meses: (docs: Record<string, Registro>, hoje: string) => string[];
+  inicial: (docs: Record<string, Registro>, hoje: string) => string;
+  mes: (
+    docs: Record<string, Registro>,
+    m: string,
+    nomes: (id: string) => string,
+    semPeso: boolean,
+  ) => MesRetro;
+  humor: (r: MesRetro, fechado: boolean) => [ChaveRetro, number];
+}
+
+interface ModRetroImagem {
+  desenhar: (titulo: string, r: MesRetro, frase: string) => Promise<Blob | null>;
+  enviar: (titulo: string, r: MesRetro, frase: string) => Promise<void>;
+}
