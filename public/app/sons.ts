@@ -9,7 +9,24 @@ const SOM: Record<string, [number, number, number, number, OscillatorType, numbe
   marca: [[740, 0, 0.13, 0.05, 'sine', 990]],
   desmarca: [[740, 0, 0.13, 0.045, 'sine', 520]],
   conta: [[660, 0, 0.13, 0.13, 'triangle']],
-  ja: [[990, 0, 0.22, 0.16, 'triangle']],
+  /* contagem 3, 2, 1, já: um arpejo que sobe e fecha num acorde */
+  conta3: [
+    [523, 0, 0.18, 0.13, 'triangle'],
+    [1047, 0, 0.12, 0.025, 'sine'],
+  ],
+  conta2: [
+    [659, 0, 0.18, 0.13, 'triangle'],
+    [1319, 0, 0.12, 0.025, 'sine'],
+  ],
+  conta1: [
+    [784, 0, 0.18, 0.13, 'triangle'],
+    [1568, 0, 0.12, 0.025, 'sine'],
+  ],
+  ja: [
+    [1047, 0, 0.45, 0.13, 'triangle'],
+    [784, 0, 0.45, 0.07, 'sine'],
+    [659, 0, 0.45, 0.07, 'sine'],
+  ],
   erro: [[220, 0, 0.13, 0.13, 'triangle', 170]],
   /* momentos importantes: acordes que soam mais tempo */
   serie: [

@@ -1394,9 +1394,8 @@ interface PedidoAnuncio {
   el: Element;
   itens: ItemAnunciado[];
   somLigado: boolean;
-  /** toca a música leve e diz se tocou */
-  musica: () => boolean;
-  parar: () => void;
+  /** id do passo que abre o treino, falado depois da lista */
+  primeiro: string;
   seguir: () => void;
 }
 /** Falas gravadas de um grupo: o som e onde fica cada trecho [início, duração]. */

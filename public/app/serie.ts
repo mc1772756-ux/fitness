@@ -21,6 +21,10 @@ function painelSerie(s: Passo, q: Dose, depoisDe: Element | null) {
       `value="${u ? virgula(u.kg) : ''}"></label><label>Repetições<input id="sRp" ` +
       `inputmode="numeric" autocomplete="off" value="${u ? u.reps : q.reps}"></label></div>`
     : '';
+  const sug = u ? sugestaoDe(s.id!, evo())?.txt : '';
+  const passada = u
+    ? `<p class="small">Última vez: ${virgula(u.kg)} kg, ${u.reps} repetições. ${sug || ''}</p>`
+    : '';
   const cuidado = pf().care.d.has || pf().care.d.cardio || pf().care.d.gest;
   const esforco = enxuto()
     ? ''
@@ -35,9 +39,10 @@ function painelSerie(s: Passo, q: Dose, depoisDe: Element | null) {
   caixa.id = 'serieBox';
   caixa.style.cssText = 'display:grid;gap:8px';
   caixa.innerHTML =
-    enxuto() && campos
+    passada +
+    (enxuto() && campos
       ? `<details id="sAbre"><summary>Anotar peso</summary>${campos}</details>`
-      : campos + esforco;
+      : campos + esforco);
   /* antes das instruções, para ficar à vista acima do botão */
   depoisDe.before(caixa);
 }

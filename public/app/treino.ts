@@ -12,10 +12,16 @@ const treinar = (id: string, meta: number, aoConcluir?: () => void, aoFechar?: (
   });
 let iv: number;
 function play(ids: string[], dt: string, curto?: Curto) {
-  treinando = true;
-  pintar();
+  esquecerAndamento();
   iniciarSeries();
   const g = novoGuiado(ids, dt, curto);
+  abrirGuiado();
+  anunciar(g);
+}
+/* a tela do treino guiado, para começar ou continuar */
+function abrirGuiado() {
+  treinando = true;
+  pintar();
   try {
     if (rockLig) {
       AC ??= new (window.AudioContext || webkitAudioContext)();
@@ -25,10 +31,9 @@ function play(ids: string[], dt: string, curto?: Curto) {
     Erros.anotar('treino.play', e);
   }
   window.Extra?.acordar(true);
-  $('dlg').showModal();
-  anunciar(g);
+  if (!$('dlg').open) $('dlg').showModal();
 }
-/* fala os exercícios do dia e toca uma música leve antes do primeiro passo */
+/* fala os exercícios do dia e o primeiro, antes do primeiro passo */
 function anunciar(g: Guiado) {
   const seguir = () => {
     g.t0 = Date.now();
@@ -49,12 +54,7 @@ function anunciar(g: Guiado) {
       };
     }),
     somLigado: somLig,
-    musica: () => {
-      if (!rockLig) return false;
-      tocar('alongar', { calmo: true, dia: g.dt, voltas: {} });
-      return true;
-    },
-    parar,
+    primeiro: g.steps[0].id!,
     seguir,
   });
 }

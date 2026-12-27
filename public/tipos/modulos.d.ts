@@ -653,7 +653,7 @@ interface ModRepetir {
 }
 
 interface ModRoteiro {
-  comecar: ({ el, itens, somLigado, musica, parar, seguir }: PedidoAnuncio) => void;
+  comecar: ({ el, itens, somLigado, primeiro, seguir }: PedidoAnuncio) => void;
   cancelar: () => void;
   ativo: () => boolean;
   frase: (itens: ItemAnunciado[]) => string;

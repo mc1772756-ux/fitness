@@ -1,4 +1,17 @@
 /* ---------- Treino guiado: trocar ou pular um exercício ---------- */
+function aplicarTroca(g: Guiado, de: string, x: string) {
+  const q = g.dose(x);
+  for (let j = g.i; j < g.steps.length; j++)
+    if (g.steps[j].id == de) {
+      const meia = g.steps[j].leve ? 2 : 1;
+      const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
+      g.steps[j] = { ...g.steps[j], id: x, sec, falta: 0, lado: 1 };
+    }
+  /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
+  for (let j = g.steps.length - 1; j > g.i; j--)
+    if (g.steps[j].id == x && g.steps[j].s! > q.sets) g.steps.splice(j - 1, 2);
+  mostrarPasso(g);
+}
 /* Aparelho ocupado ou dor: troca só neste treino */
 function trocarExercicio(g: Guiado) {
   clearInterval(iv);
@@ -30,23 +43,7 @@ function trocarExercicio(g: Guiado) {
   $('volta').onclick = () => mostrarPasso(g);
   $('play')
     .querySelectorAll('[data-x]')
-    .forEach(
-      b =>
-        (b.onclick = () => {
-          const x = b.dataset.x,
-            q = g.dose(x);
-          for (let j = g.i; j < g.steps.length; j++)
-            if (g.steps[j].id == de) {
-              const meia = g.steps[j].leve ? 2 : 1;
-              const sec = EX[x].time ? Math.round(q.sec / meia) : 0;
-              g.steps[j] = { ...g.steps[j], id: x, sec, falta: 0, lado: 1 };
-            }
-          /* o novo exercício pode ter menos séries: tira as que sobram, com o descanso */
-          for (let j = g.steps.length - 1; j > g.i; j--)
-            if (g.steps[j].id == x && g.steps[j].s! > q.sets) g.steps.splice(j - 1, 2);
-          mostrarPasso(g);
-        }),
-    );
+    .forEach(b => (b.onclick = () => aplicarTroca(g, de, b.dataset.x!)));
   $('pula').onclick = () => {
     const resto = g.steps
       .slice(g.i)

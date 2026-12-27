@@ -100,7 +100,8 @@ function ritmoDoTreino(g: Guiado) {
 }
 /* só séries por repetição entram na medida do ritmo */
 function medirSerie(g: Guiado, f: Passo) {
-  if (!f.s || f.sec || g.inicioSerie == Infinity) return;
+  /* no modo flow o tempo é imposto: não mede o ritmo da pessoa */
+  if (!f.s || f.sec || g.inicioSerie == Infinity || flowLigado()) return;
   const reps = +$('sRp')?.value || g.dose(f.id!).reps;
   SerieTempo.anotar(f.id!, (Date.now() - g.inicioSerie) / 1000, reps, EX[f.id!].side ? 2 : 1);
 }
@@ -133,6 +134,7 @@ function sairDoGuiado() {
   fecharGuiado();
 }
 function fecharGuiado() {
+  esquecerAndamento();
   clearInterval(iv);
   parar();
   window.Voz?.parar();

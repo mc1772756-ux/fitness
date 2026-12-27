@@ -1,11 +1,12 @@
 /* ---------- Treino guiado: o relógio de cada passo ---------- */
 /* preparo, relógio e troca de lado do passo na tela */
-function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) {
+function relogioDoPasso(g: Guiado, { s, e, q }: Visto, pausa: { ligada: boolean }) {
+  const conta = ritmada(s) ? contadorFlow(s, q) : null;
   const lista = SerieTempo.fases({
-    sec: s.sec,
+    sec: conta ? segDaSerie(s, q) : s.sec,
     lados: e.side && (s.s || s.leve || s.cool) ? 2 : 1,
     preparar: !!(s.s || s.leve || s.cool),
-    falta: s.falta,
+    falta: conta ? 0 : s.falta,
     lado: s.lado,
   });
   if (!lista.length) return;
@@ -41,18 +42,21 @@ function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) 
           tocando = true;
           musicaDoPasso(g);
         }
+      } else if (conta) {
+        conta(f.lado, resta, andando);
       } else {
         relogioNaTela(seg);
       }
       /* com a música, a contagem dela já avisa o começo */
       const calado = f.preparo && contagem();
-      if (andando && !calado && seg <= 3 && seg != ult) {
+      if ((f.preparo || !conta) && andando && !calado && seg <= 3 && seg != ult) {
         ult = seg;
-        som('conta');
+        som('conta' + seg);
       }
     },
     aoFim: f => {
       if (f.preparo) {
+        if (!contagem()) som('ja');
         valer();
         clearInterval(iv);
         return;
