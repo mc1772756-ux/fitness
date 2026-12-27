@@ -31,6 +31,8 @@ export const PORCOES = [
   { nome: 'Frango grelhado', medida: 'filé', gramas: 100 },
   { nome: 'Carne moída', medida: 'colher de sopa', gramas: 25 },
   { nome: 'Ovo frito', medida: 'unidade', gramas: 50 },
+  { nome: 'Pão francês', medida: 'unidade', gramas: 50 },
+  { nome: 'Misto quente', medida: 'unidade', gramas: 125 },
   { nome: 'Batata frita', medida: 'escumadeira', gramas: 65 },
   { nome: 'Alface', medida: 'folha', gramas: 10 },
   { nome: 'Tomate', medida: 'fatia', gramas: 15 },
@@ -105,6 +107,9 @@ export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Ped
     'Escreva um alimento por item, com nome curto e o modo de preparo quando importa: ' +
       '"Frango grelhado", "Batata frita", "Ovo cozido". Separe arroz de feijão e cada ' +
       'verdura da salada. Mantenha juntos só pratos misturados, como feijoada e estrogonofe.',
+    'O que se come em unidades (sanduíche, misto quente, pão, ovo, salgado, fruta): conte ' +
+      'com atenção quantas aparecem, inclusive lado a lado ou empilhadas. Ponha o total em ' +
+      '"unidades", e os gramas, calorias e proteína são a soma de todas. Nos outros, omita.',
     'Não invente alimento que não aparece. Olhe bem óleo e molhos: molho visível, maionese, ' +
       'manteiga e queijo derretido são itens próprios. Em comida refogada ou com brilho de ' +
       'gordura, some um único item "Óleo de soja", em geral de 4 a 8 g no prato todo. ' +
@@ -113,7 +118,8 @@ export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Ped
     restr.length ? `Restrições: ${restr.join(', ')}.` : '',
     'Responda só com JSON neste formato: {"comida":true,' +
       '"itens":[{"nome":"Arroz branco","gramas":110,"kcal":141,' +
-      '"proteina":3}],"dica":"uma frase"}.',
+      '"proteina":3},{"nome":"Misto quente","unidades":2,"gramas":250,"kcal":640,' +
+      '"proteina":34}],"dica":"uma frase"}.',
     'Os valores são por item, para a porção vista.',
     `A dica é uma sugestão prática e gentil em português, sem julgar e ` +
       `${semNumeros ? 'sem citar calorias, peso ou restrição' : 'sem incentivar pular refeições'}.`,
