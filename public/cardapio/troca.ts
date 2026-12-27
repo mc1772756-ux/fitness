@@ -190,7 +190,8 @@ const Troca = {
   },
 
   botao(i: number, x: Prato, o: PratoPontuado) {
-    if (o.marmita || o.fixa || this.pedindo === i || !x[4].split(' ').some(k => this.grupo(k))) return '';
+    if (o.marmita || o.fixa || this.pedindo === i || !x[4].split(' ').some(k => this.grupo(k)))
+      return '';
     return `<button class="link" data-faltou="${i}">Faltou algo</button>`;
   },
 
