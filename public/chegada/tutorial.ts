@@ -54,6 +54,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     dlg.innerHTML = `<p class="small dim" id="tutN"></p>
 <h2 id="tutT"></h2>
 <p id="tutX" aria-live="polite"></p>
+<p class="small dim" id="tutF" aria-live="polite"></p>
 <div class="row">
 <button type="button" class="link" id="tutPula">Pular</button>
 <button type="button" class="link" id="tutVolta">Voltar</button>
@@ -97,6 +98,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     q('#tutX').textContent = p.texto;
     q('#tutVolta').style.visibility = n ? 'visible' : 'hidden';
     q('#tutOk').textContent = n + 1 < passos.length ? 'Próximo' : 'Começar';
+    q('#tutF').textContent = window.Intro?.frase(`tut-${p.link.hash.slice(1)}`) || '';
   }
 
   function abrir() {

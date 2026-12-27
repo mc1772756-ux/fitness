@@ -1037,6 +1037,29 @@ interface PratoPontuado {
   falta?: string[];
   /** refeição fixa da pessoa: o app não troca nem aumenta */
   fixa?: RefeicaoFixa;
+  /** marmita já cozida: porção de cada pote */
+  marmita?: number;
+  /** ingredientes trocados hoje: [o que acabou, o que entrou] */
+  troca?: [string, string][];
+}
+/** Um prato cozido de uma vez para alguns dias. */
+interface TrocaDoDia {
+  n: string;
+  pares: [string, string][];
+}
+interface TrocasGuardadas {
+  dia: string;
+  r: Record<string, TrocaDoDia>;
+}
+
+interface MarmitaGuardada {
+  n: string;
+  de: string;
+  dias: number;
+  /** porção de cada pote */
+  f: number;
+  /** ingredientes trocados no preparo: [o que acabou, o que entrou] */
+  troca?: [string, string][];
 }
 /** Um dia do cardápio: café, almoço, lanche e jantar; null sem sugestão. */
 type DiaCardapio = (PratoPontuado | null)[];
@@ -1117,6 +1140,8 @@ interface DiaEscolhido {
 }
 /** A compra da semana guardada no aparelho (cardapio/compra.ts). Os dias são a chave. */
 interface CompraGuardada {
+  /** o que acabou antes da hora, em gramas prontos */
+  acabou?: Gramas;
   v: number;
   de: string;
   ate: string;

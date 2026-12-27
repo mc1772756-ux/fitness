@@ -21,8 +21,8 @@ function pratoFixo(r: RefeicaoFixa, i: number): PratoPontuado {
   };
 }
 /* Horário do treino num dia da semana. Sem compromissos, é o "Melhor horário" do Perfil. */
-function horaTreino(wd: number, duracao: number | undefined) {
-  const p = pf();
+function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
+  const p = dt ? pfDia(dt) : pf();
   if (!window.Rotina || !p.compromissos.length) return { h: p.hora, curto: false, mudou: false };
   return Rotina.livre({
     compromissos: p.compromissos,
@@ -34,8 +34,8 @@ function horaTreino(wd: number, duracao: number | undefined) {
   });
 }
 /* frase do treino de um dia: onde ele cabe */
-function quandoTreino(wd: number, duracao: number | undefined) {
-  const t = horaTreino(wd, duracao);
+function quandoTreino(wd: number, duracao: number | undefined, dt?: string) {
+  const t = horaTreino(wd, duracao, dt);
   if (!t) return 'Sem horário livre neste dia: troque o dia do treino ou descanse.';
   if (t.curto) return `Só há uma brecha curta, às ${t.h}: faça o treino de 15 minutos.`;
   return t.mudou ? `No seu horário livre, às ${t.h}.` : '';

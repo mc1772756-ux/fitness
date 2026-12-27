@@ -84,7 +84,7 @@ const Compra = {
 
   usoDoDia(dia: DiaCardapio, plano: PlanoDoDia) {
     const uso: Gramas = {};
-    for (const o of dia) if (o && !o.fixa) this.somar(uso, o.x, plano.f);
+    for (const o of dia) if (o && !o.fixa) this.somar(uso, o.x, o.marmita ?? plano.f);
     for (const o of plano.extras) this.somar(uso, o.x);
     return uso;
   },
@@ -96,10 +96,27 @@ const Compra = {
     const tirar = (uso: Gramas) => {
       for (const k in uso) resta[k] = Math.max(0, (resta[k] || 0) - uso[k]);
     };
+    tirar(r!.acabou || {});
     for (let d = r!.de; d < today(); d = this.mais(d, 1))
       tirar(r!.gasto[d] || r!.refeito?.[d] || r!.previsto[d] || {});
     tirar(this.reservado);
     return resta;
+  },
+
+  /* acabou antes da hora: o que a conta ainda via em casa deixa de existir */
+  acabou(k: string) {
+    if (!this.ativa()) return;
+    const resta = this.estoque()[k] || 0,
+      r = this.ler()!;
+    if (resta) this.gravar({ ...r, acabou: { ...r.acabou, [k]: (r.acabou?.[k] || 0) + resta } });
+  },
+
+  /* comprou de novo, ou foi engano */
+  voltou(k: string) {
+    const r = this.ler();
+    if (!r?.acabou?.[k]) return;
+    const { [k]: _, ...acabou } = r.acabou;
+    this.gravar({ ...r, acabou });
   },
 
   /* O que sobra depois de separar o que os próximos dias vão usar: porção maior, reforço e troca
@@ -233,7 +250,9 @@ const Compra = {
     MENU.forEach((_, i) => {
       if (window.Remedios && !Remedios.faz(p, i, wd)) return dia.push(null);
       const fixa = window.fixaDe?.(p, i, wd);
-      dia.push(fixa ? pratoFixo(fixa, i) : opts(i, dia)[0] || null);
+      if (fixa) return dia.push(pratoFixo(fixa, i));
+      const pote = window.Marmita?.prato(i, this.mais(today(), n));
+      dia.push(pote || opts(i, dia)[0] || null);
     });
     return dia;
   },
@@ -296,13 +315,21 @@ const Compra = {
     r = this.ler()!;
     r = {
       ...r,
-      gasto: { ...r!.gasto, [today()]: this.usoDoDia(dias[0], planos[0]) },
+      gasto: { ...r!.gasto, [today()]: this.usoDoDia(this.comTrocas(dias[0]), planos[0]) },
       /* se a pessoa não abrir o app num dia, vale o que estava previsto para ele */
       refeito: { ...r!.refeito, ...this.usos(dias, planos) },
     };
     r!.prox = today() >= this.mais(r!.ate, -1) ? this.proxima(r!, sobra) : null;
     this.gravar(r!);
     return { dias, planos, total: r!.custo, orc: +pf().orc || 0, r };
+  },
+
+  /* o gasto de hoje conta o ingrediente que entrou no lugar do que acabou */
+  comTrocas(dia: DiaCardapio): DiaCardapio {
+    return dia.map((o, i) => {
+      const t = o && !o.fixa && !o.marmita ? window.Troca?.prato(i) : null;
+      return t && t.x[0] === o!.x[0] ? t : o;
+    });
   },
 
   /* o plano com as trocas, e o gasto de cada dia já invertido */
@@ -332,7 +359,7 @@ const Compra = {
   proxima(r: CompraGuardada, sobra: Gramas): CompraGuardada {
     const p = pf(),
       de = this.mais(r.ate, 1);
-    const perfil = JSON.stringify([p, goals()]);
+    const perfil = JSON.stringify([p, goals(), window.Favoritos?.ler(), window.Marmita?.ler()]);
     const sig = [...perfil].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 1e9, 7);
     if (r.prox?.de === de && (r.prox.copiada || r.prox.sig === sig)) return r.prox;
     const inicio = Math.round((Date.parse(de) - Date.parse(today())) / 864e5);

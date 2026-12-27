@@ -471,6 +471,7 @@ F.onsubmit = e => {
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
   o.pendente =
     prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
+  const primeira = !o.pendente && (!prof || !!prof.pendente);
   save('perfil', o);
   if (!o.pendente) Guardado.gravar('passo-prato-conferido', today());
   fillF(o);
@@ -480,6 +481,7 @@ F.onsubmit = e => {
       ? 'Salvo. Para liberar o plano completo, responda sobre sua saúde.'
       : 'Plano salvo e ajustado para você.',
   );
+  if (primeira) window.Intro?.resultado(o as unknown as RespostasBv);
 };
 
 /* ---------- Medidas, resumo e exclusão ---------- */

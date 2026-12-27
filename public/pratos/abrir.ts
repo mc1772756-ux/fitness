@@ -29,14 +29,25 @@
     const { nome, ing, prep } = caixa.dataset;
     const lista = document.createElement('ol');
     lista.className = 'passos';
-    for (const { texto, svg } of window.Pratos.passos(prep, ing, nome)) {
+    const passos = window.Pratos.passos(prep, ing, nome);
+    for (const { texto, svg } of passos) {
       const item = document.createElement('li');
       item.innerHTML = svg;
       item.append(texto);
       lista.append(item);
     }
     caixa.querySelector('.texto-preparo')!.hidden = true;
-    caixa.append(lista);
+    const cozinhar = document.createElement('button');
+    cozinhar.type = 'button';
+    cozinhar.className = 'ghost abre-cozinha';
+    cozinhar.textContent = 'Modo cozinha';
+    cozinhar.onclick = e => {
+      /* o cardápio trata todo botão dele como "Comi isso" ou "Trocar" */
+      e.stopPropagation();
+      const ingredientes = caixa.querySelector('summary + p')!.textContent!;
+      window.Cozinha.abrir(nome!, passos, ingredientes);
+    };
+    caixa.append(cozinhar, lista);
   };
 
   /* "toggle" não sobe pela página, por isso é ouvido na descida. */

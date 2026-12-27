@@ -104,8 +104,8 @@ function renderAg() {
     ]);
   else if (dSel >= hj && pl.k != 'descanso') {
     const dur = duracaoDo(pl, wd, dSel),
-      t = horaTreino(wd, dur),
-      quando = quandoTreino(wd, dur);
+      t = horaTreino(wd, dur, dSel),
+      quando = quandoTreino(wd, dur, dSel);
     if (p.care.hipo && t) L.push([maisMin(t.h, -30), 'Medir a glicemia antes do treino']);
     L.push([
       t?.h || p.hora,
@@ -127,9 +127,10 @@ function renderAg() {
     ]);
   }
   if (dSel >= hj) {
+    const q = pfDia(dSel);
     for (const c of p.compromissos)
       if (c.dias.map(Number).includes(wd)) L.push([c.de, `${esc(c.n)}, até ${c.ate}`]);
-    [p.hcafe, p.halm, p.hlan, p.hjan].forEach((h, i) => {
+    [q.hcafe, q.halm, q.hlan, q.hjan].forEach((h, i) => {
       if (h && !naoDa(p, i, wd) && !ms.some(([, x]) => x.name == MENU[i][0]))
         L.push([
           h,
@@ -143,7 +144,7 @@ function renderAg() {
               : ''),
         ]);
     });
-    if (p.hdorme) L.push([p.hdorme, 'Hora de dormir']);
+    if (q.hdorme) L.push([q.hdorme, 'Hora de dormir']);
   }
   for (const [, v] of meds())
     if (v.date == dSel) {

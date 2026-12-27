@@ -33,6 +33,7 @@ declare var Foco: ModFoco;
 declare var Fotos: ModFotos;
 declare var FraseFim: ModFraseFim;
 declare var Generos: ModGeneros;
+declare var Intro: ModIntro;
 declare var Gravadas: ModGravadas;
 declare var Guarda: ModGuarda;
 declare var Historia: ModHistoria;
@@ -50,6 +51,7 @@ declare var Objetivos: ModObjetivos;
 declare var PORCOES: ModPORCOES;
 declare var Porque: ModPorque;
 declare var Prato: ModPrato;
+declare var Cozinha: ModCozinha;
 declare var Pratos: ModPratos;
 declare var RECEITAS: ModRECEITAS;
 declare var REGIOES: ModREGIOES;
@@ -104,4 +106,8 @@ interface Window {
   parar: typeof parar;
   Compra: typeof Compra;
   CompraTela: typeof CompraTela;
+  Favoritos: typeof Favoritos;
+  Marmita: typeof Marmita;
+  Troca: typeof Troca;
+  Safra: typeof Safra;
 }
