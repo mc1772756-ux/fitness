@@ -61,6 +61,7 @@
       `<form novalidate style="max-width:560px;margin:auto;padding:22px ` +
       `18px 30px;display:grid;gap:18px">
 <p class="small dim" id="bvN"></p>` +
+      `<p id="bvFala"></p>` +
       `
 <section data-p="0"><h2>Sobre você</h2>` +
       `${grupo('Qual é seu objetivo?', opcoes('obj', 'radio'))}` +
@@ -98,7 +99,6 @@
     // Fechar sem concluir (botão ou Esc) guarda o que já foi digitado e válido, ainda como pendente.
     dlg.addEventListener('close', () => {
       if (visto) return;
-      window.Intro?.calar();
       marcar();
       ctx.salvar({ ...parcial(), pendente: '1' });
     });
@@ -183,7 +183,7 @@
     q('#bvOk').textContent = n === 2 ? 'Ver meu plano' : 'Continuar';
     erro('');
     dlg!.scrollTop = 0;
-    window.Intro?.falar(`bv-${n}`);
+    q('#bvFala').textContent = window.Intro?.frase(`bv-${n}`) || '';
   }
 
   function avancar() {
@@ -200,7 +200,6 @@
       return erro('Para usar os dados de saúde, marque a autorização acima.');
     marcar();
     const semrem = tem === 'nao' ? ['1'] : [];
-    window.Intro?.calar();
     const respostas = { ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' };
     ctx.salvar(respostas);
     dlg!.close();

@@ -104,8 +104,7 @@ interface ModBoasVindas {
 }
 
 interface ModIntro {
-  falar: (id: string) => void;
-  calar: () => void;
+  frase: (id: string) => string;
   tipo: (p: RespostasBv) => string;
   resultado: (p: RespostasBv) => void;
 }

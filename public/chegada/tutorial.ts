@@ -54,6 +54,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     dlg.innerHTML = `<p class="small dim" id="tutN"></p>
 <h2 id="tutT"></h2>
 <p id="tutX" aria-live="polite"></p>
+<p class="small dim" id="tutF" aria-live="polite"></p>
 <div class="row">
 <button type="button" class="link" id="tutPula">Pular</button>
 <button type="button" class="link" id="tutVolta">Voltar</button>
@@ -67,7 +68,6 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     // Qualquer forma de fechar (botão ou Esc) conta como visto.
     dlg.addEventListener('cancel', marcar);
     dlg.addEventListener('close', () => {
-      window.Intro?.calar();
       marcar();
       destacar(null);
       location.hash = antes;
@@ -98,7 +98,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     q('#tutX').textContent = p.texto;
     q('#tutVolta').style.visibility = n ? 'visible' : 'hidden';
     q('#tutOk').textContent = n + 1 < passos.length ? 'Próximo' : 'Começar';
-    window.Intro?.falar(`tut-${p.link.hash.slice(1)}`);
+    q('#tutF').textContent = window.Intro?.frase(`tut-${p.link.hash.slice(1)}`) || '';
   }
 
   function abrir() {
