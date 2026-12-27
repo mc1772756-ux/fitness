@@ -51,7 +51,8 @@ function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
           const t = Viagem.montar(+b.dataset.viagem, {
             nivel: L[p.nivel],
             cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70),
-            pode: (x: string) => podeEx(x) && !doeu(x) && (!p.pend || LEVE.includes(x)),
+            pode: (x: string) =>
+              podeEx(x) && !doeu(x) && !p.fora.includes(x) && (!p.pend || LEVE.includes(x)),
             dose: (x: string) => doseDe(x),
             EX,
           });

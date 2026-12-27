@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(cardapio\/(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
+  /^(aparelho\/lembretes|cardapio\/(regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -111,6 +111,10 @@ export function carregar(caminho) {
     porcao: () => (typeof planoDia == 'function' ? planoDia(MENU.map((_, i) => pickOf(i)[2] || null)) : { f: 1, extras: [] }),
     checagem: (s, d, g) => judge(s, d, g) || (typeof aten == 'function' ? aten(s, d, g) : ''), // aviso que pede um segundo toque também conta
     evolucao: () => evo(),
+    musculo: id => HL[id] || '',
+    livres: () => Object.keys(EX),
+    series: (dia, dt) => { sel = dia; lugar = null; return session(weekPlan().o[dia].v, dia).map(id => doseDe(id, evo(), dt).sets); },
+    lembretes: (data, carimbo) => Lembretes.eventos(pf(), data, carimbo),
     compras: (dias, planos) => compras(dias, planos),
     semana: () => semana(),
     escolha: i => pickOf(i)[2],

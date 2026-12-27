@@ -300,6 +300,7 @@ function finish(
   if (window.Sono?.leve(docs, dt)) doc.leve = 1;
   if (ritmo) doc.ritmo = ritmo;
   if (curto) doc.curto = 1;
+  if (k == 'forca' && humorDe(dt) == 'cansado') doc.cansado = 1;
   if (k == 'forca' && Object.keys(sessao!.series).length) {
     doc.series = sessao!.series;
     doc.rir = sessao!.rir;

@@ -97,6 +97,8 @@
     if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
+    if (v.type === 'humor')
+      return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
     if (v.type === 'carga')
       return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
     if (v.type === 'teste')

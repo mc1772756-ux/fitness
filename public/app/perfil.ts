@@ -317,6 +317,7 @@ function readF() {
   o.compromissos = base().compromissos;
   o.refrotina = base().refrotina;
   o.fora = base().fora;
+  o.gosta = base().gosta;
   o.depois = base().depois;
   if (base().prioridade) o.prioridade = base().prioridade;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};

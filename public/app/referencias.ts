@@ -63,6 +63,7 @@ const OUTRAS: [string, string[][]][] = [
       ['Séries por semana e músculo, 2017', doi('10.1080/02640414.2016.1210197')],
       ['Frequência semanal de treino, 2016', doi('10.1007/s40279-016-0543-8')],
       ['Descanso entre séries: ACSM, 2009', doi('10.1249/MSS.0b013e3181915670')],
+      ['Pausas para quem fica sentado, 2022', doi('10.1007/s40279-022-01649-4')],
       ['Atividade física: OMS, 2020', 'https://www.who.int/publications/i/item/9789240015128'],
     ],
   ],
