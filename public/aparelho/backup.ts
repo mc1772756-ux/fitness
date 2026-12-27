@@ -99,6 +99,7 @@
     if (v.type === 'agua') return dia(v.date) && num(v.n);
     if (v.type === 'humor')
       return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
+    if (v.type === 'deslize') return dia(v.date);
     if (v.type === 'carga')
       return dia(v.date) && typeof v.id === 'string' && num(v.kg) && num(v.reps) && num(v.at);
     if (v.type === 'teste')

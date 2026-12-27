@@ -1,0 +1,19 @@
+/* Exagerei hoje e retrospectiva do mês */
+#deslizeBox {
+  margin-top: 12px;
+}
+.retro-nums {
+  display: flex;
+  gap: 22px;
+  margin: 14px 0 8px;
+}
+.retro-nums b {
+  display: block;
+  font-size: 40px;
+  font-stretch: 62%;
+  line-height: 1;
+}
+.retro-frase {
+  margin: 10px 0 12px;
+  font-weight: 700;
+}

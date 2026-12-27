@@ -58,6 +58,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
 | Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
+| "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
 | Sono | `sono/` |
 | Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
 | Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |

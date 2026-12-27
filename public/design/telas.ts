@@ -34,6 +34,13 @@
     ['agenda', 'linha', 'Linha do tempo', 'Sua evolução desde o primeiro dia', [() => $('linhaS')]],
     [
       'agenda',
+      'retro',
+      'Retrospectiva do mês',
+      'Treinos, recordes e evolução',
+      [() => $('retroS')],
+    ],
+    [
+      'agenda',
       'evolucao',
       'Semanas e evolução',
       'Constância e o que melhorou',
