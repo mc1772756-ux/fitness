@@ -73,3 +73,39 @@ test('safra por mês', () => {
   assert.ok(!app.Safra.tem('tomate', '2026-06-05'));
   assert.equal(app.Safra.pontos(['tomate', 'salada', 'cebola'], '2026-01-05'), 1);
 });
+
+test('a marmita leva a troca feita antes do preparo', () => {
+  const app = abrir();
+  app.virarSemana();
+  const [k] = trocaveis(app, 1);
+  app.Troca.marcar(1, k);
+  const x = app.escolha(1).x;
+  app.Marmita.criar(1, x[0], 3, 1);
+  assert.equal(app.escolha(1).x[4], x[4]);
+  app.dia(1);
+  assert.equal(app.escolha(1).x[4], x[4]);
+});
+
+test('outra opção não devolve o que acabou em outra refeição', () => {
+  const app = abrir();
+  app.virarSemana();
+  const [k, outro] = trocaveis(app, 1);
+  app.Troca.marcar(1, outro);
+  app.Troca.marcar(1, k);
+  for (let n = 0; n < 8; n++) {
+    app.Troca.outra(1);
+    const tem = app.escolha(1).x[4].split(' ');
+    assert.ok(!tem.includes(outro) && !tem.includes(k), tem.join(' '));
+  }
+});
+
+test('com a compra fixa, o gasto de hoje conta o substituto', () => {
+  const app = abrir();
+  app.virarSemana();
+  app.Compra.fixar();
+  const [k] = trocaveis(app, 1);
+  app.Troca.marcar(1, k);
+  app.virarSemana();
+  const [, para] = app.escolha(1).troca[0];
+  assert.ok(app.Compra.ler().gasto['2026-01-05'][para] > 0);
+});

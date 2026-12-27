@@ -1119,7 +1119,7 @@ function renderSemana() {
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
     'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.' +
-    '"Na safra" segue a CEAGESP, em São Paulo.';
+    ' "Na safra" segue a CEAGESP, em São Paulo.';
   listaAtual = textoLista('Lista de compras (7 dias)', L);
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }

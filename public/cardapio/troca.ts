@@ -149,7 +149,8 @@ const Troca = {
     const feitos = t.pares.slice(0, -1),
       [de, atual] = t.pares.at(-1)!;
     const x = feitos.reduce((x, [a, b]) => this.mudar(x, a, b), o.x);
-    const L = this.opcoes(i, x, de);
+    const sumiu = Object.values(trocas).flatMap(t => t.pares.map(([de]) => de));
+    const L = this.opcoes(i, x, de, sumiu);
     if (!L.length) return;
     trocas[i] = { n: t.n, pares: [...feitos, [de, L[(L.indexOf(atual) + 1) % L.length]]] };
     this.gravar(trocas);
@@ -189,7 +190,7 @@ const Troca = {
   },
 
   botao(i: number, x: Prato, o: PratoPontuado) {
-    if (o.marmita || this.pedindo === i || !x[4].split(' ').some(k => this.grupo(k))) return '';
+    if (o.marmita || o.fixa || this.pedindo === i || !x[4].split(' ').some(k => this.grupo(k))) return '';
     return `<button class="link" data-faltou="${i}">Faltou algo</button>`;
   },
 

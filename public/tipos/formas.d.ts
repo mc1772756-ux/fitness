@@ -1058,6 +1058,8 @@ interface MarmitaGuardada {
   dias: number;
   /** porção de cada pote */
   f: number;
+  /** ingredientes trocados no preparo: [o que acabou, o que entrou] */
+  troca?: [string, string][];
 }
 /** Um dia do cardápio: café, almoço, lanche e jantar; null sem sugestão. */
 type DiaCardapio = (PratoPontuado | null)[];

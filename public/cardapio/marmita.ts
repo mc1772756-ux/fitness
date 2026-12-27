@@ -32,7 +32,13 @@ const Marmita = {
     const m = this.vale(i, dia);
     if (!m) return null;
     const o = Compra.livre(() => opts(i, [])).find(o => o.x[0] === m.n);
-    return o ? { ...o, rep: 0, marmita: m.f } : null;
+    if (!o) return null;
+    const pares = m.troca || [];
+    /* o pote guarda o "Faltou algo" do preparo, se ele ainda serve para a pessoa */
+    const pode = pares.length ? window.Troca!.permitidos(i) : null;
+    if (!pares.every(([, para]) => pode!.has(para))) return null;
+    const x = pares.reduce((x, [de, para]) => window.Troca!.mudar(x, de, para), o.x);
+    return { ...o, x, f: x[4].split(' '), rep: 0, marmita: m.f };
   },
 
   /* muda a marmita sem trocar os outros pratos de hoje e refaz a lista de compras */
@@ -49,7 +55,8 @@ const Marmita = {
   criar(i: number, nome: string, dias: number, f: number) {
     this.pedindo = null;
     this.aberta = i;
-    this.mudar(i, { n: nome, de: today(), dias, f });
+    const t = window.Troca?.ler()[i];
+    this.mudar(i, { n: nome, de: today(), dias, f, troca: t?.n === nome ? t.pares : undefined });
   },
 
   /* o que fica de fora do pote ou muda no congelador */
@@ -107,7 +114,7 @@ const Marmita = {
       `<p>Para ${m.dias} potes iguais:</p><ul>${itens}</ul>` +
       `<p><b>Geladeira:</b> ${this.nomes(m.de, frio)}.` +
       (gelo.length
-        ? ` <b>Congele:</b> ${this.nomes(m.de, gelo)}; passe para a geladeira na véspera.`
+        ? ` <b>Congele no dia do preparo:</b> ${this.nomes(m.de, gelo)}; passe para a geladeira na véspera.`
         : '') +
       `</p>` +
       (fora.length ? `<p>Deixe fora do pote e junte no dia: ${fora.join(' e ')}.</p>` : '') +

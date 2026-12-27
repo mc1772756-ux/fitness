@@ -315,13 +315,21 @@ const Compra = {
     r = this.ler()!;
     r = {
       ...r,
-      gasto: { ...r!.gasto, [today()]: this.usoDoDia(dias[0], planos[0]) },
+      gasto: { ...r!.gasto, [today()]: this.usoDoDia(this.comTrocas(dias[0]), planos[0]) },
       /* se a pessoa não abrir o app num dia, vale o que estava previsto para ele */
       refeito: { ...r!.refeito, ...this.usos(dias, planos) },
     };
     r!.prox = today() >= this.mais(r!.ate, -1) ? this.proxima(r!, sobra) : null;
     this.gravar(r!);
     return { dias, planos, total: r!.custo, orc: +pf().orc || 0, r };
+  },
+
+  /* o gasto de hoje conta o ingrediente que entrou no lugar do que acabou */
+  comTrocas(dia: DiaCardapio): DiaCardapio {
+    return dia.map((o, i) => {
+      const t = o && !o.fixa && !o.marmita ? window.Troca?.prato(i) : null;
+      return t && t.x[0] === o!.x[0] ? t : o;
+    });
   },
 
   /* o plano com as trocas, e o gasto de cada dia já invertido */
