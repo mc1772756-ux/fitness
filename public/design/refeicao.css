@@ -15,10 +15,10 @@ button.medida {
   -webkit-touch-callout: none;
 }
 .segurado.row {
+  grid-column: 1 / -1;
   display: flex;
   flex-direction: row;
   flex-wrap: wrap;
-  flex-basis: 100%;
   width: 100%;
   gap: 6px;
   margin-top: 10px;
@@ -33,9 +33,6 @@ button.medida {
 #falta {
   margin-top: 10px;
   font-weight: 600;
-}
-#meals .item {
-  flex-wrap: wrap;
 }
 
 /* "Tirar foto" e "Foto da bebida" lado a lado */
