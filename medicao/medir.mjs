@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildPrompt } from '../src/instrucoes.ts';
 import { parseAnswer } from '../src/worker.ts';
-import { pedidoAntigo } from './pedido-antigo.mjs';
+import { buildPrompt as pedidoNovo } from './pedido-novo.ts';
 import { acertou, regrasDoApp, resumir, semTabela, totais } from './contas.mjs';
 
 const { CLOUDFLARE_ACCOUNT_ID: conta, CLOUDFLARE_API_TOKEN: chave } = process.env;
@@ -49,8 +49,8 @@ const pedido = { temFoto: true, objetivo: 'saude', dieta: [] };
 
 async function ler(item) {
   const imagem = await foto(item.url);
-  const antes = await perguntar(pedidoAntigo(pedido), imagem);
-  const depois = await perguntar(buildPrompt(pedido), imagem);
+  const antes = await perguntar(buildPrompt(pedido), imagem);
+  const depois = await perguntar(pedidoNovo(pedido), imagem);
   return { antes, depois };
 }
 
@@ -82,6 +82,8 @@ const pesado = (item, r) => ({
   antesTaco: totais(Leitura.itens(r.antes, false)),
   depois: totais(Leitura.itens(r.depois, false)),
   itens: Leitura.itens(r.depois, false).map(x => `${x.n} ${x.gr} g`),
+  atual: Leitura.itens(r.antes, false).map(x => `${x.n} ${x.gr} g`),
+  unidades: (r.depois.itens || []).filter(x => x.unidades).map(x => `${x.unidades} ${x.nome}`),
 });
 
 if (!conta || !chave) {
@@ -91,7 +93,29 @@ if (!conta || !chave) {
 // os pesados primeiro: se a cota acabar, são os que mais dizem
 const b = await todas(lista('pratos-pesados.json'), pesado);
 const a = b.parou ? { saida: [], parou: true } : await todas(lista('fotos-comuns.json'), comum);
-const texto = resumir(a.saida, b.saida) + (a.parou ? '\n\nParou antes do fim: veja o erro.' : '');
+const texto = (resumir(a.saida, b.saida) + (a.parou ? '\n\nParou antes do fim: veja o erro.' : ''))
+  .replace('Pedido antigo', 'Pedido atual')
+  .replace('| Antes |', '| Atual, números da IA |')
+  .replace('| Antes + tabela TACO |', '| Atual no app |')
+  .replace('| Depois (tudo) |', '| Novo no app |');
+// o resultado também vai como aviso do GitHub, que dá para ler pela API
+const aviso = (t, s) =>
+  console.log(`::notice title=${t}::${s.replace(/%/g, '%25').replace(/\n/g, '%0A')}`);
+aviso('resumo', texto);
+aviso(
+  'detalhe',
+  b.saida
+    .map(
+      p =>
+        `${p.id}: ${p.erro || `atual [${p.atual}] novo [${p.itens}] un [${p.unidades}] real ${p.real.gramas} g`}`,
+    )
+    .join('\n') +
+    '\n' +
+    a.saida
+      .filter(c => !c.erro && (!c.antes.acertou || !c.depois.acertou))
+      .map(c => `${c.id} ${c.classe}: atual [${c.antes.itens}] novo [${c.depois.itens}]`)
+      .join('\n'),
+);
 const pasta = process.argv[2] || 'medicao/saida';
 mkdirSync(pasta, { recursive: true });
 writeFileSync(join(pasta, 'resultado.json'), JSON.stringify([...b.saida, ...a.saida], null, 1));
