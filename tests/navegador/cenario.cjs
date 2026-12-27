@@ -71,7 +71,7 @@ rodar({
       A.equal(await cenario(p), '');
     }),
   'o Perfil também escolhe': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       await p.check('#cenarioS input[value=academia]');
       await p.ir('exercicio');
       await treino(p);

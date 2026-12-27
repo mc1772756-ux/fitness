@@ -168,7 +168,8 @@ details.grupo h2 {
 html.curto #plate text {
   display: none;
 }
-#perfil h1 {
+#perfil h1,
+#ajustes h1 {
   margin-bottom: 14px;
 }
 #refS summary h2 {

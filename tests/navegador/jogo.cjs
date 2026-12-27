@@ -36,11 +36,11 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'liga no perfil, aparece no exercício e desliga': async () => {
-    const p = await abrir({ aba: 'perfil' });
+    const p = await abrir({ aba: 'ajustes' });
     await p.locator('#jogoOn').check();
     await p.ir('exercicio');
     await p.locator('#historia').waitFor();
-    await p.ir('perfil');
+    await p.ir('ajustes');
     await p.locator('#jogoOn').uncheck();
     assert(!(await p.dados()).docs.jogo);
     await p.ir('exercicio');

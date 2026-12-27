@@ -106,7 +106,7 @@
         'Fechar</button></div>');
     document.body.append(d);
     d.showModal();
-    navigator.vibrate?.([80, 60, 160]);
+    window.Vibrar?.([80, 60, 160]);
     d.querySelector('#festaFechar')!.onclick = () => d.close();
     d.addEventListener('close', () => d.remove());
     d.querySelector('#festaEnviar')!.onclick = async () => {

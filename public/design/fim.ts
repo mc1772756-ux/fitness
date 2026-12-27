@@ -71,7 +71,7 @@
     d.querySelector('#fimOk')!.onclick = () => d.close();
     d.showModal();
     d.querySelector('#fimOk')!.focus({ preventScroll: true });
-    navigator.vibrate?.([60, 50, 120]);
+    window.Vibrar?.([60, 50, 120]);
     dispatchEvent(new CustomEvent('passo:fim', { detail: treino }));
   }
   // Só o treino guiado abre a tela: quem marca "Já fiz" não é interrompido

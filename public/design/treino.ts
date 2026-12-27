@@ -136,7 +136,7 @@
   play.addEventListener(
     'click',
     e => {
-      if (e.target!.id == 'nx') navigator.vibrate?.(80);
+      if (e.target!.id == 'nx') window.Vibrar?.(80);
     },
     true,
   );

@@ -121,7 +121,9 @@ async function abrir({
   );
   await p.waitForTimeout(250);
   p.ir = async a => {
-    await p.click(`nav a[href="#${a}"]`);
+    // a engrenagem some ao rolar a página (tem teste próprio, ajustes.cjs)
+    if (a == 'ajustes') await p.evaluate(() => (location.hash = 'ajustes'));
+    else await p.click(`nav a[href="#${a}"]`);
     await p.waitForFunction(x => !document.getElementById(x).hidden, a);
   };
   p.dados = () => p.evaluate(() => JSON.parse(localStorage.getItem('passo-prato-v1')));

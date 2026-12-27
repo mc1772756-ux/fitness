@@ -114,7 +114,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
 
   // Botão no fim do Perfil para rever quando quiser.
   function botaoRever() {
-    const perfil = document.getElementById('perfil');
+    const perfil = document.querySelector('#ajustes > .wrap');
     if (!perfil || document.getElementById('tutRever')) return;
     const b = document.createElement('button');
     b.type = 'button';

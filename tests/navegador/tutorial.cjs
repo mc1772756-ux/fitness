@@ -71,7 +71,7 @@ rodar({
     }
   },
   'dá para rever pelo Perfil': async () => {
-    const p = await abrir({ aba: 'perfil' });
+    const p = await abrir({ aba: 'ajustes' });
     await p.click('#tutRever');
     assert.equal(await aberto(p), true);
   },

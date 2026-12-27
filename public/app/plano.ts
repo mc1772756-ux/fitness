@@ -120,7 +120,16 @@ function pouparPernas(lista: string[], cs: boolean, l: number) {
   return r.length >= 3 ? r : lista;
 }
 /* movimentos que completam o treino quando a dor ou o aparelho tiram outros */
-const ENCHER = ['ponte', 'perdigueiro', 'inseto', 'marcha', 'cadeira', 'panturrilha', 'remadabaixa', 'puxada'];
+const ENCHER = [
+  'ponte',
+  'perdigueiro',
+  'inseto',
+  'marcha',
+  'cadeira',
+  'panturrilha',
+  'remadabaixa',
+  'puxada',
+];
 
 function session(v: string, d = sel) {
   const p = pf(),
@@ -359,7 +368,7 @@ const dose = (): Dose => {
     sets: h ? Math.min(3, l + 2) : Math.min(p.care.d.gest ? 3 : 4, [2, 3, 4][l]),
     reps: [10, 12, 12][l],
     sec: h ? 20 : [20, 30, 45][l],
-    rest: (h ? 90 : [60, 60, 75][l]) + (window.Foco?.descanso(p) || 0),
+    rest: descansoEscolhido((h ? 90 : [60, 60, 75][l]) + (window.Foco?.descanso(p) || 0), p),
   };
 };
 /* @evolucao: função pura, testada em tests/.

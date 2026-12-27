@@ -35,6 +35,9 @@
   const VALORES: Record<string, (v: string) => boolean> = {
     'passo-prato-cor': v => ['hora', 'viva', 'fria'].includes(v),
     'passo-prato-som': v => v === '0' || v === '1',
+    'passo-prato-vibra': v => v === '0' || v === '1',
+    'passo-prato-descanso': v => ['curto', 'normal', 'longo'].includes(v),
+    'passo-prato-conferido': dia,
     'passo-prato-rock': v => v === '0' || v === '1',
     'passo-prato-musica': lista,
     'passo-prato-fotos': lista,

@@ -77,6 +77,7 @@ declare var pintarRelatorio: () => void;
 
 interface Window {
   Ajuste: typeof Ajuste;
+  Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;
   Casar: typeof Casar;
   Corpo: ModCorpo;

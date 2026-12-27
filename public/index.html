@@ -56,6 +56,7 @@
         <div class="note" id="alivio" style="margin-top: 20px" hidden></div>
         <div class="note" id="resumo" style="margin-top: 20px" hidden></div>
         <div class="note" id="remarca" style="margin-top: 20px" hidden></div>
+        <div class="note" id="emDia" style="margin-top: 20px" hidden></div>
         <div class="note" id="bkLembra" style="margin-top: 20px" hidden></div>
         <section class="b">
           <div class="row" style="justify-content: space-between">
@@ -335,17 +336,6 @@
           Suas respostas definem o treino e a meta de alimentação.
         </p>
         <div class="note" id="inst" style="margin-bottom: 24px" hidden></div>
-        <div id="verS" style="margin-bottom: 24px">
-          <h2>Ver melhor</h2>
-          <div class="chips" style="margin-top: 6px">
-            <label><input type="checkbox" id="letraOn" /><span>Letras grandes</span></label
-            ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label>
-          </div>
-          <p class="small dim" id="simplesT" hidden>
-            Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo
-            de novo.
-          </p>
-        </div>
         <form id="f" novalidate></form>
         <section class="b" id="rotS"></section>
         <section class="b" id="medS">
@@ -369,7 +359,57 @@
           <div id="mList" style="margin-top: 14px"></div>
         </section>
         <section class="b" id="relS"></section>
+        <section style="padding-bottom: 28px" id="resumoS">
+          <button class="ghost" id="copyR">Copiar resumo para o médico</button>
+          <textarea
+            id="rep"
+            rows="8"
+            readonly
+            hidden
+            style="margin-top: 14px"
+            aria-label="Resumo para o médico"
+          ></textarea>
+        </section>
         <section class="b" id="refS"></section>
+        <section style="padding-bottom: 28px" id="progS" hidden></section>
+      </div>
+    </main>
+
+    <main id="ajustes" hidden>
+      <div class="wrap" style="max-width: 720px; padding-block: 28px 40px">
+        <h1>Ajustes</h1>
+        <p style="margin: 10px 0 26px">Como o app aparece, soa e guarda seus dados.</p>
+        <div id="verS" style="margin-bottom: 24px">
+          <h2>Ver melhor</h2>
+          <div class="chips" style="margin-top: 6px">
+            <label><input type="checkbox" id="letraOn" /><span>Letras grandes</span></label
+            ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label>
+          </div>
+          <p class="small dim" id="simplesT" hidden>
+            Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo
+            de novo.
+          </p>
+        </div>
+        <section style="padding-bottom: 28px" id="treinoS">
+          <h2>Treino</h2>
+          <div class="chips" id="vibraBox" style="margin-top: 6px">
+            <label><input type="checkbox" id="vibraOn" /><span>Vibrar no treino</span></label>
+          </div>
+          <p class="small dim" id="vibraNao" hidden>Este aparelho não vibra pelo app.</p>
+          <h3 style="margin-top: 16px">Descanso entre as séries</h3>
+          <div
+            class="chips"
+            id="descanso"
+            role="radiogroup"
+            aria-label="Descanso entre as séries"
+            style="margin-top: 6px"
+          >
+            <label><input type="radio" name="descanso" value="curto" /><span>Curto</span></label
+            ><label><input type="radio" name="descanso" value="normal" /><span>Normal</span></label
+            ><label><input type="radio" name="descanso" value="longo" /><span>Longo</span></label>
+          </div>
+          <p class="small dim" id="descansoT"></p>
+        </section>
         <section style="padding-bottom: 28px">
           <h2>Cores</h2>
           <div
@@ -409,27 +449,17 @@
             <label><input type="checkbox" id="jogoOn" /><span>Ligar o modo jogo</span></label>
           </div>
         </section>
-        <section style="padding-bottom: 28px" id="progS" hidden></section>
         <section style="padding-bottom: 28px" id="bkS" hidden></section>
         <section>
           <h2>Meus dados</h2>
           <p style="margin: 8px 0 14px" id="privT"></p>
           <div class="row">
-            <button class="ghost" id="copyR">Copiar resumo para o médico</button
-            ><button class="link" id="wipe">Apagar todos os meus dados</button>
+            <button class="link" id="wipe">Apagar todos os meus dados</button>
           </div>
           <div id="doaBox" style="margin-top: 14px" hidden>
             <p id="doaT"></p>
             <button class="link" id="doaX">Apagar minhas fotos doadas</button>
           </div>
-          <textarea
-            id="rep"
-            rows="8"
-            readonly
-            hidden
-            style="margin-top: 14px"
-            aria-label="Resumo para o médico"
-          ></textarea>
         </section>
       </div>
     </main>
@@ -563,6 +593,7 @@
     <script src="app/mais/ritmo.js"></script>
     <script src="app/mais/mobilidade.js"></script>
     <script src="app/sons.js"></script>
+    <script src="app/preferencias.js"></script>
     <script src="app/dados.js"></script>
     <script src="app/saude.js"></script>
     <script src="app/plano.js"></script>
@@ -668,5 +699,7 @@
     <script src="design/lista-curta.js"></script>
     <script src="design/perfil-curto.js"></script>
     <script src="design/duvida.js"></script>
+    <script src="design/engrenagem.js"></script>
+    <script src="design/em-dia.js"></script>
   </body>
 </html>
