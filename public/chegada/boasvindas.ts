@@ -98,6 +98,7 @@
     // Fechar sem concluir (botão ou Esc) guarda o que já foi digitado e válido, ainda como pendente.
     dlg.addEventListener('close', () => {
       if (visto) return;
+      window.Intro?.calar();
       marcar();
       ctx.salvar({ ...parcial(), pendente: '1' });
     });
@@ -182,6 +183,7 @@
     q('#bvOk').textContent = n === 2 ? 'Ver meu plano' : 'Continuar';
     erro('');
     dlg!.scrollTop = 0;
+    window.Intro?.falar(`bv-${n}`);
   }
 
   function avancar() {
@@ -198,8 +200,11 @@
       return erro('Para usar os dados de saúde, marque a autorização acima.');
     marcar();
     const semrem = tem === 'nao' ? ['1'] : [];
-    ctx.salvar({ ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' });
+    window.Intro?.calar();
+    const respostas = { ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' };
+    ctx.salvar(respostas);
     dlg!.close();
+    window.Intro?.resultado(respostas);
   }
 
   window.BoasVindas = {

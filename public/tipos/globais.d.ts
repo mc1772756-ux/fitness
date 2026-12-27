@@ -33,6 +33,7 @@ declare var Foco: ModFoco;
 declare var Fotos: ModFotos;
 declare var FraseFim: ModFraseFim;
 declare var Generos: ModGeneros;
+declare var Intro: ModIntro;
 declare var Gravadas: ModGravadas;
 declare var Guarda: ModGuarda;
 declare var Historia: ModHistoria;

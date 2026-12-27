@@ -33,6 +33,7 @@ const FILES = [
   'voz/conversa.js',
   'cardapio/prato.js',
   'voz/falas.js',
+  'voz/intro.js',
   'voz/frase-fim.js',
   'voz/roteiro.js',
   'voz/microfone.js',

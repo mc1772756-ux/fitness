@@ -23,7 +23,11 @@ const preencher = async (p, idade = '35', peso = '80', altura = '175') => {
   await p.fill('#bv input[name=peso]', peso);
   await p.fill('#bv input[name=altura]', altura);
 };
-const avancar = p => p.click('#bvOk');
+// ao concluir aparece o comentário do plano: fecha para o teste seguir
+const avancar = async p => {
+  await p.click('#bvOk');
+  if (await p.$('#bvFim[open]')) await p.click('#bvFimOk');
+};
 // "Sim" mostra as listas; cada uma abre ao toque
 const marcarSaude = async (p, sel) => {
   await marcar(p, 'input[name=tem][value=sim]');
@@ -64,6 +68,33 @@ const T = {
       A.equal(await aberta(p), true);
       A.match(await txt(p, 'bvN'), /Passo 1 de 3/);
       A.equal(await passo(p), 0);
+      sem(p);
+    } finally {
+      await p.context().close();
+    }
+  },
+
+  'o comentário do plano segue o perfil; com pouca idade é o calmo': async () => {
+    const p = await bv();
+    try {
+      A.deepEqual(
+        await ev(p, () =>
+          [
+            { obj: 'musculo', idade: '30' },
+            { obj: 'emagrecer', idade: '30', doe: ['has'] },
+            { obj: 'saude', idade: '15' },
+            {},
+          ].map(x => window.Intro.tipo(x)),
+        ),
+        ['musculo', 'cuidado', 'cuidado', 'naosei'],
+      );
+      await ev(p, () => {
+        document.getElementById('bv').close();
+        window.Intro.resultado({ obj: 'musculo' });
+      });
+      A.match(await txt(p, 'bvFim'), /Ganhar músculo/);
+      await p.click('#bvFimOk');
+      A.equal(await p.$('#bvFim'), null);
       sem(p);
     } finally {
       await p.context().close();

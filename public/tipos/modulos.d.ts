@@ -103,6 +103,13 @@ interface ModBoasVindas {
   talvez: (c: PedidoBv) => void;
 }
 
+interface ModIntro {
+  falar: (id: string) => void;
+  calar: () => void;
+  tipo: (p: RespostasBv) => string;
+  resultado: (p: RespostasBv) => void;
+}
+
 interface ModBoneco3D {
   pintar: (el: Element, id: string, t: number, giro: number) => boolean;
   usar: (sim: boolean) => void;
@@ -119,9 +126,7 @@ interface ModComecar {
 }
 
 interface ModContagem {
-  criar: (
-    id: string,
-  ) => {
+  criar: (id: string) => {
     quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
     zerar: () => void;
   } | null;
@@ -338,9 +343,7 @@ interface ModGuarda {
 }
 
 interface ModHistoria {
-  calc: (
-    lista: Registro[],
-  ) =>
+  calc: (lista: Registro[]) =>
     | {
         feitos: Capitulo[];
         total: number;
