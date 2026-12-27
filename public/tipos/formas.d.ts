@@ -1037,6 +1037,16 @@ interface PratoPontuado {
   falta?: string[];
   /** refeição fixa da pessoa: o app não troca nem aumenta */
   fixa?: RefeicaoFixa;
+  /** marmita já cozida: porção de cada pote */
+  marmita?: number;
+}
+/** Um prato cozido de uma vez para alguns dias. */
+interface MarmitaGuardada {
+  n: string;
+  de: string;
+  dias: number;
+  /** porção de cada pote */
+  f: number;
 }
 /** Um dia do cardápio: café, almoço, lanche e jantar; null sem sugestão. */
 type DiaCardapio = (PratoPontuado | null)[];

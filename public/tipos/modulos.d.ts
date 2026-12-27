@@ -119,9 +119,7 @@ interface ModComecar {
 }
 
 interface ModContagem {
-  criar: (
-    id: string,
-  ) => {
+  criar: (id: string) => {
     quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
     zerar: () => void;
   } | null;
@@ -338,9 +336,7 @@ interface ModGuarda {
 }
 
 interface ModHistoria {
-  calc: (
-    lista: Registro[],
-  ) =>
+  calc: (lista: Registro[]) =>
     | {
         feitos: Capitulo[];
         total: number;
@@ -520,6 +516,8 @@ interface ModPrato {
   recusar: (nome: string) => { novo: string };
   desfazer: (nome: string) => void;
   recusados: () => Set<string>;
+  atuais: () => (string | undefined)[];
+  manter: (antes: (string | undefined)[], menos: number) => void;
 }
 
 interface ModPratos {

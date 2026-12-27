@@ -83,6 +83,16 @@ const OUTRAS: [string, string[][]][] = [
         'https://foodbuyingguide.fns.usda.gov/FoodComponents/ResourceMeat',
       ],
       [
+        'Marmita na geladeira e no congelador: USDA FSIS',
+        'https://www.fsis.usda.gov/food-safety/safe-food-handling-and-preparation/' +
+          'food-safety-basics/leftovers-and-food-safety',
+      ],
+      [
+        'O que não congela bem: Oregon State University',
+        'https://extension.oregonstate.edu/food/home-food-safety-storage/' +
+          'foods-do-not-freeze-well-sp-50-766',
+      ],
+      [
         'Preços: cesta básica Procon-SP e Dieese, setembro de 2026',
         'https://www.procon.sp.gov.br/wp-content/uploads/2026/10/' +
           'CB-setembro-2026-com-comparativo-anual.pdf',

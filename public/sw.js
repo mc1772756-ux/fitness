@@ -38,6 +38,8 @@ const FILES = [
   'voz/microfone.js',
   'voz/comecar.js',
   'cardapio/repetir.js',
+  'cardapio/favoritos.js',
+  'cardapio/marmita.js',
   'cardapio/porcoes.js',
   'cardapio/variar.js',
   'cardapio/compra.js',

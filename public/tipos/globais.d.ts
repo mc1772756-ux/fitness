@@ -103,4 +103,6 @@ interface Window {
   parar: typeof parar;
   Compra: typeof Compra;
   CompraTela: typeof CompraTela;
+  Favoritos: typeof Favoritos;
+  Marmita: typeof Marmita;
 }

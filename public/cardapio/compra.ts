@@ -84,7 +84,7 @@ const Compra = {
 
   usoDoDia(dia: DiaCardapio, plano: PlanoDoDia) {
     const uso: Gramas = {};
-    for (const o of dia) if (o && !o.fixa) this.somar(uso, o.x, plano.f);
+    for (const o of dia) if (o && !o.fixa) this.somar(uso, o.x, o.marmita ?? plano.f);
     for (const o of plano.extras) this.somar(uso, o.x);
     return uso;
   },
@@ -233,7 +233,9 @@ const Compra = {
     MENU.forEach((_, i) => {
       if (window.Remedios && !Remedios.faz(p, i, wd)) return dia.push(null);
       const fixa = window.fixaDe?.(p, i, wd);
-      dia.push(fixa ? pratoFixo(fixa, i) : opts(i, dia)[0] || null);
+      if (fixa) return dia.push(pratoFixo(fixa, i));
+      const pote = window.Marmita?.prato(i, this.mais(today(), n));
+      dia.push(pote || opts(i, dia)[0] || null);
     });
     return dia;
   },
@@ -332,7 +334,7 @@ const Compra = {
   proxima(r: CompraGuardada, sobra: Gramas): CompraGuardada {
     const p = pf(),
       de = this.mais(r.ate, 1);
-    const perfil = JSON.stringify([p, goals()]);
+    const perfil = JSON.stringify([p, goals(), window.Favoritos?.ler(), window.Marmita?.ler()]);
     const sig = [...perfil].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 1e9, 7);
     if (r.prox?.de === de && (r.prox.copiada || r.prox.sig === sig)) return r.prox;
     const inicio = Math.round((Date.parse(de) - Date.parse(today())) / 864e5);
