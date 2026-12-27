@@ -18,7 +18,7 @@
   }
 
   function avisar() {
-    navigator.vibrate?.([300, 150, 300]);
+    window.Vibrar?.([300, 150, 300]);
     try {
       if (Guardado.ler('passo-prato-som') === '0') return;
       som ??= new AudioContext();

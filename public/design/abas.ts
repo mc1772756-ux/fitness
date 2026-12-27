@@ -38,7 +38,7 @@
         .map(a => a.hash.slice(1));
       const i = abas.indexOf(tab),
         alvo = abas[i + (dx < 0 ? 1 : -1)];
-      if (!alvo) return;
+      if (i < 0 || !alvo) return;
       document.documentElement.dataset.lado = dx < 0 ? 'dir' : 'esq';
       location.hash = alvo;
     },

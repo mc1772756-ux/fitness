@@ -30,29 +30,29 @@ const fora = p =>
   );
 const T = {
   'começa desligado, com tudo à vista': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       A.equal(await p.isChecked('#letraOn'), false);
       A.equal(await p.isChecked('#simplesOn'), false);
       A.equal(await visivel(p, 'nav a[href="#agenda"]'), true);
       A.equal(await visivel(p, '#modoJogoS'), true);
     }),
   'letras grandes aumentam o texto e persistem': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       const alt = async () =>
         (await p.locator('#perfSub').boundingBox()).height /
         (await p.locator('#perfSub').evaluate(e => e.getClientRects().length));
-      const antes = (await p.locator('#copyR').boundingBox()).height;
+      const antes = (await p.locator('#wipe').boundingBox()).height;
       await p.check('#letraOn');
-      A.ok((await p.locator('#copyR').boundingBox()).height > antes * 1.1, 'não cresceu');
+      A.ok((await p.locator('#wipe').boundingBox()).height > antes * 1.1, 'não cresceu');
       await p.reload();
       await p.waitForTimeout(250);
       A.equal(await p.isChecked('#letraOn'), true);
-      A.ok((await p.locator('#copyR').boundingBox()).height > antes * 1.1, 'não persistiu');
+      A.ok((await p.locator('#wipe').boundingBox()).height > antes * 1.1, 'não persistiu');
       await p.uncheck('#letraOn');
-      A.ok(Math.abs((await p.locator('#copyR').boundingBox()).height - antes) < 1, 'não voltou');
+      A.ok(Math.abs((await p.locator('#wipe').boundingBox()).height - antes) < 1, 'não voltou');
     }),
   'modo simples esconde os extras e volta': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
       for (const s of ['nav a[href="#agenda"]', '#modoJogoS'])
         A.equal(await visivel(p, s), false, s);
@@ -65,12 +65,12 @@ const T = {
       await p.reload();
       await p.waitForTimeout(250);
       A.equal(await visivel(p, 'nav a[href="#agenda"]'), false, 'não persistiu');
-      await p.ir('perfil');
+      await p.ir('ajustes');
       await p.uncheck('#simplesOn');
       A.equal(await visivel(p, 'nav a[href="#agenda"]'), true);
     }),
   'modo simples: o endereço #agenda leva ao Exercício': () =>
-    com({ aba: 'perfil' }, async p => {
+    com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
       await p.evaluate(() => (location.hash = 'agenda'));
       await p.waitForTimeout(100);
@@ -82,7 +82,7 @@ const T = {
     com({ prof: { doe: ['has', 'dm2'], rem: ['glp1'], ok: ['dados'], lib: 'sim' } }, async p => {
       const n = await p.locator('#careT li').count();
       A.ok(n > 0, 'sem avisos no perfil de teste');
-      await p.ir('perfil');
+      await p.ir('ajustes');
       await p.check('#simplesOn');
       await p.ir('exercicio');
       A.equal(await visivel(p, '#careT'), true);
@@ -90,7 +90,7 @@ const T = {
 };
 for (const largura of [320, 390, 1100])
   T['nada sai da tela com letras grandes, ' + largura + ' px'] = () =>
-    com({ largura, aba: 'perfil' }, async p => {
+    com({ largura, aba: 'ajustes' }, async p => {
       await p.check('#letraOn');
       for (const aba of ['exercicio', 'dieta', 'agenda', 'perfil']) {
         await p.ir(aba);

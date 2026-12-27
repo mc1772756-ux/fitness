@@ -2,7 +2,7 @@
   position: fixed;
   z-index: 6;
   top: calc(8px + env(safe-area-inset-top));
-  right: 8px;
+  right: 62px;
   width: 46px;
   height: 46px;
   border-radius: 50%;
@@ -27,8 +27,9 @@
 main > .field:first-child {
   padding-top: 64px;
 }
-#perfil > .wrap h1 {
-  padding-right: 52px;
+#perfil > .wrap h1,
+#ajustes > .wrap h1 {
+  padding-right: 106px;
 }
 main.em-cartao ~ #lupa,
 body:has(main.em-cartao) #lupa {
@@ -123,4 +124,59 @@ dialog#fim {
   border-color: var(--fon);
   color: var(--field);
   min-height: 60px;
+}
+#engrenagem {
+  position: fixed;
+  z-index: 6;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 8px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0d0f14;
+  border: 2px solid #fff;
+  color: #fff;
+}
+#engrenagem[aria-current] {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on);
+}
+#lupa.sumida ~ #engrenagem {
+  visibility: hidden;
+}
+#engrenagem svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+main.em-cartao ~ #engrenagem,
+body:has(main.em-cartao) #engrenagem {
+  top: calc(3px + env(safe-area-inset-top));
+}
+@media (min-width: 820px) {
+  #engrenagem,
+  body:has(main.em-cartao) #engrenagem {
+    top: 6px;
+  }
+}
+/* no computador a barra de cima não passa por baixo da lupa e da engrenagem */
+@media (min-width: 820px) {
+  nav {
+    padding-right: 116px;
+  }
+  nav a,
+  html[data-grande] nav a {
+    padding-inline: 14px;
+  }
+}
+@media (min-width: 820px) and (max-width: 999px) {
+  nav .brand {
+    display: none;
+  }
 }

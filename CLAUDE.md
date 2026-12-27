@@ -54,6 +54,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
 | Desenhos de preparo | `pratos/` |
 | Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
+| Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
 | Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
 | Sono | `sono/` |

@@ -53,7 +53,7 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'desligar o jogo tira os enfeites e religar devolve': async () => {
-    const p = await abrir({ docs: docs(45, TUDO), aba: 'perfil' });
+    const p = await abrir({ docs: docs(45, TUDO), aba: 'ajustes' });
     await p.locator('#jogoOn').uncheck();
     assert.equal(await cor(p, '--roupa'), '');
     assert.equal((await p.dados()).docs.jogo.veste.cabeca, 'bone');

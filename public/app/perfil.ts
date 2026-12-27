@@ -472,6 +472,7 @@ F.onsubmit = e => {
   o.pendente =
     prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
   save('perfil', o);
+  if (!o.pendente) Guardado.gravar('passo-prato-conferido', today());
   fillF(o);
   location.hash = 'exercicio';
   toast(

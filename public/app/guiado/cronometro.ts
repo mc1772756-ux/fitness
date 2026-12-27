@@ -57,7 +57,7 @@ function relogioDoPasso(g: Guiado, { s, e }: Visto, pausa: { ligada: boolean }) 
         clearInterval(iv);
         return;
       }
-      navigator.vibrate?.(200);
+      vibrar(200);
       som('ja');
       proximoPasso(g);
     },

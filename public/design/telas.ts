@@ -65,18 +65,25 @@
     ],
     ['dieta', 'semana', 'Semana e compras', 'Lista de mercado', [() => $('semSec')]],
     ['perfil', 'medidas', 'Minhas medidas', 'Peso, pressão e glicemia', [() => $('medS')]],
-    ['perfil', 'relatorio', 'Relatório do mês', 'PDF para a consulta', [() => $('relS')]],
     [
       'perfil',
+      'relatorio',
+      'Relatório do mês',
+      'PDF e resumo para o médico',
+      [() => $('relS'), () => $('resumoS')],
+    ],
+    ['ajustes', 'treino', 'Treino', 'Vibração e descanso', [() => $('treinoS')]],
+    [
+      'ajustes',
       'aparencia',
       'Aparência e sons',
       'Tema, boneco, cenário e cores',
       [() => $('aparenciaS'), () => $('cenarioS'), bloco('cor'), bloco('somOn')],
     ],
-    ['perfil', 'jogo', 'Modo jogo', 'Níveis e missões', [() => $('modoJogoS')]],
+    ['ajustes', 'jogo', 'Modo jogo', 'Níveis e missões', [() => $('modoJogoS')]],
     ['perfil', 'fotos', 'Fotos de progresso', 'Antes e depois, só no aparelho', [() => $('progS')]],
     [
-      'perfil',
+      'ajustes',
       'dados',
       'Backup e meus dados',
       'Guardar, restaurar ou apagar',
@@ -88,6 +95,7 @@
     exercicio: () => $('exList').closest('.cols')!.nextElementSibling,
     dieta: () => $('menuSec'),
     perfil: () => $('medS'),
+    ajustes: () => $('treinoS'),
   };
   // título que abre cada grupo de cartões, antes do primeiro dele
   const GRUPOS: Record<string, string> = { calendario: 'Meu plano', linha: 'Minha evolução' };
