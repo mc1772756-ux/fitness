@@ -55,7 +55,6 @@
       Erros.anotar('pratos/cozinha.acender', e);
     }
     pedindo = false;
-    q('tela').hidden = !!trava;
   }
   const apagar = () => {
     trava?.release().catch(e => Erros.anotar('pratos/cozinha.apagar', e));
@@ -156,6 +155,8 @@
     const b = (e.target as HTMLElement).closest('button');
     if (!b) return;
     const acao = b.dataset.c;
+    /* se o aparelho recusou a tela acesa ao abrir, um toque pede de novo */
+    if (acao !== 'fechar') acender();
     if (acao === 'fechar') return caixa!.close();
     if (b.dataset.ir) atual = +b.dataset.ir;
     else if (acao === 'voltar') atual--;
@@ -184,7 +185,6 @@
       '<p class="tip" data-c="aviso" role="alert"></p>' +
       '<div class="row" data-c="outros"></div>' +
       '<details><summary>Ingredientes</summary><p data-c="ingredientes"></p></details>' +
-      '<p class="dim small" data-c="tela" hidden>Este aparelho pode apagar a tela sozinho.</p>' +
       '</div><footer><button type="button" class="ghost" data-c="voltar">Voltar</button>' +
       '<button type="button" class="btn" data-c="seguir"></button></footer>';
     caixa.addEventListener('click', clique);
@@ -206,7 +206,6 @@
     atual = Math.min(atual, lista.length - 1);
     q('nome').textContent = nome;
     q('ingredientes').textContent = ingredientes;
-    q('tela').hidden = true;
     caixa!.showModal();
     mostrar();
     acender();

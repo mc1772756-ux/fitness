@@ -54,6 +54,22 @@ rodar({
       await clicar(p, 'fechar');
       await p.waitForFunction(() => window.acesa === 0);
     }),
+  'recusada ao abrir, um toque pede de novo, sem frase na tela': () =>
+    com(async p => {
+      await clicar(p, 'fechar');
+      await p.evaluate(() => {
+        const pedir = navigator.wakeLock.request;
+        navigator.wakeLock.request = async () => {
+          navigator.wakeLock.request = pedir;
+          throw new Error('recusada');
+        };
+      });
+      await comTempo(p);
+      A.doesNotMatch(await p.locator('.cozinha').textContent(), /apagar a tela/);
+      A.equal(await p.evaluate(() => window.acesa), 0);
+      await clicar(p, 'seguir');
+      await p.waitForFunction(() => window.acesa === 1);
+    }),
   'o contador segue em outro passo e avisa no fim': () =>
     com(async p => {
       await comTempo(p);
