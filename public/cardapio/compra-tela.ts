@@ -26,14 +26,22 @@ const CompraTela = {
     const itens = Object.entries(Compra.comprar(r)).filter(([k]) => !sairam.includes(k));
     const usado = (nome: string) =>
       FORA.some(([re, n]) => n === nome && pratos.some(x => re.test(x[0])));
-    return listar(Object.fromEntries(itens), r.fora.filter(usado));
+    return listar(Object.fromEntries(itens), r.fora.filter(usado), r.de);
   },
 
   avisos(s: SemanaCardapio & { r: CompraGuardada | null }) {
     const nomes = (ks: string[]) => esc(ks.map(this.nome).join(', '));
     const fora = this.sairam(s.r!);
     const falta = [...new Set(s.dias.flat().flatMap(o => o?.falta || []))];
+    const acabou = Object.keys(s.r!.acabou || {});
     return (
+      (acabou.length
+        ? `<p class="tip small">Acabou: ${nomes(acabou)}. ` +
+          acabou
+            .map(k => `<button class="link" data-voltou="${k}">Já comprei ${this.nome(k)}</button>`)
+            .join(' ') +
+          `</p>`
+        : '') +
       (fora.length ? `<p class="tip small">Saiu do cardápio e da lista: ${nomes(fora)}.</p>` : '') +
       (falta.length ? `<p class="tip small">Falta comprar: ${nomes(falta)}.</p>` : '')
     );

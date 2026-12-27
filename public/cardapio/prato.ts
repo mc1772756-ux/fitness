@@ -102,5 +102,5 @@
     renderMenu();
   }
 
-  window.Prato = { candidatos, reconhecer, recusar, desfazer, recusados };
+  window.Prato = { candidatos, reconhecer, recusar, desfazer, recusados, atuais, manter };
 })();

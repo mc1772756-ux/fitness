@@ -516,7 +516,9 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   if (window.Compra?.ativa()) return Compra.ordenar(L0, i, antes);
   /* roda entre os melhores, alternando o tipo, para o mesmo prato não voltar todo dia */
   const top = Variar.melhores(paraRodar(L0), i);
-  const L = [...Variar.doDia(top, day), ...L0.filter(o => !top.includes(o))];
+  let roda = Variar.doDia(top, day);
+  if (window.Favoritos) roda = Favoritos.vez(roda, paraRodar(L0), day, i);
+  const L = [...roda, ...L0.filter(o => !roda.includes(o))];
   L.forEach(o => (o.sc -= o.rep!));
   return L;
 };
@@ -550,9 +552,12 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
     G = goals(),
     o = { f: 1, extras: [] as PratoPontuado[] };
   if (p.nums == 'nao' || !G.kcal) return o;
-  /* a refeição fixa conta no total, mas a porção dela não muda */
+  /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
-    dia.reduce((s, x) => s + (x && !!x.fixa == fixa ? x.x[n] : 0), 0);
+    dia.reduce(
+      (s, x) => s + (x && !!(x.fixa || x.marmita) == fixa ? x.x[n] * fatorDe(x, 1) : 0),
+      0,
+    );
   const base = soma(1, false),
     bebidas = dia.flatMap((x, i) => bebidaDe(i, x) ?? []),
     fixoK = soma(1, true) + bebidas.reduce((s, b) => s + b.kcal, 0),
@@ -602,6 +607,8 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   }
   return o;
 }
+/* quantas porções do prato, num dia em que as outras são f */
+const fatorDe = (o: PratoPontuado, f: number) => (o.fixa ? 1 : (o.marmita ?? f));
 const vezes = (f: number) => f.toLocaleString('pt-BR');
 const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
   CON = ['', 'Bem comum', 'Conhecido', 'Menos comum'];
@@ -633,7 +640,7 @@ function descontoHoje(f: number): number[] {
   if (c.noDef || c.m.glp1 || c.d.cardio || c.d.renal || window.Remedios?.travado(p)) return nada;
   const pratos = MENU.map((_, i) => pickOf(i)[2] || null);
   const planejado = pratos.reduce(
-    (s, o, i) => s + (o ? o.x[1] * (o.fixa ? 1 : f) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
+    (s, o, i) => s + (o ? o.x[1] * fatorDe(o, f) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
     0,
   );
   return Desconto.calcular({
@@ -662,6 +669,10 @@ const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
     const o = pratoFixo(fixa, i);
     return [o.x, 1, o];
   }
+  const pote = window.Marmita?.prato(i, today());
+  if (pote) return [pote.x, 1, pote];
+  const trocado = window.Troca?.prato(i);
+  if (trocado) return [trocado.x, 1, trocado];
   const a = opts(i),
     o = (a.length && a[menuPick[i] % a.length]) as PratoPontuado | null;
   return [o && o.x, a.length, o];
@@ -701,7 +712,7 @@ function renderMenu() {
         `<button class="link" data-volta="${i}">Desfazer</button></article>`
       );
     const [x, k, o] = pickOf(i);
-    const porcao = x && porcaoHoje(x, hoje.f, menos[i]);
+    const porcao = x && porcaoHoje(x, o?.fixa ? 1 : fatorDe(o!, hoje.f), o?.marmita ? 1 : menos[i]);
     const avisos =
       pulando === i
         ? `<div class="tip" role="alert">${Remedios.riscos(p, i)
@@ -728,15 +739,25 @@ function renderMenu() {
           `${bebe && p.nums != 'nao' ? ` (${R(bebe.kcal)} kcal, ${R(bebe.p)} g)` : ''} ` +
           `<button class="link" data-bebe="${i}">Trocar bebida</button></div>`
         : '';
-    return `<article><h3>${n}</h3>${notas}${
+    const favorito = !!x && Favoritos.tem(x[0]),
+      coracao = x
+        ? `<button class="coracao" data-fav="${i}" aria-pressed="${favorito}" ` +
+          `aria-label="Prato favorito">${favorito ? '♥' : '♡'}</button>`
+        : '',
+      marmita = !x ? '' : o!.marmita ? Marmita.resumo(i, x) : Marmita.pergunta(i),
+      botaoMarmita =
+        x && !o!.marmita && Marmita.cabe(x, i) && Marmita.pedindo !== i
+          ? `<button class="link" data-marmita="${i}">Marmita</button>`
+          : '';
+    return `<article><div class="titulo"><h3>${n}</h3>${coracao}</div>${notas}${
       x
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
             p.nums == 'nao'
               ? ''
               : `<span class="dim">${R(porcao!.kcal)} kcal, ${R(porcao!.p)} g de ` +
-                `proteína${hoje.f != 1 ? `, porção ${vezes(hoje.f)}×` : ''}` +
-                `${menos[i] < 1 ? ', menor pelas bebidas' : ''}</span>`
+                `proteína${fatorDe(o!, hoje.f) != 1 ? `, porção ${vezes(fatorDe(o!, hoje.f))}×` : ''}` +
+                `${menos[i] < 1 && !o!.marmita ? ', menor pelas bebidas' : ''}</span>`
           }${
             o!.falta?.length
               ? `<p class="tip small">Falta comprar: ${o!.falta.map(CompraTela.nome).join(', ')}.</p>`
@@ -756,7 +777,9 @@ function renderMenu() {
           }${linhaBebida}<div ` +
           `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
           `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
-          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}`
+          `${botaoMarmita}${Troca.botao(i, x, o!)}` +
+          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>` +
+          `${Troca.html(i, x, o!)}${marmita}${avisos}`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
   }).join('');
@@ -835,10 +858,19 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
         (pools[d] ??= [])[i] = [];
         return dia.push(pratoFixo(fixa, i));
       }
+      const pote = window.Marmita?.prato(i, Compra.mais(today(), inicio + d));
+      if (pote) {
+        (pools[d] ??= [])[i] = [];
+        conta(pote);
+        contaTipo(pote, i);
+        return dia.push(pote);
+      }
       const P = saudaveis(opts(i, dia));
       (pools[d] ??= [])[i] = P;
       const nota = (o: PratoPontuado) =>
-        o.sc -
+        o.sc +
+        (window.Favoritos?.pontos(o.x[0], uso[o.x[0]] || 0) || 0) +
+        (window.Safra?.pontos(o.f, Compra.mais(today(), inicio + d)) || 0) -
         (antes ? 6 : 3) * novos(o) -
         3 * (uso[o.x[0]] || 0) -
         Variar.semana(o, i, vezesTipo, ontem[i]) -
@@ -854,7 +886,10 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
   const limite = goals().p! * teto();
   const proteina = (d: DiaCardapio) => {
     const { f, extras } = planoDia(d, comprados);
-    return d.reduce((s, o) => s + (o ? o.x[2] * f : 0), 0) + extras.reduce((s, o) => s + o.x[2], 0);
+    return (
+      d.reduce((s, o) => s + (o ? o.x[2] * fatorDe(o, f) : 0), 0) +
+      extras.reduce((s, o) => s + o.x[2], 0)
+    );
   };
   for (let d = primeiro; limite && d < 7; d++) {
     const dia = dias[d];
@@ -883,7 +918,8 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
   const diaCusto = (d: DiaCardapio) => {
       const { f, extras } = planoDia(d, comprados);
       return (
-        d.reduce((s, o) => s + (o ? custo(o) * f : 0), 0) + extras.reduce((s, o) => s + custo(o), 0)
+        d.reduce((s, o) => s + (o ? custo(o) * fatorDe(o, f) : 0), 0) +
+        extras.reduce((s, o) => s + custo(o), 0)
       );
     },
     total = () => dias.reduce((s, d) => s + diaCusto(d), 0),
@@ -971,7 +1007,7 @@ function quantidades(dias: DiaCardapio[], planos: PlanoDoDia[]) {
     FORA.forEach(([re, n]) => re.test(o.x[0]) && fora.add(n));
   };
   dias.forEach((d, n) => {
-    d.forEach(o => contar(o, planos[n].f));
+    d.forEach(o => contar(o, o?.marmita ?? planos[n].f));
     planos[n].extras.forEach(o => contar(o, 1));
   });
   return { gramas, fora: [...fora].sort() };
@@ -985,10 +1021,13 @@ function medida(k: string, g: number) {
   if (LIQ.includes(k)) return mil(g) + ' L';
   return peso(g / (CRU[k] || 1)) + rotuloCru(k);
 }
-function listar(gramas: Gramas, fora: string[]) {
+function listar(gramas: Gramas, fora: string[], dia = today()) {
   const itens = Object.entries(gramas)
     .filter(([k]) => FOOD[k])
-    .map(([k, g]) => [k == 'ovo' ? 'Ovos' : FOOD[k][0], medida(k, g)])
+    .map(([k, g]) => [
+      k == 'ovo' ? 'Ovos' : FOOD[k][0],
+      medida(k, g) + (window.Safra?.tem(k, dia) ? ' · na safra' : ''),
+    ])
     .sort((a, b) => a[0].localeCompare(b[0], 'pt-BR'));
   const conhecidos = FORA.map(([, n]) => n);
   return [...itens, ...fora.filter(n => conhecidos.includes(n)).map(n => [n, 'a gosto'])];
@@ -1023,6 +1062,9 @@ function renderSemana() {
     today(),
     docs.remedios,
     docs['pula-' + today()],
+    Favoritos.ler(),
+    Marmita.ler(),
+    Troca.ler(),
     window.BebidaMenu?.escolhas(),
   ]);
   if (sig != semSig) {
@@ -1076,7 +1118,8 @@ function renderSemana() {
   $('compras').innerHTML = L.map(([n, t]) => `<li>${n}: ${t}</li>`).join('');
   $('comprasNota').textContent =
     'Quantidades e preços aproximados; variam por região e marca. ' +
-    'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.';
+    'Temperos como sal, alho e cheiro-verde não entram na conta. As bebidas não entram no custo.' +
+    '"Na safra" segue a CEAGESP, em São Paulo.';
   listaAtual = textoLista('Lista de compras (7 dias)', L);
   if (!$('listaTxt').hidden) $('listaTxt').value = listaAtual;
 }
@@ -1101,6 +1144,12 @@ function redesenharSemana() {
   semSig = '';
   renderMenu();
 }
+$('compraAviso').onclick = (e: MouseEvent) => {
+  const k = e.target!.closest('[data-voltou]')?.dataset.voltou;
+  if (!k) return;
+  Compra.voltou(k);
+  redesenharSemana();
+};
 $('proxCompra').onclick = (e: MouseEvent) => {
   const compra = Compra.ler(),
     r = compra?.prox;
@@ -1145,15 +1194,54 @@ $('menu').onclick = (e: MouseEvent) => {
   }
   const alvo = b.dataset.pular ?? b.dataset.pula ?? b.dataset.volta ?? b.dataset.fica;
   if (alvo !== undefined) return pularClique(b, +alvo);
+  if (b.dataset.fav) return favoritar(+b.dataset.fav);
+  if (Troca.clique(b)) return;
+  if (b.dataset.marmita || b.dataset.dias || b.dataset.desfaz) return marmitaClique(b);
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x, , o] = pickOf(i),
-    q = o?.fixa ? 1 : planoHoje().f,
-    /* a fixa não muda; as outras levam o desconto das bebidas */
-    v = porcaoHoje(x!, q, o?.fixa ? 1 : descontoHoje(q)[i]);
+    f = planoHoje().f,
+    q = o ? fatorDe(o, f) : f,
+    /* a fixa e a marmita não mudam; as outras levam o desconto das bebidas */
+    v = porcaoHoje(x!, q, o?.fixa || o?.marmita ? 1 : descontoHoje(q)[i]);
   const bebe = bebidaDe(i, o);
   addMeal(MENU[i][0], [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])]);
 };
+/* o coração não troca o que já está na tela */
+function favoritar(i: number) {
+  const nome = pickOf(i)[0]?.[0];
+  if (!nome) return;
+  const antes = Prato.atuais();
+  const ligou = Favoritos.alternar(nome);
+  Prato.manter(antes, -1);
+  redesenharSemana();
+  $('menu').querySelector(`[data-fav="${i}"]`)?.focus();
+  if (ligou)
+    toast(
+      Compra.ativa()
+        ? 'Favorito salvo. Aparece mais a partir da próxima lista de compras.'
+        : 'Favorito salvo. Vai aparecer mais vezes.',
+    );
+}
+function marmitaClique(b: HTMLElement) {
+  if (b.dataset.marmita) {
+    const i = +b.dataset.marmita;
+    Marmita.pedindo = Marmita.pedindo === i ? null : i;
+    return renderMenu();
+  }
+  if (b.dataset.desfaz) {
+    Marmita.mudar(+b.dataset.desfaz, null);
+    redesenharSemana();
+    return toast('Marmita cancelada. A lista de compras foi refeita.');
+  }
+  const i = +b.dataset.i!,
+    nome = pickOf(i)[0]?.[0];
+  if (!nome) return;
+  /* a porção da marmita é a de hoje e fica igual em todos os potes */
+  Marmita.criar(i, nome, +b.dataset.dias!, planoHoje().f);
+  redesenharSemana();
+  toast('Marmita criada. A lista de compras foi refeita.');
+}
 $('reforco').onclick = (e: MouseEvent) => {
   const n = e.target!.closest('[data-extra]')?.dataset.extra;
   if (n === undefined || !ready()) return;
