@@ -520,6 +520,12 @@ interface ModPrato {
   manter: (antes: (string | undefined)[], menos: number) => void;
 }
 
+interface ModCozinha {
+  abrir: (nome: string, passos: { texto: string; svg: string }[], ingredientes: string) => void;
+  minutos: (texto: string) => number;
+  espera: (texto: string) => boolean;
+  relogio: (segundos: number) => string;
+}
 interface ModPratos {
   /** cor do contorno */
   K: string;
