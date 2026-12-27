@@ -1,4 +1,4 @@
-// Anúncio antes do treino: exercícios do dia, música leve, Pular, Sair e Não anunciar mais.
+// Anúncio antes do treino: exercícios do dia, o primeiro, Pular, Sair e Não anunciar mais.
 // Uso: node tests/navegador/roteiro.cjs
 const { abrir, rodar } = require('./lib.cjs'),
   A = require('assert');
@@ -58,7 +58,6 @@ const PERM_FN = () => {
 const COM = '(' + MOCK.toString() + ')();(' + PERM_FN.toString() + ')();';
 
 const fala = p => p.evaluate(() => window.__fala.slice());
-const musicas = p => p.evaluate(() => window.__musicas.slice());
 const txt = (p, s) => p.evaluate(s => document.querySelector(s)?.textContent ?? null, s);
 const existe = (p, s) => p.evaluate(s => !!document.querySelector(s), s);
 const dlgAberto = p => p.evaluate(() => document.getElementById('dlg').open);
@@ -68,27 +67,18 @@ const itens = p =>
 
 // Init script: liga o anúncio (o lib.cjs põe '0') antes de o app carregar.
 const LIGAR = "localStorage.setItem('passo-prato-roteiro', '1');";
-// Depois de carregar o app: espia a música leve (rock.js define tocar ao carregar).
-const ESPIAR = () => {
-  window.__musicas = [];
-  const tocarOriginal = window.tocar;
-  window.tocar = (id, o) => {
-    window.__musicas.push(id);
-    return tocarOriginal(id, o);
-  };
-};
-
 // Abre um treino pela lista de playlist, com o anúncio ligado.
-const t = (fn, opts = {}) => async () => {
-  const p = await abrir({ claude: COM + LIGAR, ...opts });
-  await p.evaluate(ESPIAR);
-  try {
-    await fn(p);
-    A.deepEqual(p.erros, [], 'erros JS: ' + p.erros.join(' | '));
-  } finally {
-    await p.context().close();
-  }
-};
+const t =
+  (fn, opts = {}) =>
+  async () => {
+    const p = await abrir({ claude: COM + LIGAR, ...opts });
+    try {
+      await fn(p);
+      A.deepEqual(p.erros, [], 'erros JS: ' + p.erros.join(' | '));
+    } finally {
+      await p.context().close();
+    }
+  };
 const comecar = async p => {
   await p.click('#go');
   await espera(p, 50);
@@ -111,7 +101,10 @@ rodar({
     A.equal(await dlgAberto(p), true);
     const lista = await itens(p);
     A.ok(lista.length > 0, 'lista de exercícios vazia');
-    A.ok(lista.every(x => /séries? de/.test(x)), 'item sem séries: ' + lista.join(' | '));
+    A.ok(
+      lista.every(x => /séries? de/.test(x)),
+      'item sem séries: ' + lista.join(' | '),
+    );
     const f = await fala(p);
     A.equal(f.length, 1, 'uma fala só: ' + f.length);
     A.match(f[0], /^Hoje tem: /);
@@ -119,17 +112,17 @@ rodar({
     A.ok(f[0].endsWith('Bom treino!'), f[0]);
     A.equal(await existe(p, '#nx'), false, 'treino começou antes do anúncio acabar');
   }),
-  'começa depois da música leve, não antes': t(async p => {
+  'espera 2 segundos e diz o primeiro antes de começar': t(async p => {
     await comecar(p);
-    await espera(p, 200);
-    A.equal((await musicas(p)).length, 1, 'música não começou logo após a fala');
-    await espera(p, 4000);
-    A.equal(await existe(p, '#nx'), false, 'treino começou com a música ainda tocando');
-    await espera(p, 3000);
-    A.equal(await existe(p, '#nx'), true, 'treino não começou depois da música');
-    A.equal((await fala(p)).length, 1, 'mais uma fala no meio do treino');
+    await espera(p, 1500);
+    A.equal((await fala(p)).length, 1, 'não esperou os 2 segundos');
+    A.equal(await existe(p, '#nx'), false, 'treino começou antes da hora');
+    await espera(p, 1500);
+    const f = await fala(p);
+    A.match(f[1], /^Primeiro exercício: Marcha/);
+    A.equal(await existe(p, '#nx'), true, 'treino não começou');
   }),
-  'Pular e começar corta a música e começa na hora': t(async p => {
+  'Pular e começar começa na hora': t(async p => {
     await comecar(p);
     await espera(p, 300);
     await p.click('#rpular');
@@ -148,15 +141,14 @@ rodar({
     await espera(p, 10000);
     A.equal(await existe(p, '#nx'), false, 'treino começou depois de Sair');
     A.equal((await fala(p)).length, falas, 'falou depois de Sair');
-    A.equal((await musicas(p)).length, 1, 'música tocou depois de Sair');
   }),
-  'Sair durante a música também para tudo': t(async p => {
+  'Sair durante a pausa também para tudo': t(async p => {
     await comecar(p);
-    await espera(p, 3000);
-    A.equal((await musicas(p)).length, 1, 'música não começou');
+    await espera(p, 1000);
     await p.click('#quit');
     await espera(p, 10000);
-    A.equal(await existe(p, '#nx'), false, 'treino começou depois de Sair na música');
+    A.equal(await existe(p, '#nx'), false, 'treino começou depois de Sair');
+    A.equal((await fala(p)).length, 1, 'falou o primeiro depois de Sair');
   }),
   'Não anunciar mais: grava a escolha e começa': t(async p => {
     await comecar(p);
@@ -180,7 +172,7 @@ rodar({
     A.equal(await existe(p, '#nx'), true, 'não começou');
     A.equal((await fala(p)).length, 0, 'falou com som desligado');
   }),
-  'fluxo completo: anúncio, música, treino e pergunta do treino no fim': t(async p => {
+  'fluxo completo: anúncio, treino e pergunta do treino no fim': t(async p => {
     await comecar(p);
     await espera(p, 9000);
     A.equal(await existe(p, '#nx'), true, 'treino não começou');
@@ -193,9 +185,6 @@ rodar({
     );
     for (let k = 0; k < 20 && !(await p.evaluate(() => window.__recs.some(r => r.started))); k++)
       await espera(p, 500);
-    A.ok(
-      await p.evaluate(() => window.__recs.some(r => r.started)),
-      'microfone não abriu',
-    );
+    A.ok(await p.evaluate(() => window.__recs.some(r => r.started)), 'microfone não abriu');
   }),
 });

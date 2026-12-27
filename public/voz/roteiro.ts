@@ -1,10 +1,9 @@
-/* Antes do treino guiado: fala os exercícios do dia, deseja bom treino, toca uma música leve
-   por alguns segundos e só então começa. Um toque em "Pular" começa na hora.
-   Por enquanto usa a voz do celular; as falas gravadas entram depois. */
+/* Antes do treino guiado: fala os exercícios do dia, deseja bom treino, espera 2 segundos,
+   diz o primeiro e começa. Um toque em "Pular" começa na hora. */
 (() => {
   const synth = window.speechSynthesis;
   const CHAVE = 'passo-prato-roteiro';
-  const MUSICA = 6000; // quanto a música leve toca antes do treino
+  const PAUSA = 2000; // silêncio entre a lista e o primeiro exercício
   const SERIES = ['', 'uma série', 'duas séries', 'três séries', 'quatro séries', 'cinco séries'];
 
   const $ = (id: string) => document.getElementById(id);
@@ -68,6 +67,20 @@
     });
   }
 
+  /* o primeiro a fazer: o da tela que abre em seguida (o aquecimento) */
+  function dizerPrimeiro(id: string, depois: () => void) {
+    const minha = vez;
+    /* com o treinador por voz, o próprio passo já fala */
+    if (window.Voz?.ligada) return depois();
+    const reserva = () => falar(`Primeiro exercício: ${EX[id].n}.`, depois);
+    if (!window.Falas) return reserva();
+    Falas.tocar('treino', ['_primeiro', id]).then(tocou => {
+      if (minha !== vez) return;
+      if (tocou === false) reserva();
+      else if (tocou) depois();
+    });
+  }
+
   function cancelar() {
     vez += 1;
     clearTimeout(espera);
@@ -91,9 +104,8 @@
     }
   }
 
-  /* itens: [{id, nome, sets, reps, sec, lado}]. musica toca a música leve e diz se tocou;
-     parar cala a música; seguir começa o treino. */
-  function comecar({ el, itens, somLigado, musica, parar, seguir }: PedidoAnuncio) {
+  /* itens: [{id, nome, sets, reps, sec, lado}]. primeiro é o id do passo que abre o treino. */
+  function comecar({ el, itens, somLigado, primeiro, seguir }: PedidoAnuncio) {
     if (!synth || !somLigado || !ativo() || !itens.length) return seguir();
     cancelar();
     const dlg = $('dlg');
@@ -101,12 +113,10 @@
       if (dlg!.open) return;
       dlg!.removeEventListener('close', sair);
       cancelar();
-      parar();
     };
     const ir = () => {
       dlg!.removeEventListener('close', sair);
       cancelar();
-      parar();
       seguir();
     };
     dlg!.addEventListener('close', sair);
@@ -120,10 +130,9 @@
     };
     anunciar(itens, () => {
       const minha = vez;
-      if (!musica()) return ir();
       espera = setTimeout(() => {
-        if (minha === vez) ir();
-      }, MUSICA);
+        if (minha === vez) dizerPrimeiro(primeiro, ir);
+      }, PAUSA);
     });
   }
 

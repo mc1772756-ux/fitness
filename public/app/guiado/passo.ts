@@ -33,6 +33,13 @@ function textoDoPasso(g: Guiado, { s, n, e, q }: Visto) {
   const quanto = s.sec ? s.sec + ' segundos' : q.reps + ' repetições';
   return `${vez}Série ${s.s} de ${q.sets}: ${quanto}${e.side ? ' de cada lado' : ''}`;
 }
+/* no descanso: o que pegar para o próximo exercício */
+function textoSeparar(g: Guiado, { s, n }: Visto) {
+  const anterior = g.steps[g.i - 1]?.id;
+  if (!s.rest || anterior == n.id) return '';
+  const coisas = separar(n.id!);
+  return coisas ? `<p class="small">Separe ${coisas}.</p>` : '';
+}
 function rotuloSeguir(s: Passo, ultimo: boolean) {
   if (s.troca) return 'Começar já';
   if (s.rest) return 'Pular descanso';
@@ -51,15 +58,22 @@ function htmlDoPasso(g: Guiado, v: Visto) {
     '<svg class="stage" data-live id="pf" role="img"></svg>' +
     `<div class="in"><h2>${s.troca ? 'Troquem' : s.rest ? 'Descanse' : e.n}</h2>` +
     `<p>${textoDoPasso(g, v)}</p>` +
+    textoSeparar(g, v) +
     (serie || s.cool ? '<button class="ghost" id="pre" hidden></button>' : '') +
     (s.sec
       ? '<div class="clock" id="clk" role="timer"></div>'
-      : `<p class="small">${e.s[1]} ${e.s[2]}</p>`) +
+      : (ritmada(s) ? '<div class="clock" id="reps" role="timer"></div>' : '') +
+        `<p class="small">${e.s[1]} ${e.s[2]}</p>`) +
     '<p class="small" id="faixa"></p>' +
     `<div class="row"><button class="btn" id="nx">${rotuloSeguir(s, ultimo)}</button>` +
-    (s.sec ? '<button class="ghost" id="ps">Pausar</button>' : '') +
+    (s.sec || ritmada(s) ? '<button class="ghost" id="ps">Pausar</button>' : '') +
     (cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : '') +
     (serie ? '<button class="link" id="tr">Trocar ou pular</button>' : '') +
+    (serie && separar(s.id!) && livreDe(g, s.id!)
+      ? '<button class="link" id="ocupado">Aparelho ocupado</button>'
+      : '') +
+    `<button class="link" id="flow" aria-pressed="${flowLigado()}">` +
+    `${flowLigado() ? 'Desligar modo flow' : 'Modo flow: sem tocar'}</button>` +
     (g.i ? '<button class="link" id="bk">Voltar</button>' : '') +
     (s.cool && !ultimo ? '<button class="link" id="fim">Concluir treino</button>' : '') +
     `<button class="link" id="rk" aria-pressed="${rockLig}">` +
@@ -70,6 +84,7 @@ function mostrarPasso(g: Guiado) {
   prepararFim(g);
   window.Treinador?.fechar();
   clearInterval(iv);
+  guardarAndamento(g);
   g.inicioSerie = Infinity;
   g.relogio = null;
   const s = g.steps[g.i];
@@ -127,6 +142,8 @@ function ligarBotoes(g: Guiado) {
       mostrarPasso(g);
     };
   if ($('tr')) $('tr').onclick = () => trocarExercicio(g);
+  botaoOcupado(g);
+  botaoFlow(g);
 }
 function falarPasso({ s, n, e, q }: Visto) {
   let tipo = 'serie';
@@ -146,7 +163,7 @@ function falarPasso({ s, n, e, q }: Visto) {
 }
 function contarComCamera(g: Guiado, { s, q }: Visto) {
   window.Voz?.pausarContagem();
-  const pausei = s.sec && $('ps').textContent == 'Pausar';
+  const pausei = $('ps')?.textContent == 'Pausar';
   if (pausei) $('ps').click();
   const mesmo = () => g.steps[g.i] === s;
   treinar(
@@ -168,7 +185,7 @@ function avisarPasso(g: Guiado, { s, n, q }: Visto, pausa: { ligada: boolean }) 
   }
   const aqueceu = g.steps[g.i - 1]?.warm;
   let comeco = null;
-  if (s.leve || aqueceu) comeco = '_primeiro';
+  if (s.leve || aqueceu) comeco = '_proximo';
   else if (s.rest && n.s == q.sets && q.sets > 1) comeco = '_ultima';
   else if (s.cool) comeco = '_proximo';
   window.Aviso?.passo({

@@ -1296,3 +1296,10 @@ html[data-simples] .chips span {
 #rotS .chips label {
   margin-bottom: 0;
 }
+
+/* contador do modo flow: "4 de 12" numa linha só */
+#play #reps {
+  font-size: 64px;
+  line-height: 1.1;
+  white-space: nowrap;
+}

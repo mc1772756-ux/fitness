@@ -22,12 +22,12 @@ function t(fn) {
 }
 
 rodar({
-  'a série leve anuncia o primeiro exercício': t(async p => {
+  'a série leve anuncia o exercício': t(async p => {
     await p.click('#nx');
-    await esperar(p, 2);
+    await esperar(p, 1);
     const f = await falas(p);
-    A.equal(f[0], '_primeiro');
-    A.ok(await p.evaluate(id => !!EX[id], f[1]));
+    /* "A seguir" não é anotado: o "primeiro" já foi dito no anúncio */
+    A.ok(await p.evaluate(id => !!EX[id], f[0]));
   }),
   'a última série é avisada no descanso antes dela': t(async p => {
     for (let k = 0; k < 40; k++) {
