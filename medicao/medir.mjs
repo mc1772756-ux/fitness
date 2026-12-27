@@ -100,6 +100,19 @@ if (estranho(conta) || estranho(chave)) {
   console.log(`::error title=segredo::${qual} tem caractere inválido. Copie e salve de novo.`);
   process.exit(1);
 }
+// diz qual segredo está errado, sem mostrar valor nenhum
+async function ativo(caminho) {
+  const r = await fetch(`https://api.cloudflare.com/client/v4/${caminho}/tokens/verify`, {
+    headers: { authorization: `Bearer ${chave}` },
+  });
+  return (await r.json()).result?.status === 'active';
+}
+const idCerto = /^[0-9a-f]{32}$/i.test(conta);
+const tokenCerto = (await ativo('user')) || (idCerto && (await ativo(`accounts/${conta}`)));
+console.log(
+  `::notice title=segredos::Account ID no formato certo: ${idCerto ? 'sim' : 'não'}. ` +
+    `Token aceito pela Cloudflare: ${tokenCerto ? 'sim' : 'não'} (${chave.length} caracteres).`,
+);
 // foto dos 2 mistos, 3 leituras de cada pedido: mede a contagem de unidades
 const mistos = readFileSync(new URL('mistos.jpg', import.meta.url)).toString('base64');
 const contagem = [];
