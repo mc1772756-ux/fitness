@@ -68,6 +68,7 @@ const FILES = [
   'app/energia.js',
   'plano/rotina.js',
   'app/rotina.js',
+  'app/acordar.js',
   'plano/viagem.js',
   'voz/aviso.js',
   'app/serie-tempo.js',

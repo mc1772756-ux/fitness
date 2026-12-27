@@ -19,9 +19,9 @@ const TIPO_DIA: Record<string, string> = {
   descanso: 'descanso',
 };
 function diaDoTreino(): DiaEx {
-  const p = pf(),
-    W = weekPlan(),
+  const W = weekPlan(),
     dt = dateOf(sel),
+    p = pfDia(dt),
     d = planOf(dt, W);
   const forca = d.k == 'forca';
   const caminhada = () => (poupar(dt) ? Math.max(10, d.min! - 10) : d.min);
@@ -98,7 +98,7 @@ function tituloDoDia({ p, dt, d, done, isT, ids, M }: DiaEx) {
         : 'O músculo se recupera no descanso. Se quiser, alongue por 10 minutos.';
   if (d.k != 'descanso' && !done && p.compromissos.length) {
     const wd = D8(dt).getDay(),
-      livre = quandoTreino(wd, M);
+      livre = quandoTreino(wd, M, dt);
     if (livre) {
       $('exSub').textContent = $('exSub')
         .textContent.replace(` às ${p.hora} ou quando couber no dia`, '')

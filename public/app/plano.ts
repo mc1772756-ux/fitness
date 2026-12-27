@@ -685,7 +685,8 @@ const cargas = (id: string) =>
 const comPeso = (id: string) => !!(EX[id].w || EX[id].cable || EX[id].prop == 'press');
 const virgula = (x: string | number) => String(x).replace('.', ',');
 function pintar() {
-  const p = pf(),
+  pintarAcordar();
+  const p = pfDia(today()),
     d = new Date(),
     x = planOf(today()),
     o: HorasDoDia = {
