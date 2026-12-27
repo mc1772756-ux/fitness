@@ -50,6 +50,7 @@ declare var Objetivos: ModObjetivos;
 declare var PORCOES: ModPORCOES;
 declare var Porque: ModPorque;
 declare var Prato: ModPrato;
+declare var Cozinha: ModCozinha;
 declare var Pratos: ModPratos;
 declare var RECEITAS: ModRECEITAS;
 declare var REGIOES: ModREGIOES;

@@ -119,9 +119,7 @@ interface ModComecar {
 }
 
 interface ModContagem {
-  criar: (
-    id: string,
-  ) => {
+  criar: (id: string) => {
     quadro: (pts: PontoCorpo[] | undefined, t: number, prop?: number) => QuadroCamera;
     zerar: () => void;
   } | null;
@@ -338,9 +336,7 @@ interface ModGuarda {
 }
 
 interface ModHistoria {
-  calc: (
-    lista: Registro[],
-  ) =>
+  calc: (lista: Registro[]) =>
     | {
         feitos: Capitulo[];
         total: number;
@@ -522,6 +518,12 @@ interface ModPrato {
   recusados: () => Set<string>;
 }
 
+interface ModCozinha {
+  abrir: (nome: string, passos: { texto: string; svg: string }[], ingredientes: string) => void;
+  minutos: (texto: string) => number;
+  espera: (texto: string) => boolean;
+  relogio: (segundos: number) => string;
+}
 interface ModPratos {
   /** cor do contorno */
   K: string;
