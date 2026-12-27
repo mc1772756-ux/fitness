@@ -42,23 +42,24 @@ const dataUrl = buf => `data:image/jpeg;base64,${buf.toString('base64')}`;
 const agente = { headers: { 'user-agent': 'medicao-de-fotos/1.0' } };
 
 // outras bebidas do Wikimedia Commons, para ver se o nome novo atrapalha as demais
-async function commons(busca) {
+async function commons(busca, n) {
   const q = new URLSearchParams({
     action: 'query',
     format: 'json',
     generator: 'search',
     gsrsearch: `filetype:bitmap ${busca}`,
     gsrnamespace: '6',
-    gsrlimit: '1',
+    gsrlimit: '2',
     prop: 'imageinfo',
     iiprop: 'url',
     iiurlwidth: '500',
   });
   const r = await fetch(`https://commons.wikimedia.org/w/api.php?${q}`, agente);
-  const p = Object.values((await r.json()).query?.pages || {})[0];
+  const p = Object.values((await r.json()).query?.pages || {})[n];
   if (!p) return null;
   const f = await fetch(p.imageinfo[0].thumburl, agente);
   if (!f.ok) throw new Error(`foto: ${f.status}`);
+  await new Promise(ok => setTimeout(ok, 1500));
   return { titulo: p.title, imagem: dataUrl(Buffer.from(await f.arrayBuffer())) };
 }
 
@@ -71,19 +72,20 @@ const comparar = async (nome, imagem, vezes) => {
     );
 };
 try {
-  await comparar('garrafa', dataUrl(readFileSync(new URL('garrafa.jpg', import.meta.url))), 3);
   for (const busca of [
-    'guarana antarctica bottle',
-    'guarana antarctica can',
-    'coca-cola glass',
-    'fanta orange bottle',
-    'orange juice glass',
-    'strawberry soda glass',
-    'strawberry yogurt drink bottle',
-    'glass of milk',
+    'guarana soda',
+    'coca cola',
+    'fanta',
+    'sprite drink',
+    'orange juice',
+    'milk glass',
+    'strawberry milkshake',
+    'watermelon juice',
+    'iced tea glass',
+    'beer glass',
   ]) {
     try {
-      const f = await commons(busca);
+      const f = await commons(busca, 0);
       if (f) await comparar(f.titulo, f.imagem, 1);
       else linhas.push(`${busca}: sem foto`);
     } catch (e) {
