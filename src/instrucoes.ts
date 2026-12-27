@@ -75,10 +75,9 @@ export const BEBIDAS = [
 export const PEDIDO_COPO = [
   'Analise a foto de uma bebida: copo, xícara, lata ou garrafa.',
   'Estime o volume de líquido em ml. Referências: xícara de café 50, copo americano 190, ' +
-    'copo comum 250, lata 350, garrafa pequena 500. Copo pela metade conta só o líquido. ' +
+    'copo comum 250, garrafinha 250, lata 350, garrafa 500 ou 600. Copo pela metade conta só o líquido. ' +
     'Se houver rótulo com o volume, use o rótulo.',
-  // Guaraná Jesus fica fora do pedido até ele ser medido (medicao/README.md)
-  `Escolha o nome da bebida nesta lista: ${BEBIDAS.filter(b => b !== 'Guaraná Jesus').join('; ')}.`,
+  `Escolha o nome da bebida nesta lista: ${BEBIDAS.join('; ')}.`,
   'Se não der para saber qual é o suco ou a bebida, use "Outro suco". Sem rótulo, não ' +
     'adivinhe o tipo de leite (use "Leite integral") nem se o refrigerante é zero.',
   'Responda só com JSON neste formato: {"bebida":"Suco de laranja","ml":250}.',
