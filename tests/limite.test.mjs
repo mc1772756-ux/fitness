@@ -128,7 +128,7 @@ test('o pedido à IA tem tamanho limitado e a resposta só traz o prato', async 
   const env = ambiente();
   const corpo = { texto: 'feijão', dieta: Array(5000).fill('v'), objetivo: 'constructor' };
   const r = await worker.fetch(post('/api/prato', corpo), env);
-  assert.ok(JSON.stringify(env.pedidos[0]).length < 2500);
+  assert.ok(JSON.stringify(env.pedidos[0]).length < 2000);
   assert.deepEqual(Object.keys(await r.json()), ['comida', 'itens', 'dica']);
 });
 

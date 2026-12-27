@@ -148,11 +148,7 @@ test('guarda pouco, e dado estragado no aparelho é ignorado', () => {
 test('os pesos citados para a IA são os da tabela do app', () => {
   for (const { nome: n, medida, gramas } of PORCOES) {
     const achado = app.Casar.achar(n);
-    if (!achado) {
-      // prato montado (misto quente): o peso é o de app/foto/unidades
-      assert.equal(app.Unidades.achar(n)?.peso, gramas, n);
-      continue;
-    }
+    assert.ok(achado, n);
     const linha = app.TABELA.find(a => a[0] == achado[0]);
     assert.equal(linha[3].find(m => m[0] == medida)?.[1], gramas, `${n}, ${medida}`);
   }
