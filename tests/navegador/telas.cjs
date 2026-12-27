@@ -76,7 +76,7 @@ const casos = {
   '"Quanto e quando" vem recolhido': () =>
     com({}, async p => {
       A.equal(await ver(p, '#facts'), false);
-      await p.click('#exercicio .quanto summary');
+      await p.click('#exercicio aside .quanto summary');
       A.equal(await ver(p, '#facts'), true);
     }),
   'um cartão de música junta o app e os outros apps': () =>
