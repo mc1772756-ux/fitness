@@ -16,6 +16,8 @@ declare var Backup: ModBackup;
 declare var Baixar: ModBaixar;
 declare var Banda: ModBanda;
 declare var BoasVindas: ModBoasVindas;
+declare var TelaBaixar: ModTelaBaixar;
+declare var BaixarPassos: ModBaixarPassos;
 declare var Boneco3D: ModBoneco3D;
 declare var Comecar: ModComecar;
 declare var Contagem: ModContagem;

@@ -103,6 +103,25 @@ interface ModBoasVindas {
   talvez: (c: PedidoBv) => void;
 }
 
+interface PassoBaixar {
+  svg: string;
+  texto: string;
+}
+
+interface GuiaBaixar {
+  onde: string;
+  passos: PassoBaixar[];
+  ajuda: string[];
+}
+
+interface ModBaixarPassos {
+  para: (ua: string, ios: boolean) => GuiaBaixar;
+}
+
+interface ModTelaBaixar {
+  antes: (depois: () => void) => boolean;
+}
+
 interface ModIntro {
   frase: (id: string) => string;
   tipo: (p: RespostasBv) => string;

@@ -211,9 +211,13 @@
     talvez(c: PedidoBv) {
       ctx = c;
       if (dlg || visto || !c.loaded || c.prof || Object.keys(c.docs).length || lido()) return;
-      montar();
-      ir(0);
-      dlg!.showModal();
+      const abrir = () => {
+        montar();
+        ir(0);
+        dlg!.showModal();
+      };
+      /* quem está no navegador vê antes a tela de baixar */
+      if (!window.TelaBaixar?.antes(abrir)) abrir();
     },
   };
 })();

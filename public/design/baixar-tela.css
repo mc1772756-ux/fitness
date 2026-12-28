@@ -1,0 +1,64 @@
+/* Primeira tela: baixar o app */
+#baixarTela .bt-caixa {
+  max-width: 420px;
+  min-height: 100%;
+  margin: auto;
+  padding: 28px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+#baixarTela img {
+  width: 96px;
+  height: 96px;
+  border-radius: 20px;
+}
+#baixarTela h2,
+#baixarTela p {
+  margin: 0;
+}
+#baixarTela ol {
+  align-self: stretch;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: passo;
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+#baixarTela li {
+  counter-increment: passo;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  border: 2px solid var(--field);
+  border-radius: 3px;
+  padding: 10px 12px;
+}
+#baixarTela li::before {
+  content: counter(passo);
+  font-size: 24px;
+  font-weight: 900;
+}
+#baixarTela li svg {
+  flex: none;
+  width: 32px;
+  height: 32px;
+}
+#baixarTela details {
+  align-self: stretch;
+  text-align: left;
+}
+#baixarTela details p {
+  margin-top: 8px;
+}
+#baixarTela .btn {
+  align-self: stretch;
+}
+#baixarTela [hidden] {
+  display: none;
+}

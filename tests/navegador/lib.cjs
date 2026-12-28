@@ -49,6 +49,7 @@ async function abrir({
   claude = null,
   http = true,
   boasVindas = false,
+  baixarTela = false,
   tutorial = false,
   novasTelas = false,
   boneco3d = false,
@@ -93,6 +94,8 @@ async function abrir({
   if (!boneco3d) await p.addInitScript(() => localStorage.setItem('passo-prato-3d', 'nao'));
   // a tela de boas-vindas só abre nos testes que pedem
   if (!boasVindas) await p.addInitScript(() => localStorage.setItem('passo-prato-bv', '1'));
+  // a tela de baixar o app tem teste próprio (baixar-tela.cjs)
+  if (!baixarTela) await p.addInitScript(() => localStorage.setItem('passo-prato-baixar', '1'));
   // o tutorial também
   if (!tutorial) await p.addInitScript(() => localStorage.setItem('passo-prato-tutorial', '1'));
   // cartões e tela de fim de treino só nos testes que pedem (telas.cjs)

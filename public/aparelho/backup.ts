@@ -11,7 +11,10 @@
   // Tudo o que o app guarda no aparelho entra no backup, inclusive o que outras partes criarem com
   // este prefixo.
   const preferencia = (k: string) =>
-    /^passo-prato-[\w-]+$/.test(k) && k !== 'passo-prato-v1' && k !== 'passo-prato-instalar';
+    /^passo-prato-[\w-]+$/.test(k) &&
+    k !== 'passo-prato-v1' &&
+    k !== 'passo-prato-instalar' &&
+    k !== 'passo-prato-baixar';
   // Os textos vão parar na tela: tira < e > e chaves que mexem no protótipo.
   const limpar = (v: any, n = 0): any => {
     if (typeof v === 'string') return v.replace(/[<>]/g, '');
