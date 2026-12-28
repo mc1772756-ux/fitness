@@ -63,7 +63,8 @@
     Falas.tocar('treino', partes(itens)).then(tocou => {
       if (minha !== vez) return;
       if (tocou === false) falar(frase(itens), depois);
-      else if (tocou) depois();
+      /* null: outra fala cortou o anúncio; o treino segue mesmo assim */
+      else depois();
     });
   }
 
@@ -77,7 +78,7 @@
     Falas.tocar('treino', ['_primeiro', id]).then(tocou => {
       if (minha !== vez) return;
       if (tocou === false) reserva();
-      else if (tocou) depois();
+      else depois();
     });
   }
 

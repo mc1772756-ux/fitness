@@ -64,9 +64,17 @@
     '<svg viewBox="0 0 24 24" aria-hidden="true">' +
     '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>';
   document.body.append(botao);
-  addEventListener('scroll', () => botao.classList.toggle('sumida', scrollY > 60), {
-    passive: true,
-  });
+  let antes = 0;
+  addEventListener(
+    'scroll',
+    () => {
+      const y = scrollY;
+      if (Math.abs(y - antes) < 8 && y > 60) return;
+      botao.classList.toggle('sumida', y > 60 && y > antes);
+      antes = y;
+    },
+    { passive: true },
+  );
   const d = document.createElement('dialog');
   d.id = 'busca';
   d.setAttribute('aria-label', 'Buscar no app');

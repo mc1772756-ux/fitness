@@ -1218,8 +1218,12 @@ $('menu').onclick = (e: MouseEvent) => {
   if (!ready()) return;
   const [x, , o] = pickOf(i),
     feita = b.classList.contains('feito') && anotada(i, x![0]);
-  /* segundo toque em "Anotado" desfaz */
-  if (feita) return save(feita, null);
+  /* segundo toque em "Anotado" desfaz; o aviso permite voltar se foi sem querer */
+  if (feita) {
+    const antes = docs[feita]!;
+    save(feita, null);
+    return toast('Refeição tirada.', 'Desfazer', () => save(feita, antes));
+  }
   const f = planoHoje().f,
     q = o ? fatorDe(o, f) : f,
     /* a fixa e a marmita não mudam; as outras levam o desconto das bebidas */

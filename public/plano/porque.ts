@@ -42,8 +42,13 @@
       x:
         'A posição conjunta de entidades de nutrição e medicina do esporte indica comer de 1 ' +
         'a 4 horas antes do exercício. No almoço e no jantar o app deixa pelo menos 1 hora. ' +
-        'Os 30 minutos do café e do lanche são escolha do app.',
-      f: [['Thomas, Erdman e Burke, 2016', '10.1016/j.jand.2015.12.006']],
+        'Os 30 minutos do café e do lanche são escolha do app. Quem usa remédio que pode ' +
+        'baixar a glicose talvez precise comer antes do exercício; nesse caso o app não afasta ' +
+        'o treino das refeições, por cautela.',
+      f: [
+        ['Thomas, Erdman e Burke, 2016', '10.1016/j.jand.2015.12.006'],
+        ['Colberg e colegas, 2016', '10.2337/dc16-1728'],
+      ],
     },
     {
       t: 'Por que aquecer?',
