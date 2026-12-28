@@ -18,15 +18,16 @@ const sec = (t: string, h: string, o?: number) =>
 $('f').innerHTML =
   sec(
     'Objetivo e corpo',
-    fs(
-      'Qual é seu objetivo?',
-      chips('obj', 'radio', [
-        ['emagrecer', 'Emagrecer'],
-        ['saude', 'Ter mais saúde'],
-        ['musculo', 'Ganhar músculo'],
-        ['naosei', 'Não sei, sugira para mim'],
-      ]),
-    ) +
+    (window.Nomes?.CAMPO || '') +
+      fs(
+        'Qual é seu objetivo?',
+        chips('obj', 'radio', [
+          ['emagrecer', 'Emagrecer'],
+          ['saude', 'Ter mais saúde'],
+          ['musculo', 'Ganhar músculo'],
+          ['naosei', 'Não sei, sugira para mim'],
+        ]),
+      ) +
       (window.Foco?.html(chips, fs) || '') +
       (`<div class="two">` +
         (num('idade', 'Idade') +

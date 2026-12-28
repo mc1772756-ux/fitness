@@ -103,6 +103,13 @@ interface ModBoasVindas {
   talvez: (c: PedidoBv) => void;
 }
 
+interface ModNomes {
+  LISTA: string[];
+  arrumar: (nome: unknown) => string;
+  pintar: (nome: unknown) => void;
+  CAMPO: string;
+}
+
 interface ModIntro {
   frase: (id: string) => string;
   tipo: (p: RespostasBv) => string;
