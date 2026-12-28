@@ -6,7 +6,8 @@ somLig = Guardado.ler('passo-prato-som') != '0';
 const PRONTOS: Record<string, AudioBuffer> = {};
 let botao: AudioBufferSourceNode | null = null;
 /* botões de aba com timbre próprio; as outras usam a bateria */
-const DA_ABA: Record<string, typeof tocarBaixo> = {
+const DA_ABA: Record<string, (R: number, n: string) => Float32Array> = {
+  exercicio: tocarGuitarra,
   /* a aba Sono do menu se chama "dormir" por dentro */
   dormir: tocarBaixo,
   dieta: (R, n) => tocarBateria(R, 'dieta-' + n),
