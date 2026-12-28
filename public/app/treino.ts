@@ -54,6 +54,7 @@ function anunciar(g: Guiado) {
       };
     }),
     somLigado: somLig,
+    nome: base().nome,
     primeiro: g.steps[0].id!,
     seguir,
   });

@@ -1396,6 +1396,8 @@ interface PedidoAnuncio {
   el: Element;
   itens: ItemAnunciado[];
   somLigado: boolean;
+  /** nome da pessoa, falado antes da lista */
+  nome?: string;
   /** id do passo que abre o treino, falado depois da lista */
   primeiro: string;
   seguir: () => void;

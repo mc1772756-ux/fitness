@@ -53,6 +53,7 @@ function render() {
     temPerfil: !!prof,
     perfil: (campos: Partial<Perfil>) => save('perfil', { ...(prof || {}), ...campos }),
   });
+  window.Nomes?.pintar(base().nome);
   window.BoasVindas?.talvez({
     loaded,
     prof,

@@ -33,5 +33,12 @@ function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
   });
   window.Voz?.parar();
   /* a pausa deixa a fanfarra do fim acabar */
-  Falas.tocar('fim', [id], { espera: 1.2 }).then(tocou => tocou === false && reserva());
+  const nomes = window.Nomes?.falas(base().nome) ?? [];
+  const frase = (espera: number) =>
+    Falas.tocar('fim', [id], { espera }).then(tocou => tocou === false && reserva());
+  if (!nomes.length) return void frase(1.2);
+  /* o nome antes da frase; se algo cortar o nome, a frase também não toca */
+  Falas.tocar('nomes', nomes, { espera: 1.2 }).then(tocou => {
+    if (tocou !== null) frase(0);
+  });
 }

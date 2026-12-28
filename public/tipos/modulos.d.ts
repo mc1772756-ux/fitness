@@ -122,6 +122,14 @@ interface ModTelaBaixar {
   antes: (depois: () => void) => boolean;
 }
 
+interface ModNomes {
+  LISTA: string[];
+  arrumar: (nome: unknown) => string;
+  falas: (nome: unknown) => string[];
+  pintar: (nome: unknown) => void;
+  CAMPO: string;
+}
+
 interface ModIntro {
   frase: (id: string) => string;
   tipo: (p: RespostasBv) => string;
@@ -672,7 +680,7 @@ interface ModRepetir {
 }
 
 interface ModRoteiro {
-  comecar: ({ el, itens, somLigado, primeiro, seguir }: PedidoAnuncio) => void;
+  comecar: ({ el, itens, somLigado, nome, primeiro, seguir }: PedidoAnuncio) => void;
   cancelar: () => void;
   ativo: () => boolean;
   frase: (itens: ItemAnunciado[]) => string;

@@ -57,6 +57,16 @@
     return ids;
   }
 
+  /* chama a pessoa pelo nome gravado, antes da lista; sem gravação, segue direto */
+  function chamar(nome: string | undefined, depois: () => void) {
+    const minha = vez;
+    const ids = window.Nomes?.falas(nome) ?? [];
+    if (!window.Falas || !ids.length) return depois();
+    Falas.tocar('nomes', ids).then(() => {
+      if (minha === vez) depois();
+    });
+  }
+
   function anunciar(itens: ItemAnunciado[], depois: () => void) {
     const minha = vez;
     if (!window.Falas) return falar(frase(itens), depois);
@@ -106,7 +116,7 @@
   }
 
   /* itens: [{id, nome, sets, reps, sec, lado}]. primeiro é o id do passo que abre o treino. */
-  function comecar({ el, itens, somLigado, primeiro, seguir }: PedidoAnuncio) {
+  function comecar({ el, itens, somLigado, nome, primeiro, seguir }: PedidoAnuncio) {
     if (!synth || !somLigado || !ativo() || !itens.length) return seguir();
     cancelar();
     const dlg = $('dlg');
@@ -129,12 +139,13 @@
       Guardado.gravar(CHAVE, '0');
       ir();
     };
-    anunciar(itens, () => {
+    const depoisDaLista = () => {
       const minha = vez;
       espera = setTimeout(() => {
         if (minha === vez) dizerPrimeiro(primeiro, ir);
       }, PAUSA);
-    });
+    };
+    chamar(nome, () => anunciar(itens, depoisDaLista));
   }
 
   window.Roteiro = { comecar, cancelar, ativo, frase };

@@ -64,6 +64,7 @@
       `<p id="bvFala"></p>` +
       `
 <section data-p="0"><h2>Sobre você</h2>` +
+      window.Nomes.CAMPO +
       `${grupo('Qual é seu objetivo?', opcoes('obj', 'radio'))}` +
       `${grupo('Sexo (define as calorias e o boneco)', opcoes('sexo', 'radio'))}<div ` +
       `class="two">${numero('idade', 'Idade')}` +
@@ -127,6 +128,8 @@
     const d = new FormData(q('form') as HTMLFormElement);
     const o: Record<string, string> = {};
     for (const n of ['obj', 'sexo', 'nivel', 'local']) if (d.get(n)) o[n] = d.get(n) as string;
+    const nome = window.Nomes.arrumar(d.get('nome'));
+    if (nome) o.nome = nome;
     for (const n of ['idade', 'peso', 'altura'])
       o[n] = String(d.get(n) || '')
         .trim()
@@ -156,7 +159,7 @@
     const o = dados(),
       d = new FormData(q('form') as HTMLFormElement),
       out: RespostasBv = {};
-    for (const n of ['obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
+    for (const n of ['nome', 'obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
     for (const [k] of LIMITES) if (!fora(k, o[k])) out[k] = o[k];
     if (d.get('ok'))
       Object.assign(out, {

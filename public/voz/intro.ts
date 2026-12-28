@@ -51,9 +51,12 @@
     css.textContent = ESTILO;
     dlg.setAttribute('aria-labelledby', 'bvFimT');
     dlg.innerHTML =
-      `<h2 id="bvFimT">Plano pronto</h2><p>${RESULTADO[t]}</p>` +
+      `<h2 id="bvFimT"></h2><p>${RESULTADO[t]}</p>` +
       `<div class="row"><button type="button" class="btn" id="bvFimOk">Bora</button></div>`;
     dlg.append(css);
+    const nome = window.Nomes?.arrumar(p.nome);
+    // textContent: o nome é digitado pela pessoa
+    dlg.querySelector('h2')!.textContent = nome ? `Plano pronto, ${nome}` : 'Plano pronto';
     dlg.addEventListener('close', () => {
       dlg.remove();
     });

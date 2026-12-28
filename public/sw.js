@@ -19,6 +19,8 @@ const SONS = [
   'vozes/voz-fim.mp3',
   'vozes/voz-conversa.json',
   'vozes/voz-conversa.mp3',
+  'vozes/voz-nomes.json',
+  'vozes/voz-nomes.mp3',
 ];
 // Soma de cada arquivo, feita por tools/versao-sw.mjs
 importScripts('somas.js');
@@ -33,6 +35,7 @@ const FILES = [
   'voz/conversa.js',
   'cardapio/prato.js',
   'voz/falas.js',
+  'chegada/nomes.js',
   'voz/intro.js',
   'voz/frase-fim.js',
   'voz/roteiro.js',
