@@ -57,11 +57,6 @@ const tocarBateria = (() => {
   /* toms em sequência, um a cada `passo` segundos */
   const virada = (t: number, notas: number[], passo = 0.11): [number, Peca][] =>
     notas.map((f, k) => [t + k * passo, tambor(f, 0.35)]);
-  const final = (t: number): [number, Peca, number?][] => [
-    [t, bumbo(0.8)],
-    [t, caixa(0.6), 0.6],
-    [t, prato(2), 0.4],
-  ];
 
   /* volume de pico: botões baixos, momentos mais altos */
   const BOTAO = 0.15;
@@ -125,12 +120,6 @@ const tocarBateria = (() => {
         [0, tambor(90, 0.25)],
         [0.13, tambor(70, 0.35)],
       ],
-    ],
-    serie: [MOMENTO, [...virada(0, [220, 160]), [0.24, bumbo()], [0.24, prato(0.9), 0.3]]],
-    recorde: [MOMENTO, [...virada(0, [130, 160, 200, 240], 0.09), ...final(0.4)]],
-    fim: [
-      MOMENTO,
-      [...virada(0, [240, 240, 200, 200, 160, 160, 120, 120, 95, 95], 0.1), ...final(1.05)],
     ],
   };
 
