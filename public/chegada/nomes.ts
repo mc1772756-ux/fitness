@@ -1,4 +1,4 @@
-/* Nome de quem usa o app. Fica só no aparelho.
+/* Nome de quem usa o app. Fica só no aparelho; é falado antes e depois do treino.
    Sugestões: os 300 primeiros nomes mais comuns do Brasil, na ordem do IBGE (Censo 2022).
    O IBGE publica sem acento; os acentos abaixo são a grafia mais usual. */
 (() => {
@@ -29,7 +29,9 @@
     'Clara Isabella Talita Emilly Vânia Vilma Vicente Wagner Théo Melissa Eloá Alana ' +
     'Ivan Taís Karina Alisson Sílvio Tamires Kelly Cíntia Mirian Maicon Hélio Cleiton ' +
     'Angélica Reinaldo Hugo Kauã Sandro Ivone Celso Josué Augusto Edilson Verônica ' +
-    'Samara Juliano Elza Gael Elisa Rosilene Vagner Irene César'
+    'Samara Juliano Elza Gael Elisa Rosilene Vagner Irene César ' +
+    // pedidos pelo dono, fora do ranking
+    'Valeska Veruska'
   ).split(' ');
 
   // "  ana  paula " vira "Ana Paula"; "de", "da" e "dos" ficam minúsculos
@@ -43,6 +45,25 @@
           : p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1),
       )
       .join(' ');
+
+  const semAcento = (p: string) =>
+    p
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase();
+  const GRAVADOS = new Set(LISTA.map(semAcento));
+
+  /* Trechos gravados do nome (vozes/voz-nomes): "Ana Maria" são dois.
+     Para no primeiro pedaço sem gravação; vazio quando nem o primeiro nome tem. */
+  function falas(nome: unknown) {
+    const ids: string[] = [];
+    for (const p of arrumar(nome).split(' ')) {
+      if (/^(d[aeo]s?|e)$/.test(p)) continue;
+      if (!GRAVADOS.has(semAcento(p))) break;
+      ids.push(semAcento(p));
+    }
+    return ids;
+  }
 
   const sugestoes = document.createElement('datalist');
   sugestoes.id = 'nomes';
@@ -61,5 +82,5 @@
     '<label>Seu nome (opcional)<input name="nome" list="nomes" maxlength="30" ' +
     'autocapitalize="words" autocomplete="off"></label>';
 
-  window.Nomes = { LISTA, arrumar, pintar, CAMPO };
+  window.Nomes = { LISTA, arrumar, falas, pintar, CAMPO };
 })();

@@ -14,7 +14,7 @@ const T = {
   'nome das boas-vindas aparece no fim e no Exercício': async () => {
     const p = await abrir({ boasVindas: true, prof: null });
     try {
-      A.equal(await p.evaluate(() => document.querySelectorAll('#nomes option').length), 300);
+      A.equal(await p.evaluate(() => document.querySelectorAll('#nomes option').length), 302);
       await p.fill('#bv input[name=nome]', '  ana  maria da silva ');
       await p.fill('#bv input[name=idade]', '35');
       await p.fill('#bv input[name=peso]', '80');
@@ -45,6 +45,43 @@ const T = {
       A.equal(await oi(p), 'Oi, <b>Zé</b>!');
       await salvar('');
       A.equal(await oi(p), '');
+      sem(p);
+    } finally {
+      await p.context().close();
+    }
+  },
+  'treino chama pelo nome gravado, antes da lista': async () => {
+    const p = await abrir({ prof: { nome: 'Ana Maria' } });
+    try {
+      A.deepEqual(await p.evaluate(() => window.Nomes.falas('Luís de Xyz')), ['luis']);
+      A.deepEqual(await p.evaluate(() => window.Nomes.falas('Zzz')), []);
+      await p.evaluate(() => {
+        window.pedidos = [];
+        // o anúncio vem desligado nos testes
+        localStorage.removeItem('passo-prato-roteiro');
+        window.Falas.tocar = async (grupo, ids) => {
+          window.pedidos.push([grupo, ids]);
+          return true;
+        };
+        window.Roteiro.comecar({
+          el: document.getElementById('play'),
+          itens: [{ id: 'marcha', nome: 'Marcha', sets: 1, reps: 10, sec: 0, lado: false }],
+          somLigado: true,
+          nome: 'Ana Maria',
+          primeiro: 'marcha',
+          seguir: () => {},
+        });
+      });
+      await p.waitForFunction(() => window.pedidos.length > 1);
+      const ped = await p.evaluate(() => window.pedidos);
+      A.deepEqual(ped[0], ['nomes', ['ana', 'maria']]);
+      A.equal(ped[1][0], 'treino');
+      // as gravações existem para todos os nomes da lista
+      const falta = await p.evaluate(async () => {
+        const t = await (await fetch('vozes/voz-nomes.json')).json();
+        return window.Nomes.LISTA.filter(n => !t[window.Nomes.falas(n)[0]]);
+      });
+      A.deepEqual(falta, []);
       sem(p);
     } finally {
       await p.context().close();
