@@ -1,29 +1,38 @@
-/* ---------- Sons: guitarra gerada no aparelho ---------- */
+/* ---------- Sons: bateria gerada no aparelho ---------- */
 let AC: AudioContext | null = null,
   somLig = true;
 somLig = Guardado.ler('passo-prato-som') != '0';
-/* cada som é calculado uma vez (app/guitarra.ts) e guardado */
+/* cada som é calculado uma vez (app/bateria.ts) e guardado */
 const PRONTOS: Record<string, AudioBuffer> = {};
 let botao: AudioBufferSourceNode | null = null;
+/* botões de aba com timbre próprio; as outras usam a bateria */
+const DA_ABA: Record<string, typeof tocarBaixo> = {
+  /* a aba Sono do menu se chama "dormir" por dentro */
+  dormir: tocarBaixo,
+  dieta: (R, n) => tocarBateria(R, 'dieta-' + n),
+};
 function som(n: string) {
   if (!somLig) return;
   try {
     AC ??= new (window.AudioContext || webkitAudioContext)();
     if (AC.state != 'running') AC.resume();
-    let buf = PRONTOS[n];
+    const curto = n == 'toque' || n == 'marca' || n == 'desmarca';
+    const aba = curto ? Object.keys(DA_ABA).find(a => $(a) && !$(a).hidden) : undefined;
+    const chave = aba ? aba + '-' + n : n;
+    let buf = PRONTOS[chave];
     if (!buf) {
-      const onda = tocarCorda(AC.sampleRate, n);
+      const onda = (aba ? DA_ABA[aba] : tocarBateria)(AC.sampleRate, n);
       buf = AC.createBuffer(1, onda.length, AC.sampleRate);
       buf.getChannelData(0).set(onda);
-      PRONTOS[n] = buf;
+      PRONTOS[chave] = buf;
     }
     const fonte = AC.createBufferSource(),
       g = AC.createGain();
     fonte.buffer = buf;
     g.gain.value = window.Extra?.vol('avisos') ?? 1;
     fonte.connect(g).connect(AC.destination);
-    /* um toque novo corta o anterior, para os acordes não se embolarem */
-    if (n == 'toque' || n == 'marca' || n == 'desmarca') {
+    /* um toque novo corta o anterior, para os sons não se embolarem */
+    if (curto) {
       botao?.stop(AC.currentTime + 0.02);
       botao = fonte;
     }
