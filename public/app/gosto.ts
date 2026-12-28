@@ -103,8 +103,8 @@ function gostoHTML(id: string) {
   return (
     '<div class="row">' +
     `<button class="ghost" data-gosta="${id}" aria-pressed="${gosta}">` +
-    `${gosta ? '♥ Gosto' : '♡ Gosto'}</button>` +
-    `<button class="ghost" data-naoquero="${id}">Não quero ver</button></div>`
+    `${ICONE.gosto}Gosto</button>` +
+    `<button class="ghost" data-naoquero="${id}">${ICONE.nao}Não quero ver</button></div>`
   );
 }
 /* "Meus gostos": o que foi marcado, com volta, e marcar qualquer outro */

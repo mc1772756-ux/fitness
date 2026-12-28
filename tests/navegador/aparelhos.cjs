@@ -339,6 +339,7 @@ const testes = {
             );
             if ((await p.getAttribute(`details[data-ex="${ex}"]`, 'open')) === null)
               await p.click(`details[data-ex="${ex}"] summary`);
+            await p.trocar();
             await p.click(`details[data-ex="${ex}"] button[data-para="${para}"]`);
             const depois = await lerDia(p);
             A.ok(depois.ids.includes(para), `troca para ${para} não apareceu: ${depois.ids}`);

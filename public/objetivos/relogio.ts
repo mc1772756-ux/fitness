@@ -1,7 +1,6 @@
 // Cronômetro de intervalos: conta pelo relógio do aparelho e avisa a cada troca.
 (() => {
   let t: ReturnType<typeof setInterval> | undefined | null = null,
-    som = null,
     trava: WakeLockSentinel | null = null,
     vez = 0;
 
@@ -19,26 +18,7 @@
 
   function avisar() {
     window.Vibrar?.([300, 150, 300]);
-    try {
-      if (Guardado.ler('passo-prato-som') === '0') return;
-      som ??= new AudioContext();
-      som.resume();
-      const o = som.createOscillator(),
-        g = som.createGain();
-      o.frequency.value = 880;
-      /* sobe e desce aos poucos: ligar e cortar no volume cheio estala */
-      const t = som.currentTime;
-      const alto = 0.16 * (window.Extra?.vol('avisos') ?? 1);
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(alto, t + 0.01);
-      g.gain.setValueAtTime(alto, t + 0.42);
-      g.gain.linearRampToValueAtTime(0, t + 0.5);
-      o.connect(g).connect(som.destination);
-      o.start(t);
-      o.stop(t + 0.52);
-    } catch (e) {
-      Erros.anotar('objetivos/relogio.avisar', e);
-    }
+    som('ja');
   }
 
   async function telaAcesa() {
@@ -104,11 +84,6 @@
       ini -= posicao(blocos, ((parado || Date.now()) - ini) / 1000).resta * 1000;
       tic();
     };
-    try {
-      som ??= new AudioContext();
-    } catch (e) {
-      Erros.anotar('objetivos/relogio.montar', e);
-    }
     telaAcesa();
     t = setInterval(tic, 250);
     tic();

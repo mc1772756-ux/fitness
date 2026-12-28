@@ -22,6 +22,7 @@ rodar({
   'marmita fica depois de recarregar e pode ser cancelada': () =>
     com(async (p, card) => {
       const antes = await prato(card);
+      await p.mais();
       await card.locator('button[data-marmita]').click();
       await card.locator('[data-dias="5"]').click();
       A.ok(await card.locator('.marmita').isVisible());

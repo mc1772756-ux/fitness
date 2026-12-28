@@ -1,0 +1,131 @@
+/* Um padrão só: espaços, cantos, setas e botões. Vem por último. */
+:root {
+  --vao: 12px;
+  --canto: 8px;
+}
+
+/* um canto só; pílula só em escolha */
+.btn,
+.ghost:not([aria-pressed], [data-como], [data-som], [data-fator], [data-lugar]),
+[data-gosta],
+.x,
+input:not([type='checkbox'], [type='radio'], [type='range']),
+select,
+textarea,
+article,
+.sem,
+.tip {
+  border-radius: var(--canto);
+}
+
+/* uma medida de espaço */
+.row {
+  gap: var(--vao);
+}
+details:is(.tudo, .quanto, .recolhe),
+section.recolhe,
+#porque,
+#objS {
+  margin-block: 0;
+  padding-block: 0;
+}
+
+/* seta fina que gira ao abrir */
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
+}
+html details:not(.ex) > summary::before,
+section.recolhe > h2::before {
+  content: '';
+  display: inline-block;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  margin: 0 12px 2px 2px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  transition: transform 0.15s;
+}
+html details:not(.ex)[open] > summary::before,
+section.recolhe.aberta > h2::before {
+  transform: rotate(135deg);
+}
+
+/* o botão afunda ao toque */
+button {
+  transition: transform 0.08s;
+}
+button:active:not(:disabled) {
+  transform: translateY(2px) scale(0.98);
+}
+
+/* refeição: "Comi isso" cheio, o resto em "Mais" */
+.par > .btn {
+  flex: 1;
+}
+
+/* exercício: ícones numa linha só */
+.acoes {
+  display: flex;
+  gap: var(--vao);
+}
+.acoes .row {
+  display: contents;
+}
+.acoes button {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-height: 56px;
+  padding: 6px;
+  font-size: 13px;
+  line-height: 1.2;
+}
+.ico {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+[data-gosta][aria-pressed='true'] .ico {
+  fill: currentColor;
+}
+.trocas {
+  display: grid;
+  gap: var(--vao);
+}
+.trocas[hidden] {
+  display: none;
+}
+
+/* aviso legível também no fundo escuro */
+.tip {
+  color: color-mix(in srgb, var(--accent) 45%, var(--ink));
+}
+
+/* prato da foto: o nome usa a linha toda; os botões ficam embaixo */
+.item:has(.gramas) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.item:has(.gramas) .step {
+  justify-content: flex-end;
+}
+.item .gramas {
+  display: flex;
+  align-items: center;
+  gap: var(--vao);
+  margin-top: 6px;
+  font-weight: 500;
+}
+.item .gramas input {
+  width: 7em;
+  margin: 0;
+}

@@ -14,6 +14,7 @@ rodar({
   'um toque no que acabou troca, fica ao recarregar e desfaz': () =>
     com(async (p, card) => {
       const antes = await card.textContent();
+      await p.mais();
       await card.locator('[data-faltou]').click();
       await card.locator('[data-acabou]').first().click();
       A.match(await card.textContent(), /Troca: .* no lugar de /);

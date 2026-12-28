@@ -144,6 +144,7 @@ rodar({
   '08 trocar por mais difícil e voltar (agachamento -> goblet -> agachamento)': t({}, async p => {
     await p.click('[data-wd="1"]');
     await p.click('details[data-ex="agachamento"] summary');
+    await p.trocar();
     await p.click('details[data-ex="agachamento"] button[data-para="goblet"]');
     A.equal(
       await p.locator('details[data-ex="agachamento"]').count(),
@@ -152,6 +153,7 @@ rodar({
     );
     A.equal(await p.getAttribute('details[data-ex="goblet"]', 'open'), '');
     A.match(await q(p, '#toast'), /agachamento com peso/);
+    await p.trocar();
     await p.click('details[data-ex="goblet"] button[data-para="agachamento"]');
     A.equal(await p.locator('details[data-ex="goblet"]').count(), 0);
     A.equal(await p.getAttribute('details[data-ex="agachamento"]', 'open'), '');

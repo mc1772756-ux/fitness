@@ -63,6 +63,7 @@ rodar({
     }),
   'pular hoje e desfazer': () =>
     com({}, async p => {
+      await p.mais();
       await p.click(almoco);
       A.match(await p.innerText('#menu'), /não vai comer esta hoje/);
       await p.click('[data-volta="1"]');
@@ -70,10 +71,12 @@ rodar({
     }),
   'com insulina avisa antes, permite cancelar e não aumenta as outras porções': () =>
     com({ prof: { rem: ['insulina'], doe: ['dm2'], ok: ['1'] } }, async p => {
+      await p.mais();
       await p.click(almoco);
       A.match(await p.innerText('#menu'), /hipoglicemia/);
       await p.click('[data-fica="1"]');
       A.doesNotMatch(await p.innerText('#menu'), /não vai comer esta hoje/);
+      await p.mais();
       await p.click(almoco);
       await p.click('[data-pula="1"]');
       A.match(await p.innerText('#menu'), /as outras porções não aumentaram/);

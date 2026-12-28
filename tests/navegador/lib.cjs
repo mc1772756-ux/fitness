@@ -126,6 +126,11 @@ async function abrir({
     else await p.click(`nav a[href="#${a}"]`);
     await p.waitForFunction(x => !document.getElementById(x).hidden, a);
   };
+  // abre o "Mais" das refeições e o "Trocar" dos exercícios que estiverem fechados
+  const abreTudo = sel => () =>
+    p.evaluate(s => document.querySelectorAll(s).forEach(b => b.click()), sel);
+  p.mais = abreTudo('#menu [data-mais][aria-expanded="false"]');
+  p.trocar = abreTudo('#exList [data-trocar][aria-expanded="false"]');
   p.dados = () => p.evaluate(() => JSON.parse(localStorage.getItem('passo-prato-v1')));
   return p;
 }

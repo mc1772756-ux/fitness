@@ -38,12 +38,6 @@
 :is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary::-webkit-details-marker {
   display: none;
 }
-:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary::before {
-  content: '▸';
-}
-:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda))[open] > summary::before {
-  content: '▾';
-}
 :is(.tudo, .quanto, #foraSec, #despensa) > summary :is(h2, b) {
   display: inline;
   font: inherit;

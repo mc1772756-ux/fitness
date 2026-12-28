@@ -31,7 +31,7 @@ function itemDoDia(x: DiaEx, id: string) {
     (e.d ? `<p><b>Para dificultar:</b> ${e.d}</p>` : '') +
     camera +
     (forca && comPeso(id) ? cargaHTML(id, E) : '') +
-    (forca ? gostoHTML(id) + trocasDoItem(id, ids) + variacoesHTML(id, ids) : '') +
+    (forca ? acoesHTML(id, trocasDoItem(id, ids) + variacoesHTML(id, ids)) : '') +
     '</div></div></details>'
   );
 }
@@ -42,7 +42,7 @@ function trocasDoItem(id: string, ids: string[]) {
     return `<button class="ghost" data-de="${id}" data-para="${para}">${texto}</button>`;
   };
   const botoes = botao(-1, 'Trocar por mais fácil') + botao(1, 'Trocar por mais difícil');
-  return `<div class="row">${botoes}</div>`;
+  return botoes ? `<div class="row">${botoes}</div>` : '';
 }
 function listaDoDia(x: DiaEx) {
   const { p, d, D, E, ids, M } = x;

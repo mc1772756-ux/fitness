@@ -734,8 +734,12 @@ function renderMenu() {
           ? ''
           : `<span class="dim">Sua refeição fixa: cerca de ${R(x![1])} kcal e ${R(x![2])} g de ` +
             `proteína (estimativa)</span>`) +
-        `<div class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
-        `<button class="link" data-pular="${i}">Não vou comer esta</button></div>${avisos}</article>`
+        botoesRefeicao(
+          i,
+          x![0],
+          `<button class="link" data-pular="${i}">Não vou comer esta</button>`,
+        ) +
+        `${avisos}</article>`
       );
     const nomeBebida = window.BebidaMenu?.da(p, i, o),
       bebe = window.BebidaMenu?.item(nomeBebida ?? null),
@@ -783,11 +787,14 @@ function renderMenu() {
                   )
                   .join(', ')}.</p><p class="texto-preparo">${x[6]}</p></details>`
               : ''
-          }${linhaBebida}<div ` +
-          `class="row"><button class="ghost" data-eat="${i}">Comi isso</button>` +
-          `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
-          `${botaoMarmita}${Troca.botao(i, x, o!)}` +
-          `<button class="link" data-pular="${i}">Não vou comer esta</button></div>` +
+          }${linhaBebida}` +
+          botoesRefeicao(
+            i,
+            x[0],
+            `${k > 1 ? `<button class="link" data-swap="${i}">Trocar</button>` : ''}` +
+              `${botaoMarmita}${Troca.botao(i, x, o!)}` +
+              `<button class="link" data-pular="${i}">Não vou comer esta</button>`,
+          ) +
           `${Troca.html(i, x, o!)}${marmita}${avisos}`
         : '<p>Nenhuma sugestão pronta atende às suas restrições. Use a ideia do prato abaixo.</p>'
     }</article>`;
@@ -1188,6 +1195,7 @@ function pularClique(b: HTMLElement, i: number) {
 $('menu').onclick = (e: MouseEvent) => {
   const b = e.target!.closest('button');
   if (!b) return;
+  if (b.dataset.mais) return abrirMais(b);
   if (b.dataset.swap) {
     menuPick[+b.dataset.swap]++;
     renderMenu();
@@ -1209,12 +1217,17 @@ $('menu').onclick = (e: MouseEvent) => {
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x, , o] = pickOf(i),
-    f = planoHoje().f,
+    feita = b.classList.contains('feito') && anotada(i, x![0]);
+  /* segundo toque em "Anotado" desfaz */
+  if (feita) return save(feita, null);
+  const f = planoHoje().f,
     q = o ? fatorDe(o, f) : f,
     /* a fixa e a marmita não mudam; as outras levam o desconto das bebidas */
     v = porcaoHoje(x!, q, o?.fixa || o?.marmita ? 1 : descontoHoje(q)[i]);
   const bebe = bebidaDe(i, o);
-  addMeal(MENU[i][0], [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])]);
+  const itens = [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])];
+  /* a confirmação é o próprio botão: sem aviso */
+  addMeal(MENU[i][0], itens, true);
 };
 /* o coração não troca o que já está na tela */
 function favoritar(i: number) {
@@ -1257,7 +1270,7 @@ $('reforco').onclick = (e: MouseEvent) => {
   const x = planoHoje().extras[+n].x;
   addMeal('Reforço', [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
 };
-function addMeal(name: string, items: ItemRefeicao[]) {
+function addMeal(name: string, items: ItemRefeicao[], calado = false) {
   const id = 'ref-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   save(id, {
     type: 'meal',
@@ -1266,7 +1279,7 @@ function addMeal(name: string, items: ItemRefeicao[]) {
     name,
     items,
   });
-  toast(name + ': refeição salva.', 'Desfazer', () => save(id, null));
+  if (!calado) toast(name + ': refeição salva.', 'Desfazer', () => save(id, null));
 }
 {
   const lf = (x: number, y: number, r: number, c: string) =>

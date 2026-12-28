@@ -57,7 +57,7 @@ const ctr = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 const perto = (a, b, t = 3) => rgb(a).every((v, i) => Math.abs(v - rgb(b)[i]) <= t);
-// Simula window.AudioContext contando osciladores criados
+// Simula window.AudioContext contando os sons tocados
 function SONS() {
   window.__osc = 0;
   class F {
@@ -65,12 +65,15 @@ function SONS() {
       this.state = 'running';
       this.currentTime = 0;
       this.destination = {};
+      this.sampleRate = 8000;
     }
-    createOscillator() {
+    createBuffer(c, n) {
+      const dados = new Float32Array(n);
+      return { getChannelData: () => dados };
+    }
+    createBufferSource() {
       window.__osc++;
       return {
-        type: '',
-        frequency: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
         connect() {
           return this;
         },
@@ -80,7 +83,7 @@ function SONS() {
     }
     createGain() {
       return {
-        gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} },
+        gain: { value: 1 },
         connect() {
           return this;
         },
@@ -579,7 +582,7 @@ rodar({
       A.ok(perto(c.f, '#ff4a1c'), c.f);
     }),
   // ---------- SONS ----------
-  '28 sons: botões e abas tocam (contagem de osciladores sobe)': () =>
+  '28 sons: botões e abas tocam (contagem de sons sobe)': () =>
     com('2026-12-23T10:00', { aba: 'agenda', claude: SONS }, async p => {
       let o = await osc(p);
       await p.click('#mesP');

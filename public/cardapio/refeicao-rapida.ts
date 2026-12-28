@@ -32,8 +32,13 @@
   /* "Comi isso" e depois ajusta a porção da refeição que acabou de entrar */
   function comer(card: HTMLElement, vez: number) {
     const antes = new Set(Object.keys(docs));
-    card.querySelector<HTMLButtonElement>('[data-eat]')!.click();
-    const id = Object.keys(docs).find(k => !antes.has(k));
+    const b = card.querySelector<HTMLButtonElement>('[data-eat]')!;
+    /* já anotada: muda a porção dela, sem anotar de novo */
+    const feita = b.classList.contains('feito')
+      ? anotada(+b.dataset.eat!, pickOf(+b.dataset.eat!)[0]![0])
+      : undefined;
+    if (!feita) b.click();
+    const id = feita || Object.keys(docs).find(k => !antes.has(k));
     if (id) mudar(id, vez);
   }
 

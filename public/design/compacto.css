@@ -79,12 +79,6 @@ section.recolhe > h2 {
   margin: 0;
   font-size: 22px;
 }
-section.recolhe > h2::before {
-  content: '▸';
-}
-section.recolhe.aberta > h2::before {
-  content: '▾';
-}
 section.recolhe > h2::after {
   content: attr(data-resumo);
   font:

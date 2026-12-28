@@ -113,6 +113,7 @@ rodar({
     }),
   'semana: dia de hoje repete o cardapio da dieta (com trocas)': () =>
     com({}, async p => {
+      await p.mais();
       await p.click('#menu [data-swap="1"]');
       const menu = await p.$$eval('#menu article > p', ps => ps.map(x => x.textContent));
       const hoje = (await dias(p))[0].itens.map(t => t.replace(/^[^:]+:\s*/, ''));
@@ -276,6 +277,7 @@ rodar({
   'compra: copiar fixa a lista, o app reabre igual e a semana acaba com a próxima compra': () =>
     com({ http: true }, async p => {
       A.ok(await p.isHidden('#refazLista'));
+      await p.mais();
       await p.click('#menu [data-swap="1"]');
       await p.click('#copiaLista');
       await p.waitForSelector('#refazLista:not([hidden])');

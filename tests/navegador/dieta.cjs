@@ -56,6 +56,7 @@ const nomesMenu = async p => {
       if (out[i].includes(n)) break;
       out[i].push(n);
       if (!(await p.$(`#menu [data-swap="${i}"]`))) break;
+      await p.mais();
       await p.click(`#menu [data-swap="${i}"]`);
     }
   return out;
@@ -161,7 +162,12 @@ rodar({
       A.equal(ms.length, 1);
       A.equal(ms[0].name, 'Almoço');
       A.equal(ms[0].date, '2026-12-23');
-      A.ok(await p.isVisible('#toast'));
+      A.equal(await p.textContent('#menu [data-eat="1"]'), '✓ Anotado');
+      A.ok(!(await p.isVisible('#toast')), 'a confirmação é o próprio botão');
+      await p.click('#menu [data-eat="1"]');
+      A.equal(await p.textContent('#menu [data-eat="1"]'), 'Comi isso');
+      const depois = await p.dados();
+      A.equal(Object.values(depois.docs).filter(v => v.type == 'meal').length, 0);
     }),
   'marcar: busca sem acento acha Pão e Feijão': () =>
     com({}, async p => {
@@ -243,6 +249,7 @@ rodar({
   'cardapio: Trocar muda a sugestao': () =>
     com({}, async p => {
       const a = await p.textContent('#menu article:nth-child(1) > p');
+      await p.mais();
       await p.click('#menu [data-swap="0"]');
       const b = await p.textContent('#menu article:nth-child(1) > p');
       A.notEqual(a, b, 'Trocar nao mudou');
