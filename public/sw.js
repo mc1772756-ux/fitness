@@ -239,6 +239,7 @@ const FILES = [
   'app/som-base.js',
   'app/bateria.js',
   'app/baixo.js',
+  'app/guitarra.js',
   'app/sons.js',
   'app/preferencias.js',
   'design/engrenagem.js',
