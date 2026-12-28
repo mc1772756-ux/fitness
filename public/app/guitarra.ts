@@ -1,11 +1,12 @@
 /* ---------- Guitarra sintetizada no aparelho (corda dedilhada, Karplus-Strong) ---------- */
-/* os botões da aba Exercício tocam um acorde de guitarra */
+/* botões da aba Exercício (um acorde) e os momentos: série, recorde e fim do treino */
 const tocarGuitarra = (() => {
   /* nota: início em s, número MIDI, duração em s, quanto a corda demora a sumir, bend, vibrato */
   type NotaCorda = [number, number, number, number?, number?, number?];
   /* saturação, corte dos agudos em Hz, eco, volume de pico */
   type Amp = [number, number, number, number];
   const LIMPO: Amp = [4, 3400, 0.2, 0.15];
+  const ROCK: Amp = [7, 3800, 0.22, 0.35];
 
   const GUITARRA: Record<string, NotaCorda[]> = {
     toque: [
@@ -23,6 +24,28 @@ const tocarGuitarra = (() => {
       [0.012, 64, 0.2, 2],
       [0.12, 52, 0.65, 2],
       [0.132, 59, 0.65, 2],
+    ],
+    serie: [
+      [0, 71, 0.11],
+      [0.11, 74, 0.11],
+      [0.22, 74, 0.55, 2.5, 2, 0.25],
+    ],
+    recorde: [
+      [0, 71, 0.1],
+      [0.1, 74, 0.1],
+      [0.2, 76, 0.1],
+      [0.3, 79, 0.8, 4, 0, 0.4],
+    ],
+    fim: [
+      [0, 64, 0.13],
+      [0.13, 67, 0.13],
+      [0.26, 69, 0.13],
+      [0.39, 71, 0.13],
+      [0.52, 74, 0.13],
+      [0.65, 76, 0.13],
+      [0.78, 74, 0.45, 2.5, 2],
+      [1.23, 79, 0.11],
+      [1.34, 76, 1.3, 5, 0, 0.4],
     ],
   };
 
@@ -97,6 +120,6 @@ const tocarGuitarra = (() => {
     const buf = new Float32Array(Math.floor(R * (fim + 0.45)));
     const ruido = sorteio(7 + Object.keys(GUITARRA).indexOf(nome));
     for (const nota of notas) dedilhar(buf, R, nota, ruido);
-    return amplificar(buf, R, LIMPO);
+    return amplificar(buf, R, /^(toque|marca|desmarca)$/.test(nome) ? LIMPO : ROCK);
   };
 })();

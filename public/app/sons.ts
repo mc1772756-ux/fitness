@@ -18,11 +18,13 @@ function som(n: string) {
     AC ??= new (window.AudioContext || webkitAudioContext)();
     if (AC.state != 'running') AC.resume();
     const curto = n == 'toque' || n == 'marca' || n == 'desmarca';
+    /* série, recorde e fim do treino são sempre na guitarra */
+    const momento = n == 'serie' || n == 'recorde' || n == 'fim';
     const aba = curto ? Object.keys(DA_ABA).find(a => $(a) && !$(a).hidden) : undefined;
     const chave = aba ? aba + '-' + n : n;
     let buf = PRONTOS[chave];
     if (!buf) {
-      const onda = (aba ? DA_ABA[aba] : tocarBateria)(AC.sampleRate, n);
+      const onda = (momento ? tocarGuitarra : aba ? DA_ABA[aba] : tocarBateria)(AC.sampleRate, n);
       buf = AC.createBuffer(1, onda.length, AC.sampleRate);
       buf.getChannelData(0).set(onda);
       PRONTOS[chave] = buf;
