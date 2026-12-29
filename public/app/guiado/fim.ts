@@ -39,6 +39,6 @@ function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
   if (!nomes.length) return void frase(1.2);
   /* o nome antes da frase; se algo cortar o nome, a frase também não toca */
   Falas.tocar('nomes', nomes, { espera: 1.2 }).then(tocou => {
-    if (tocou !== null) frase(0);
+    if (tocou !== null) frase(tocou ? 0 : 1.2);
   });
 }
