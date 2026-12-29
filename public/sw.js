@@ -82,6 +82,7 @@ const FILES = [
   'compartilhar/montar.js',
   'compartilhar/receber.js',
   'compartilhar/tela.js',
+  'compartilhar/catalogo.js',
   'cardapio/regioes.js',
   'aparelho/fotos.js',
   'aparelho/backup.js',

@@ -35,7 +35,7 @@ function abrirCompartilhar() {
       '<button class="ghost" id="ctAbrir">Abrir</button>' +
       '<p id="ctAviso" role="status"></p></details>' +
       (lista.length
-        ? `<details class="quanto"><summary><h3>Recebidos (${lista.length})</h3></summary>` +
+        ? `<details class="quanto"><summary><h3>Na sua semana (${lista.length})</h3></summary>` +
           `${recebidos}</details>`
         : ''),
   );

@@ -54,7 +54,7 @@ rodar({
     const lista = await nomes(p);
     A.equal(lista.length, 3, lista.join());
     await p.click('#compartilhar');
-    await p.click('summary:has-text("Recebidos")');
+    await p.click('summary:has-text("Na sua semana")');
     await p.click('[data-tirar]');
     A.deepEqual((await perfil(p)).recebidos, []);
     await p.click('#quit');
@@ -102,6 +102,21 @@ rodar({
     await receber(p);
     A.equal(await p.locator('#ctPor').count(), 0);
     A.equal(await p.locator('#ctPerfil').count(), 1);
+  }),
+  'catálogo: escolhe um treino pronto e ele entra na semana': t({}, async p => {
+    await p.click('#prontos summary');
+    A.equal(await p.locator('[data-pronto]').count(), 6);
+    for (let i = 0; i < 6; i++) {
+      await p.click(`[data-pronto="${i}"]`);
+      const total = await p.locator('#play .item').count();
+      A.ok(total >= 5, `treino ${i}: ${total}`);
+      A.equal(await p.locator('#ctNao').count(), 0);
+      await p.click('#quit');
+    }
+    await p.click('[data-pronto="2"]');
+    await p.click('#ctDias label:has-text("qua")');
+    await p.click('#ctPor');
+    A.match(await p.innerText('#exTitle'), /Pernas e glúteos/);
   }),
   'compartilhar: texto que não é treino avisa': t({}, async p => {
     await receber(p, '9;x;<img src=x>');

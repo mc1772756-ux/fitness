@@ -12,31 +12,35 @@ function esquecerChegada() {
   Guardado.gravar(CHEGOU, '');
 }
 
-function receberTreino(lido: TreinoLido, voltar: () => void) {
+function receberTreino(lido: TreinoLido, voltar: () => void, doCatalogo = false) {
   const titulo = lido.nome ? esc(lido.nome) : 'Treino recebido';
   const p = pf();
   if (p.pend) {
     telaTreino(
       titulo,
       listaTreino(lido.itens) +
-        '<p>Para usar, responda antes as perguntas de saúde no Perfil. O treino fica esperando ' +
-        'aqui.</p><button class="btn" id="ctPerfil">Ir para o Perfil</button>' +
-        '<p class="small">Já usa o app instalado? Copie o link e cole lá, em Compartilhar ' +
-        'treino.</p><button class="ghost" id="ctCopiar">Copiar o link</button>' +
-        '<p id="ctAviso" role="status" class="small"></p>',
+        '<p>Para usar, responda antes as perguntas de saúde no Perfil.</p>' +
+        '<button class="btn" id="ctPerfil">Ir para o Perfil</button>' +
+        (doCatalogo
+          ? ''
+          : '<p class="small">O treino fica esperando aqui. Já usa o app instalado? Copie o ' +
+            'link e cole lá, em Compartilhar treino.</p>' +
+            '<button class="ghost" id="ctCopiar">Copiar o link</button>' +
+            '<p id="ctAviso" role="status" class="small"></p>'),
       voltar,
     );
     $('ctPerfil').onclick = () => {
       $('dlg').close();
       location.hash = 'perfil';
     };
-    $('ctCopiar').onclick = () => {
-      const link = CodigoTreino.link(CodigoTreino.escrever(lido.nome, lido.itens));
-      navigator.clipboard.writeText(link).then(
-        () => ($('ctAviso').textContent = 'Link copiado.'),
-        () => ($('ctAviso').textContent = link),
-      );
-    };
+    if (!doCatalogo)
+      $('ctCopiar').onclick = () => {
+        const link = CodigoTreino.link(CodigoTreino.escrever(lido.nome, lido.itens));
+        navigator.clipboard.writeText(link).then(
+          () => ($('ctAviso').textContent = 'Link copiado.'),
+          () => ($('ctAviso').textContent = link),
+        );
+      };
     return;
   }
   const algum = lido.itens.some(x => Recebidos.cabe(x.id));
@@ -65,13 +69,14 @@ function receberTreino(lido: TreinoLido, voltar: () => void) {
           '<p id="ctAviso" role="alert" style="font-weight:600"></p>' +
           '<button class="btn" id="ctPor">Colocar na minha semana</button>'
         : '<p>Nenhum exercício deste treino combina com o que você informou.</p>') +
-      '<button class="link" id="ctNao">Não quero</button>',
+      (doCatalogo ? '' : '<button class="link" id="ctNao">Não quero</button>'),
     voltar,
   );
-  $('ctNao').onclick = () => {
-    esquecerChegada();
-    voltar();
-  };
+  if (!doCatalogo)
+    $('ctNao').onclick = () => {
+      esquecerChegada();
+      voltar();
+    };
   if (!algum) return;
   ($('ctPrazo') as unknown as HTMLSelectElement).value = '4';
   $('ctRepete').onchange = () => ($('ctPrazoL').hidden = !$('ctRepete').checked);
@@ -85,7 +90,7 @@ function receberTreino(lido: TreinoLido, voltar: () => void) {
     const semanas = $('ctRepete').checked ? +$('ctPrazo').value : 1;
     const novo = Recebidos.guardar(lido, dias, semanas);
     if (!Recebidos.achar(novo.id)) return;
-    esquecerChegada();
+    if (!doCatalogo) esquecerChegada();
     $('dlg').close();
     toast('Treino colocado na semana.', 'Desfazer', () => Recebidos.tirar(novo.id));
   };
