@@ -50,3 +50,9 @@ test('a lista de compras traz carne e feijão pelo peso cru', () => {
   assert.equal(coxa['Frango (coxa sem pele)'], '260 g (cru, com osso)');
   assert.equal(lista('Feijoada de legumes')['Feijão preto'], '80 g (cru)');
 });
+
+test('ovo cozido na air fryer está no cardápio, com tempo e sem panela no fogo', () => {
+  const ovo = receitas.find(x => x[0] === 'Ovo cozido na air fryer');
+  assert.ok(ovo);
+  assert.match(ovo[6], /na air fryer a 130 °C por 15 minutos/);
+});

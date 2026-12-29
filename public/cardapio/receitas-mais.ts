@@ -310,6 +310,8 @@
         'Misture o ovo e a aveia. Leve ao micro-ondas por 2 minutos.',
       'Ovo cozido e laranja|ovo:50 laranja:140|Cozinhe o ovo por 10 minutos. Descasque e ' +
         'sirva com a laranja.',
+      'Ovo cozido na air fryer|ovo:100|Asse os ovos com casca na air fryer a 130 °C por 15 ' +
+        'minutos. Deixe na água gelada por 5 minutos. Descasque e sirva.',
       'Ovo cozido com tomate|ovo:100 tomate:80|Cozinhe os ovos por 10 minutos. Fatie os ovos ' +
         'com o tomate. Tempere com orégano.',
       'Salpicão leve de frango|frango:80 cenoura:50 maca:60 iogurte:50|Desfie o frango já ' +

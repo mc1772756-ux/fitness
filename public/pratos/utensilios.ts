@@ -85,6 +85,15 @@
     '<rect x="-70" y="-46" width="140" height="92" rx="20" fill="#aeb6c0"/>' +
     '<rect x="-60" y="-37" width="120" height="74" rx="14" fill="#8d96a2"/>';
 
+  /* cesto da air fryer visto de cima, com o puxador e a grade */
+  const airfryer = () =>
+    apoiado(
+      linha('M60 0H96', '#16191e', 26) +
+        '<rect x="-84" y="-84" width="168" height="168" rx="40" fill="#2b3038"/>',
+    ) +
+    '<rect x="-68" y="-68" width="136" height="136" rx="28" fill="#4b525c"/>' +
+    linha('M-60-34H60M-64 0H64M-60 34H60', '#8b95a1', 4);
+
   const peneira = () =>
     apoiado(linha('M58 40L96 72', '#8b95a1', 12) + circ(0, 0, 70, '#c3cad3', '')) +
     circ(0, 0, 60, '#e3e7ec', '') +
@@ -187,6 +196,7 @@
     liquidificador,
     helice,
     forno,
+    airfryer,
     peneira,
     vapor,
     cesto,

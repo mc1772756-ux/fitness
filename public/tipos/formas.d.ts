@@ -1241,6 +1241,7 @@ interface UtensiliosPreparo {
   liquidificador: (fundo: string) => string;
   helice: () => string;
   forno: () => string;
+  airfryer: () => string;
   peneira: () => string;
   vapor: () => string;
   cesto: () => string;

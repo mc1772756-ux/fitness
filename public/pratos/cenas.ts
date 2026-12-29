@@ -55,6 +55,8 @@
     fatie: (s: ReceitaEmPassos, r: Sorteio) => u.tabua() + itens(s, r) + u.faca(),
     asse: (s: ReceitaEmPassos, r: Sorteio) =>
       u.forno() + `<g transform="scale(.8)">${itens(s, r)}</g>`,
+    airfryer: (s: ReceitaEmPassos, r: Sorteio) =>
+      u.airfryer() + `<g transform="scale(.75)">${itens(s, r)}</g>`,
     lave: (s: ReceitaEmPassos, r: Sorteio) => u.peneira() + itens(s, r),
     monte: (s: ReceitaEmPassos, r: Sorteio) => louca(84) + centro() + itens(s, r),
     forma: (s: ReceitaEmPassos, r: Sorteio) =>
