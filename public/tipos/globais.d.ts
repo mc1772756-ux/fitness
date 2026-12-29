@@ -120,6 +120,7 @@ interface Window {
     CONTAVEIS: string[];
   };
   Despensa: typeof Despensa;
+  Tematicas: typeof Tematicas;
   Dupla: typeof Dupla;
   Encaixe: typeof Encaixe;
   FOOD: typeof FOOD;

@@ -68,6 +68,8 @@ const FILES = [
   'fora/dados.js',
   'fora/tela.js',
   'cardapio/despensa.js',
+  'cardapio/tematicas.js',
+  'cardapio/tematicas-receitas.js',
   'cardapio/proteina.js',
   'cardapio/falta.js',
   'cardapio/caseira.js',

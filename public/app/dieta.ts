@@ -504,7 +504,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     .filter(
       o =>
         !fora?.has(o.x[0]) &&
-        (!o.x[7] || o.x[7] == p.regiao) &&
+        (!o.x[7] || o.x[7] == p.regiao || o.x[7] == window.Tematicas?.ativa()) &&
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
@@ -517,6 +517,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     );
     if (L1.length) L0.splice(0, L0.length, ...L1);
   }
+  if (window.Tematicas) L0.splice(0, L0.length, ...Tematicas.filtrar(L0));
   if (!L0.length) return L0;
   if (window.Compra?.ativa()) return Compra.ordenar(L0, i, antes);
   /* roda entre os melhores, alternando o tipo, para o mesmo prato não voltar todo dia */
@@ -816,6 +817,7 @@ function renderMenu() {
         .join('')}`
     : '';
   window.Despensa?.render();
+  window.Tematicas?.render();
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
