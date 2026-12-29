@@ -6,11 +6,10 @@
     `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" ` +
     `stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ICONES: Record<string, string> = {
+    inicio: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
     exercicio: '<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',
     dieta: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10"/>',
-    agenda: '<path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/>',
     dormir: '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/>',
-    perfil: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',
   };
   for (const a of document.querySelectorAll('nav a')) {
     const d = ICONES[a.hash.slice(1)];
@@ -48,6 +47,22 @@
     ],
     ['agenda', 'cargas', 'Diário de cargas', 'Pesos, repetições e recordes', [bloco('diario')]],
     ['agenda', 'teste', 'Teste do mês', 'Meça sua força e fôlego', [bloco('teste')]],
+    [
+      'exercicio',
+      'objetivos',
+      'Planos para um objetivo',
+      'Programas de 12 semanas',
+      [() => $('objS')],
+    ],
+    ['exercicio', 'pausa', 'Pausa de 2 minutos', 'Para quem fica sentado', [() => $('pausaS')]],
+    ['exercicio', 'gostos', 'Meus gostos', 'Exercícios preferidos', [() => $('gostos')]],
+    [
+      'exercicio',
+      'quanto',
+      'Quanto e quando',
+      'Dias, horários e metas',
+      [() => $('facts').closest('aside')],
+    ],
     ['exercicio', 'mapa', 'Mapa do corpo', 'Músculos treinados na semana', [() => $('mapa')]],
     [
       'exercicio',
@@ -63,6 +78,8 @@
       'As razões de cada escolha',
       [() => $('porque')],
     ],
+    ['dieta', 'fora', 'Comer fora ou pedir', 'Sushi, pizza, árabe e mais', [bloco('foraSec')]],
+    ['dieta', 'remedios', 'Meus remédios', 'Horários e avisos', [() => $('remSec')]],
     [
       'dieta',
       'cardapio',
@@ -99,7 +116,7 @@
   ];
   const ANTES: Record<string, () => Element | null> = {
     agenda: () => agenda()!.firstElementChild,
-    exercicio: () => $('exList').closest('.cols')!.nextElementSibling,
+    exercicio: () => $('jogo'),
     dieta: () => $('menuSec'),
     perfil: () => $('medS'),
     ajustes: () => $('treinoS'),
@@ -164,6 +181,14 @@
         if (!caminho.has(irmao) && irmao != voltar) irmao.classList.add('fora');
     }
     main!.prepend(voltar);
+    /* o que estava recolhido já chega aberto na tela do cartão */
+    for (const el of els) {
+      const d = el.matches('details') ? el : el.querySelector(':scope > details');
+      if (d) (d as HTMLDetailsElement).open = true;
+      if (el.matches('.recolhe')) el.classList.add('aberta');
+    }
+    const agenda = els[0].closest('details#agenda') as HTMLDetailsElement | null;
+    if (agenda) agenda.open = true;
   }
   const voltar = document.createElement('button');
   voltar.type = 'button';

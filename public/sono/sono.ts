@@ -48,11 +48,14 @@
     avisarCochilo: (() => void) | undefined;
   const antigo = new WeakMap();
 
-  /* A pergunta no Exercício aparece só no primeiro uso do dia. Sem resposta, vale sono normal. */
+  /* A pergunta no Início aparece só no primeiro uso do dia. Sem resposta, vale sono normal. */
   let diaDaPergunta = '';
   function perguntar(hoje: string) {
     if (diaDaPergunta === hoje) return true;
-    if (Guardado.ler('passo-prato-novastelas') === '0') return true;
+    if (Guardado.ler('passo-prato-novastelas') === '0') {
+      diaDaPergunta = hoje;
+      return true;
+    }
     if (Guardado.ler('passo-prato-sono-visto') === hoje) return false;
     Guardado.gravar('passo-prato-sono-visto', hoje);
     diaDaPergunta = hoje;
@@ -121,17 +124,15 @@
     const card = document.getElementById('sonoAviso'),
       aba = document.getElementById('dormir');
     if (card) {
-      // No Exercício, só aparece enquanto falta responder ou quando a noite foi ruim.
-      const pede = !r?.como && perguntar(hoje);
-      card.hidden = !pede && !ruim(r);
+      // No Exercício, só o aviso de noite ruim; a pergunta fica no Início.
+      if (!r?.como) perguntar(hoje);
+      card.hidden = !ruim(r);
       ligar(card);
       trocar(
         card,
         card.hidden
           ? ''
-          : `<div class="note" style="margin-top:20px">` +
-              `${pede ? '<h3>Como você dormiu?</h3>' + botoes(r) : ''}` +
-              `${aviso(r)}</div>`,
+          : `<div class="note" style="margin-top:20px">${aviso(r)}</div>`,
       );
     }
     if (!aba) return;

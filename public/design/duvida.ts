@@ -17,7 +17,7 @@
     ['#semSub', '#semSec h2'],
     ['#comprasNota', '#semSec h3'],
     ['#remSec > p.explica', '#remSec > h2'],
-    ['#agSub', '#agenda h1'],
+    ['#agSub', '#agenda > summary h2'],
     ['#icsS > p', '#icsS h2'],
     ['#perfSub', '#perfil h1'],
     ['#medS > p.dim', '#medS h2'],

@@ -1156,7 +1156,7 @@ html[data-grande] nav a {
   }
 }
 /* Modo simples: some o que é extra e os botões ficam maiores. Avisos de saúde nunca são escondidos */
-html[data-simples] :is(nav a[href='#agenda'], #musS, #jogo, #modoJogoS, #semSec) {
+html[data-simples] :is(#musS, #jogo, #modoJogoS, #semSec) {
   display: none !important;
 }
 html[data-simples] :is(.btn, .ghost) {

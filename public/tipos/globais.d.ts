@@ -142,3 +142,4 @@ interface Window {
   Troca: typeof Troca;
   Safra: typeof Safra;
 }
+declare var Proximo: { escolher: (e: EstadoInicio) => ProximoInicio };

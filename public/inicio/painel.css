@@ -1,0 +1,292 @@
+/* Início: um destaque no alto e quatro linhas (comida, água, exercício e sono). */
+#inicio .field {
+  padding-bottom: 50px;
+}
+#inicio h1 {
+  font-size: clamp(38px, 11vw, 64px);
+}
+#inicio .hero {
+  gap: 14px;
+}
+#inicio .txt {
+  grid-template-columns: minmax(0, 1fr);
+}
+#inicio .hero {
+  position: relative;
+}
+/* o desenho fica ao lado do texto; os botões usam a linha toda */
+#inicio .hero.com {
+  grid-template-columns: minmax(0, 1fr) 38%;
+}
+#inicio .hero.com .txt {
+  display: contents;
+}
+#inicio .hero.com .oque {
+  display: grid;
+  gap: 8px;
+}
+#inicio .hero.com .stage {
+  order: 1;
+  height: 118px;
+}
+#inicio .hero.com .row {
+  order: 2;
+  grid-column: 1 / -1;
+}
+#inicio .hero .txt {
+  gap: 10px;
+}
+#inicio .hero .row {
+  justify-self: stretch;
+}
+#inicio .hero .btn {
+  flex: 1 1 60%;
+  min-height: 58px;
+  font-size: 20px;
+  font-weight: 900;
+}
+#inicio .hero a.btn {
+  justify-content: center;
+}
+#inicio .hero .ghost {
+  flex: 1 1 auto;
+}
+#dia4 {
+  display: grid;
+  margin: 0;
+  padding: 4px 0 0;
+  list-style: none;
+}
+#dia4 li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+#dia4 li > a:first-child {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 60px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  min-height: 80px;
+  padding-block: 8px;
+  text-decoration: none;
+}
+#dia4 .anel {
+  width: 60px;
+  height: 60px;
+}
+#dia4 .anel circle {
+  fill: none;
+  stroke-width: 7;
+}
+#dia4 .trilho {
+  stroke: var(--soft);
+}
+#dia4 .arco {
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+}
+#dia4 .anel g {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#dia4 b {
+  display: block;
+  font-size: 23px;
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 1.1;
+}
+#dia4 span span {
+  display: block;
+  line-height: 1.35;
+}
+#dia4 span.dim {
+  font-size: 14px;
+}
+#dia4 span[hidden] {
+  display: none;
+}
+#dia4 li > :is(button, .ghost) {
+  justify-content: center;
+  flex: none;
+  min-width: 92px;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+#dia4 i {
+  font-style: normal;
+  font-size: 28px;
+  padding-inline: 8px;
+}
+#eu {
+  position: fixed;
+  z-index: 6;
+  top: calc(8px + env(safe-area-inset-top));
+  right: 116px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #0d0f14;
+  border: 2px solid #fff;
+  color: #fff;
+}
+#eu svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+}
+#eu[aria-current] {
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--on);
+}
+body:has(#lupa.sumida) #eu {
+  visibility: hidden;
+}
+body:has(main.em-cartao) #eu {
+  top: calc(3px + env(safe-area-inset-top));
+}
+#perfil > .wrap h1,
+#ajustes > .wrap h1 {
+  padding-right: 160px;
+}
+#perfil section.b,
+#exercicio section.b,
+#dieta section.b {
+  padding-block: 16px;
+}
+#exercicio .cols,
+#dieta .cols {
+  padding-block: 0;
+  gap: 0;
+}
+main .cartoes {
+  padding-block: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+main .cartoes button {
+  min-height: 60px;
+  padding: 8px 12px;
+  border-left-width: 6px;
+}
+main .cartoes b {
+  font-size: 19px;
+}
+main .cartoes small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+html[data-grande] main .cartoes {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 820px) {
+  #eu,
+  body:has(main.em-cartao) #eu {
+    top: 6px;
+  }
+  #dia4 {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 48px;
+  }
+  #inicio .hero.com {
+    grid-template-columns: minmax(0, 1fr) 320px;
+  }
+  #inicio .hero.com .stage {
+    height: 200px;
+    grid-row: span 2;
+  }
+  #inicio .hero.com .row {
+    grid-column: 1;
+  }
+  #inicio .hero .btn {
+    flex: 0 1 auto;
+  }
+  #inicio .hero .ghost {
+    flex: 0 1 auto;
+  }
+  main .cartoes {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+#inicio .hero .ghost {
+  justify-content: center;
+}
+@media (max-width: 374px) {
+  #dia4 li {
+    gap: 8px;
+  }
+  #dia4 li > a:first-child {
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 10px;
+  }
+  #dia4 .anel {
+    width: 48px;
+    height: 48px;
+  }
+  #dia4 li > :is(button, .ghost) {
+    min-width: 0;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+}
+@media (min-width: 820px) {
+  nav,
+  nav:is(*) {
+    padding-right: max(176px, calc(50vw - 522px));
+  }
+}
+/* a Agenda mora no Início, recolhida */
+#agenda {
+  padding-block: 0;
+}
+#agenda > summary {
+  min-height: 56px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+}
+#agenda > summary::after {
+  content: '›';
+  margin-left: auto;
+  font-size: 28px;
+}
+#agenda[open] > summary::after {
+  transform: rotate(90deg);
+}
+#agenda > summary::-webkit-details-marker {
+  display: none;
+}
+#agenda > .wrap {
+  padding-inline: 0;
+}
+main.em-cartao #agenda {
+  max-width: none;
+  padding-inline: 0;
+}
+main.em-cartao #agenda > .wrap {
+  padding-inline: 18px;
+}
+html[data-simples] #agenda {
+  display: none;
+}
+#inAvisos .note {
+  margin-top: 20px;
+}
+html main:not(.em-cartao) #remSec[data-cartao]:has(#remConflitos .tip) {
+  display: block !important;
+}

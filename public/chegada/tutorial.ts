@@ -3,11 +3,13 @@
 (() => {
   const CHAVE = 'passo-prato-tutorial';
   const TEXTOS: Record<string, string> = {
+    inicio:
+      'O que vem agora no seu dia e o resumo de comida, água, exercício e sono. ' +
+      'A Agenda fica aqui embaixo.',
     exercicio:
       'O treino ou a caminhada do dia. Toque em começar, ou em “Tenho pouco tempo”. ' +
       'A música também fica aqui.',
     dieta: 'Fotografe o prato para ver calorias e proteínas. Aqui ficam também água e cardápio.',
-    agenda: 'Seu plano de 12 semanas, sua evolução e os lembretes.',
     dormir: 'Responda como dormiu. Depois de uma noite ruim, o treino fica mais leve.',
     perfil:
       'Seus dados e saúde. A engrenagem no alto abre os Ajustes, ' +
@@ -24,7 +26,7 @@ html[data-grande] #tut{zoom:1.2;max-height:calc((100dvh - 110px) / 1.2)}
 #tut h2{margin:4px 0 8px}
 #tut p{margin:0 0 14px}
 #tut .row{justify-content:space-between}
-nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
+nav a.tut-aqui,#eu.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   let dlg: HTMLDialogElement,
     passos: { link: Element; texto: string }[] = [],
     n = 0,
@@ -38,9 +40,9 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     Guardado.gravar(CHAVE, '1');
   };
   const q = (s: string) => dlg!.querySelector(s)!;
-  // Só as abas visíveis: o modo simples esconde a Agenda.
+  // As abas da barra e o ícone do Perfil no alto.
   const abas = () =>
-    [...document.querySelectorAll('nav a[href^="#"]')].filter(a => a.getClientRects().length);
+    [...document.querySelectorAll('nav a[href^="#"], #eu')].filter(a => a.getClientRects().length);
   const destacar = (link: Element | null) =>
     abas().forEach(a => a.classList.toggle('tut-aqui', a === link));
 
@@ -94,7 +96,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     location.hash = p.link.hash;
     destacar(p.link);
     q('#tutN').textContent = `${n + 1} de ${passos.length}`;
-    q('#tutT').textContent = p.link.textContent.trim();
+    q('#tutT').textContent = p.link.getAttribute('aria-label') || p.link.textContent.trim();
     q('#tutX').textContent = p.texto;
     q('#tutVolta').style.visibility = n ? 'visible' : 'hidden';
     q('#tutOk').textContent = n + 1 < passos.length ? 'Próximo' : 'Começar';
@@ -104,7 +106,7 @@ nav a.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   function abrir() {
     montar();
     if (dlg.open) return;
-    antes = location.hash || '#exercicio';
+    antes = location.hash || '#inicio';
     passos = abas()
       .map(link => ({ link, texto: TEXTOS[link.hash.slice(1)] }))
       .filter(p => p.texto);

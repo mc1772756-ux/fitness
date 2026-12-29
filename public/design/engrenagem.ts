@@ -20,6 +20,6 @@
   botao.onclick = e => {
     if (location.hash != '#ajustes') return;
     e.preventDefault();
-    location.hash = antes || 'exercicio';
+    location.hash = antes || 'inicio';
   };
 })();

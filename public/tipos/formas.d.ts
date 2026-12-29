@@ -1432,3 +1432,19 @@ interface BebidaMedida {
   item: ItemRefeicao;
   agua: number;
 }
+
+/** o que o Início precisa saber para escolher o destaque (inicio/proximo.ts) */
+interface EstadoInicio {
+  semPerfil: boolean;
+  perguntaSono: boolean;
+  /** minutos desde a meia-noite */
+  agora: number;
+  /** horário "HH:MM" do treino que falta, ou null */
+  treino: string | null;
+  refeicoes: { hora: string; faz: boolean; anotada: boolean }[];
+}
+interface ProximoInicio {
+  tipo: 'perfil' | 'sono' | 'treino' | 'refeicao' | 'fim';
+  hora?: string;
+  refeicao?: number;
+}

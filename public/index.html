@@ -31,13 +31,100 @@
     <link rel="stylesheet" href="design/curto.css" />
     <link rel="stylesheet" href="design/refeicao.css" />
     <link rel="stylesheet" href="design/baixar-tela.css" />
+    <link rel="stylesheet" href="inicio/painel.css" />
   </head>
   <body>
     <nav aria-label="Seções">
-      <span class="brand">Passo e Prato</span><a href="#exercicio">Exercício</a
-      ><a href="#dieta">Dieta</a><a href="#agenda">Agenda</a><a href="#dormir">Sono</a
-      ><a href="#perfil">Perfil</a>
+      <span class="brand">Passo e Prato</span><a href="#inicio">Início</a><a href="#exercicio">Exercício</a
+      ><a href="#dieta">Dieta</a><a href="#dormir">Sono</a>
     </nav>
+
+    <a id="eu" href="#perfil" aria-label="Meu perfil"
+      ><svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
+    ></a>
+
+    <main id="inicio" hidden>
+      <div class="field">
+        <div class="wrap hero">
+          <svg class="stage" id="inFig" aria-hidden="true"></svg>
+          <div class="txt">
+            <div class="oque">
+              <h1 id="inT"></h1>
+              <p id="inS"></p>
+            </div>
+            <div class="row" id="inB"></div>
+          </div>
+        </div>
+      </div>
+      <div class="wrap">
+        <ul id="dia4"></ul>
+        <div id="inAvisos">
+          <div class="note" id="emDia" hidden></div>
+          <div class="note" id="bkLembra" hidden></div>
+        </div>
+      </div>
+      <details class="wrap" id="agenda">
+        <summary><h2>Agenda e histórico</h2></summary>
+        <p id="agSub"></p>
+      <div class="wrap">
+        <section id="linhaS" style="padding-top: 28px"></section>
+        <section id="retroS" style="padding-top: 28px"></section>
+        <section style="padding-top: 28px">
+          <h2>Plano de 12 semanas</h2>
+          <div id="plano"></div>
+        </section>
+        <div class="cols" style="padding-top: 28px">
+          <section>
+            <div class="row" style="justify-content: space-between; flex-wrap: wrap">
+              <h2 id="mesT"></h2>
+              <div class="step">
+                <button id="mesA" aria-label="Mês anterior">‹</button
+                ><button id="mesP" aria-label="Próximo mês">›</button>
+              </div>
+            </div>
+            <div class="cal" id="cal"></div>
+          </section>
+          <section>
+            <h2 id="diaT"></h2>
+            <ul class="dia" id="dia"></ul>
+          </section>
+        </div>
+        <div class="cols" style="padding-block: 34px">
+          <section>
+            <h2>Últimas semanas</h2>
+            <div class="sem" id="sem"></div>
+          </section>
+          <section>
+            <h2>Sua evolução</h2>
+            <div id="evo"></div>
+          </section>
+        </div>
+        <section style="padding-bottom: 34px">
+          <h2>Diário de cargas</h2>
+          <div id="diario"></div>
+        </section>
+        <section style="padding-bottom: 34px">
+          <h2>Séries da semana por músculo</h2>
+          <div id="volume"></div>
+        </section>
+        <section style="padding-bottom: 34px">
+          <h2>Teste do mês</h2>
+          <div id="teste"></div>
+        </section>
+        <section id="focoAg" style="padding-bottom: 34px" hidden></section>
+        <section id="icsS" style="padding-bottom: 34px" hidden>
+          <h2>Lembretes no celular</h2>
+          <p style="margin: 8px 0 14px">
+            Treinos no calendário do celular, com aviso 15 minutos antes. Mudou o horário? Baixe de
+            novo. Se um dia sair ou aparecer repetido, apague o evento antigo.
+          </p>
+          <button class="ghost" id="ics">Adicionar ao calendário</button>
+        </section>
+      </div>
+      </details>
+    </main>
 
     <main id="exercicio">
       <div class="field">
@@ -71,8 +158,24 @@
         <div class="note" id="alivio" style="margin-top: 20px" hidden></div>
         <div class="note" id="resumo" style="margin-top: 20px" hidden></div>
         <div class="note" id="remarca" style="margin-top: 20px" hidden></div>
-        <div class="note" id="emDia" style="margin-top: 20px" hidden></div>
-        <div class="note" id="bkLembra" style="margin-top: 20px" hidden></div>
+        <div class="cols">
+          <section>
+            <h2 id="listTitle"></h2>
+            <p class="dim" id="listSub" style="margin-top: 6px"></p>
+            <div id="exList" style="margin-top: 8px"></div>
+            <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
+            <details class="quanto" id="gostos">
+              <summary><h2>Meus gostos</h2></summary>
+              <div id="gostosLista"></div>
+            </details>
+          </section>
+          <aside>
+            <details class="quanto">
+              <summary><h2>Quanto e quando</h2></summary>
+              <dl class="facts" id="facts"></dl>
+            </details>
+          </aside>
+        </div>
         <section class="b">
           <div class="row" style="justify-content: space-between">
             <h2>Sua semana</h2>
@@ -98,24 +201,6 @@
             <button class="link" id="pausaIcs">Baixar calendário (treinos e lembretes)</button>
           </details>
         </section>
-        <div class="cols">
-          <section>
-            <h2 id="listTitle"></h2>
-            <p class="dim" id="listSub" style="margin-top: 6px"></p>
-            <div id="exList" style="margin-top: 8px"></div>
-            <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
-            <details class="quanto" id="gostos">
-              <summary><h2>Meus gostos</h2></summary>
-              <div id="gostosLista"></div>
-            </details>
-          </section>
-          <aside>
-            <details class="quanto">
-              <summary><h2>Quanto e quando</h2></summary>
-              <dl class="facts" id="facts"></dl>
-            </details>
-          </aside>
-        </div>
         <section class="b" id="musAppS">
           <h2>Músicas do app</h2>
           <p style="margin: 6px 0 12px">Músicas instrumentais para ouvir quando quiser.</p>
@@ -224,17 +309,7 @@
             </div>
           </div>
         </section>
-        <div class="cols">
-          <section>
-            <h2>Refeições de hoje</h2>
-            <div id="meals"></div>
-            <p class="small dim">Segure uma refeição para ver mais opções.</p>
-            <div id="repetir" style="margin-top: 22px" hidden>
-              <h3>Repetir com um toque</h3>
-              <div id="repLista"></div>
-            </div>
-          </section>
-          <aside>
+        <section class="b" id="aguaS">
             <h2>Água</h2>
             <p id="waterTxt" style="margin: 8px 0 12px"></p>
             <div class="cups" id="cups" aria-hidden="true"></div>
@@ -242,7 +317,20 @@
               <button class="btn" id="wPlus">Bebi um copo</button
               ><button class="link" id="wMinus">Desfazer</button>
             </div>
-          </aside>
+        </section>
+        <div class="cols">
+          <section>
+            <h2>Refeições de hoje</h2>
+            <div id="meals"></div>
+            <p class="small dim">Segure uma refeição para ver mais opções.</p>
+            <details class="ajuda" id="repD">
+              <summary>Repetir uma refeição</summary>
+              <div id="repetir" style="margin-top: 12px" hidden>
+                <h3>Repetir com um toque</h3>
+                <div id="repLista"></div>
+              </div>
+            </details>
+          </section>
         </div>
         <section class="b" id="remSec" hidden></section>
         <section class="b">
@@ -302,74 +390,14 @@
               </li>
             </ul>
           </details>
-          <div class="note" id="protPrato" style="margin-top: 16px" hidden></div>
+          <details class="ajuda" id="protD">
+            <summary>Proteína: exemplos de prato</summary>
+            <div class="note" id="protPrato" style="margin-top: 16px" hidden></div>
+          </details>
         </section>
       </div>
     </main>
 
-    <main id="agenda" hidden>
-      <div class="field">
-        <div class="wrap">
-          <h1>Agenda e histórico</h1>
-          <p id="agSub" style="margin-top: 12px; font-size: 17px"></p>
-        </div>
-      </div>
-      <div class="wrap">
-        <section id="linhaS" style="padding-top: 28px"></section>
-        <section id="retroS" style="padding-top: 28px"></section>
-        <section style="padding-top: 28px">
-          <h2>Plano de 12 semanas</h2>
-          <div id="plano"></div>
-        </section>
-        <div class="cols" style="padding-top: 28px">
-          <section>
-            <div class="row" style="justify-content: space-between; flex-wrap: wrap">
-              <h2 id="mesT"></h2>
-              <div class="step">
-                <button id="mesA" aria-label="Mês anterior">‹</button
-                ><button id="mesP" aria-label="Próximo mês">›</button>
-              </div>
-            </div>
-            <div class="cal" id="cal"></div>
-          </section>
-          <section>
-            <h2 id="diaT"></h2>
-            <ul class="dia" id="dia"></ul>
-          </section>
-        </div>
-        <div class="cols" style="padding-block: 34px">
-          <section>
-            <h2>Últimas semanas</h2>
-            <div class="sem" id="sem"></div>
-          </section>
-          <section>
-            <h2>Sua evolução</h2>
-            <div id="evo"></div>
-          </section>
-        </div>
-        <section style="padding-bottom: 34px">
-          <h2>Diário de cargas</h2>
-          <div id="diario"></div>
-        </section>
-        <section style="padding-bottom: 34px">
-          <h2>Séries da semana por músculo</h2>
-          <div id="volume"></div>
-        </section>
-        <section style="padding-bottom: 34px">
-          <h2>Teste do mês</h2>
-          <div id="teste"></div>
-        </section>
-        <section id="focoAg" style="padding-bottom: 34px" hidden></section>
-        <section id="icsS" style="padding-bottom: 34px" hidden>
-          <h2>Lembretes no celular</h2>
-          <p style="margin: 8px 0 14px">
-            Treinos no calendário do celular, com aviso 15 minutos antes. Mudou o horário? Baixe de
-            novo. Se um dia sair ou aparecer repetido, apague o evento antigo.
-          </p>
-          <button class="ghost" id="ics">Adicionar ao calendário</button>
-        </section>
-      </div>
-    </main>
 
     <main id="dormir" hidden></main>
 
@@ -750,7 +778,6 @@
     <script src="app/inicio.js"></script>
     <script src="aparelho/versao.js"></script>
     <script src="design/comum.js"></script>
-    <script src="design/aneis.js"></script>
     <script src="design/treino.js"></script>
     <script src="design/mapa.js"></script>
     <script src="design/festa.js"></script>
@@ -774,6 +801,8 @@
     <script src="design/duvida.js"></script>
     <script src="design/engrenagem.js"></script>
     <script src="design/em-dia.js"></script>
+    <script src="inicio/proximo.js"></script>
+    <script src="inicio/painel.js"></script>
     <script src="retro/dados.js"></script>
     <script src="retro/imagem.js"></script>
     <script src="retro/tela.js"></script>

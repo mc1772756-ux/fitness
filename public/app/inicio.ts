@@ -1,12 +1,13 @@
 /* ---------- Navegação e início ---------- */
 function route(first?: number) {
   const h = location.hash.slice(1);
-  tab = ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil', 'ajustes'].includes(h)
-    ? h
-    : 'exercicio';
-  if (tab == 'agenda' && document.documentElement.hasAttribute('data-simples')) tab = 'exercicio';
-  for (const t of ['exercicio', 'dieta', 'agenda', 'dormir', 'perfil', 'ajustes'])
-    $(t).hidden = t != tab;
+  const abas = ['inicio', 'exercicio', 'dieta', 'dormir', 'perfil', 'ajustes'];
+  tab = abas.includes(h) ? h : 'inicio';
+  for (const t of abas) $(t).hidden = t != tab;
+  /* a Agenda mora no Início: os caminhos antigos para ela abrem a parte recolhida */
+  const agenda = h == 'agenda' && !document.documentElement.hasAttribute('data-simples');
+  if (agenda) $('agenda').open = true;
+  $('eu').toggleAttribute('aria-current', tab == 'perfil');
   document
     .querySelectorAll('nav a')
     .forEach(a =>
@@ -16,8 +17,9 @@ function route(first?: number) {
     );
   if (!first) {
     render();
-    scrollTo(0, 0);
-    requestAnimationFrame(() => scrollTo(0, 0));
+    const topo = () => (agenda ? $('agenda').scrollIntoView() : scrollTo(0, 0));
+    topo();
+    requestAnimationFrame(topo);
   }
 }
 addEventListener('hashchange', () => route());
@@ -28,7 +30,7 @@ function render() {
     ({
       exercicio: renderEx,
       dieta: renderDiet,
-      agenda: renderAg,
+      inicio: renderAg,
       perfil: renderMed,
       ajustes: renderMed,
     }) as Record<string, (() => void) | undefined>
@@ -62,7 +64,7 @@ function render() {
       if (!ready()) return;
       dirty = false;
       save('perfil', { ...base(), ...o });
-      location.hash = 'exercicio';
+      location.hash = 'inicio';
     },
   });
   window.Tutorial?.talvez({ loaded });
