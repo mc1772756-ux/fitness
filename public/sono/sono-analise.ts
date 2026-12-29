@@ -157,6 +157,7 @@
     horas,
     regularidade,
     fatores,
+    perto,
     treinos,
     planoDia,
     falta,

@@ -1470,3 +1470,75 @@ interface TreinoRecebido {
   /** último dia; '' = sem fim */
   fim: string;
 }
+
+/** Meus padrões (padroes/): uma linha de tendência, com as 8 semanas. */
+interface Tendencia {
+  barras: (number | null)[];
+  antes: { n: number; v: number | null };
+  agora: { n: number; v: number | null };
+}
+
+/** `a` de `n` no grupo observado e `b` de `m` no outro. */
+interface Par {
+  id: number;
+  a: number;
+  n: number;
+  b: number;
+  m: number;
+}
+
+interface PedidoPares {
+  de: string;
+  ate: string;
+  /** meta de proteína; 0 = não comparar */
+  meta: number;
+  /** hora de deitar do perfil */
+  deitar: string;
+  semDor?: boolean;
+}
+
+interface TesteDePadrao {
+  id: string;
+  padrao: number;
+  ini: string;
+  feitos: string[];
+}
+
+/** docs.padroes: o que a pessoa escolheu. */
+interface MemoriaPadroes {
+  off?: number;
+  nunca?: string[];
+  /** ideia → dia em que pode voltar */
+  depois?: Record<string, string>;
+  teste?: TesteDePadrao;
+}
+
+interface TravasPadroes {
+  semIdeias: boolean;
+  semProteina: boolean;
+  hipo: boolean;
+}
+
+interface PedidoPadroes {
+  hoje: string;
+  meta: number;
+  deitar: string;
+  travas: TravasPadroes;
+  memoria: MemoriaPadroes;
+}
+
+interface TextoPadrao {
+  nome: string;
+  lados: [string, string];
+  conta: string;
+  ideia: string;
+}
+
+interface TesteNaTela extends TesteDePadrao {
+  dia: number;
+  fim: boolean;
+  podeMarcar: boolean;
+  ontem: string;
+  antes: Par;
+  agora: Par;
+}

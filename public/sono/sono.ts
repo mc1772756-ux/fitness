@@ -144,9 +144,7 @@
       ligar(card);
       trocar(
         card,
-        card.hidden
-          ? ''
-          : `<div class="note" style="margin-top:20px">${aviso(r)}</div>`,
+        card.hidden ? '' : `<div class="note" style="margin-top:20px">${aviso(r)}</div>`,
       );
     }
     if (!aba) return;
@@ -367,7 +365,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       x.total ? `${x.ruins} de ${x.total}` : 'nenhuma anotada';
     trocar(
       aba.querySelector('#snPadrao'),
-      `<h2>O que atrapalhou</h2>` +
+      `<h2>O que apareceu junto</h2>` +
         (fat.length
           ? fat
               .map(

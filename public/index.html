@@ -32,6 +32,7 @@
     <link rel="stylesheet" href="design/refeicao.css" />
     <link rel="stylesheet" href="design/baixar-tela.css" />
     <link rel="stylesheet" href="inicio/painel.css" />
+    <link rel="stylesheet" href="padroes/padroes.css" />
   </head>
   <body>
     <nav aria-label="Seções">
@@ -60,6 +61,15 @@
       </div>
       <div class="wrap">
         <ul id="dia4"></ul>
+        <details id="padroes">
+          <summary>
+            <span>
+              <h2>Meus padrões</h2>
+              <small id="pdSub"></small>
+            </span>
+          </summary>
+          <div id="pdCorpo"></div>
+        </details>
         <div id="inAvisos">
           <div class="note" id="emDia" hidden></div>
           <div class="note" id="bkLembra" hidden></div>
@@ -468,7 +478,8 @@
           <h2>Ver melhor</h2>
           <div class="chips" style="margin-top: 6px">
             <label><input type="checkbox" id="letraOn" /><span>Letras grandes</span></label
-            ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label>
+            ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label
+            ><label><input type="checkbox" id="padroesOn" /><span>Meus padrões</span></label>
           </div>
           <p class="small dim" id="simplesT" hidden>
             Agenda, músicas, modo jogo e lista de compras ficam escondidos. Desmarque para ver tudo
@@ -568,6 +579,11 @@
             >pesquisa nacional do IBGE, 2017 a 2018</a
           >. Faixas de preço: estimativa própria, com parte dos valores de
           <a href="https://pt.preciosmundi.com/brasil/precos-supermercado">novembro de 2026</a>.
+          Meus padrões:
+          <a href="https://doi.org/10.1007/s40279-022-01706-y">sono e exercício, revisão</a>,
+          <a href="https://doi.org/10.1007/s10865-015-9617-6">exercício e sono, revisão</a>,
+          <a href="https://doi.org/10.3390/ijerph17082677">comer perto de dormir, questionário</a>,
+          <a href="https://doi.org/10.1186/s12970-017-0177-8">proteína e exercício, posição ISSN</a>.
           <span id="where"></span>
         </p>
       </footer>
@@ -825,6 +841,9 @@
     <script src="design/em-dia.js"></script>
     <script src="inicio/proximo.js"></script>
     <script src="inicio/painel.js"></script>
+    <script src="padroes/contas.js"></script>
+    <script src="padroes/ideias.js"></script>
+    <script src="padroes/tela.js"></script>
     <script src="retro/dados.js"></script>
     <script src="retro/imagem.js"></script>
     <script src="retro/tela.js"></script>

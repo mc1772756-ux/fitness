@@ -99,6 +99,8 @@ declare var Rotina: ModRotina;
 declare var SerieTempo: ModSerieTempo;
 declare var Sono: ModSono;
 declare var SonoAnalise: ModSonoAnalise;
+declare var PadroesContas: ModPadroesContas;
+declare var PadroesIdeias: ModPadroesIdeias;
 declare var SonoSons: ModSonoSons;
 declare var SonoToque: ModSonoToque;
 declare var SonoGraficos: ModSonoGraficos;

@@ -1,0 +1,92 @@
+/* Meus padrões: linha recolhida no Início. */
+#padroes {
+  padding-block: 0;
+  border-bottom: 1px solid var(--line);
+}
+#padroes > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding-block: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+#padroes > summary::-webkit-details-marker {
+  display: none;
+}
+#padroes > summary small {
+  display: block;
+  font-size: 14px;
+  color: var(--dim);
+}
+#padroes h3 {
+  font-size: 21px;
+  font-weight: 900;
+  font-stretch: 66%;
+  margin: 22px 0 4px;
+}
+.pd-t {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.pd-t span {
+  display: block;
+  line-height: 1.35;
+}
+.pd-t .dim {
+  font-size: 14px;
+}
+.pd-t .pd-s {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 40px;
+}
+.pd-s i {
+  flex: 1;
+  background: var(--line);
+}
+.pd-s i.n {
+  background: var(--ink);
+}
+.pd-c {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 14px;
+  margin-top: 10px;
+  display: grid;
+  gap: 10px;
+}
+.pd-c p {
+  margin: 0;
+}
+.pd-c .bar {
+  margin-top: 4px;
+}
+.pd-c .row {
+  gap: 8px;
+}
+.pd-c .row > * {
+  flex: 1 1 auto;
+  min-height: 48px;
+  justify-content: center;
+}
+.pd-ajuda {
+  margin-top: 18px;
+}
+.pd-ajuda summary {
+  min-height: 44px;
+  align-content: center;
+  cursor: pointer;
+}
+.pd-fim {
+  margin: 8px 0 18px;
+}
+html[data-simples] #padroes {
+  display: none;
+}

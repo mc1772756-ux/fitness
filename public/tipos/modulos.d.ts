@@ -744,6 +744,8 @@ interface ModSono {
 
 interface ModSonoAnalise {
   FATORES: Record<string, string>;
+  /** o que foi anotado perto da hora de deitar: `treino` e `jantar` */
+  perto: (docs: Record<string, Registro>, dia: string, deitar: string) => Record<string, boolean>;
   valida: (v?: string | undefined) => boolean;
   minutos: (v: string) => number;
   hhmm: (min: number) => string;
@@ -1016,4 +1018,30 @@ interface ModRetroDados {
 interface ModRetroImagem {
   desenhar: (titulo: string, r: MesRetro, frase: string) => Promise<Blob | null>;
   enviar: (titulo: string, r: MesRetro, frase: string) => Promise<void>;
+}
+
+interface ModPadroesContas {
+  tendencias: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    semNum: boolean,
+  ) => Record<'comida' | 'exercicio' | 'sono' | 'recuperacao', Tendencia>;
+  juntados: (
+    docs: Record<string, Registro>,
+    hoje: string,
+  ) => { noites: number; treinos: number; comida: number };
+  pares: (docs: Record<string, Registro>, c: PedidoPares) => Par[];
+  fisher: (a: number, n: number, b: number, m: number) => number;
+  diferenca: (x: Par) => number;
+  vale: (x: Par) => boolean;
+}
+
+interface ModPadroesIdeias {
+  TEXTOS: Record<number, TextoPadrao>;
+  IDEIAS: Record<string, { nome: string; ver: string; marca: string }>;
+  escolher: (
+    docs: Record<string, Registro>,
+    c: PedidoPadroes,
+  ) => { padrao: Par | null; ideia: string | null; dor: boolean };
+  teste: (docs: Record<string, Registro>, c: PedidoPadroes) => TesteNaTela | null;
 }
