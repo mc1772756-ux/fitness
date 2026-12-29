@@ -623,6 +623,8 @@ interface ModRECEITAS {
   food: Record<string, AlimentoNovo>;
   /** uma lista por refeição, uma receita por linha: nome|ingrediente:gramas|preparo */
   menu: string[];
+  /** pratos que só entram na semana temática, por tema */
+  temas?: Record<string, string[]>;
   juntar?: (FOOD: TabelaAlimentos, CP: Record<string, number[]>, MENU: Cardapio) => void;
 }
 

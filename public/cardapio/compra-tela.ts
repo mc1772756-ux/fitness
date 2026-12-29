@@ -65,7 +65,8 @@ const CompraTela = {
   },
 
   /* nos dois últimos dias, a próxima compra; na semana nova, o que mudou nela */
-  bloco(r: CompraGuardada | null) {
+  bloco(r: CompraGuardada | null): string {
+    if (r?.prox && window.Tematicas?.ativa()) return Tematicas.sem(() => this.bloco(r));
     if (r?.prox) {
       const { de, ate, mudou, custo } = r.prox;
       const lista = this.lista(r.prox);
