@@ -194,6 +194,62 @@ rodar({
     assert.equal(await p.locator('#snCocRelogio').innerText(), '20:00');
     assert.deepEqual(p.erros, []);
   },
+  'vou dormir e acordei anotam a hora na noite certa': async () => {
+    const p = await abrir({ aba: 'dormir', agora: '2026-12-23T23:10' });
+    await p.click('[data-toque="deitar"]');
+    let d = (await p.dados()).docs;
+    assert.equal(d['sono-2026-12-24'].deitou, '23:10');
+    assert.equal(d['sono-' + HOJE], undefined);
+    assert.match(await p.locator('#snToque').innerText(), /deitou às 23:10/);
+    const m = await abrir({
+      aba: 'dormir',
+      agora: '2026-12-23T06:30',
+      docs: noite({ deitou: '23:00' }),
+    });
+    await m.click('[data-toque="acordar"]');
+    d = (await m.dados()).docs['sono-' + HOJE];
+    assert.deepEqual([d.levantou, d.h], ['06:30', 8]);
+    assert.deepEqual(m.erros, []);
+  },
+  'desfazer apaga o toque': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.click('[data-toque="acordar"]');
+    await p.click('#toast button');
+    assert.equal((await p.dados()).docs['sono-' + HOJE], undefined);
+  },
+  'acordar 4 vezes deixa o treino leve': async () => {
+    const p = await abrir(),
+      antes = await series(p);
+    await p.ir('dormir');
+    await p.click('[data-acordou="4"]');
+    await p.ir('exercicio');
+    assert.deepEqual(
+      await series(p),
+      antes.map(n => Math.max(1, n - 1)),
+    );
+    await p.ir('dormir');
+    await p.click('[data-acordou="4"]');
+    assert.equal((await p.dados()).docs['sono-' + HOJE].acordou, undefined);
+  },
+  'sono em falta e gráfico do mês': async () => {
+    const docs = {};
+    for (const d of ['21', '22', '23'])
+      docs['sono-2026-12-' + d] = { type: 'sono', date: '2026-12-' + d, h: 5, at: 1 };
+    const p = await abrir({ aba: 'dormir', docs });
+    assert.match(await p.locator('#snFalta').innerText(), /Faltam 6 horas[\s\S]*30 minutos/);
+    assert.equal(await p.locator('#snMes .sn-mes i').count(), 30);
+    assert.equal(await p.locator('#snMes .sn-mes .ruim').count(), 3);
+    assert.deepEqual(p.erros, []);
+  },
+  'cochilo de 10, 20 ou 30 minutos': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.click('[data-cochilo="30"]');
+    assert.equal(await p.locator('#snCocRelogio').innerText(), '30:00');
+    assert.match(await p.locator('#snCocIr').innerText(), /30 minutos/);
+    await p.reload();
+    await p.waitForTimeout(250);
+    assert.equal(await p.locator('#snCocRelogio').innerText(), '30:00');
+  },
   'gráfico de sono e treino aparece com 3 treinos avaliados': async () => {
     const docs = {};
     for (const [d, como, fb] of [

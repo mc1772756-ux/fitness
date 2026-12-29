@@ -962,6 +962,8 @@ interface NoiteAnotada {
   deitou?: string;
   levantou?: string;
   fatores?: string[];
+  /** vezes que acordou à noite: 0, 1, 2 (2 ou 3) ou 4 (4 ou mais) */
+  acordou?: number;
   /** 1 = a pessoa pediu o treino normal */
   normal?: number;
 }

@@ -42,3 +42,31 @@ html[data-momento='sono']:not([data-contraste]) #lupa {
 html[data-momento='sono'][data-epoca] main > .field:first-child {
   background-image: none;
 }
+/* gráfico do mês na aba Sono: uma barra por noite */
+.sn-mes {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 110px;
+  margin-top: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sn-mes i {
+  flex: 1;
+  min-width: 0;
+  border-radius: 2px 2px 0 0;
+}
+.sn-mes .boa {
+  background: var(--leaf);
+  opacity: 0.6;
+}
+.sn-mes .ruim {
+  background: var(--accent);
+}
+.sn-eixo {
+  display: flex;
+  justify-content: space-between;
+}
+.sn-ruim {
+  color: var(--accent);
+}
