@@ -84,6 +84,10 @@ const DEF = {
   lim: [] as string[],
   dieta: [] as string[],
   evitar: '',
+  /* '', nao ou sim: alergia é bloqueio total (cardapio/alergia.ts) */
+  temAlergia: '',
+  alergias: [] as string[],
+  alergiaOutra: '',
   nums: 'sim',
 };
 // null até a pessoa salvar o perfil ou os dados carregarem

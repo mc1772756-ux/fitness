@@ -61,7 +61,12 @@ const Remedios = (() => {
     `<div class="item"><div><p><b>${esc(m.h)}</b> ${esc(m.n)}</p><span class="dim small">` +
     `${
       m.info
-        ? esc(m.info.txt) +
+        ? /* com alergia a leite, a dica da bula não o cita */
+          esc(
+            window.Alergia?.texto(pf(), 'leite').length
+              ? m.info.txt.replace(/ ou (com )?leite/g, '')
+              : m.info.txt,
+          ) +
           (m.info.f ? ` <a href="${m.info.f}" target="_blank" rel="noopener">Fonte</a>` : '') +
           (m.info.f2 ? ` <a href="${m.info.f2}" target="_blank" rel="noopener">NHS</a>` : '')
         : 'O app não tem informação sobre este remédio: siga a bula ou pergunte ao médico ou ' +

@@ -111,12 +111,18 @@ function tips(s: PratoMontado) {
     (c.d.dislip || c.d.cardio) &&
     /frit|lingui|bacon|mussarela|pizza|hamb|manteiga|torresmo|picanha/.test(t)
   )
-    o.push('Tem bastante gordura. Grelhado, assado e peixe ajudam no colesterol.');
+    o.push(
+      window.Alergia?.texto(pf(), 'peixe').length
+        ? 'Tem bastante gordura. Grelhado e assado ajudam no colesterol.'
+        : 'Tem bastante gordura. Grelhado, assado e peixe ajudam no colesterol.',
+    );
   if (c.m.glp1 && /frit|pizza|hamb/.test(t))
     o.push('Fritura e gordura podem piorar o enjoo do seu remédio.');
   const any = pf().doe.length || pf().rem.length;
   // Sem meta por motivo de saúde, a frase da IA fica de fora (a IA não sabe disso).
-  if (!any && !pf().care.noGoal && s.dica) o.push(s.dica);
+  // A IA também não sabe das alergias: dica que cite uma delas fica de fora.
+  if (!any && !pf().care.noGoal && s.dica && !window.Alergia?.texto(pf(), s.dica).length)
+    o.push(s.dica);
   return o;
 }
 async function analyze() {

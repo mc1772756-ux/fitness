@@ -33,6 +33,7 @@
     <link rel="stylesheet" href="design/baixar-tela.css" />
     <link rel="stylesheet" href="inicio/painel.css" />
     <link rel="stylesheet" href="padroes/padroes.css" />
+    <link rel="stylesheet" href="livros/livros.css" />
   </head>
   <body>
     <nav aria-label="Seções">
@@ -308,6 +309,13 @@
             <span class="dim small" id="goalNote"></span>
           </div>
           <div class="nut" id="nut"></div>
+          <div id="alergiaPergunta" class="tip small" hidden>
+            <p>Você tem alergia a algum alimento?</p>
+            <div class="row">
+              <button class="ghost" id="alergiaNao">Não</button>
+              <a class="link" href="#perfil" id="alergiaSim">Sim, marcar no Perfil</a>
+            </div>
+          </div>
           <p id="falta" hidden></p>
           <p class="small dim" id="nutSrc" hidden>São estimativas, não uma prescrição.</p>
           <div id="deslizeBox"></div>
@@ -406,7 +414,9 @@
             <ul>
               <li>Metade de verduras e legumes, com cores variadas.</li>
               <li>Um quarto de arroz, batata, mandioca ou massa, junto do feijão.</li>
-              <li>Um quarto de proteína: ovo, peixe, frango, carne ou mais leguminosas.</li>
+              <li id="ideiaProt">
+                Um quarto de proteína: ovo, peixe, frango, carne ou mais leguminosas.
+              </li>
               <li>
                 Dê preferência a comida fresca e deixe ultraprocessados para raras ocasiões, como
                 orienta o Guia Alimentar para a População Brasileira.
@@ -752,6 +762,10 @@
     <script src="app/guiado/equipamento.js"></script>
     <script src="app/guiado/flow.js"></script>
     <script src="app/guiado/retomar.js"></script>
+    <script src="livros/acervo.js"></script>
+    <script src="livros/guardar.js"></script>
+    <script src="livros/tocador.js"></script>
+    <script src="livros/tela.js"></script>
     <script src="app/caminhada.js"></script>
     <script src="app/resumo.js"></script>
     <script src="app/pausa.js"></script>
@@ -776,6 +790,7 @@
     <script src="remedios/tela.js"></script>
     <script src="app/rotina.js"></script>
     <script src="app/acordar.js"></script>
+    <script src="cardapio/alergia.js"></script>
     <script src="cardapio/agua.js"></script>
     <script src="cardapio/botoes.js"></script>
     <script src="app/dieta.js"></script>

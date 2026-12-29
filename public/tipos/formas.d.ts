@@ -28,6 +28,8 @@ interface Compromisso {
   /** minutos de deslocamento */
   ida?: string | number;
   n: string;
+  /** aula com o personal: não há outro treino perto */
+  aula?: boolean;
 }
 
 /** Refeição fixa ou impossível (perfil.refrotina): 0 café, 1 almoço, 2 lanche, 3 jantar. */
@@ -563,6 +565,8 @@ interface ProdutoLido {
   kcal: number | null;
   prot: number | null;
   porcao: number;
+  /** "contém", "pode conter" e ingredientes, para o aviso de alergia */
+  alergenos?: string;
 }
 /** O que o app usa da resposta do Open Food Facts. */
 interface ProdutoDaBase {
@@ -571,6 +575,9 @@ interface ProdutoDaBase {
   brands?: string;
   serving_quantity?: string | number;
   nutriments?: Record<string, string | number | undefined>;
+  allergens_tags?: string[];
+  traces_tags?: string[];
+  ingredients_text_pt?: string;
 }
 /** Lugar de comer fora: cada prato tem nome, gramas por ingrediente e marcas. */
 type PratoFora = [string, Record<string, number>, string];
@@ -864,6 +871,8 @@ interface SessaoSeries {
 }
 /** Caminhada com cronômetro (app/caminhada.ts). */
 interface CaminhadaEmCurso {
+  /** audiolivro que toca nesta caminhada */
+  livro?: string;
   dt: string;
   min: number;
   /** segundos já andados antes da última pausa */
@@ -1108,6 +1117,8 @@ interface RegrasBebida {
   dm: boolean;
   /** alimentos que o remédio tira desta refeição */
   vetados: string[];
+  /** perfil, para as alergias */
+  perfil?: Perfil;
 }
 interface PedidoDesconto {
   /** o prato de cada refeição de hoje */
@@ -1541,4 +1552,11 @@ interface TesteNaTela extends TesteDePadrao {
   ontem: string;
   antes: Par;
   agora: Par;
+}
+
+/** Catálogo de audiolivros (livros/acervo.js, gerado por tools/livros.py). */
+interface Acervo {
+  categorias: string[];
+  /** id, título, autor, categoria, sotaque do Brasil, [arquivo, título, segundos, kB][] */
+  livros: [string, string, string, number, number, [string, string, number, number][]][];
 }

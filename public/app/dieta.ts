@@ -102,6 +102,8 @@ function renderDiet() {
     T = sum(ms.flatMap(m => m[1].items)),
     hide = pf().nums == 'nao';
   $('goalNote').textContent = G.why || '';
+  /* quem já usava o app ainda não respondeu sobre alergia */
+  $('alergiaPergunta').hidden = !prof || !!prof.temAlergia;
   window.Proteina?.render(G);
   const falta =
     hide || pf().care.d.renal ? '' : (window.Falta?.texto(G, T, Proteina.permitidos(pf())) ?? '');
@@ -161,6 +163,18 @@ $('meals').onclick = (e: MouseEvent) => {
   const m = docs[id];
   save(id, null);
   toast('Refeição removida.', 'Desfazer', () => save(id, m));
+};
+$('alergiaNao').onclick = () => {
+  if (ready()) save('perfil', { ...prof, temAlergia: 'nao' });
+};
+$('alergiaSim').onclick = () => {
+  location.hash = 'perfil';
+  setTimeout(() => {
+    const campo = $('temAlergia-sim');
+    for (let d = campo.closest('details'); d; d = d.parentElement!.closest('details'))
+      d.open = true;
+    campo.focus();
+  });
 };
 const water = (x: number) => {
   if (!ready()) return;
@@ -512,6 +526,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
+        !window.Alergia?.prato(p, o.x) &&
         !bad.some(b => semAcento(o.x[0]).includes(semAcento(b).replace(/s$/, ''))),
     )
     .sort((a, b) => b.sc - a.sc);
@@ -694,6 +709,11 @@ function renderMenu() {
   window.Remedios?.render(p);
   $('menuSec').hidden = $('semSec').hidden = !!c.d.renal;
   if (c.d.renal) return;
+  const protPrato = ['ovo', 'peixe', 'frango', 'carne'].filter(
+    x => !window.Alergia?.texto(p, x).length,
+  );
+  $('ideiaProt').textContent =
+    `Um quarto de proteína: ${protPrato.join(', ')} ou mais leguminosas.`;
   const why = [
     c.dm && 'diabetes',
     c.d.has && 'pressão alta',
@@ -708,7 +728,11 @@ function renderMenu() {
       : '') +
     (why.length ? ' Dá prioridade a opções melhores para ' + why.join(', ') + '.' : '') +
     (p.dieta.length || p.evitar || Object.keys(p.food).length
-      ? ' Considera seus gostos e restrições, mas confira os rótulos se tiver alergia.'
+      ? ' Considera seus gostos e restrições.'
+      : '') +
+    (window.Alergia?.tem(p)
+      ? ` Sem ${Alergia.nomes(p).join(', ').toLowerCase()}: confira sempre o rótulo e ` +
+        `o risco de contaminação.`
       : '') +
     (c.d.gest ? ' Sem queijo branco e ricota. Outro queijo ou leite, só se for pasteurizado.' : '');
   Compra.virar();

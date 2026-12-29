@@ -18,8 +18,10 @@ function botoesDoDia(
   }
   const guiada = d.k == 'caminhada' && isT && !p.care.block;
   return (
-    (guiada ? '<button class="btn" id="caminhar">Começar caminhada</button>' : '') +
-    `<button class="${guiada ? 'ghost' : 'btn'}" id="mark">Anotar caminhada</button>`
+    (guiada
+      ? '<button class="btn" id="caminhar">Começar caminhada</button>' +
+        '<button class="ghost" id="caminharLivro">Caminhar com um livro</button>'
+      : '') + `<button class="${guiada ? 'ghost' : 'btn'}" id="mark">Anotar caminhada</button>`
   );
 }
 function botoesNaTela({ p, dt, d, done, isT, fut, ids }: DiaEx) {
@@ -121,6 +123,7 @@ function avisosDoDia({ p, d }: DiaEx) {
 }
 function marcarDia({ dt, d, ids, M }: DiaEx) {
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));
+  $('caminharLivro') && ($('caminharLivro').onclick = () => telaLivros(dt, M));
   $('mark') && ($('mark').onclick = () => marcarFeito(dt, d.k, M, ids));
   $('unmark') &&
     ($('unmark').onclick = () => {

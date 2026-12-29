@@ -132,6 +132,7 @@ const FILES = [
   'design/unico.css',
   'design/curto.css',
   'cardapio/agua.js',
+  'cardapio/alergia.js',
   'cardapio/bebidas.js',
   'cardapio/bebidas-tela.js',
   'cardapio/desconto.js',
@@ -311,6 +312,11 @@ const FILES = [
   'app/guiado/equipamento.js',
   'app/guiado/flow.js',
   'app/guiado/retomar.js',
+  'livros/acervo.js',
+  'livros/guardar.js',
+  'livros/tocador.js',
+  'livros/tela.js',
+  'livros/livros.css',
   'app/caminhada.js',
   'app/resumo.js',
   'app/pausa.js',
@@ -335,7 +341,9 @@ const FILES = [
 // Faixas gravadas, baixadas aos poucos por app/baixar.js
 const AUDIO = 'passo-prato-audio';
 // caches que não somem quando sai uma versão nova
-const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE];
+// audiolivros que a pessoa baixou (quem guarda é o livros/guardar.js)
+const LIVROS = 'passo-prato-livros';
+const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE, LIVROS];
 
 // Uma faixa pedida duas vezes ao mesmo tempo baixa uma vez só (o iPhone pede em pedaços)
 const baixandoFaixa = new Map();
@@ -497,7 +505,8 @@ self.addEventListener('fetch', e => {
   if (
     e.request.method !== 'GET' ||
     url.origin !== location.origin ||
-    url.pathname.startsWith('/api/')
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/livro/')
   )
     return;
   // Câmera e leitor de código: grandes e com a versão no nome da pasta, baixam uma vez só.

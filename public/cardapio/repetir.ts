@@ -25,7 +25,10 @@ window.Repetir = {
   render({ docs, hide, esc, R, sum, ready, addMeal }: PedidoRepetir) {
     const box = document.getElementById('repetir'),
       el = document.getElementById('repLista'),
-      lista = this.frequentes(docs);
+      /* refeição antiga com alérgeno não volta como atalho */
+      lista = this.frequentes(docs, 40)
+        .filter(m => !window.Alergia?.texto(pf(), ...m.items.map((x: ItemRefeicao) => x.n)).length)
+        .slice(0, 4);
     box!.hidden = !lista.length;
     el!.innerHTML = lista
       .map((m, i) => {

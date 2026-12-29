@@ -50,6 +50,7 @@ function dizer(texto: string) {
 function pararCaminhada(completa?: boolean) {
   if (!andando) return;
   clearInterval(andando.relogio);
+  if (andando.livro) Tocador.parar();
   andando = null;
   if (!completa) {
     window.speechSynthesis?.cancel();
@@ -58,18 +59,19 @@ function pararCaminhada(completa?: boolean) {
   window.Extra?.acordar(false);
   if (window.Musicas?.tocando()?.chave == 'caminhada') Musicas.parar();
 }
-function caminhadaGuiada(dt: string, min: number) {
-  const comecar = () => telaCaminhada(dt, min);
+function caminhadaGuiada(dt: string, min: number, livro?: string) {
+  const comecar = () => telaCaminhada(dt, min, livro);
   if (pf().care.check) precheck(['caminhada'], dt, undefined, comecar);
   else comecar();
 }
-function telaCaminhada(dt: string, min: number) {
+function telaCaminhada(dt: string, min: number, livro?: string) {
   pararCaminhada();
   $('play').innerHTML =
     '<div class="row" style="justify-content:flex-end"><button class="link" id="quit">Sair' +
     '</button></div><div class="in" style="align-content:center;justify-items:start">' +
     `<h2>Caminhada de ${min} minutos</h2><div class="clock" id="camT" role="timer"></div>` +
     '<p id="camFala" role="status"></p>' +
+    (livro ? '<div id="camLivro" class="livro-agora" role="status"></div>' : '') +
     '<label style="display:flex;gap:12px;align-items:center"><input type="checkbox" id="camVoz" ' +
     'checked style="width:24px;height:24px;flex:none">Avisos por voz</label>' +
     '<div class="row"><button class="btn" id="camFim">Terminar e salvar</button>' +
@@ -83,7 +85,12 @@ function telaCaminhada(dt: string, min: number) {
   };
   $('camPausa').onclick = pausarCaminhada;
   $('camFim').onclick = () => encerrar(false);
-  if (window.Musicas && Musicas.tocando()?.chave != 'caminhada') Musicas.caminhar();
+  // com livro, ele é o som da caminhada
+  if (livro) {
+    window.Musicas?.parar();
+    Tocador.comecar(livro);
+  } else if (window.Musicas && Musicas.tocando()?.chave != 'caminhada') Musicas.caminhar();
+  andando!.livro = livro;
   window.Extra?.acordar(true);
   marcar();
 }
@@ -107,6 +114,10 @@ function pausarCaminhada() {
     andando!.desde = 0;
     const comMusica = window.Musicas?.tocando()?.chave == 'caminhada';
     andando!.retomarMusica = comMusica ? Musicas.suspender() : null;
+    if (andando!.livro) Tocador.pausar();
+  } else if (andando!.livro) {
+    andando!.desde = Date.now();
+    Tocador.continuar();
   } else {
     andando!.desde = Date.now();
     if (andando!.retomarMusica) andando!.retomarMusica();

@@ -95,6 +95,7 @@ const Tabela = {
     box.hidden = false;
     box.innerHTML =
       `<h3>${esc(alimento[0])}</h3>` +
+      this.alergia([{ n: alimento[0] } as ItemRefeicao]) +
       `<label>Medida<select id="tabMedida">` +
       medidas.map(m => `<option>${esc(m)}</option>`).join('') +
       `</select></label>` +
@@ -114,6 +115,12 @@ const Tabela = {
     if (pf().nums == 'nao') return '';
     const t = sum(itens);
     return `${R(t.kcal)} kcal, ${R(t.p)} g de proteína`;
+  },
+
+  alergia(itens: ItemRefeicao[]) {
+    const p = pf();
+    if (!window.Alergia) return '';
+    return Alergia.aviso(p, Alergia.texto(p, ...itens.map(x => x.n)));
   },
 
   previa() {
@@ -146,7 +153,9 @@ const Tabela = {
               `<div class="item"><span>${esc(this.curto(x.n))}</span>` +
               `<button class="x" data-tira="${i}" aria-label="Tirar ${esc(this.curto(x.n))}">×</button></div>`,
           )
-          .join('') + `<p><b>${this.resumo(this.lista)}</b></p>`
+          .join('') +
+        this.alergia(this.lista) +
+        `<p><b>${this.resumo(this.lista)}</b></p>`
       : '';
   },
 

@@ -6,9 +6,11 @@ declare var webkitSpeechRecognition: { new (): Reconhecedor };
 declare var claude: any;
 declare var ZXing: any;
 
+declare var ACERVO: Acervo;
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;
 declare var Desconto: ModDesconto;
+declare var Alergia: ModAlergia;
 declare var BebidaMenu: ModBebidaMenu;
 declare var Aviso: ModAviso;
 declare var AvisoBaixar: ModAvisoBaixar;
@@ -132,6 +134,7 @@ declare var Voz: ModVoz;
 declare var pintarRelatorio: () => void;
 
 interface Window {
+  Alergia?: ModAlergia;
   Ajuste: typeof Ajuste;
   Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;

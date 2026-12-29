@@ -1,0 +1,33 @@
+/* Acervo de audiolivros (livros/tela.ts) */
+.play .in.livros {
+  align-content: start;
+  justify-items: stretch;
+  gap: 12px;
+  width: 100%;
+}
+.livro-linha {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid #8884;
+  text-align: left;
+}
+.livro-linha > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.livro-linha small {
+  display: block;
+}
+.livro-linha button {
+  min-height: 44px;
+  padding: 6px 12px;
+  width: auto;
+}
+.livro-agora {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
