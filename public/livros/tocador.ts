@@ -57,9 +57,8 @@ const Tocador = (() => {
         else falta(s);
       },
     ]);
-    window.speechSynthesis?.speak(
-      Object.assign(new SpeechSynthesisUtterance(aviso), { lang: 'pt-BR' }),
-    );
+    /* a voz da caminhada respeita "Avisos por voz" e pausa o livro enquanto fala */
+    dizer(aviso);
   }
 
   async function abrir(s: Sessao, segundo: number) {

@@ -14,7 +14,7 @@
         'manteiga(?! de amendoim)|whey|caseina|lactose|laticinio|lacte|cheddar|chocolate',
         'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
-        'linguica|salsicha',
+        'linguica|salsicha|croissant|cookie|waffle',
       ),
     ],
     [
@@ -22,7 +22,7 @@
       'Ovo',
       re(
         '\\bovos?\\b|omelete|crepioca|maionese|\\bgemas?\\b|gemada|\\bclaras?\\b|albumina',
-        'quindim|pao de lo|empada|\\bbolos?\\b|bolinho',
+        'quindim|pao de lo|empada|\\bbolos?\\b|bolinho|empanad|croissant|cookie|waffle',
       ),
     ],
     [
@@ -33,7 +33,8 @@
         'cevada|centeio|\\bmalte|cerveja|pizza|\\bbolos?\\b|bolinho|biscoito|bolacha|torrada',
         'empada|empadao|esfiha|esfirra|\\btortas?\\b|lasanha|nhoque|sanduiche|hamburguer',
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
-        'barra de proteina|linguica|salsicha|teriyaki',
+        'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
+        'yakisoba|croissant|cookie|waffle',
       ),
     ],
     [
@@ -60,7 +61,7 @@
       'Castanhas e nozes',
       re(
         'castanha|\\bnoz\\b(?! moscada)|\\bnozes\\b|amendoa|avela|pistache|macadamia',
-        '\\bpeca\\b|pinoli|\\bcaju|nutella|barra de proteina',
+        '\\bpeca\\b|pinoli|\\bcaju|nutella|barra de proteina|granola',
       ),
     ],
     [
@@ -68,7 +69,7 @@
       'Soja',
       re(
         '\\bsoja\\b|tofu|shoyu|misso\\b|edamame|teriyaki|proteina (vegetal|texturizada)',
-        'barra de proteina|linguica|salsicha|nutella',
+        'barra de proteina|linguica|salsicha|nutella|miojo|yakisoba',
       ),
     ],
     ['gergelim', 'Gergelim', re('gergelim|tahine|hum?mus|pasta de grao')],

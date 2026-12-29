@@ -118,5 +118,5 @@
     return t[porte] || t.medio;
   };
 
-  globalThis.Rotina = { ocupado, livre, refeicao, estimar };
+  globalThis.Rotina = { ocupado, livre, refeicao, estimar, LONGE };
 })();

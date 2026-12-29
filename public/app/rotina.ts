@@ -58,7 +58,7 @@ function quandoTreino(wd: number, duracao: number | undefined, dt?: string) {
 function tempoAte(p: Perfil, agora: number, wd: number) {
   const faltam = p.compromissos
     .filter(c => c.dias.map(Number).includes(wd))
-    .map(c => emMin(c.de) - (+c.ida! || 0) - agora)
+    .map(c => emMin(c.de) - (+c.ida! || 0) - (c.aula ? Rotina.LONGE : 0) - agora)
     .filter(m => m >= 0);
   return faltam.length ? Math.min(...faltam) : null;
 }

@@ -714,6 +714,8 @@ interface ModRoteiros {
 }
 
 interface ModRotina {
+  /** folga (min) antes e depois da aula com o personal */
+  LONGE: number;
   ocupado: (compromissos: Compromisso[] | null, wd: number) => number[][];
   livre: ({
     compromissos,

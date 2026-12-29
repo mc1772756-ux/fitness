@@ -77,3 +77,7 @@ test('aula com o personal afasta o treino 3 horas', () => {
   const noMeio = [{ dias: [1], de: '13:00', ate: '14:00', aula: true }];
   assert.equal(livre({ ...base, compromissos: noMeio, acorda: '10:00', dorme: '18:00' }), null);
 });
+
+test('a folga da aula fica disponível para o botão de treino curto', () => {
+  assert.equal(globalThis.Rotina.LONGE, 180);
+});

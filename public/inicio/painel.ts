@@ -112,7 +112,8 @@
       semPerfil: !prof?.idade,
       perguntaSono: !docs['sono-' + hj]?.como && !!window.Sono?.perguntando(hj),
       agora: agora.getHours() * 60 + agora.getMinutes(),
-      treino: falta ? horaTreino(wd, dur, hj)?.h || p.hora : null,
+      /* sem brecha (ex.: dia de aula com o personal), não sugere treino */
+      treino: falta ? (horaTreino(wd, dur, hj)?.h ?? null) : null,
       refeicoes: MENU.map(([nome], i) => ({
         hora: (p[HORAS[i][0]] as string) || HORAS[i][1],
         faz: !!pickOf(i)[0],

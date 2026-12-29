@@ -100,8 +100,8 @@ test('"Outra" vale como a caixa, aceita plural e não casa pedaço de palavra', 
 test('nomes que não dizem o alérgeno também avisam', () => {
   const casos = {
     leite: ['Cream cheese', 'Coalhada', 'Brigadeiro'],
-    ovo: ['Quindim', 'Gemada', 'Bolo de cenoura'],
-    gluten: ['Pãozinho', 'Esfiha de carne', 'Espaguete', 'Kibe assado'],
+    ovo: ['Quindim', 'Gemada', 'Bolo de cenoura', 'Frango empanado'],
+    gluten: ['Pãozinho', 'Esfiha de carne', 'Espaguete', 'Kibe assado', 'Granola', 'Miojo'],
     peixe: ['Tucunaré frito', 'Truta grelhada'],
     amendoim: ['Pé-de-moleque'],
     gergelim: ['Hummus'],
