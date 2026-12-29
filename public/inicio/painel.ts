@@ -179,7 +179,7 @@
           (p.care.d.renal
             ? '<a class="ghost" href="#dieta">Anotar</a>'
             : `<button class="ghost" data-comi="${i}">Comi isso</button>`),
-        prato: true,
+        prato: !p.care.d.renal,
       };
     }
     const feitas = anotadas().map(([, m]) => m.name),
@@ -243,6 +243,7 @@
         type: 'sono',
         date: today(),
         como: b.dataset.dormi,
+        normal: undefined,
         at: Date.now(),
       });
     }

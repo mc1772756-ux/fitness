@@ -228,9 +228,11 @@
   });
   addEventListener('hashchange', () => fechar(false));
   // Tocar na aba atual volta para a lista
-  document.querySelector('nav')!.addEventListener('click', e => {
-    if (e.target!.closest('a[aria-current]')) fechar(false);
-  });
+  for (const s of ['nav', '#eu']) {
+    document.querySelector(s)!.addEventListener('click', e => {
+      if (e.target!.closest('a[aria-current]')) fechar(false);
+    });
+  }
   Design.aoPintar(montar);
   montar();
   // O que está escondido agora (modo simples, sem fotos) não aparece na busca

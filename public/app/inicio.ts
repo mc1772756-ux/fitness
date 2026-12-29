@@ -7,7 +7,8 @@ function route(first?: number) {
   /* a Agenda mora no Início: os caminhos antigos para ela abrem a parte recolhida */
   const agenda = h == 'agenda' && !document.documentElement.hasAttribute('data-simples');
   if (agenda) $('agenda').open = true;
-  $('eu').toggleAttribute('aria-current', tab == 'perfil');
+  if (tab == 'perfil') $('eu').setAttribute('aria-current', 'page');
+  else $('eu').removeAttribute('aria-current');
   document
     .querySelectorAll('nav a')
     .forEach(a =>
