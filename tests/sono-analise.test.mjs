@@ -68,3 +68,37 @@ test('plano anda 15 minutos a cada 2 dias, no sentido mais curto', () => {
   assert.equal(A.planoDia(plano, '2026-12-15').fim, true);
   assert.equal(A.planoDia({ ...plano, para: ['x', '07:00'] }, '2026-12-01'), null);
 });
+
+test('jantar tarde e treino à noite entram sozinhos', () => {
+  const docs = {};
+  for (let d = 10; d < 13; d++) {
+    const date = '2026-12-' + d;
+    Object.assign(docs, noite('2026-12-' + (d + 1), { como: 'mal' }));
+    const at = new Date(2026, 11, d, 22, 0).getTime();
+    docs['ref-' + d] = { type: 'meal', date, at };
+    docs['treino-' + date] = { type: 'treino', date, at };
+  }
+  const f = A.fatores(docs, '2026-12-13', ruim, '23:00');
+  assert.deepEqual(f.map(x => x.k).sort(), ['jantar', 'treino']);
+  assert.deepEqual(f[0].com, { ruins: 3, total: 3 });
+  // cedo, anotado noutro dia ou bebida não contam
+  for (let d = 10; d < 13; d++) {
+    docs['ref-' + d].at = new Date(2026, 11, d, 19, 0).getTime();
+    docs['treino-2026-12-' + d].date = '2026-12-01';
+  }
+  assert.deepEqual(A.fatores(docs, '2026-12-13', ruim, '23:00'), []);
+});
+
+test('sono em falta soma só o que faltou e sugere deitar mais cedo', () => {
+  const docs = {
+    ...noite('2026-12-23', { h: 5 }),
+    ...noite('2026-12-22', { h: 6 }),
+    ...noite('2026-12-21', { h: 9 }),
+    ...noite('2026-12-20', { h: 6 }),
+    ...noite('2026-12-01', { h: 4 }),
+  };
+  assert.deepEqual(A.falta(docs, '2026-12-23', 7), { noites: 4, horas: 4, cedo: 30, dias: 7 });
+  assert.equal(A.falta(docs, '2026-12-23', 9).cedo, 60);
+  assert.equal(A.mes(docs, '2026-12-23').length, 30);
+  assert.equal(A.mes(docs, '2026-12-23')[29].r.h, 5);
+});

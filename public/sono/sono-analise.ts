@@ -7,6 +7,8 @@
     estresse: 'Estresse',
     jantar: 'Jantar tarde',
   };
+  // Vistos pelo app nas refeições e treinos anotados; não têm botão para marcar.
+  const AUTOMATICOS: Record<string, string> = { treino: 'Treino perto de deitar' };
   const valida = (v?: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(v!);
   const minutos = (v: string) => +v.slice(0, 2) * 60 + +v.slice(3, 5);
   const hhmm = (min: number) => {
@@ -44,6 +46,28 @@
     return { deitar: de('deitou'), levantar: de('levantou') };
   }
 
+  // Anotado no próprio dia, até 2 horas antes de deitar (ou até 3 horas depois).
+  // A noite de um dia começa na véspera; quem deita antes do meio-dia, no próprio dia.
+  function perto(docs: Record<string, Registro>, dia: string, deitar: string) {
+    const d = minutos(deitar);
+    const [a, m, n] = somaDia(dia, d < 720 ? 0 : -1)
+      .split('-')
+      .map(Number);
+    const cama = new Date(a, m - 1, n, 0, d).getTime();
+    const achou: Record<string, boolean> = {};
+    for (const x of Object.values(docs)) {
+      const chave = x.type === 'treino' ? 'treino' : x.type === 'meal' ? 'jantar' : '';
+      if (!chave || x.bebida || !x.at) continue;
+      // anotado depois (outro dia) não diz a que horas foi
+      const q = new Date(x.at);
+      const noDia = [q.getFullYear(), q.getMonth() + 1, q.getDate()]
+        .map(v => String(v).padStart(2, '0'))
+        .join('-');
+      if (x.date === noDia && x.at >= cama - 72e5 && x.at <= cama + 108e5) achou[chave] = true;
+    }
+    return achou;
+  }
+
   const marcou = (r: Registro, k: string) => Array.isArray(r.fatores) && r.fatores.includes(k);
 
   // Para cada coisa marcada, quantas noites ruins houve com ela e sem ela (30 dias).
@@ -51,19 +75,46 @@
     docs: Record<string, Registro>,
     hoje: string,
     ruim: (r?: NoiteAnotada) => boolean,
+    deitar?: string,
   ) {
     const lista = noites(docs, hoje, 30).filter(r => r.como || r.h);
     const conta = (l: Registro[]) => ({ ruins: l.filter(ruim).length, total: l.length });
-    return Object.keys(FATORES)
+    const vistos = new Map(
+      lista.map(r => {
+        const cama = valida(r.deitou) ? r.deitou : deitar;
+        return [r, valida(cama) ? perto(docs, r.date!, cama) : {}];
+      }),
+    );
+    const teve = (r: Registro, k: string) => marcou(r, k) || !!vistos.get(r)![k];
+    const nomes = { ...FATORES, ...AUTOMATICOS };
+    return Object.keys(nomes)
       .map(k => ({
         k,
-        nome: FATORES[k],
-        com: conta(lista.filter(r => marcou(r, k))),
-        sem: conta(lista.filter(r => !marcou(r, k))),
+        nome: nomes[k],
+        com: conta(lista.filter(r => teve(r, k))),
+        sem: conta(lista.filter(r => !teve(r, k))),
       }))
       .filter(x => x.com.total >= 3)
       .sort((a, b) => b.com.ruins / b.com.total - a.com.ruins / a.com.total);
   }
+
+  // Horas que faltaram nos últimos 7 dias para chegar ao mínimo da idade.
+  function falta(docs: Record<string, Registro>, hoje: string, minimo: number) {
+    const h = noites(docs, hoje, 7)
+      .map(r => r.h)
+      .filter((v): v is number => v >= 4 && v <= 9);
+    const horas = h.reduce((s, v) => s + Math.max(0, minimo - v), 0);
+    // meia hora mais cedo por noite; uma hora se faltou muito. No máximo uma semana.
+    const cedo = horas > 7 ? 60 : 30;
+    return { noites: h.length, horas, cedo, dias: Math.min(7, Math.ceil((horas * 60) / cedo)) };
+  }
+
+  // Os últimos 30 dias, do mais antigo para hoje, com ou sem anotação.
+  const mes = (docs: Record<string, Registro>, hoje: string) =>
+    Array.from({ length: 30 }, (_, i) => {
+      const dia = somaDia(hoje, i - 29);
+      return { dia, r: docs['sono-' + dia] as NoiteAnotada | undefined };
+    });
 
   // Como a pessoa avaliou os treinos depois de noites boas e ruins.
   function treinos(docs: Record<string, Registro>, ruim: (r?: NoiteAnotada) => boolean) {
@@ -108,5 +159,8 @@
     fatores,
     treinos,
     planoDia,
+    falta,
+    mes,
+    somaDia,
   };
 })();

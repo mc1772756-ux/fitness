@@ -36,7 +36,7 @@ rodar({
     for (const nome of ['serie', 'recorde', 'fim']) A.ok(s[nome].pico > s.toque.pico * 2, nome);
     A.deepEqual(p.erros, []);
   },
-  'todo botão toca o mesmo toque': async () => {
+  'trocar de aba toca um som e botão toca outro': async () => {
     const p = await abrir();
     await p.evaluate(() => {
       window.tocados = [];
@@ -48,6 +48,7 @@ rodar({
     });
     await p.click('nav a[href="#dieta"]');
     await p.click('nav a[href="#exercicio"]');
-    A.deepEqual(await p.evaluate(() => tocados), ['toque', 'toque']);
+    await p.click('#sonoAviso [data-como="bem"]');
+    A.deepEqual(await p.evaluate(() => tocados), ['aba', 'aba', 'toque']);
   },
 });

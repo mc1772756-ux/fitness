@@ -62,7 +62,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
 | "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
 | Sono | `sono/` |
-| Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts` |
+| Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts`, `app/teclados.ts` |
 | Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
 | Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |
 | Modo jogo (opcional) | `jogo/` |

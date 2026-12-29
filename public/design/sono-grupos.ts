@@ -3,7 +3,7 @@
   if (Design.ler('novastelas') == '0') return;
   const secao = (id: string) => $(id)?.closest('section');
   const GRUPOS: [string, string, string[]][] = [
-    ['gSono', 'Meu sono', ['snSemana', 'snReg', 'snPadrao', 'snTreino']],
+    ['gSono', 'Meu sono', ['snSemana', 'snFalta', 'snMes', 'snReg', 'snPadrao', 'snTreino']],
     ['gHora', 'Meu horário', ['snHora', 'snPlano', 'snCoc']],
     ['gSom', 'Sons e música', ['snRuido', 'snSom']],
     ['gAjuda', 'Ajuda', ['snDicas']],

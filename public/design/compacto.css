@@ -95,6 +95,6 @@ section.recolhe:not(.aberta) > :not(h2, #remConflitos) {
   padding-block: 4px;
 }
 #snHoje.dobravel:not(.aberta) > label,
-#snHoje.dobravel:not(.aberta) ~ :is(.two, p.small, #snFatores) {
+#snHoje.dobravel:not(.aberta) ~ :is(.two, p.small, #snAcordou, #snFatores) {
   display: none !important;
 }
