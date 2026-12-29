@@ -42,7 +42,7 @@ function prontoComDose(i: number): TreinoLido {
 $('prontosLista').innerHTML = CATALOGO_TREINOS.map(
   (t, i) =>
     `<div class="item"><span><b>${t.nome}</b><br><span class="dim">${t.ids.length} ` +
-    `exercícios, ${t.onde}</span></span><button class="link" data-pronto="${i}" ` +
+    `exercícios, ${t.onde}</span></span><button class="link" style="min-width:44px" data-pronto="${i}" ` +
     `aria-label="Ver ${t.nome}">Ver</button></div>`,
 ).join('');
 $('prontosLista').onclick = (e: MouseEvent) => {
