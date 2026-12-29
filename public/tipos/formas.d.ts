@@ -1528,6 +1528,7 @@ interface TravasPadroes {
   semIdeias: boolean;
   semProteina: boolean;
   hipo: boolean;
+  semNum?: boolean;
 }
 
 interface PedidoPadroes {

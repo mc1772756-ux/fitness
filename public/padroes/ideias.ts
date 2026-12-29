@@ -21,7 +21,7 @@
     },
     4: {
       nome: 'Comida perto de deitar e noites ruins',
-      lados: ['Com comida até 2 horas antes', 'Sem comida nesse horário'],
+      lados: ['Com comida anotada perto de deitar', 'Sem anotação nesse horário'],
       conta: 'noites ruins',
       ideia: 'jantar',
     },
@@ -48,12 +48,19 @@
   };
 
   const permitida = (ideia: string, s: TravasPadroes) =>
-    !s.semIdeias && !(ideia === 'jantar' && s.hipo) && !(ideia === 'proteina' && s.semProteina);
+    !s.semIdeias &&
+    !(ideia === 'jantar' && (s.hipo || s.semNum)) &&
+    !(ideia === 'proteina' && s.semProteina);
 
   // No máximo um padrão (o de menor chance de acaso) e, se couber, uma ideia.
   function escolher(docs: Record<string, Registro>, c: PedidoPadroes) {
     const nada = { padrao: null as Par | null, ideia: null as string | null, dor: false };
     if (c.travas.semIdeias) return nada;
+    const corte = SonoAnalise.somaDia(c.hoje, -83);
+    // o aviso de dor vale com ou sem padrão
+    nada.dor = Object.values(docs).some(
+      t => t.type === 'treino' && t.fb === 'dor' && t.date! >= corte,
+    );
     const C = PadroesContas;
     const pedido = {
       de: SonoAnalise.somaDia(c.hoje, -83),
@@ -67,9 +74,6 @@
       .sort((a, b) => acaso(a) - acaso(b))[0];
     if (!padrao) return nada;
     const comDor = [1, 5].includes(padrao.id);
-    const dor =
-      comDor &&
-      Object.values(docs).some(t => t.type === 'treino' && t.fb === 'dor' && t.date! >= pedido.de);
     // a ideia só vale no sentido que a fonte estudou, e dor não entra na conta
     const semDor = comDor ? C.pares(docs, { ...pedido, semDor: true })[padrao.id - 1] : padrao;
     const id = TEXTOS[padrao.id].ideia;
@@ -80,14 +84,18 @@
       permitida(id, c.travas) &&
       !mem.nunca?.includes(id) &&
       !(mem.depois?.[id]! > c.hoje);
-    return { padrao, ideia: cabe ? id : null, dor };
+    return { padrao, ideia: cabe ? id : null, dor: nada.dor };
   }
 
   // O teste de 7 dias, ao lado da semana anterior. O efeito aparece no dia seguinte.
   function teste(docs: Record<string, Registro>, c: PedidoPadroes) {
     const t = c.memoria.teste;
-    if (!t || !IDEIAS[t.id] || !permitida(t.id, c.travas)) return null;
+    // registro incompleto (cópia restaurada) é ignorado
+    if (!t || !IDEIAS[t.id] || !TEXTOS[t.padrao] || !Array.isArray(t.feitos)) return null;
+    if (!permitida(t.id, c.travas)) return null;
     const dia = Math.round((Date.parse(c.hoje) - Date.parse(t.ini)) / 864e5) + 1;
+    // teste esquecido há mais de 2 semanas não volta
+    if (!(dia <= 21)) return null;
     const ontem = SonoAnalise.somaDia(c.hoje, -1);
     const semana = (de: number) =>
       PadroesContas.pares(docs, {

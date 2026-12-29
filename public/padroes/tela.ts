@@ -21,6 +21,7 @@
         semIdeias: semDados,
         semProteina: p.nums == 'nao' || !!p.care.d.renal,
         hipo: !!p.care.hipo,
+        semNum: p.nums == 'nao',
       },
       memoria: memoria(),
     };

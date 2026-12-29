@@ -126,8 +126,8 @@
       }),
       par(4, d => {
         const r = noite(d);
-        // sem nenhuma refeição anotada na véspera, não dá para saber
-        if (!r || !comida[soma(d, -1)]) return null;
+        // sem 2 refeições anotadas na véspera, não dá para saber
+        if (!r || proteina(comida[soma(d, -1)]) === null) return null;
         const cama = SonoAnalise.valida(r.deitou) ? r.deitou! : c.deitar;
         return [!!SonoAnalise.perto(docs, d, cama).jantar, Sono.ruim(r)];
       }),

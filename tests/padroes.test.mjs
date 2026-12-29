@@ -127,12 +127,14 @@ test('cada trava de saúde', () => {
       .map(Number);
     const at = new Date(a, m - 1, x, n <= 6 ? 22 : 18, 0).getTime();
     Object.assign(janta, noite(dia(n), n <= 6 ? 'mal' : 'bem'), ref(dia(n + 1), 1, 10, at));
+    Object.assign(janta, ref(dia(n + 1), 2, 10, new Date(a, m - 1, x, 12, 0).getTime()));
     Object.assign(janta, treino(dia(n + 1), 'bom'));
   }
   assert.equal(I.escolher(janta, travas({})).ideia, 'jantar');
   const h = I.escolher(janta, travas({ hipo: true }));
   assert.equal(h.padrao.id, 4);
   assert.equal(h.ideia, null);
+  assert.equal(I.escolher(janta, travas({ semNum: true })).ideia, null);
 });
 
 test('dor nunca vira ideia de teste, e o aviso aparece', () => {
@@ -172,4 +174,12 @@ test('textos não afirmam causa nem dão ordem', () => {
       .replace(/\/\/.*$/gm, '');
     assert.doesNotMatch(texto, /\bcausa\b|por causa de|atrapalh|melhor[ae]|você deveria|insônia/i);
   }
+});
+
+test('aviso de dor sem padrão; teste incompleto ou esquecido é ignorado', () => {
+  assert.equal(I.escolher(treino(dia(1), 'dor'), pedido()).dor, true);
+  const de = teste => I.teste(claro(), pedido({ memoria: { teste } }));
+  assert.equal(de({ id: 'deitar', padrao: 1, ini: dia(2) }), null);
+  assert.equal(de({ id: 'deitar', padrao: 9, ini: dia(2), feitos: [] }), null);
+  assert.equal(de({ id: 'deitar', padrao: 1, ini: dia(30), feitos: [] }), null);
 });
