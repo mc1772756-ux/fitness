@@ -381,6 +381,11 @@ function importar(p: Perfil | null, d: Docs) {
     render();
     return 'O arquivo tem dados que o app não entende. Nada foi alterado.';
   }
+  /* a lista de compras de antes pode ter o que a alergia agora proíbe */
+  if (window.Alergia?.tem(base()) && window.Compra?.ler()) {
+    Compra.refazer();
+    redesenharSemana();
+  }
   if (col) {
     if (p) {
       queue.perfil = { val: prof };

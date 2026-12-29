@@ -170,9 +170,13 @@
       out: RespostasBv = {};
     for (const n of ['nome', 'obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
     for (const [k] of LIMITES) if (!fora(k, o[k])) out[k] = o[k];
+    const al = alergia(d);
+    /* "Sim" sem dizer a quê não vale como resposta: o app pergunta de novo */
+    const respondeu =
+      al.temAlergia !== 'sim' || al.alergias.length || /\p{L}{2}/u.test(al.alergiaOutra);
     if (d.get('ok'))
       Object.assign(out, {
-        ...alergia(d),
+        ...(respondeu ? al : {}),
         doe: d.getAll('doe'),
         rem: d.getAll('rem'),
         lim: d.getAll('lim'),
@@ -221,7 +225,7 @@
     if (tem === 'sim' && !marcou) return erro('Marque o que se aplica ou escolha Não.');
     const al = alergia(d);
     if (!al.temAlergia) return erro('Responda se tem alergia: Sim ou Não.');
-    if (al.temAlergia === 'sim' && !al.alergias.length && !al.alergiaOutra)
+    if (al.temAlergia === 'sim' && !al.alergias.length && !/\p{L}{2}/u.test(al.alergiaOutra))
       return erro('Marque a sua alergia ou escolha Não.');
     const aceite = marcou || al.temAlergia === 'sim';
     if (aceite && !d.get('ok'))

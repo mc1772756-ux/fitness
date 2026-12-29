@@ -85,3 +85,29 @@ test('bebida, proteína e refeição fixa', () => {
   const rotina = { ...p, refrotina: [fixa] };
   assert.equal(app.fixaDe(rotina, 0, 1), null);
 });
+
+test('"Outra" vale como a caixa, aceita plural e não casa pedaço de palavra', () => {
+  const outra = t => alergico([], { alergiaOutra: t });
+  assert.ok(!pratos(outra('trigo')).some(o => o.f.includes('paof')));
+  assert.ok(!pratos(outra('soja')).some(o => o.f.includes('tofu')));
+  const t = (dito, nome) => app.Alergia.texto(outra(dito), nome).length > 0;
+  assert.ok(t('limões', 'Suco de limão') && t('camarões', 'Camarão grelhado'));
+  assert.ok(t('morango', 'Vitamina de morangos'));
+  assert.ok(!t('mel', 'Melancia'));
+  assert.equal(app.Alergia.tem(outra('x, -')), false);
+});
+
+test('nomes que não dizem o alérgeno também avisam', () => {
+  const casos = {
+    leite: ['Cream cheese', 'Coalhada', 'Brigadeiro'],
+    ovo: ['Quindim', 'Gemada', 'Bolo de cenoura'],
+    gluten: ['Pãozinho', 'Esfiha de carne', 'Espaguete', 'Kibe assado'],
+    peixe: ['Tucunaré frito', 'Truta grelhada'],
+    amendoim: ['Pé-de-moleque'],
+    gergelim: ['Hummus'],
+  };
+  for (const [a, nomes] of Object.entries(casos))
+    for (const n of nomes) assert.ok(app.Alergia.texto(alergico([a]), n).length, `${a}: ${n}`);
+  assert.equal(app.Alergia.texto(alergico(['castanha']), 'Noz-moscada').length, 0);
+  assert.equal(app.Alergia.texto(alergico(['leite']), 'Leite de amendoim').length, 0);
+});

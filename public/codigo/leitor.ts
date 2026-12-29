@@ -165,6 +165,7 @@ const Leitor = {
     const PT: Record<string, string> = {
       milk: 'leite',
       eggs: 'ovo',
+      wheat: 'trigo',
       gluten: 'gluten',
       fish: 'peixe',
       crustaceans: 'camarao',
@@ -176,7 +177,7 @@ const Leitor = {
     };
     const tags = [...(produto.allergens_tags || []), ...(produto.traces_tags || [])];
     const nomes = tags.map(t => PT[t.replace(/^\w\w:/, '')] || t.replace(/^\w\w:/, ''));
-    return [...nomes, produto.ingredients_text_pt || ''].join(' ').slice(0, 600);
+    return [...nomes, produto.ingredients_text_pt || ''].join(' ').slice(0, 4000);
   },
 
   /* só o que o diário precisa, com os números dentro de limites possíveis */

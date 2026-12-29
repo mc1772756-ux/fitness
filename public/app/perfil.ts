@@ -494,7 +494,7 @@ F.onsubmit = e => {
     if (o.magua && !(+o.magua >= 1 && +o.magua <= 16 && +o.magua % 1 == 0))
       return no('Use de 1 a 16 copos de água.', 'magua');
   }
-  if (o.temAlergia == 'sim' && !o.alergias.length && !o.alergiaOutra)
+  if (o.temAlergia == 'sim' && !window.Alergia?.tem(o))
     return no('Marque a sua alergia ou escolha Não.', 'alergias-leite');
   if (o.temAlergia != 'sim') Object.assign(o, { alergias: [], alergiaOutra: '' });
   if (sens({ ...o, doe: doencas(o) }) && !o.ok.length)

@@ -9,21 +9,31 @@
       'leite',
       'Leite',
       re(
-        '\\bleite\\b(?! de (coco|soja|amendoa|aveia|arroz|castanha))',
+        '\\bleite\\b(?! de (coco|soja|amendoa|amendoim|aveia|arroz|castanha))',
         'queijo|iogurte|ricota|mussarela|mozarela|muc?arela|requeijao|\\bnata\\b|parmesao',
         'manteiga(?! de amendoim)|whey|caseina|lactose|laticinio|lacte|cheddar|chocolate',
-        'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza',
+        'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
+        'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
+        'linguica|salsicha',
       ),
     ],
-    ['ovo', 'Ovo', re('\\bovos?\\b|omelete|crepioca|maionese|\\bgemas?\\b|\\bclaras?\\b|albumina')],
+    [
+      'ovo',
+      'Ovo',
+      re(
+        '\\bovos?\\b|omelete|crepioca|maionese|\\bgemas?\\b|gemada|\\bclaras?\\b|albumina',
+        'quindim|pao de lo|empada|\\bbolos?\\b|bolinho',
+      ),
+    ],
     [
       'gluten',
       'Trigo e glúten',
       re(
-        'trigo|gluten|\\bpao\\b|\\bpaes\\b|macarrao|\\baveia|cevada|centeio|\\bmalte|cerveja',
-        'pizza|\\bbolos?\\b|biscoito|bolacha|torrada|empada|empadao|\\btortas?\\b|lasanha',
-        'nhoque|sanduiche|hamburguer|shoyu|quibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca',
-        'cuscuz marroquino',
+        'trigo|gluten|\\bpao\\b|\\bpaes\\b|paozinho|paezinhos|macarrao|espaguete|\\baveia',
+        'cevada|centeio|\\bmalte|cerveja|pizza|\\bbolos?\\b|bolinho|biscoito|bolacha|torrada',
+        'empada|empadao|esfiha|esfirra|\\btortas?\\b|lasanha|nhoque|sanduiche|hamburguer',
+        'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
+        'barra de proteina|linguica|salsicha|teriyaki',
       ),
     ],
     [
@@ -31,27 +41,37 @@
       'Peixe',
       re(
         'peixe|atum|sardinha|pintado|tilapia|salmao|bacalhau|pescad|merluza|anchova',
-        'tambaqui|pirarucu|sushi|sashimi|niguiri|temaki|uramaki|hot roll|ceviche|caldeirada',
+        'tambaqui|pirarucu|tucunare|\\bcacao\\b|corvina|lambari|abadejo|\\bpacu\\b|robalo|truta',
+        'sushi|sashimi|niguiri|temaki|uramaki|hot roll|ceviche|caldeirada',
       ),
     ],
     [
       'frutos',
       'Camarão e frutos do mar',
       re(
-        'camarao|camaroes|lagosta|caranguejo|\\bsiri\\b|marisco|mexilh|\\bostra|\\blulas?\\b',
-        '\\bpolvo\\b|frutos do mar|vatapa|acaraje|sushi|temaki|uramaki|hot roll',
+        'camarao|camaroes|lagost|caranguejo|\\bsiri\\b|marisco|mexilh|\\bostra|\\blulas?\\b',
+        '\\bpolvo\\b|\\bvieiras?\\b|sururu|frutos do mar|vatapa|acaraje|sushi|temaki|uramaki',
+        'hot roll',
       ),
     ],
-    ['amendoim', 'Amendoim', re('amendoim|pacoca|pe de moleque|vatapa')],
+    ['amendoim', 'Amendoim', re('amendoim|pacoca|pe de moleque|vatapa|barra de proteina')],
     [
       'castanha',
       'Castanhas e nozes',
       re(
-        'castanha|\\bnoz\\b|\\bnozes\\b|amendoa|avela|pistache|macadamia|\\bpeca\\b|pinoli|\\bcaju',
+        'castanha|\\bnoz\\b(?! moscada)|\\bnozes\\b|amendoa|avela|pistache|macadamia',
+        '\\bpeca\\b|pinoli|\\bcaju|nutella|barra de proteina',
       ),
     ],
-    ['soja', 'Soja', re('\\bsoja\\b|tofu|shoyu|misso\\b|edamame|proteina vegetal')],
-    ['gergelim', 'Gergelim', re('gergelim|tahine|homus|pasta de grao')],
+    [
+      'soja',
+      'Soja',
+      re(
+        '\\bsoja\\b|tofu|shoyu|misso\\b|edamame|teriyaki|proteina (vegetal|texturizada)',
+        'barra de proteina|linguica|salsicha|nutella',
+      ),
+    ],
+    ['gergelim', 'Gergelim', re('gergelim|tahine|hum?mus|pasta de grao')],
   ];
 
   /* o que cada alimento do cardápio tem, ou costuma poder conter, além do que o nome diz */
@@ -62,7 +82,7 @@
     farofa: 'gluten soja',
     aveia: 'gluten',
     ovof: 'ovo',
-    linguica: 'leite soja',
+    linguica: 'leite soja gluten',
     atum: 'peixe soja',
     sardinha: 'peixe',
     pintado: 'peixe',
@@ -87,34 +107,48 @@
     t
       .toLowerCase()
       .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/-/g, ' ');
 
-  /* "Outra": cada palavra escrita, sem o "s" do plural */
-  const outras = (p: Perfil) =>
-    nz(p.alergiaOutra || '')
+  /* plural e singular ficam iguais: "limões" e "limão", "morangos" e "morango" */
+  const singular = (t: string) => t.replace(/(oes|aes)\b/g, 'ao').replace(/s\b/g, '');
+
+  /* "Outra": o que foi escrito, item por item */
+  const escritas = (p: Perfil) =>
+    (p.alergiaOutra || '')
       .split(/[,;/\n]+|\s+(?:e|ou)\s+/)
-      .map(s => s.trim().replace(/s$/, ''))
-      .filter(s => s.length > 1);
+      .map(s => s.trim())
+      .filter(s => /\p{L}{2}/u.test(s));
 
-  const tem = (p: Perfil) => p.temAlergia === 'sim' && !!(p.alergias?.length || outras(p).length);
+  /* as marcadas e as que o texto de "Outra" cita: "trigo" escrito vale como a caixa */
+  const marcadas = (p: Perfil) => {
+    const ditas = escritas(p).map(nz);
+    return TIPOS.filter(([id, , re]) => p.alergias?.includes(id) || ditas.some(d => re.test(d)));
+  };
+
+  const tem = (p: Perfil) => p.temAlergia === 'sim' && !!(p.alergias?.length || escritas(p).length);
 
   /* nomes das alergias da pessoa que aparecem no texto */
   function texto(p: Perfil, ...partes: (string | undefined)[]): string[] {
     if (!tem(p)) return [];
     const t = nz(partes.filter(Boolean).join(' . '));
-    const lista = TIPOS.filter(([id, , re]) => p.alergias.includes(id) && re.test(t)).map(
-      x => x[1],
+    const lista = marcadas(p)
+      .filter(([, , re]) => re.test(t))
+      .map(x => x[1]);
+    const s = ` ${singular(t).replace(/[^a-z0-9]+/g, ' ')} `;
+    const outras = escritas(p).filter(o =>
+      s.includes(` ${singular(nz(o)).replace(/[^a-z0-9]+/g, ' ')} `),
     );
-    return [...lista, ...outras(p).filter(s => t.includes(s))];
+    return [...lista, ...outras];
   }
 
   /* o mesmo para um alimento do cardápio, pela chave */
   function chave(p: Perfil, k: string): string[] {
     if (!tem(p)) return [];
     const marcas = (CHAVES[k] || '').split(' ');
-    const lista = TIPOS.filter(([id]) => p.alergias.includes(id) && marcas.includes(id)).map(
-      x => x[1],
-    );
+    const lista = marcadas(p)
+      .filter(([id]) => marcas.includes(id))
+      .map(x => x[1]);
     return [...new Set([...lista, ...texto(p, window.FOOD?.[k]?.[0])])];
   }
 
@@ -128,7 +162,7 @@
 
   const nomes = (p: Perfil) => [
     ...TIPOS.filter(([id]) => p.alergias?.includes(id)).map(x => x[1]),
-    ...outras(p),
+    ...escritas(p),
   ];
 
   /* aviso para o que a pessoa vai anotar (foto, busca, código de barras) */
