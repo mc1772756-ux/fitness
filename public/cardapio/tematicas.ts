@@ -58,6 +58,49 @@ const Tematicas = {
     return dentro.length ? dentro : lista;
   },
 
+  /* treino e refeições juntos: parcial durante a semana; fechado do último dia até 7 depois */
+  resumo() {
+    const t = this.ler(),
+      hoje = today();
+    if (!t || !this.NOMES[t.id] || hoje > Compra.mais(t.ate, this.DIAS)) return null;
+    const de = Compra.mais(t.ate, 1 - this.DIAS),
+      fim = hoje < t.ate ? hoje : t.ate,
+      naSemana = Object.values(docs).filter(v => v.date! >= de && v.date! <= fim),
+      treinos = new Set(naSemana.filter(v => v.type == 'treino').map(v => v.date)).size,
+      doTema = this.pratos(t.id),
+      refeicoes = naSemana.filter(
+        v =>
+          v.type == 'meal' &&
+          (v as Registro & { items: ItemRefeicao[] }).items.some(x => doTema.has(x.n)),
+      ).length;
+    return { id: t.id, fechado: hoje >= t.ate, treinos, refeicoes };
+  },
+
+  /* nomes de todos os pratos do cardápio que contam para o tema */
+  pratos(id: string) {
+    return new Set(
+      MENU.flatMap(([, lista], i) =>
+        lista
+          .map(x => ({ x, f: x[4].split(' '), pr: faixaPreco(x, i) }) as PratoPontuado)
+          .filter(o => this.cabe(o, id))
+          .map(o => o.x[0]),
+      ),
+    );
+  },
+
+  frase() {
+    const r = this.resumo();
+    if (!r) return '';
+    const n = (v: number, um: string, varios: string) => `${v} ${v === 1 ? um : varios}`;
+    const plano = pf().dias?.length;
+    const treino =
+      n(r.treinos, 'dia de treino', 'dias de treino') +
+      (r.fechado && plano ? ` (o plano tinha ${plano})` : '');
+    const comida = n(r.refeicoes, 'refeição do tema', 'refeições do tema');
+    const titulo = r.fechado ? `Semana ${this.NOMES[r.id].toLowerCase()}` : 'Até agora';
+    return `${titulo}: ${treino} e ${comida}.`;
+  },
+
   escolher(id: string) {
     if (id && this.NOMES[id])
       Guardado.gravarJson(this.CHAVE, { id, ate: Compra.mais(today(), this.DIAS - 1) });
@@ -72,7 +115,12 @@ const Tematicas = {
     const id = this.ativa();
     $('temaAtual').textContent = id
       ? `${this.NOMES[id]}, até ${CompraTela.data(this.ler()!.ate)}`
-      : '';
+      : this.resumo()
+        ? 'Resumo pronto'
+        : '';
+    const frase = this.frase();
+    $('temaResumo').textContent = frase;
+    $('temaResumo').hidden = !frase;
     $('temaItens').innerHTML = Object.entries(this.NOMES)
       .map(
         ([k, nome]) =>

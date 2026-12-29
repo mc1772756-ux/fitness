@@ -70,3 +70,28 @@ test('escolher o tema refaz a compra já fixa', () => {
   for (const o of semana(app)) assert.ok(o.x[3].includes('v'), o.x[0]);
   assert.ok(!app.Compra.ler().itens.frango);
 });
+
+test('resumo junta treinos e refeições do tema, e fecha no fim da semana', () => {
+  const app = abrir({ dias: [1, 3, 5] });
+  app.Tematicas.escolher('veg');
+  const refeicao = (date, n) => ({ type: 'meal', date, items: [{ n, kcal: 1, p: 1 }] });
+  const prato = app.escolha(1).x[0];
+  app.estado(
+    { ...app.DEF, sexo: 'f', idade: '40', peso: '70', altura: '165', dias: [1, 3, 5] },
+    {
+      a: { type: 'treino', date: '2026-01-05' },
+      b: { type: 'treino', date: '2026-01-05' },
+      c: { type: 'treino', date: '2026-01-04' },
+      d: refeicao('2026-01-05', prato),
+      e: refeicao('2026-01-05', 'Arroz, feijão e linguiça com couve'),
+    },
+  );
+  assert.equal(app.Tematicas.frase(), 'Até agora: 1 dia de treino e 1 refeição do tema.');
+  app.dia(7);
+  assert.equal(
+    app.Tematicas.frase(),
+    'Semana vegetariana: 1 dia de treino (o plano tinha 3) e 1 refeição do tema.',
+  );
+  app.dia(14);
+  assert.equal(app.Tematicas.frase(), '');
+});

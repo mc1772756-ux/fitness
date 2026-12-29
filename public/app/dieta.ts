@@ -442,6 +442,11 @@ function vetados(termos: string[]) {
 const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
 /* comida de todo dia, que pode se repetir */
 const DIARIOS = 'arroz integral feijao salada tomate cenoura azeite cebola'.split(' ');
+/* 1 barato, 2 médio, 3 mais caro; almoço e jantar (ímpares) têm faixas maiores */
+function faixaPreco(x: Prato, i: number) {
+  const cu = custoX(x) * fatorRegiao();
+  return cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3;
+}
 const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const { p: meta, kcal: metaK } = goals(),
     folga = teto();
@@ -475,8 +480,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const L0 = MENU[i][1]
     .map((x): PratoPontuado => {
       const f = x[4].split(' '),
-        cu = custoX(x) * fatorRegiao(),
-        pr = cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3,
+        pr = faixaPreco(x, i),
         co = Math.max(...f.map(k => CP[k][1]));
       return {
         x,
