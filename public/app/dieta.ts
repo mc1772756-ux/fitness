@@ -1220,6 +1220,8 @@ $('menu').onclick = (e: MouseEvent) => {
   if (b.dataset.fav) return favoritar(+b.dataset.fav);
   if (Troca.clique(b)) return;
   if (b.dataset.marmita || b.dataset.dias || b.dataset.desfaz) return marmitaClique(b);
+  /* outros botões do cardápio, como o da medida caseira, não anotam refeição */
+  if (b.dataset.eat === undefined) return;
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x, , o] = pickOf(i),
