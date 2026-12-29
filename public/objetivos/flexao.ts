@@ -44,7 +44,7 @@
         'Na posição de flexão, desça em 3 a 5 segundos e suba de joelhos: 3 séries de 3 a 5.',
         'Flexão de joelhos: 2 séries de 8 a 12.',
       ],
-      teste('descida', 'Descida mais lenta', 's', 60),
+      teste('descida', 'Tempo da descida mais lenta', 's', 60),
     ],
     [
       'no chão',
