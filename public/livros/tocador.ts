@@ -47,6 +47,10 @@ const Tocador = (() => {
   /* Capítulo que falta: avisa e deixa baixar ali mesmo */
   function falta(s: Sessao) {
     const aviso = 'O próximo capítulo ainda não foi baixado.';
+    /* sem isto, o fim da fala retomaria o capítulo que acabou e apagaria o aviso */
+    if (s.url) URL.revokeObjectURL(s.url);
+    s.url = '';
+    s.pronto = false;
     mostrar(aviso, [
       'Baixar agora',
       async () => {
