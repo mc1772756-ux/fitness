@@ -16,7 +16,7 @@ const Tematicas = {
     'pao paof aveia amendoim castanha banana maca laranja mamao manga morango goiaba caju ' +
     'cupuacu acai salada tomate cenoura cebola azeite'
   ).split(' '),
-  FOGO: /caf[eé]|cozinh|frigideira|forno|asse|toste|doure|refog|frit|grelh|ferv|aque[cç]/i,
+  FOGO: /caf[eé]|cozinh|frigideira|forno|asse|toste|doure|refog|frit|grelh|ferv|aque[cç]|cozid|quente|esquent|mexid|derret|escald|vapor/i,
   /* ligado enquanto se monta a compra da semana seguinte, que volta ao cardápio comum */
   fora: false,
 
