@@ -190,14 +190,29 @@ $('f').innerHTML =
   sec(
     'Comida',
     fs(
-      'Quais refeições você faz?',
-      chips('refeicoes', 'checkbox', [
-        ['0', 'Café da manhã'],
-        ['1', 'Almoço'],
-        ['2', 'Lanche'],
-        ['3', 'Jantar'],
+      'Tem alergia alimentar?',
+      chips('temAlergia', 'radio', [
+        ['nao', 'Não'],
+        ['sim', 'Sim'],
       ]),
     ) +
+      (`<div id="alBox" hidden>` +
+        `<details class="ajuda" open><summary>Minhas alergias</summary>` +
+        fs(
+          'Nada disso será sugerido, nem dentro de um prato.',
+          chips('alergias', 'checkbox', window.Alergia?.OPCOES ?? []),
+        ) +
+        tx('alergiaOutra', 'Outra alergia', 'Ex.: kiwi, corante') +
+        `</details></div>`) +
+      fs(
+        'Quais refeições você faz?',
+        chips('refeicoes', 'checkbox', [
+          ['0', 'Café da manhã'],
+          ['1', 'Almoço'],
+          ['2', 'Lanche'],
+          ['3', 'Jantar'],
+        ]),
+      ) +
       fs(
         'Toque uma vez no que gosta, duas vezes no que não come',
         '<div class="row flist" id="fpref"></div>',
@@ -301,6 +316,7 @@ const F = $('f') as HTMLFormElement,
     'ok',
     'semrem',
     'refeicoes',
+    'alergias',
   ];
 function readF() {
   const d = new FormData(F),
@@ -342,6 +358,10 @@ function readF() {
 function fillF(p: Perfil) {
   fp = { ...p.food };
   drawFp();
+  /* já marcadas, ficam recolhidas */
+  F.querySelector<HTMLDetailsElement>('#alBox details')!.open = !(
+    p.alergias?.length || p.alergiaOutra
+  );
   for (const el of F.elements)
     if (el.name && el.name != 'nada') {
       const v = p[el.name];
@@ -355,6 +375,7 @@ function vis(q: Perfil) {
   const p = { ...q, doe: doencas(q) },
     c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
+  $('alBox').hidden = p.temAlergia != 'sim';
   const dica = $('focoDica');
   if (dica) dica.textContent = window.Foco.dica({ ...p, pend: !p.idade, care: c });
   $('doe-gest').closest('label')!.hidden = p.sexo == 'm';
@@ -373,7 +394,13 @@ function vis(q: Perfil) {
     ' Posso apagar quando quiser.';
 }
 const sens = (p: Perfil) =>
-  p.doe.length || p.rem.length || p.outra || p.outrem || p.lesao || p.lim.length;
+  p.doe.length ||
+  p.rem.length ||
+  p.outra ||
+  p.outrem ||
+  p.lesao ||
+  p.lim.length ||
+  p.temAlergia == 'sim';
 F.oninput = () => {
   dirty = true;
   vis(readF() as Perfil);
@@ -413,6 +440,8 @@ F.onchange = (e: Event) => {
     );
   } else render();
 };
+const chaveAlergia = (p: Partial<Perfil> | null) =>
+  JSON.stringify([p?.temAlergia == 'sim' && p.alergias, p?.alergiaOutra || '']);
 F.onsubmit = e => {
   e.preventDefault();
   const o = readF() as Perfil,
@@ -465,6 +494,9 @@ F.onsubmit = e => {
     if (o.magua && !(+o.magua >= 1 && +o.magua <= 16 && +o.magua % 1 == 0))
       return no('Use de 1 a 16 copos de água.', 'magua');
   }
+  if (o.temAlergia == 'sim' && !o.alergias.length && !o.alergiaOutra)
+    return no('Marque a sua alergia ou escolha Não.', 'alergias-leite');
+  if (o.temAlergia != 'sim') Object.assign(o, { alergias: [], alergiaOutra: '' });
   if (sens({ ...o, doe: doencas(o) }) && !o.ok.length)
     return no('Para usar os dados de saúde, marque a autorização acima.', 'ok-1');
   if (!ready()) return;
@@ -472,9 +504,15 @@ F.onsubmit = e => {
   dirty = false;
   /* Quem pulou a parte de saúde só sai do modo leve quando responde: marcando algo ou "nada disso" */
   o.pendente =
-    prof?.pendente && !sens({ ...o, doe: doencas(o) }) && !$('nada-1').checked ? '1' : '';
+    prof?.pendente && !sens({ ...o, doe: doencas(o), temAlergia: '' }) && !$('nada-1').checked
+      ? '1'
+      : '';
   const primeira = !o.pendente && (!prof || !!prof.pendente);
+  const mudouAlergia = chaveAlergia(prof) != chaveAlergia(o);
   save('perfil', o);
+  /* a lista de compras antiga pode ter o que agora é proibido */
+  if (mudouAlergia && window.Compra?.ler()) Compra.refazer();
+  if (mudouAlergia) redesenharSemana();
   if (!o.pendente) Guardado.gravar('passo-prato-conferido', today());
   fillF(o);
   location.hash = 'exercicio';
@@ -640,6 +678,8 @@ function report() {
     'Condições: ' + lb('doe', p.doe) + (p.outra ? '; ' + p.outra : ''),
     'Remédios: ' + lb('rem', p.rem) + (p.outrem ? '; ' + p.outrem : ''),
     'Lesões ou cirurgias: ' + (p.lesao || 'não informado'),
+    'Alergias: ' +
+      ((p.temAlergia == 'sim' && window.Alergia?.nomes(p).join(', ')) || 'não informado'),
     'Atividade atual: ' + lb('nivel', [p.nivel]) + '; antes: ' + lb('hist', [p.hist]),
     'Treinos anotados: ' + tr,
     'Medidas recentes:',

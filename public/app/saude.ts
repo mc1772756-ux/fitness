@@ -78,9 +78,10 @@ function care(p: Perfil) {
   }
   if (d.dislip) {
     t('Some pelo menos 150 minutos de caminhada por semana, subindo aos poucos.', 'dis');
+    const bons = ['azeite', 'peixe', 'castanhas'].filter(x => !window.Alergia?.texto(p, x).length);
     f(
-      'Prefira azeite, peixe e castanhas. A gordura saturada deve ficar ' +
-        'abaixo de 7% das calorias, com 25 g de fibras por dia.',
+      `Prefira ${bons.join(', ').replace(/, (?=[^,]*$)/, ' e ')}. A gordura saturada deve ` +
+        'ficar abaixo de 7% das calorias, com 25 g de fibras por dia.',
       'dis',
     );
   }

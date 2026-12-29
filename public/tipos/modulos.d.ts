@@ -17,6 +17,18 @@ interface ModBebidas {
   daFoto: (r: { bebida?: unknown; ml?: unknown } | null) => { i: number; ml: number } | null;
 }
 
+interface ModAlergia {
+  OPCOES: [string, string][];
+  tem: (p: Perfil) => boolean;
+  /** nomes das alergias da pessoa que aparecem no texto */
+  texto: (p: Perfil, ...partes: (string | undefined)[]) => string[];
+  chave: (p: Perfil, k: string) => string[];
+  chaves: (p: Perfil) => string[];
+  prato: (p: Perfil, x: Prato) => boolean;
+  nomes: (p: Perfil) => string[];
+  aviso: (p: Perfil, achados: string[]) => string;
+}
+
 interface ModBebidaMenu {
   ML: number;
   podem: (regras: RegrasBebida) => string[];

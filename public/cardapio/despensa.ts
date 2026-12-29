@@ -66,7 +66,9 @@ const Despensa = {
   },
 
   chips(tem: Set<string>) {
+    const fora = new Set(window.Alergia?.chaves(pf()));
     return this.ingredientes()
+      .filter((k: string) => !fora.has(k))
       .map(
         (k: string) =>
           `<button type="button" class="fchip" data-tem="${k}" data-v="${tem.has(k) ? 1 : 0}" ` +

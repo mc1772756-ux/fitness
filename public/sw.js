@@ -119,6 +119,7 @@ const FILES = [
   'design/unico.css',
   'design/curto.css',
   'cardapio/agua.js',
+  'cardapio/alergia.js',
   'cardapio/bebidas.js',
   'cardapio/bebidas-tela.js',
   'cardapio/desconto.js',

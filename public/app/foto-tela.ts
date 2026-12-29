@@ -98,6 +98,15 @@ function htmlDaDoacao(s: AnalisePrato) {
     'Perfil. Não doe fotos com rostos ou documentos.</span></label>'
   );
 }
+/* a foto não vê o que está misturado: com alergia, o aviso aparece sempre */
+function avisoAlergia(s: PratoMontado) {
+  const p = pf();
+  if (!window.Alergia?.tem(p)) return '';
+  return (
+    Alergia.aviso(p, Alergia.texto(p, ...s.items.map((x: ItemDoPrato) => x.n))) ||
+    (s.blob ? '<p class="tip small">A foto não serve para descartar alergia.</p>' : '')
+  );
+}
 function htmlDaLista(s: PratoMontado) {
   const hide = pf().nums == 'nao';
   const T = sum(s.items);
@@ -107,6 +116,7 @@ function htmlDaLista(s: PratoMontado) {
   const dicas = s.items.length ? tips(s).map(t => `<p class="tip">${esc(t)}</p>`) : [];
   return (
     tituloDaLista(s) +
+    avisoAlergia(s) +
     `<div>${s.items.map((x: ItemDoPrato, i: number) => htmlDoItem(x, i, hide)).join('')}</div>` +
     (hide
       ? ''

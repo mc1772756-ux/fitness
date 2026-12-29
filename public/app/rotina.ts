@@ -2,7 +2,9 @@
 const hojeWd = () => D8(today()).getDay();
 function fixaDe(p: Perfil, i: number, wd = hojeWd()) {
   const r = window.Rotina?.refeicao(p.refrotina, i, wd);
-  return r?.tipo == 'fixa' ? r : null;
+  /* refeição fixa com alérgeno não é sugerida: o cardápio oferece outra */
+  if (r?.tipo != 'fixa' || window.Alergia?.texto(p, r.o).length) return null;
+  return r;
 }
 function naoDa(p: Perfil, i: number, wd = hojeWd()) {
   return window.Rotina?.refeicao(p.refrotina, i, wd)?.tipo == 'nao';

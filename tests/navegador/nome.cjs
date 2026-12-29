@@ -22,6 +22,7 @@ const T = {
       await p.click('#bvOk');
       await p.click('#bvOk');
       await p.click('#bv label:has(input[name=tem][value=nao])');
+      await p.click('#bv label:has(input[name=temAlergia][value=nao])');
       await p.click('#bvOk');
       A.equal(await p.textContent('#bvFim h2'), 'Plano pronto, Ana Maria da Silva');
       await p.click('#bvFimOk');

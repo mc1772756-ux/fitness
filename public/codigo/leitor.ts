@@ -4,7 +4,9 @@
 const Leitor = {
   ZXING: 'codigo/vendor-zxing-0.21.3/zxing.min.js',
   API: 'https://world.openfoodfacts.org/api/v2/product/',
-  CAMPOS: 'product_name,product_name_pt,brands,serving_quantity,nutriments',
+  CAMPOS:
+    'product_name,product_name_pt,brands,serving_quantity,nutriments,' +
+    'allergens_tags,traces_tags,ingredients_text_pt',
   fluxo: null as MediaStream | null,
   relogio: 0,
   pedido: 0,
@@ -158,6 +160,25 @@ const Leitor = {
     this.avisar('Não achei o código na foto. Tente mais perto, ou digite o número.');
   },
 
+  /* "contém" e "pode conter" da base, em português, para o aviso de alergia */
+  alergenos(produto: ProdutoDaBase) {
+    const PT: Record<string, string> = {
+      milk: 'leite',
+      eggs: 'ovo',
+      gluten: 'gluten',
+      fish: 'peixe',
+      crustaceans: 'camarao',
+      molluscs: 'marisco',
+      peanuts: 'amendoim',
+      nuts: 'castanha',
+      soybeans: 'soja',
+      'sesame-seeds': 'gergelim',
+    };
+    const tags = [...(produto.allergens_tags || []), ...(produto.traces_tags || [])];
+    const nomes = tags.map(t => PT[t.replace(/^\w\w:/, '')] || t.replace(/^\w\w:/, ''));
+    return [...nomes, produto.ingredients_text_pt || ''].join(' ').slice(0, 600);
+  },
+
   /* só o que o diário precisa, com os números dentro de limites possíveis */
   ler(produto: ProdutoDaBase): ProdutoLido {
     const n = produto.nutriments || {};
@@ -172,6 +193,7 @@ const Leitor = {
       kcal: numero(n['energy-kcal_100g'], 900) ?? (kj == null ? null : Math.round(kj / 4.184)),
       prot: numero(n.proteins_100g, 100),
       porcao: numero(produto.serving_quantity, 2000) || 100,
+      alergenos: this.alergenos(produto),
     };
   },
 
@@ -236,7 +258,14 @@ const Leitor = {
 
   mostrar(p: ProdutoLido) {
     const refeicoes = MENU.map(([n], i) => `<option value="${i}">${n}</option>`).join('');
+    const pessoa = pf();
+    const achados = window.Alergia?.texto(pessoa, p.nome, p.alergenos) ?? [];
+    const semInfo =
+      window.Alergia?.tem(pessoa) && !achados.length
+        ? '<p class="tip small">Alergia: a base pode estar incompleta. Leia o rótulo.</p>'
+        : '';
     $('leProduto').innerHTML =
+      (window.Alergia?.aviso(pessoa, achados) || semInfo) +
       this.campo('leNome', 'Nome', p.nome, 'text') +
       /* com números escondidos, os valores são guardados sem aparecer */
       `<div${pf().nums == 'nao' ? ' hidden' : ''}>` +

@@ -31,7 +31,7 @@
   ];
   // O que cada programa ativo pede do resto do app.
   const PROGRAMAS: Record<string, Programa> = {
-    corrida: { dica: 'Nos dias de corrida, coma uma fruta ou pão 1 a 2 horas antes.' },
+    corrida: { dica: 'Nos dias de corrida, coma uma fruta 1 a 2 horas antes.' },
     barra: { areas: ['c', 'b'], dica: 'O treino de força ganha mais costas e braços.' },
     futebol: { dica: 'Faça o programa antes do treino de bola.' },
     barriga: {

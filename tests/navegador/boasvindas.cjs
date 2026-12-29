@@ -31,6 +31,7 @@ const avancar = async p => {
 // "Sim" mostra as listas; cada uma abre ao toque
 const marcarSaude = async (p, sel) => {
   await marcar(p, 'input[name=tem][value=sim]');
+  await marcar(p, 'input[name=temAlergia][value=nao]');
   await p.click('#bv summary:has-text("Condições")');
   await marcar(p, sel);
 };
@@ -152,6 +153,7 @@ const T = {
       await avancar(p);
       A.match(await txt(p, 'bvErro'), /Responda Sim ou Não/);
       await marcar(p, 'input[name=tem][value=sim]');
+      await marcar(p, 'input[name=temAlergia][value=nao]');
       await avancar(p);
       A.match(await txt(p, 'bvErro'), /Marque o que se aplica/);
       A.equal(await aberta(p), true);
@@ -173,6 +175,7 @@ const T = {
       A.match(await txt(p, 'bvPergunta'), /grávida ou amamentando/);
       await marcarSaude(p, 'input[name=doe][value=gest]');
       await marcar(p, 'input[name=tem][value=nao]');
+      await marcar(p, 'input[name=temAlergia][value=nao]');
       await avancar(p);
       await esperaFechar(p);
       A.deepEqual((await p.dados()).prof.doe, []);
@@ -208,6 +211,7 @@ const T = {
       await avancar(p);
       await avancar(p);
       await marcar(p, 'input[name=tem][value=nao]');
+      await marcar(p, 'input[name=temAlergia][value=nao]');
       await avancar(p);
       await esperaFechar(p);
       const d = await p.dados();

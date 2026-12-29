@@ -563,6 +563,8 @@ interface ProdutoLido {
   kcal: number | null;
   prot: number | null;
   porcao: number;
+  /** "contém", "pode conter" e ingredientes, para o aviso de alergia */
+  alergenos?: string;
 }
 /** O que o app usa da resposta do Open Food Facts. */
 interface ProdutoDaBase {
@@ -571,6 +573,9 @@ interface ProdutoDaBase {
   brands?: string;
   serving_quantity?: string | number;
   nutriments?: Record<string, string | number | undefined>;
+  allergens_tags?: string[];
+  traces_tags?: string[];
+  ingredients_text_pt?: string;
 }
 /** Lugar de comer fora: cada prato tem nome, gramas por ingrediente e marcas. */
 type PratoFora = [string, Record<string, number>, string];
@@ -1106,6 +1111,8 @@ interface RegrasBebida {
   dm: boolean;
   /** alimentos que o remédio tira desta refeição */
   vetados: string[];
+  /** perfil, para as alergias */
+  perfil?: Perfil;
 }
 interface PedidoDesconto {
   /** o prato de cada refeição de hoje */

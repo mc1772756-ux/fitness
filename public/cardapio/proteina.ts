@@ -39,6 +39,7 @@ const Proteina = (() => {
     if (p.care.d.gest) fora.add('queijo');
     /* o que a pessoa marcou como "não como" no Perfil */
     for (const [k, v] of Object.entries<number>(p.food || {})) if (v < 0) fora.add(k);
+    for (const k of window.Alergia?.chaves(p) ?? []) fora.add(k);
     return (k: string) => !fora.has(k);
   }
 
