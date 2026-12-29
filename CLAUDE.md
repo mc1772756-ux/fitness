@@ -62,6 +62,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Sono | `sono/` |
 | Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts` |
 | Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
+| Audiolivros na caminhada | `livros/`; `src/livro.ts`; lista: `tools/livros.py` |
 | Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |
 | Modo jogo (opcional) | `jogo/` |
 | Base comum | `nucleo/guardado.ts`, `nucleo/erros.ts` |

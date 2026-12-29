@@ -4,7 +4,7 @@
   "compatibility_date": "2026-12-01",
   // Tira os tipos, junta os scripts (só na Cloudflare) e dá nome novo ao cache do app
   "build": { "command": "node tools/gerar.mjs", "watch_dir": ["public", "src"] },
-  "assets": { "directory": "./gerado", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./gerado", "binding": "ASSETS", "run_worker_first": ["/api/*", "/livro/*"] },
   "ai": { "binding": "AI" },
   // Identifica a publicação no ar, para o app avisar que há versão nova.
   "version_metadata": { "binding": "VERSAO" },
