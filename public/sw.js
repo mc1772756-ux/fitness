@@ -245,6 +245,7 @@ const FILES = [
   'app/bateria.js',
   'app/baixo.js',
   'app/guitarra.js',
+  'app/teclados.js',
   'app/sons.js',
   'app/preferencias.js',
   'design/engrenagem.js',
