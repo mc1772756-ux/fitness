@@ -16,12 +16,13 @@
   function pintar(
     aba: HTMLElement,
     { docs, hoje }: PedidoSono,
-    gravar: (dia: string, campos: Partial<NoiteAnotada> | null) => void,
+    gravar: (dia: string, campos: Partial<NoiteAnotada>) => void,
     trocar: (el: Element | null, html: string) => void,
   ) {
     const A = window.SonoAnalise;
-    // depois do meio-dia, quem vai dormir está anotando a noite de amanhã
-    const proxima = () => (agora() < 720 ? hoje : A.somaDia(hoje, 1));
+    // depois do meio-dia (ou com a noite de hoje já fechada), é a noite de amanhã
+    const proxima = () =>
+      agora() < 720 && !docs['sono-' + hoje]?.levantou ? hoje : A.somaDia(hoje, 1);
     const noite = docs['sono-' + proxima()];
     const toque = aba.querySelector<HTMLElement>('#snToque');
     trocar(
@@ -46,8 +47,9 @@
         const h = A.horas(antes?.deitou, hora);
         gravar(dia, { levantou: hora, ...(h ? { h } : {}) });
       }
+      // desfaz só o que o toque mudou; o que foi respondido depois fica
       toast(`${deitar ? 'Boa noite' : 'Bom dia'}: ${hora} anotado.`, 'Desfazer', () =>
-        gravar(dia, antes ? { ...antes } : null),
+        gravar(dia, { deitou: antes?.deitou, levantou: antes?.levantou, h: antes?.h }),
       );
     };
 

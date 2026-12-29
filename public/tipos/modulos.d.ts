@@ -791,7 +791,7 @@ interface ModSonoToque {
   pintar: (
     aba: HTMLElement,
     c: PedidoSono,
-    gravar: (dia: string, campos: Partial<NoiteAnotada> | null) => void,
+    gravar: (dia: string, campos: Partial<NoiteAnotada>) => void,
     trocar: (el: Element | null, html: string) => void,
   ) => void;
 }

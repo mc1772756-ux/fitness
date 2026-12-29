@@ -66,11 +66,13 @@
     ctx.save(id, { ...ctx.docs[id], type: 'sono', date: ctx.hoje, ...campos, at: Date.now() });
   }
 
-  // qualquer noite; sem campos, apaga (desfazer do primeiro toque)
+  // qualquer noite; se não sobrar nenhum dado, apaga
   function gravarNoite(dia: string, campos: Partial<NoiteAnotada> | null) {
     if (!ctx.ready()) return;
     const id = 'sono-' + dia;
-    ctx.save(id, campos && { ...ctx.docs[id], type: 'sono', date: dia, ...campos, at: Date.now() });
+    const novo: Registro = { ...ctx.docs[id], type: 'sono', date: dia, ...campos, at: Date.now() };
+    const DADOS = ['como', 'h', 'deitou', 'levantou', 'fatores', 'acordou', 'normal'];
+    ctx.save(id, campos && DADOS.some(k => novo[k] !== undefined) ? novo : null);
   }
 
   const botoes = (r?: NoiteAnotada) =>

@@ -217,6 +217,14 @@ rodar({
     await p.click('#toast button');
     assert.equal((await p.dados()).docs['sono-' + HOJE], undefined);
   },
+  'desfazer o Acordei mantém o que veio depois': async () => {
+    const p = await abrir({ aba: 'dormir', docs: noite({ deitou: '23:00' }) });
+    await p.click('[data-toque="acordar"]');
+    await p.click('#snHoje [data-como="bem"]');
+    await p.click('#toast button');
+    const r = (await p.dados()).docs['sono-' + HOJE];
+    assert.deepEqual([r.deitou, r.como, r.levantou, r.h], ['23:00', 'bem', undefined, undefined]);
+  },
   'acordar 4 vezes deixa o treino leve': async () => {
     const p = await abrir(),
       antes = await series(p);
@@ -229,7 +237,7 @@ rodar({
     );
     await p.ir('dormir');
     await p.click('[data-acordou="4"]');
-    assert.equal((await p.dados()).docs['sono-' + HOJE].acordou, undefined);
+    assert.equal((await p.dados()).docs['sono-' + HOJE]?.acordou, undefined);
   },
   'sono em falta e gráfico do mês': async () => {
     const docs = {};
