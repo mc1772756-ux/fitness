@@ -44,10 +44,15 @@ function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
 /* frase do treino de um dia: onde ele cabe */
 function quandoTreino(wd: number, duracao: number | undefined, dt?: string) {
   const t = horaTreino(wd, duracao, dt);
+  const aula = (dt ? pfDia(dt) : pf()).compromissos.some(
+    c => c.aula && c.dias.map(Number).includes(wd),
+  );
+  if (!t && aula) return 'Dia de aula com o personal: sem outro treino perto dela.';
   if (!t) return 'Sem horário livre neste dia: troque o dia do treino ou descanse.';
   if (t.curto) return `Só há uma brecha curta, às ${t.h}: faça o treino de 15 minutos.`;
   if (t.junto) return `Melhor às ${t.h}, para não colar no ${t.junto}.`;
-  return t.mudou ? `No seu horário livre, às ${t.h}.` : '';
+  if (!t.mudou) return '';
+  return aula ? `Longe da aula com o personal, às ${t.h}.` : `No seu horário livre, às ${t.h}.`;
 }
 /* minutos livres de agora até o próximo compromisso de hoje, já com o caminho */
 function tempoAte(p: Perfil, agora: number, wd: number) {
@@ -93,7 +98,8 @@ function listaRotina() {
       .map((c, n) =>
         item(
           `<b>${esc(c.n)}</b> ${nomesDias(c.dias)}, ${c.de} às ${c.ate}` +
-            (+c.ida! ? `, mais ${c.ida} min de caminho` : ''),
+            (+c.ida! ? `, mais ${c.ida} min de caminho` : '') +
+            (c.aula ? '. Sem outro treino 3 h antes e depois' : ''),
           'compromissos',
           n,
         ),
@@ -121,6 +127,7 @@ function montarRotina() {
       <div id="rotLista"></div>
       <form id="rotC" novalidate>
         <h3>Trabalho, aula ou outro compromisso</h3>
+        <label class="marca"><input type="checkbox" name="aula"> É aula com o personal</label>
         <label>Nome<input name="n" maxlength="40" placeholder="Faculdade"></label>
         ${marcas('cd', uteis)}
         <div class="two">
@@ -160,7 +167,8 @@ function montarRotina() {
   C.onsubmit = e => {
     e.preventDefault();
     const c = {
-      n: C.n.value.trim() || 'Compromisso',
+      n: C.n.value.trim() || (C.aula.checked ? 'Aula com o personal' : 'Compromisso'),
+      aula: C.aula.checked,
       dias: dias(C, 'cd'),
       de: C.de.value,
       ate: C.ate.value,

@@ -28,6 +28,8 @@ interface Compromisso {
   /** minutos de deslocamento */
   ida?: string | number;
   n: string;
+  /** aula com o personal: não há outro treino perto */
+  aula?: boolean;
 }
 
 /** Refeição fixa ou impossível (perfil.refrotina): 0 café, 1 almoço, 2 lanche, 3 jantar. */
