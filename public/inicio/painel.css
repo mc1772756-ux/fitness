@@ -260,14 +260,6 @@ html[data-grande] main .cartoes {
   gap: 12px;
   cursor: pointer;
 }
-#agenda > summary::after {
-  content: '›';
-  margin-left: auto;
-  font-size: 28px;
-}
-#agenda[open] > summary::after {
-  transform: rotate(90deg);
-}
 #agenda > summary::-webkit-details-marker {
   display: none;
 }
@@ -287,6 +279,13 @@ html[data-simples] #agenda {
 #inAvisos .note {
   margin-top: 20px;
 }
-html main:not(.em-cartao) #remSec[data-cartao]:has(#remConflitos .tip) {
+html main:not(.em-cartao) #remSec[data-cartao]:has(#remConflitos .tip),
+/* plano por objetivo em andamento também fica à vista */
+html main:not(.em-cartao) #objS[data-cartao]:has([data-a]):not(:has([data-a^='ver:'])) {
   display: block !important;
+}
+/* sem nada dentro, o título recolhido não aparece */
+#repD:has(> #repetir[hidden]),
+#protD:has(> #protPrato[hidden]) {
+  display: none;
 }

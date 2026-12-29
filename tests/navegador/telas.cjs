@@ -36,10 +36,10 @@ const casos = {
     com({}, async p => {
       A.equal(await ver(p, '#semPerfil'), false);
     }),
-  'planos por objetivo vêm recolhidos e abrem com um toque': () =>
+  'planos por objetivo ficam num cartão': () =>
     com({}, async p => {
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), false);
-      await p.click('#objS summary');
+      await p.click('[data-abre=objetivos]');
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), true);
     }),
   'com plano ativo, o nome aparece com a seção fechada': () =>
@@ -76,7 +76,7 @@ const casos = {
   '"Quanto e quando" vem recolhido': () =>
     com({}, async p => {
       A.equal(await ver(p, '#facts'), false);
-      await p.click('#exercicio aside .quanto summary');
+      await p.click('[data-abre=quanto]');
       A.equal(await ver(p, '#facts'), true);
     }),
   'um cartão de música junta o app e os outros apps': () =>
@@ -168,7 +168,7 @@ const casos = {
     com({ agora: '2026-12-23T23:30', aba: 'agenda' }, async p => {
       const v = await p.evaluate(() => {
         const e = document.documentElement;
-        const campo = document.querySelector('#agenda .field');
+        const campo = document.querySelector('#inicio .field');
         const lum = c => {
           const [r, g, b] = c.match(/\d+/g).map(n => {
             const x = n / 255;
@@ -181,7 +181,7 @@ const casos = {
         const topo = getComputedStyle(campo);
         return {
           letra: e.style.getPropertyValue('--fon'),
-          filtro: getComputedStyle(document.querySelector('#agenda > .wrap')).filter,
+          filtro: getComputedStyle(document.querySelector('#inicio > .wrap')).filter,
           luzes: topo.backgroundImage,
           fundo: lum(corpo.backgroundColor),
           texto: razao(lum(corpo.color), lum(corpo.backgroundColor)),
@@ -340,9 +340,9 @@ const casos = {
       await p.waitForTimeout(150);
       A.equal(await ver(p, '#lupa'), true);
     }),
-  'as cinco abas têm ícone e nome': () =>
+  'as quatro abas têm ícone e nome': () =>
     com({}, async p => {
-      A.equal(await p.locator('nav a svg').count(), 5);
+      A.equal(await p.locator('nav a svg').count(), 4);
       A.equal((await p.textContent('nav a[href="#dieta"]')).trim(), 'Dieta');
     }),
   'cartão abre em tela própria e volta pelo botão e pelo celular': () =>

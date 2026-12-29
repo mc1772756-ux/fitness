@@ -7,7 +7,7 @@ const aberto = p => p.evaluate(() => !!document.querySelector('#tut[open]'));
 rodar({
   'passa por todas as abas e não volta': async () => {
     const p = await novo();
-    const total = await p.locator('nav a').count();
+    const total = await p.locator('nav a, #eu').count();
     assert.equal(await p.textContent('#tutN'), `1 de ${total}`);
     for (let i = 0; i < total; i++) await p.click('#tutOk');
     assert.equal(await aberto(p), false);
@@ -20,7 +20,7 @@ rodar({
     for (const botao of ['#tutPula', '#tutOk']) {
       const p = await novo();
       const reabriu = await p.evaluate(botao => {
-        const total = document.querySelectorAll('nav a').length;
+        const total = document.querySelectorAll('nav a, #eu').length;
         const vezes = botao === '#tutOk' ? total : 1;
         for (let i = 0; i < vezes; i++) document.querySelector(botao).click();
         window.Tutorial.talvez({ loaded: true });
@@ -41,12 +41,12 @@ rodar({
     await p.click('#bvDepois');
     await p.waitForSelector('#tut[open]');
   },
-  'modo simples pula a Agenda': async () => {
+  'modo simples passa pelas mesmas abas': async () => {
     const p = await novo();
     await p.click('#tutPula');
     await p.evaluate(() => document.documentElement.setAttribute('data-simples', ''));
     await p.evaluate(() => window.Tutorial.abrir());
-    const visiveis = await p.locator('nav a:visible').count();
+    const visiveis = await p.locator('nav a:visible, #eu:visible').count();
     assert.equal(await p.textContent('#tutN'), `1 de ${visiveis}`);
   },
   'voltar do navegador leva o cartão junto': async () => {
@@ -55,7 +55,7 @@ rodar({
     await p.click('#tutOk');
     await p.goBack();
     await p.waitForTimeout(200);
-    assert.equal((await p.textContent('#tutT')).trim(), 'Dieta');
+    assert.equal((await p.textContent('#tutT')).trim(), 'Exercício');
   },
   'cabe deitado e com letras grandes': async () => {
     const p = await novo();

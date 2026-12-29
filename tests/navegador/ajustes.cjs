@@ -59,7 +59,7 @@ const T = {
       A.equal(await p.isVisible('#descanso input[value=curto] + span'), false);
     }),
   'o aviso do perfil aparece depois de um mês': () =>
-    com({}, async p => {
+    com({ aba: 'inicio' }, async p => {
       A.equal(await p.isVisible('#emDia'), false);
       await p.evaluate(() => localStorage.setItem('passo-prato-conferido', '2026-11-20'));
       await p.reload();
@@ -70,7 +70,7 @@ const T = {
       A.equal(await p.isVisible('#emDia'), false);
     }),
   'Atualizar perfil leva ao Perfil': () =>
-    com({}, async p => {
+    com({ aba: 'inicio' }, async p => {
       await p.evaluate(() => localStorage.setItem('passo-prato-conferido', '2026-11-20'));
       await p.reload();
       await p.click('#emDiaAbrir');

@@ -1074,7 +1074,7 @@ const T = {
       const antes = await lista();
       const femHero = await figHtml(p);
       A.equal(await ev(p, () => document.getElementById('heroFig').dataset.c), 'f');
-      await p.click('nav a[href="#perfil"]');
+      await p.ir('perfil');
       await p.click('label:has(#sexo-m)');
       await p.ir('exercicio');
       A.equal(await ev(p, () => document.getElementById('heroFig').dataset.c), 'm');
@@ -1109,7 +1109,7 @@ const T = {
     const p = await abrir({ http: true, prof: { sexo: 'm' } });
     try {
       await p.emulateMedia({ reducedMotion: 'reduce' }); // sem animação, para comparar o boneco parado
-      await p.click('nav a[href="#perfil"]');
+      await p.ir('perfil');
       await p.click('label:has(#sexo-f)');
       await p.ir('exercicio');
       A.equal(await ev(p, () => document.getElementById('heroFig').dataset.c), 'f');
@@ -1166,7 +1166,7 @@ const T = {
       await p.waitForTimeout(100);
       const fem = await txt(p, 'nut');
       A.match(fem, /de [\d.]+ kcal/);
-      await p.click('nav a[href="#perfil"]');
+      await p.ir('perfil');
       await p.click('label:has(#sexo-m)');
       await p.click('nav a[href="#dieta"]');
       await p.waitForTimeout(100);
@@ -1183,7 +1183,7 @@ const T = {
     const abreTreino = async sexo => {
       const p = await abrir({ http: true, prof: { sexo: 'f' } });
       if (sexo === 'm') {
-        await p.click('nav a[href="#perfil"]');
+        await p.ir('perfil');
         await p.click('label:has(#sexo-m)');
         await p.click('nav a[href="#exercicio"]');
       }

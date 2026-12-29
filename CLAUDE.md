@@ -39,7 +39,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 | Assunto | Arquivos |
 | --- | --- |
-| Início e navegação | `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
+| Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
 | Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
 | Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
 | Gosto, cansaço e pausa | `app/gosto.ts`, `app/humor.ts`, `app/pausa-ativa.ts` |

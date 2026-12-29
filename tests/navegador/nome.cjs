@@ -36,7 +36,7 @@ const T = {
     try {
       A.equal(await oi(p), '');
       const salvar = async nome => {
-        await p.click('nav a[href="#perfil"]');
+        await p.ir('perfil');
         await p.evaluate(n => (document.querySelector('#f input[name=nome]').value = n), nome);
         await p.evaluate(() => document.getElementById('f').requestSubmit());
         await p.waitForTimeout(200);

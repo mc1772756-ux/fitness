@@ -126,7 +126,7 @@ rodar({
       );
       await p.click('[data-wd="6"]');
       A.match(await q(p, '#exTitle'), /Sábado é dia de força, treino A/);
-      await p.click('nav a[href="#agenda"]');
+      await p.ir('agenda');
       A.match(
         await p.getAttribute('[data-d="2026-12-26"]', 'aria-label'),
         /Força/,
@@ -589,7 +589,7 @@ rodar({
   'P02 plano: encerrar volta ao início do plano': t(
     { prof: { plano: { ini: '2026-12-14' } } },
     async p => {
-      await p.click('nav a[href="#agenda"]');
+      await p.ir('agenda');
       A.equal(await p.locator('#plOn').count(), 0, 'não estava com plano');
       await p.click('#plOff');
       A.equal(await p.isVisible('#plOn'), true, 'não voltou ao começo');
@@ -616,13 +616,13 @@ rodar({
       },
     ),
   'P04 salvar o perfil depois não apaga o plano': t({}, async p => {
-    await p.click('nav a[href="#agenda"]');
+    await p.ir('agenda');
     await p.click('#plOn');
-    await p.click('nav a[href="#perfil"]');
+    await p.ir('perfil');
     await p.evaluate(() => document.getElementById('f').requestSubmit());
     await p.waitForTimeout(50);
     A.match(await q(p, '#toast'), /Plano salvo/, 'perfil não salvou');
-    await p.click('nav a[href="#agenda"]');
+    await p.ir('agenda');
     A.match(await q(p, '#plano'), /Semana 1 de 12/, 'plano sumiu depois de salvar o perfil');
     A.equal((await p.dados()).prof.plano?.ini, '2026-12-23', 'plano apagado no perfil salvo');
   }),
@@ -669,7 +669,7 @@ rodar({
         A.ok(await pronto(p), 'rolagem na troca');
         await p.click('#volta');
         await p.evaluate(() => document.getElementById('dlg').close());
-        await p.click('nav a[href="#agenda"]');
+        await p.ir('agenda');
         A.ok(await pronto(p), 'rolagem na agenda');
         await p.click('#plOn');
         A.ok(await pronto(p), 'rolagem com plano');
@@ -687,10 +687,10 @@ rodar({
           await p.waitForTimeout(20);
         }
       }
-      await p.click('nav a[href="#agenda"]');
+      await p.ir('agenda');
       await p.click('#plOn');
       await p.click('#plOff');
-      await p.click('nav a[href="#perfil"]');
+      await p.ir('perfil');
       await p.click('nav a[href="#exercicio"]');
     },
   ),

@@ -128,7 +128,7 @@ async function abrir({
     if (a == 'ajustes') await p.evaluate(() => (location.hash = 'ajustes'));
     // a Agenda fica dentro do Início; o Perfil é o ícone do alto
     else if (a == 'agenda') await p.evaluate(() => (location.hash = 'agenda'));
-    else if (a == 'perfil') await p.click('#eu');
+    else if (a == 'perfil') await p.evaluate(() => (location.hash = 'perfil'));
     else await p.click(`nav a[href="#${a}"]`);
     await p.waitForFunction(x => !document.getElementById(x).hidden, a);
     if (a == 'agenda') await p.waitForFunction(() => document.getElementById('agenda').open);

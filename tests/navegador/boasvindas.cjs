@@ -52,7 +52,7 @@ const T = {
       };
       await salvar();
       A.equal((await p.dados()).prof.pendente, '1');
-      await p.click('nav a[href="#perfil"]');
+      await p.ir('perfil');
       await p.evaluate(() => document.querySelectorAll('#f details').forEach(d => (d.open = true)));
       await p.check('#nada-1');
       await salvar();

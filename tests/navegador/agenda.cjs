@@ -590,7 +590,7 @@ rodar({
       o = await osc(p);
       await p.click('nav a[href="#dieta"]');
       A.ok((await osc(p)) > o, 'aba não tocou');
-      await p.click('nav a[href="#agenda"]');
+      await p.ir('agenda');
       o = await osc(p);
       await p.click('#mesA');
       A.ok((await osc(p)) > o, 'botão ‹ não tocou');

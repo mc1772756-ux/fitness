@@ -85,14 +85,17 @@ rodar({
     A.equal(await vis(p, '#exList details[data-ex] >> nth=0'), true);
   }),
 
-  'sono: pergunta só no primeiro uso do dia e depois vale normal': t({}, async p => {
-    A.equal(await vis(p, '#sonoAviso [data-como="bem"]'), true);
-    await p.reload();
-    await p.waitForTimeout(400);
-    A.equal(await vis(p, '#sonoAviso'), false);
-    A.match(await p.textContent('#aneis'), /SonoNormal/);
-    A.equal((await p.dados()).docs['sono-2026-12-23'], undefined, 'nada é inventado');
-  }),
+  'sono: pergunta só no primeiro uso do dia e depois vale normal': t(
+    { aba: 'inicio' },
+    async p => {
+      A.equal(await vis(p, '#inB [data-dormi="bem"]'), true);
+      await p.reload();
+      await p.waitForTimeout(400);
+      A.equal(await vis(p, '#inB [data-dormi="bem"]'), false);
+      A.match(await p.textContent('[data-linha="sono"]'), /Sem resposta/);
+      A.equal((await p.dados()).docs['sono-2026-12-23'], undefined, 'nada é inventado');
+    },
+  ),
 
   'Sono em quatro grupos e médico recolhido': t({ aba: 'dormir' }, async p => {
     A.deepEqual(await p.$$eval('#dormir details.grupo > summary', l => l.map(e => e.textContent)), [

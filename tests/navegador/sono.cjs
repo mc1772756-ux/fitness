@@ -4,10 +4,16 @@ const HOJE = '2026-12-23'; // quarta, dia de força no perfil base
 const noite = o => ({ ['sono-' + HOJE]: { type: 'sono', date: HOJE, at: 1, ...o } });
 const series = async p =>
   (await p.locator('#exList .dose').allTextContents()).map(t => +t.split('×')[0]);
+/* a pergunta fica no Início; o efeito no treino se vê no Exercício */
+const responder = async (p, como) => {
+  await p.ir('inicio');
+  await p.click(`#inB [data-dormi="${como}"]`);
+  await p.ir('exercicio');
+};
 rodar({
-  'pergunta aparece no exercício e some depois de responder bem': async () => {
+  'pergunta aparece no Início e some depois de responder bem': async () => {
     const p = await abrir();
-    await p.click('#sonoAviso [data-como="bem"]');
+    await responder(p, 'bem');
     assert(await p.locator('#sonoAviso').isHidden());
     assert.equal((await p.dados()).docs['sono-' + HOJE].como, 'bem');
     assert.deepEqual(p.erros, []);
@@ -15,7 +21,7 @@ rodar({
   'dormir mal tira uma série e o treino normal pode voltar': async () => {
     const p = await abrir(),
       antes = await series(p);
-    await p.click('#sonoAviso [data-como="mal"]');
+    await responder(p, 'mal');
     assert.deepEqual(
       await series(p),
       antes.map(n => Math.max(1, n - 1)),
@@ -87,13 +93,13 @@ rodar({
     await p.selectOption('#snH', '');
     r = (await p.dados()).docs['sono-' + HOJE];
     assert.equal(r.h, undefined);
-    await p.ir('exercicio');
-    assert(await p.locator('#sonoAviso [data-como="bem"]').isVisible());
+    await p.ir('inicio');
+    assert(await p.locator('#inB [data-dormi="bem"]').isVisible());
   },
   'responder de novo volta a deixar leve': async () => {
     const p = await abrir(),
       antes = await series(p);
-    await p.click('#sonoAviso [data-como="mal"]');
+    await responder(p, 'mal');
     await p.click('#sonoAviso [data-normal="1"]');
     await p.ir('dormir');
     await p.click('#snHoje [data-como="mal"]');

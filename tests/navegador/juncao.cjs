@@ -259,7 +259,7 @@ const T = {
           7,
           'semana não tem 7 dias',
         );
-        await p.click('nav a[href="#agenda"]');
+        await p.ir('agenda');
         await p.waitForTimeout(100);
         A.match(await txt(p, '#plano'), /Começar plano de 12 semanas/);
         await p.click('#plOn');

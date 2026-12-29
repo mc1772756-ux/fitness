@@ -1,4 +1,4 @@
-/* Lembrete mensal de backup na tela Exercício. */
+/* Lembrete mensal de backup na tela Início. */
 const A = require('assert/strict');
 const { abrir, rodar } = require('./lib.cjs');
 
@@ -8,7 +8,7 @@ const VELHO = { 'agua-2026-11-01': { type: 'agua', date: '2026-11-01', n: 3 } };
 const visivel = p => p.evaluate(() => !document.getElementById('bkLembra').hidden);
 
 async function com(docs, fn) {
-  const p = await abrir({ prof: PROF, docs });
+  const p = await abrir({ prof: PROF, docs, aba: 'inicio' });
   try {
     await fn(p);
     A.deepEqual(p.erros, []);

@@ -33,8 +33,9 @@ const T = {
     com({ aba: 'ajustes' }, async p => {
       A.equal(await p.isChecked('#letraOn'), false);
       A.equal(await p.isChecked('#simplesOn'), false);
-      A.equal(await visivel(p, 'nav a[href="#agenda"]'), true);
       A.equal(await visivel(p, '#modoJogoS'), true);
+      await p.ir('inicio');
+      A.equal(await visivel(p, '#agenda'), true);
     }),
   'letras grandes aumentam o texto e persistem': () =>
     com({ aba: 'ajustes' }, async p => {
@@ -54,8 +55,9 @@ const T = {
   'modo simples esconde os extras e volta': () =>
     com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
-      for (const s of ['nav a[href="#agenda"]', '#modoJogoS'])
-        A.equal(await visivel(p, s), false, s);
+      A.equal(await visivel(p, '#modoJogoS'), false);
+      await p.ir('inicio');
+      A.equal(await visivel(p, '#agenda'), false);
       await p.ir('exercicio');
       A.equal(await visivel(p, '#musS'), false);
       A.equal(await visivel(p, '#week'), true);
@@ -64,19 +66,20 @@ const T = {
       A.equal(await visivel(p, '#wPlus'), true);
       await p.reload();
       await p.waitForTimeout(250);
-      A.equal(await visivel(p, 'nav a[href="#agenda"]'), false, 'não persistiu');
+      A.equal(await visivel(p, '#agenda'), false, 'não persistiu');
       await p.ir('ajustes');
       await p.uncheck('#simplesOn');
-      A.equal(await visivel(p, 'nav a[href="#agenda"]'), true);
+      await p.ir('inicio');
+      A.equal(await visivel(p, '#agenda'), true);
     }),
-  'modo simples: o endereço #agenda leva ao Exercício': () =>
+  'modo simples: o endereço #agenda leva ao Início': () =>
     com({ aba: 'ajustes' }, async p => {
       await p.check('#simplesOn');
       await p.evaluate(() => (location.hash = 'agenda'));
       await p.waitForTimeout(100);
       A.equal(await visivel(p, '#agenda'), false);
-      A.equal(await visivel(p, '#exercicio'), true);
-      A.equal(await p.getAttribute('nav a[href="#exercicio"]', 'aria-current'), 'page');
+      A.equal(await visivel(p, '#inicio'), true);
+      A.equal(await p.getAttribute('nav a[href="#inicio"]', 'aria-current'), 'page');
     }),
   'modo simples mantém os avisos de saúde': () =>
     com({ prof: { doe: ['has', 'dm2'], rem: ['glp1'], ok: ['dados'], lib: 'sim' } }, async p => {
