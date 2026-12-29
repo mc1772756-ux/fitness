@@ -105,6 +105,25 @@ declare var Treinador: ModTreinador;
 declare var Tutorial: ModTutorial;
 declare var Variar: ModVariar;
 declare var Viagem: ModViagem;
+declare var CodigoTreino: {
+  escrever: (nome: string, itens: ItemManual[]) => string;
+  ler: (texto: string) => TreinoLido | null;
+  link: (codigo: string) => string;
+  limparNome: (s: string) => string;
+  MAX_ITENS: number;
+};
+declare var Recebidos: {
+  todos: () => TreinoRecebido[];
+  achar: (v?: string) => TreinoRecebido | undefined;
+  doDia: (dt: string) => TreinoRecebido | undefined;
+  item: (id: string, dt: string) => ItemManual | undefined;
+  nome: (v?: string) => string;
+  serve: (id: string, cs: boolean) => boolean;
+  cabe: (id: string) => boolean;
+  ate: (ini: string, semanas: number) => string;
+  guardar: (lido: TreinoLido, dias: number[], semanas: number) => TreinoRecebido;
+  tirar: (id: string) => void;
+};
 declare var Voz: ModVoz;
 declare var pintarRelatorio: () => void;
 
@@ -122,6 +141,8 @@ interface Window {
   Despensa: typeof Despensa;
   Tematicas: typeof Tematicas;
   Dupla: typeof Dupla;
+  CodigoTreino: typeof CodigoTreino;
+  Recebidos?: typeof Recebidos;
   Encaixe: typeof Encaixe;
   FOOD: typeof FOOD;
   Fala: typeof Fala;

@@ -57,6 +57,8 @@ const DEF = {
   zera: {} as Record<string, number>,
   plano: null as { ini: string } | null,
   manual: null as TreinoManual | null,
+  /* treinos recebidos por QR ou link (compartilhar/) */
+  recebidos: [] as TreinoRecebido[],
   fora: [] as string[],
   gosta: [] as string[],
   depois: [] as string[],
