@@ -967,6 +967,8 @@ interface NoiteAnotada {
   deitou?: string;
   levantou?: string;
   fatores?: string[];
+  /** vezes que acordou à noite: 0, 1, 2 (2 ou 3) ou 4 (4 ou mais) */
+  acordou?: number;
   /** 1 = a pessoa pediu o treino normal */
   normal?: number;
 }
@@ -1438,4 +1440,24 @@ type Bebida = [string, number, number, number, number];
 interface BebidaMedida {
   item: ItemRefeicao;
   agua: number;
+}
+
+/** Treino que chegou por QR ou link (compartilhar/codigo.ts). */
+interface TreinoLido {
+  nome: string;
+  itens: ItemManual[];
+  /** quantos exercícios vieram e não foram reconhecidos */
+  ignorados: number;
+}
+
+/** Treino recebido e colocado na semana (compartilhar/recebidos.ts). */
+interface TreinoRecebido {
+  id: string;
+  nome: string;
+  itens: ItemManual[];
+  /** dias da semana, 0 = domingo */
+  dias: number[];
+  ini: string;
+  /** último dia; '' = sem fim */
+  fim: string;
 }

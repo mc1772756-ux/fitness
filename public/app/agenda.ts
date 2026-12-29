@@ -112,7 +112,7 @@ function renderAg() {
       `<b>${KN[pl.k]}</b><br>${
         pl.k == 'forca'
           ? `Cerca de ${mins(pl.v!, wd, dSel)} minutos` +
-            `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${pl.v}`
+            `${Duracao.temMedida(docs) ? ' no seu ritmo' : ''}, treino ${esc(window.Recebidos?.nome(pl.v) ?? pl.v)}`
           : (poupar(dSel) ? Math.max(10, pl.min! - 10) : pl.min) + ' minutos em ritmo firme'
       }${quando ? `<br><span class="dim">${quando}</span>` : ''}`,
     ]);

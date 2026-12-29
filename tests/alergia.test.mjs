@@ -111,3 +111,17 @@ test('nomes que não dizem o alérgeno também avisam', () => {
   assert.equal(app.Alergia.texto(alergico(['castanha']), 'Noz-moscada').length, 0);
   assert.equal(app.Alergia.texto(alergico(['leite']), 'Leite de amendoim').length, 0);
 });
+
+test('semanas temáticas não trazem o alérgeno', () => {
+  for (const tema of ['veg', 'semfogo', 'eco', 'festas']) {
+    app.guardar('passo-prato-tema', JSON.stringify({ id: tema, ate: app.hoje() }));
+    assert.equal(app.Tematicas.ativa(), tema);
+    for (const [a, re] of Object.entries(PROIBIDO))
+      for (const o of pratos(alergico([a]))) {
+        const nomes = o.f.map(k => app.FOOD[k][0]);
+        const tudo = [o.x[0], o.x[6] || '', ...nomes].join(' . ');
+        assert.doesNotMatch(tudo, re, `${tema}, ${a}: ${o.x[0]}`);
+      }
+  }
+  app.guardar('passo-prato-tema', 'null');
+});

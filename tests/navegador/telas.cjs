@@ -40,6 +40,7 @@ const casos = {
     com({}, async p => {
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), false);
       await p.click('#objS summary');
+      await p.click('#objS summary:has-text("Correr e fôlego")');
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), true);
     }),
   'com plano ativo, o nome aparece com a seção fechada': () =>

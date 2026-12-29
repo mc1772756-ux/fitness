@@ -128,7 +128,9 @@
 
   function montar() {
     const t = treino();
-    const hoje = t.hoje ? 'Treino de hoje' : `Próximo treino (${t.v})`;
+    const hoje = t.hoje
+      ? 'Treino de hoje'
+      : `Próximo treino (${window.Recebidos?.nome(t.v) ?? t.v})`;
     caixa!.replaceChildren(
       linha(botao('hoje', hoje)),
       linha(botao('caminhada', 'Caminhada'), duracao('caminhada')),

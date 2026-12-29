@@ -41,19 +41,29 @@
   const dobra = (titulo: string, corpo: string) =>
     `<details class="tudo"><summary><h2>${titulo}</h2></summary>${corpo}</details>`;
 
+  // Os planos aparecem em grupos recolhidos, para a lista não ficar comprida.
+  const GRUPOS: [string, string[]][] = [
+    ['Correr e fôlego', ['corrida', 'dez', 'escada']],
+    ['Força', ['barra', 'flexao', 'futebol', 'barriga']],
+    ['Cuidar do corpo', ['postura', 'posparto', 'lesao']],
+  ];
+
   function menu() {
     const d = doc();
-    const itens = globalThis.ObjPlanos.filter(serve).map(
-      (p: PlanoObjetivo) =>
-        `<p style="margin-top:12px">` +
-        botao('ver:' + p.id, p.nome) +
-        (`<br><span class="dim small">${p.resumo}` +
-          `${d.planos[p.id] ? ' Já começado.' : ''}</span></p>`),
-    );
+    const item = (p: PlanoObjetivo) =>
+      `<p style="margin-top:12px">` +
+      botao('ver:' + p.id, p.nome) +
+      (`<br><span class="dim small">${p.resumo}` +
+        `${d.planos[p.id] ? ' Já começado.' : ''}</span></p>`);
+    const grupos = GRUPOS.map(([nome, ids]) => {
+      const planos = ids.map(id => R().achar(id)).filter(p => p && serve(p)) as PlanoObjetivo[];
+      const aberto = planos.some(p => d.planos[p.id]) ? ' open' : '';
+      return `<details${aberto}><summary>${nome}</summary>${planos.map(item).join('')}</details>`;
+    });
     return dobra(
       'Planos para um objetivo',
       `<p class="dim">Opcional, um de cada vez. No mesmo dia, faça ele ou o treino normal.</p>` +
-        itens.join(''),
+        grupos.join(''),
     );
   }
 

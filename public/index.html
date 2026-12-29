@@ -104,6 +104,13 @@
             <p class="dim" id="listSub" style="margin-top: 6px"></p>
             <div id="exList" style="margin-top: 8px"></div>
             <button class="ghost" id="editar" style="margin-top: 12px">Editar treino</button>
+            <button class="ghost" id="compartilhar" style="margin-top: 12px">
+              Compartilhar treino
+            </button>
+            <details class="quanto" id="prontos">
+              <summary><h2>Treinos prontos</h2></summary>
+              <div id="prontosLista"></div>
+            </details>
             <details class="quanto" id="gostos">
               <summary><h2>Meus gostos</h2></summary>
               <div id="gostosLista"></div>
@@ -263,6 +270,12 @@
         <section class="b" id="menuSec">
           <h2>Cardápio sugerido para hoje</h2>
           <p class="dim" id="menuSub" style="margin-top: 6px"></p>
+          <details id="tema">
+            <summary><b>Semana temática</b> <span class="dim small" id="temaAtual"></span></summary>
+            <p class="dim small">Vale por 7 dias. A compra da semana é refeita.</p>
+            <div class="row flist" id="temaItens"></div>
+            <p class="tip small" id="temaResumo"></p>
+          </details>
           <div class="menu" id="menu"></div>
           <div id="reforco" style="margin-top: 14px"></div>
           <details id="despensa" style="margin-top: 18px">
@@ -582,6 +595,7 @@
     <script src="cardapio/receitas.js"></script>
     <script src="cardapio/receitas-mais.js"></script>
     <script src="cardapio/regioes-mais.js"></script>
+    <script src="cardapio/tematicas-receitas.js"></script>
     <script src="jogo/historia.js"></script>
     <script src="plano/viagem.js"></script>
     <script src="voz/aviso.js"></script>
@@ -593,6 +607,8 @@
     <script src="chegada/tutorial.js"></script>
     <script src="sono/sono-analise.js"></script>
     <script src="sono/sono-sons.js"></script>
+    <script src="sono/sono-toque.js"></script>
+    <script src="sono/sono-graficos.js"></script>
     <script src="sono/sono.js"></script>
     <script src="chegada/ajuda.js"></script>
     <script src="plano/duracao.js"></script>
@@ -619,6 +635,10 @@
     <script src="objetivos/posparto.js"></script>
     <script src="objetivos/lesao.js"></script>
     <script src="objetivos/barriga.js"></script>
+    <script src="objetivos/dez.js"></script>
+    <script src="objetivos/flexao.js"></script>
+    <script src="objetivos/postura.js"></script>
+    <script src="objetivos/escada.js"></script>
     <script src="objetivos/regras.js"></script>
     <script src="objetivos/relogio.js"></script>
     <script src="objetivos/tela.js"></script>
@@ -657,6 +677,7 @@
     <script src="app/bateria.js"></script>
     <script src="app/baixo.js"></script>
     <script src="app/guitarra.js"></script>
+    <script src="app/teclados.js"></script>
     <script src="app/sons.js"></script>
     <script src="app/preferencias.js"></script>
     <script src="app/dados.js"></script>
@@ -738,6 +759,7 @@
     <script src="fora/dados.js"></script>
     <script src="fora/tela.js"></script>
     <script src="cardapio/despensa.js"></script>
+    <script src="cardapio/tematicas.js"></script>
     <script src="cardapio/proteina.js"></script>
     <script src="cardapio/falta.js"></script>
     <script src="cardapio/caseira.js"></script>
@@ -789,5 +811,14 @@
     <script src="retro/tela.js"></script>
     <script src="retro/deslize.js"></script>
     <script src="app/atalhos.js"></script>
+    <script src="compartilhar/codigo.js"></script>
+    <script src="compartilhar/recebidos.js"></script>
+    <script src="compartilhar/qr.js"></script>
+    <script src="compartilhar/base.js"></script>
+    <script src="compartilhar/enviar.js"></script>
+    <script src="compartilhar/montar.js"></script>
+    <script src="compartilhar/receber.js"></script>
+    <script src="compartilhar/tela.js"></script>
+    <script src="compartilhar/catalogo.js"></script>
   </body>
 </html>
