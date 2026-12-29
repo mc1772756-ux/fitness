@@ -12,7 +12,10 @@
     DATA.test(r.ini) &&
     (r.fim === '' || DATA.test(r.fim)) &&
     Array.isArray(r.itens) &&
-    r.itens.every((x: any) => !!x && Object.hasOwn(EX, x.id));
+    r.dias.every((d: unknown) => typeof d == 'number' && d >= 0 && d <= 6) &&
+    r.itens.every(
+      (x: any) => !!x && Object.hasOwn(EX, x.id) && [x.sets, x.reps, x.sec].every(Number.isFinite),
+    );
 
   const todos = (): TreinoRecebido[] =>
     Array.isArray(prof?.recebidos) ? prof!.recebidos.filter(valido) : [];
