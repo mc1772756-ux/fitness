@@ -21,7 +21,7 @@
 }
 
 /* títulos que abrem e fecham: mesmo tamanho e mesma seta */
-:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary {
+:is(.tudo, .quanto, #foraSec, #despensa, #tema, #f details:not(.ajuda)) > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -35,10 +35,11 @@
   font-stretch: 66%;
   line-height: 1.1;
 }
-:is(.tudo, .quanto, #foraSec, #despensa, #f details:not(.ajuda)) > summary::-webkit-details-marker {
+:is(.tudo, .quanto, #foraSec, #despensa, #tema, #f details:not(.ajuda))
+  > summary::-webkit-details-marker {
   display: none;
 }
-:is(.tudo, .quanto, #foraSec, #despensa) > summary :is(h2, b) {
+:is(.tudo, .quanto, #foraSec, #despensa, #tema) > summary :is(h2, b) {
   display: inline;
   font: inherit;
   font-stretch: inherit;
@@ -61,7 +62,14 @@ details.ajuda > :not(summary) {
 }
 
 /* escolhas (marca e desmarca) com o mesmo formato das opções do Perfil */
-:is([data-como], [data-fator], [data-lugar], [data-som], #despensaItens button)[aria-pressed] {
+:is(
+  [data-como],
+  [data-fator],
+  [data-lugar],
+  [data-som],
+  #despensaItens button,
+  #temaItens button
+)[aria-pressed] {
   border: 2px solid var(--dim);
   border-radius: 26px;
   font-weight: 600;
@@ -71,13 +79,20 @@ details.ajuda > :not(summary) {
   [data-fator],
   [data-lugar],
   [data-som],
-  #despensaItens button
+  #despensaItens button,
+  #temaItens button
 )[aria-pressed='true'] {
   background: var(--act);
   border-color: var(--act);
   color: var(--on);
 }
-:is([data-como], [data-fator], [data-som], #despensaItens button)[aria-pressed='true']::after {
+:is(
+    [data-como],
+    [data-fator],
+    [data-som],
+    #despensaItens button,
+    #temaItens button
+  )[aria-pressed='true']::after {
   content: ' ✓';
 }
 

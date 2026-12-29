@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(aparelho\/lembretes|cardapio\/(agua|regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|regras))\.js$/;
+  /^(aparelho\/lembretes|cardapio\/(agua|regioes|regioes-mais|porcoes|receitas|receitas-mais|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -120,7 +120,7 @@ export function carregar(caminho) {
     escolha: i => pickOf(i)[2],
     guardar: (k, v) => localStorage.setItem(k, v),
     Compra, CompraTela, virarSemana: () => Compra.semana(),
-    Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, planoHoje: () => planoHoje(),
+    Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),
   };`;

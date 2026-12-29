@@ -442,6 +442,11 @@ function vetados(termos: string[]) {
 const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
 /* comida de todo dia, que pode se repetir */
 const DIARIOS = 'arroz integral feijao salada tomate cenoura azeite cebola'.split(' ');
+/* 1 barato, 2 médio, 3 mais caro; almoço e jantar (ímpares) têm faixas maiores */
+function faixaPreco(x: Prato, i: number) {
+  const cu = custoX(x) * fatorRegiao();
+  return cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3;
+}
 const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const { p: meta, kcal: metaK } = goals(),
     folga = teto();
@@ -475,8 +480,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const L0 = MENU[i][1]
     .map((x): PratoPontuado => {
       const f = x[4].split(' '),
-        cu = custoX(x) * fatorRegiao(),
-        pr = cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3,
+        pr = faixaPreco(x, i),
         co = Math.max(...f.map(k => CP[k][1]));
       return {
         x,
@@ -504,7 +508,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     .filter(
       o =>
         !fora?.has(o.x[0]) &&
-        (!o.x[7] || o.x[7] == p.regiao) &&
+        (!o.x[7] || o.x[7] == p.regiao || o.x[7] == window.Tematicas?.ativa()) &&
         p.dieta.every(t => o.x[3].includes(t)) &&
         !o.f.some(k => p.food[k.replace('ovof', 'ovo')] < 0) &&
         !o.f.some(k => veto.has(k)) &&
@@ -517,6 +521,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     );
     if (L1.length) L0.splice(0, L0.length, ...L1);
   }
+  if (window.Tematicas) L0.splice(0, L0.length, ...Tematicas.filtrar(L0));
   if (!L0.length) return L0;
   if (window.Compra?.ativa()) return Compra.ordenar(L0, i, antes);
   /* roda entre os melhores, alternando o tipo, para o mesmo prato não voltar todo dia */
@@ -816,6 +821,7 @@ function renderMenu() {
         .join('')}`
     : '';
   window.Despensa?.render();
+  window.Tematicas?.render();
   renderSemana();
 }
 /* ---------- Semana e compras ---------- */
@@ -1214,6 +1220,8 @@ $('menu').onclick = (e: MouseEvent) => {
   if (b.dataset.fav) return favoritar(+b.dataset.fav);
   if (Troca.clique(b)) return;
   if (b.dataset.marmita || b.dataset.dias || b.dataset.desfaz) return marmitaClique(b);
+  /* outros botões do cardápio, como o da medida caseira, não anotam refeição */
+  if (b.dataset.eat === undefined) return;
   const i = +b.dataset.eat;
   if (!ready()) return;
   const [x, , o] = pickOf(i),

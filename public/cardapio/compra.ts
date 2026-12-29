@@ -363,7 +363,9 @@ const Compra = {
     const sig = [...perfil].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 1e9, 7);
     if (r.prox?.de === de && (r.prox.copiada || r.prox.sig === sig)) return r.prox;
     const inicio = Math.round((Date.parse(de) - Date.parse(today())) / 864e5);
-    const s = this.livre(() => semana({ antes: r.itens, inicio }));
+    /* o tema dura só a semana atual */
+    const calcular = () => this.livre(() => semana({ antes: r.itens, inicio }));
+    const s = window.Tematicas ? Tematicas.sem(calcular) : calcular();
     const resta = Object.fromEntries(
       this.DURAM.filter(k => sobra[k] > 0).map(k => [k, Math.floor(sobra[k])]),
     );

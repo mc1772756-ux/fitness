@@ -4,7 +4,9 @@ const { abrir: abrirApp, rodar } = require('./lib.cjs');
 // Os planos vêm recolhidos: abre a seção antes de tocar neles.
 const abrir = async opcoes => {
   const p = await abrirApp(opcoes);
-  await p.evaluate(() => document.querySelector('#objS details:not([open]) > summary')?.click());
+  await p.evaluate(() =>
+    document.querySelectorAll('#objS details:not([open]) > summary').forEach(s => s.click()),
+  );
   return p;
 };
 
@@ -30,7 +32,7 @@ rodar({
       },
     };
     const p = await abrir({ prof: { sexo: 'm', doe: ['gest'] }, docs });
-    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
+    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 9);
     assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
     assert.doesNotMatch(await p.textContent('#exercicio'), /gravidez|amamenta/i);
     await p.ir('perfil');
@@ -63,7 +65,7 @@ rodar({
     for (const prof of [null, { sexo: '' }, { sexo: 'f', idade: '' }, { pendente: '1' }]) {
       const p = await abrir({ prof });
       if (await p.locator('#bv[open]').count()) await p.click('#bvDepois');
-      assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 5);
+      assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 9);
       assert.doesNotMatch(await p.textContent('#objS'), /Pós-parto/);
       semErros(p);
       await p.context().close();
@@ -103,9 +105,9 @@ rodar({
     assert.deepEqual((await p.dados()).prof.doe, ['gest']);
     semErros(p);
   },
-  'mostra os seis planos sem erros nem rolagem lateral': async () => {
+  'mostra os dez planos sem erros nem rolagem lateral': async () => {
     const p = await abrir({ largura: 320, prof: { sexo: 'f' } });
-    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 6);
+    assert.equal(await p.locator('#objS button[data-a^="ver:"]').count(), 10);
     await semSobra(p);
     semErros(p);
   },

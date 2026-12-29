@@ -48,7 +48,7 @@ function listaDoDia(x: DiaEx) {
   const { p, d, D, E, ids, M } = x;
   $('listTitle').textContent =
     d.k == 'forca'
-      ? 'Exercícios do treino ' + d.v
+      ? 'Exercícios do treino ' + (window.Recebidos?.nome(d.v) ?? d.v)
       : d.k == 'caminhada'
         ? 'Como caminhar'
         : 'Para relaxar';

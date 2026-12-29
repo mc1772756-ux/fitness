@@ -42,6 +42,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
 | Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
 | Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
+| Compartilhar treino (QR e link) | `compartilhar/` |
 | Gosto, cansaço e pausa | `app/gosto.ts`, `app/humor.ts`, `app/pausa-ativa.ts` |
 | Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
 | Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
@@ -50,6 +51,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
 | Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
+| Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
 | Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |

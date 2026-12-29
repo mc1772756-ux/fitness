@@ -88,11 +88,12 @@ function remarcarNaTela({ p, W }: DiaEx) {
   rb.hidden = (!antes || p.care.block) as boolean;
   if (!rb.hidden) {
     const nome = (x: string) => DN[new Date(x + 'T12:00Z').getUTCDay()];
+    const treino = esc(window.Recebidos?.nome(rm!.v) ?? rm!.v);
     rb.innerHTML = rm!.para
-      ? `<p>O treino ${rm!.v} de ${nome(rm!.de)} ficou para trás.</p><button ` +
+      ? `<p>O treino ${treino} de ${nome(rm!.de)} ficou para trás.</p><button ` +
         `class="ghost" id="rmOk">Remarcar para ` +
         `${rm!.para == today() ? 'hoje' : nome(rm!.para)}</button>`
-      : `<p>O treino ${rm!.v} de ${nome(rm!.de)} ficou para trás. Não há dia ` +
+      : `<p>O treino ${treino} de ${nome(rm!.de)} ficou para trás. Não há dia ` +
         `livre sem juntar três treinos de força, então siga o plano sem ` +
         `acumular.</p>`;
     $('rmOk') &&

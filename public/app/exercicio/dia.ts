@@ -70,7 +70,8 @@ function tituloDoDia({ p, dt, d, done, isT, ids, M }: DiaEx) {
     ? (isT ? 'Feito por hoje' : 'Feito na ' + dy)
         .replace('na domingo', 'no domingo')
         .replace('na sábado', 'no sábado')
-    : pre + (d.k == 'forca' ? 'força, treino ' + d.v : TIPO_DIA[d.k]);
+    : pre +
+      (d.k == 'forca' ? 'força, treino ' + (window.Recebidos?.nome(d.v) ?? d.v) : TIPO_DIA[d.k]);
   const wd = D8(dt).getDay();
   const hora = (d.k != 'descanso' && horaTreino(wd, M, dt)?.h) || p.hora;
   const atraso = isT && !done ? avisoHora({ ...p, hora }) : '';

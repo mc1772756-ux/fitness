@@ -444,8 +444,11 @@ window.RECEITAS.juntar = function (
   };
   const ler = (bloco: string) => bloco.split('\n').map(receita);
   this.menu.forEach((bloco, i) => MENU[i][1].push(...ler(bloco)));
-  /* o 8º campo marca a região do prato */
-  for (const [r, blocos] of Object.entries<string[]>(regioes?.menu || {})) {
-    blocos.forEach((bloco, i) => MENU[i][1].push(...ler(bloco).map((x): Prato => [...x, r])));
+  /* o 8º campo marca a região ou a semana temática do prato */
+  const marcados = { ...regioes?.menu, ...this.temas };
+  for (const [r, blocos] of Object.entries<string[]>(marcados)) {
+    blocos.forEach((bloco, i) => {
+      if (bloco) MENU[i][1].push(...ler(bloco).map((x): Prato => [...x, r]));
+    });
   }
 };

@@ -1,7 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-for (const f of ['corrida', 'forca', 'posparto', 'lesao', 'barriga', 'regras', 'relogio']) {
+for (const f of [
+  'corrida',
+  'forca',
+  'posparto',
+  'lesao',
+  'barriga',
+  'dez',
+  'flexao',
+  'postura',
+  'escada',
+  'regras',
+  'relogio',
+]) {
   await import(`../gerado/objetivos/${f}.js`);
 }
 const R = globalThis.ObjRegras;
@@ -15,10 +27,21 @@ const perfil = (x = {}, care = {}) => ({
 });
 const hoje = '2026-12-24';
 
-test('há seis planos, cada um com fontes https e sinais de alerta', () => {
+test('há dez planos, cada um com fontes https e sinais de alerta', () => {
   assert.deepEqual(
     P.map(p => p.id),
-    ['corrida', 'barra', 'futebol', 'posparto', 'lesao', 'barriga'],
+    [
+      'corrida',
+      'barra',
+      'futebol',
+      'posparto',
+      'lesao',
+      'barriga',
+      'dez',
+      'flexao',
+      'postura',
+      'escada',
+    ],
   );
   for (const p of P) {
     assert.ok(p.sinais.length && p.sessoes.length, p.id);
@@ -152,6 +175,16 @@ test('programas de 12 semanas: 36 sessões e um teste no fim de cada fase', () =
   assert.deepEqual(onde('corrida'), [11, 23, 35]);
   assert.deepEqual(onde('barra'), [5, 11, 17, 23, 29, 35]);
   assert.deepEqual(onde('barriga'), [0, 11, 23, 35]);
+  for (const id of ['dez', 'flexao', 'postura', 'escada']) {
+    const s = R.achar(id).sessoes;
+    assert.equal(s.length, 36, id);
+    assert.match(s[0].titulo, /^Semana 1 de 12/);
+    assert.match(s[35].titulo, /^Semana 12 de 12/);
+  }
+  assert.deepEqual(onde('dez'), [11, 23, 35]);
+  assert.deepEqual(onde('flexao'), [5, 11, 17, 23, 29, 35]);
+  assert.deepEqual(onde('postura'), [0, 11, 23, 35]);
+  assert.deepEqual(onde('escada'), [0, 11, 23, 35]);
 });
 
 test('teste: aceita vírgula, ignora vazio e recusa valor fora da faixa', () => {
@@ -185,7 +218,7 @@ test('barriga pede liberação para quem tem risco no exercício', () => {
 test('doença que surge depois do começo pede liberação nos planos com impacto', () => {
   const sao = perfil();
   const doente = perfil({}, { d: { has: 1 } });
-  for (const id of ['corrida', 'futebol', 'barriga']) {
+  for (const id of ['corrida', 'futebol', 'barriga', 'dez', 'escada']) {
     const plano = R.achar(id);
     assert.equal(R.faltaLiberar(plano, { passo: 3 }, sao), false, id);
     assert.equal(R.faltaLiberar(plano, { passo: 3 }, doente), true, id);

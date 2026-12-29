@@ -189,6 +189,10 @@ function session(v: string, d = sel) {
             'marcha',
           ];
   }
+  const recebido = window.Recebidos?.achar(v);
+  if (recebido) return sessaoRecebida(recebido.itens, d, cs);
+  /* um treino recebido que foi tirado: volta a valer o A */
+  if (v[0] == 'R') v = 'A';
   const meu = manualDe(v, p);
   /* ganhar músculo: divide por dias ou acrescenta braços e ombros */
   const serveDia = (x: string) => EX[x] && podeEx(x) && temEq(x, cs) && PESO_NIVEL(x) <= l + 2;
@@ -211,33 +215,14 @@ function session(v: string, d = sel) {
     : ['ponte', 'marcha', 'inseto', 'cadeira'])
     if (!meu && a.length < 5 && !a.includes(x) && podeEx(x) && temEq(x, cs)) a.push(x);
   const r = [
-      ...new Set(
-        a.map(x => {
-          const t = p.troca[x];
-          return t && podeEx(t) && temEq(t, cs) && !a.includes(t) ? t : x;
-        }),
-      ),
-    ],
-    usados = [],
-    out = [];
-  tirados = r.filter(doeu);
-  const dia = dateOf(d);
-  const sai = (x: string) => doeu(x) || (!!window.Resposta && doeuHaPouco(x, dia));
-  poupados = r.filter(x => sai(x) && !doeu(x));
-  const fraco = window.Resposta?.forca(dia);
-  for (let x of r) {
-    if (!sai(x)) {
-      /* faltou força: a versão mais fácil, quando existe */
-      if (fraco) x = viz(x, -1, [...r, ...usados]) || x;
-      out.push(x);
-      continue;
-    }
-    const t = viz(x, -1, [...r, ...usados]);
-    if (t && !sai(t) && temEq(t, cs)) {
-      usados.push(t);
-      out.push(t);
-    }
-  }
+    ...new Set(
+      a.map(x => {
+        const t = p.troca[x];
+        return t && podeEx(t) && temEq(t, cs) && !a.includes(t) ? t : x;
+      }),
+    ),
+  ];
+  const { out, sai } = semDor(r, cs, d);
   /* ao poupar o que doeu, completa com movimentos leves para o treino não ficar curto */
   /* sem as trocas da lista, completa com movimentos leves: 4 é o mínimo do treino */
   for (const x of ENCHER) {
@@ -264,6 +249,43 @@ function session(v: string, d = sel) {
   const cabeNoFoco = (x: string) =>
     EX[x] && podeEx(x) && temEq(x, cs) && !doeu(x) && PESO_NIVEL(x) <= l + 1 && !p.fora.includes(x);
   return comPreferidos(window.Foco.reforcar(lista, p.areas || [], cabeNoFoco, HL), cs);
+}
+/* Tira o que doeu (ou troca por um mais fácil) e alivia quando faltou força */
+function semDor(r: string[], cs: boolean, d: number) {
+  const usados: string[] = [],
+    out: string[] = [];
+  tirados = r.filter(doeu);
+  const dia = dateOf(d);
+  const sai = (x: string) => doeu(x) || (!!window.Resposta && doeuHaPouco(x, dia));
+  poupados = r.filter(x => sai(x) && !doeu(x));
+  const fraco = window.Resposta?.forca(dia);
+  for (let x of r) {
+    if (!sai(x)) {
+      /* faltou força: a versão mais fácil, quando existe */
+      if (fraco) x = viz(x, -1, [...r, ...usados]) || x;
+      out.push(x);
+      continue;
+    }
+    const t = viz(x, -1, [...r, ...usados]);
+    if (t && !sai(t) && temEq(t, cs)) {
+      usados.push(t);
+      out.push(t);
+    }
+  }
+  return { out, sai };
+}
+/* Treino recebido: os exercícios que vieram, com as mesmas travas; nada é acrescentado */
+function sessaoRecebida(itens: ItemManual[], d: number, cs: boolean) {
+  const p = pf();
+  const serve = (x: string) => window.Recebidos!.serve(x, cs) && !p.fora.includes(x);
+  const lista: string[] = [];
+  for (const { id } of itens) {
+    const troca = p.troca[id];
+    const x = troca && serve(troca) ? troca : serve(id) ? id : (SEM[id] || []).find(serve) || '';
+    if (x && !lista.includes(x)) lista.push(x);
+  }
+  const { out } = semDor(lista, cs, d);
+  return out.length ? out : ['alongar'];
 }
 /* Tira o que a pessoa não quer e inclui o que ficou para este treino */
 function ajustarRotina(lista: string[], p: Perfil, cs: boolean) {
@@ -677,6 +699,8 @@ const planOf = (dt: string, W = weekPlan()): DiaPlano => {
   if (m) return { k: 'forca', v: m.v };
   if (Object.values(docs).some(v => v.type == 'remarca' && v.from == dt))
     return { k: 'descanso', movido: 1 };
+  const recebido = window.Recebidos?.doDia(dt);
+  if (recebido) return { k: 'forca', v: recebido.id };
   return W.o[new Date(dt + 'T12:00Z').getUTCDay()];
 };
 const plano = () => {
@@ -745,7 +769,7 @@ const evo = () => {
 const poupar = (dt?: string) =>
     !!dt && (docs['treino-' + dt] ? !!docs['treino-' + dt].leve : !!window.Sono?.leve(docs, dt)),
   doseDe = (id: string, E: Record<string, Grau> = evo(), dt?: string) => {
-    const d = doseManual(id),
+    const d = doseManual(id, window.Recebidos?.item(id, dt || dateOf(sel))),
       st = pf().pend ? 0 : E[id]?.st || 0,
       c = pf().care,
       max = c.d.has || c.d.cardio || c.d.gest ? 3 : 5,

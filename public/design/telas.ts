@@ -55,6 +55,7 @@
       [() => $('objS')],
     ],
     ['exercicio', 'pausa', 'Pausa de 2 minutos', 'Para quem fica sentado', [() => $('pausaS')]],
+    ['exercicio', 'prontos', 'Treinos prontos', 'Catálogo de treinos', [() => $('prontos')]],
     ['exercicio', 'gostos', 'Meus gostos', 'Exercícios preferidos', [() => $('gostos')]],
     [
       'exercicio',
