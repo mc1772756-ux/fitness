@@ -1,10 +1,10 @@
 /* ---------- Treino editado à mão, com avaliação de qualidade ---------- */
 const manualDe = (v: string | number, p = pf()) => (p.manual && p.manual[v]) || null;
 /* Séries e repetições escolhidas, sempre dentro dos limites de saúde */
-function doseManual(id: string) {
+function doseManual(id: string, escolhido?: ItemManual) {
   const base = dose();
   const p = pf();
-  const item = [...(p.manual?.A || []), ...(p.manual?.B || [])].find(x => x.id == id);
+  const item = escolhido || [...(p.manual?.A || []), ...(p.manual?.B || [])].find(x => x.id == id);
   if (!item) return base;
   const pressao = p.care.d.has || p.care.d.cardio;
   const entre = (n: number, a: number, b: number, padrao: number) =>
