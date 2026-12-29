@@ -289,3 +289,30 @@ html main:not(.em-cartao) #objS[data-cartao]:has([data-a]):not(:has([data-a^='ve
 #protD:has(> #protPrato[hidden]) {
   display: none;
 }
+/* letras grandes em tela estreita, e celular pequeno: nada cortado */
+@media (max-width: 479px) {
+  html[data-grande] #dia4 li {
+    gap: 8px;
+  }
+  html[data-grande] #dia4 li > a:first-child {
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 8px;
+  }
+  html[data-grande] #dia4 .anel {
+    width: 44px;
+    height: 44px;
+  }
+  html[data-grande] #dia4 b {
+    font-size: 20px;
+  }
+  html[data-grande] #dia4 li > :is(button, .ghost) {
+    min-width: 0;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 339px) {
+  main .cartoes {
+    grid-template-columns: 1fr;
+  }
+}

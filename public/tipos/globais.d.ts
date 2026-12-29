@@ -100,6 +100,8 @@ declare var SerieTempo: ModSerieTempo;
 declare var Sono: ModSono;
 declare var SonoAnalise: ModSonoAnalise;
 declare var SonoSons: ModSonoSons;
+declare var SonoToque: ModSonoToque;
+declare var SonoGraficos: ModSonoGraficos;
 declare var TABELA: AlimentoTaco[];
 declare var Treinador: ModTreinador;
 declare var Tutorial: ModTutorial;

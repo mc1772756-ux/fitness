@@ -94,6 +94,8 @@ const FILES = [
   'chegada/tutorial.js',
   'chegada/ajuda.js',
   'sono/sono.js',
+  'sono/sono-toque.js',
+  'sono/sono-graficos.js',
   'sono/sono-analise.js',
   'sono/sono-sons.js',
   'pratos/base.js',

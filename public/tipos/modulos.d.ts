@@ -757,6 +757,7 @@ interface ModSonoAnalise {
     docs: Record<string, Registro>,
     hoje: string,
     ruim: (r?: NoiteAnotada | undefined) => boolean,
+    deitar?: string | undefined,
   ) => {
     k: string;
     nome: string;
@@ -774,6 +775,34 @@ interface ModSonoAnalise {
     plano: PlanoDeSono | null,
     hoje: string,
   ) => { dia: number; deitar: string; acordar: string; chegou: boolean; fim: boolean } | null;
+  falta: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    minimo: number,
+  ) => { noites: number; horas: number; cedo: number; dias: number };
+  mes: (
+    docs: Record<string, Registro>,
+    hoje: string,
+  ) => { dia: string; r: NoiteAnotada | undefined }[];
+  somaDia: (dia: string, n: number) => string;
+}
+
+interface ModSonoToque {
+  pintar: (
+    aba: HTMLElement,
+    c: PedidoSono,
+    gravar: (dia: string, campos: Partial<NoiteAnotada>) => void,
+    trocar: (el: Element | null, html: string) => void,
+  ) => void;
+}
+
+interface ModSonoGraficos {
+  pintar: (
+    aba: HTMLElement,
+    c: PedidoSono,
+    conta: { minimo: number; deitar: string },
+    trocar: (el: Element | null, html: string) => void,
+  ) => void;
 }
 
 interface ModSonoSons {

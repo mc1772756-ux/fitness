@@ -1,6 +1,6 @@
 // Aba Sono: uma pergunta por dia sobre a noite e orientações gerais, sem diagnóstico.
 // Os registros ficam em docs['sono-AAAA-MM-DD'] = { type:'sono', date, como:'bem'|'medio'|'mal',
-// h?:horas, deitou?:'HH:MM', levantou?:'HH:MM', fatores?:[...], normal?:1, at },
+// h?:horas, deitou?:'HH:MM', levantou?:'HH:MM', fatores?:[...], acordou?:vezes, normal?:1, at },
 // junto com os outros dados do app (localStorage 'passo-prato-v1').
 (() => {
   const COMO: Record<string, string> = { bem: 'Bem', medio: 'Mais ou menos', mal: 'Mal' };
@@ -19,11 +19,12 @@
     ['Insônia: terapia cognitivo-comportamental (AASM, 2021)', '10.5664/jcsm.8986'],
     ['Cafeína e sono: revisão de 24 estudos, 2023', '10.1016/j.smrv.2023.101764'],
     ['Pouco sono e desempenho no exercício: revisão, 2022', '10.1007/s40279-022-01706-y'],
+    ['Acordar à noite: National Sleep Foundation, 2017', '10.1016/j.sleh.2016.11.006'],
     ['Cochilo curto à tarde: estudo de Brooks e Lack, 2006', '10.1093/sleep/29.6.831'],
   ];
 
-  // Noite ruim: a pessoa disse que dormiu mal ou menos de 6 horas.
-  const ruim = (r?: NoiteAnotada) => !!r && (r.como === 'mal' || r.h! < 6);
+  // Noite ruim: dormiu mal, menos de 6 horas ou acordou 4 vezes ou mais.
+  const ruim = (r?: NoiteAnotada) => !!r && (r.como === 'mal' || r.h! < 6 || r.acordou! >= 4);
   // O treino do dia fica mais leve, a não ser que a pessoa peça o normal.
   const leve = (docs: Record<string, Registro>, dia: string) => {
     const r = docs['sono-' + dia];
@@ -68,6 +69,15 @@
     ctx.save(id, { ...ctx.docs[id], type: 'sono', date: ctx.hoje, ...campos, at: Date.now() });
   }
 
+  // qualquer noite; se não sobrar nenhum dado, apaga
+  function gravarNoite(dia: string, campos: Partial<NoiteAnotada> | null) {
+    if (!ctx.ready()) return;
+    const id = 'sono-' + dia;
+    const novo: Registro = { ...ctx.docs[id], type: 'sono', date: dia, ...campos, at: Date.now() };
+    const DADOS = ['como', 'h', 'deitou', 'levantou', 'fatores', 'acordou', 'normal'];
+    ctx.save(id, campos && DADOS.some(k => novo[k] !== undefined) ? novo : null);
+  }
+
   const botoes = (r?: NoiteAnotada) =>
     `<div class="row" role="group" aria-label="Como você dormiu">${Object.entries(COMO)
       .map(
@@ -98,11 +108,15 @@
         ? '#' + a.id
         : a.dataset.como
           ? `[data-como="${a.dataset.como}"]`
-          : a.dataset.normal
-            ? '[data-normal]'
-            : a.dataset.fator
-              ? `[data-fator="${a.dataset.fator}"]`
-              : '');
+          : a.dataset.toque
+            ? `[data-toque="${a.dataset.toque}"]`
+            : a.dataset.acordou
+              ? `[data-acordou="${a.dataset.acordou}"]`
+              : a.dataset.normal
+                ? '[data-normal]'
+                : a.dataset.fator
+                  ? `[data-fator="${a.dataset.fator}"]`
+                  : '');
     el!.innerHTML = html;
     antigo.set(el!, html);
     if (volta) el!.querySelector(volta)?.focus();
@@ -189,6 +203,14 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     );
 
     pintarNoite(aba, r);
+    window.SonoToque?.pintar(aba, c, gravarNoite, trocar);
+    const h0 = horarios();
+    window.SonoGraficos?.pintar(
+      aba,
+      c,
+      { minimo: faixa(+h0.p.idade)[0], deitar: h0.hojeDeitar },
+      trocar,
+    );
     pintarHorario(aba);
     pintarAnalise(aba);
     avisarCochilo?.();
@@ -340,7 +362,7 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
           vazio('Anote os horários de 3 noites para ver se você deita e levanta na mesma hora.')),
     );
 
-    const fat = A().fatores(docs, hoje, ruim);
+    const fat = A().fatores(docs, hoje, ruim, horarios().deitar);
     const parte = (x: { ruins: number; total: number }) =>
       x.total ? `${x.ruins} de ${x.total}` : 'nenhuma anotada';
     trocar(
@@ -354,7 +376,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
                   `Sem isso: ${parte(x.sem)}.</span></div>`,
               )
               .join('') +
-            `<p class="small dim">Últimos 30 dias. É uma comparação simples, não prova a causa.</p>`
+            `<p class="small dim">Últimos 30 dias. O app também olha refeições e treinos anotados ` +
+            `até 2 horas antes de deitar. É uma comparação simples, não prova a causa.</p>`
           : vazio('Marque o mesmo item em 3 noites para comparar com as outras.')),
     );
 
@@ -387,13 +410,16 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `style="margin-top:12px;font-size:17px">Descansar também faz parte ` +
       `do treino.</p></div></div>
 <div class="wrap" style="max-width:720px;` +
-      `padding-bottom:30px"><section class="b"><div id="snHoje"></div>` +
+      `padding-bottom:30px"><section class="b"><div id="snToque" style="margin-bottom:18px">` +
+      `</div><div id="snHoje"></div>` +
       `<div class="two" style="margin-top:14px"><label>Deitei às<input type="time" id="snDeitou">` +
       `</label><label>Levantei às<input type="time" id="snLevantou"></label></div>` +
       `<p class="small dim" style="margin-top:6px">Opcional. Com os dois, as horas são ` +
-      `calculadas.</p><div id="snFatores" style="margin-top:14px;display:grid;gap:8px"></div>` +
+      `calculadas.</p><div id="snAcordou" style="margin-top:14px;display:grid;gap:8px"></div>` +
+      `<div id="snFatores" style="margin-top:14px;display:grid;gap:8px"></div>` +
       `</section>` +
-      `<section class="b" id="snSemana"></section><section class="b" ` +
+      `<section class="b" id="snSemana"></section><section class="b" id="snFalta"></section>` +
+      `<section class="b" id="snMes"></section><section class="b" ` +
       `id="snHora"><h2>Seu horário</h2><div class="two" style="margin-top:12px">` +
       `<label>Costumo deitar às<input type="time" id="snDm"></label>` +
       `<label>Preciso acordar às<input type="time" id="snAc"></label></div>` +

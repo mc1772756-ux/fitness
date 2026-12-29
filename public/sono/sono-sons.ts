@@ -2,7 +2,8 @@
 // áudio comum, para continuar com a tela bloqueada.
 (() => {
   const SONS: Record<string, string> = { chuva: 'Chuva', mar: 'Mar', ventilador: 'Ventilador' };
-  const COCHILO = 20 * 60;
+  // minutos de cochilo que a pessoa pode escolher
+  const COCHILOS = [10, 20, 30];
 
   // WAV mono: amostras de -1 a 1 em 16 bits
   function wav(dados: Float32Array, taxa: number, bits: number) {
@@ -61,9 +62,9 @@
     return wav(x.subarray(0, n), taxa, 16);
   }
 
-  // 20 minutos de silêncio e, no fim, o alarme: toca mesmo com a tela bloqueada
-  function alarme(taxa = 8000) {
-    const x = new Float32Array((COCHILO + 20) * taxa);
+  // silêncio pelo tempo escolhido e, no fim, o alarme: toca mesmo com a tela bloqueada
+  function alarme(segundos: number, taxa = 8000) {
+    const x = new Float32Array((segundos + 20) * taxa);
     const dura = taxa / 2;
     const rampa = taxa / 100; // 10 ms: sem isso cada bipe estala
     for (let s = 0; s < 20; s++) {
@@ -71,7 +72,7 @@
       const forca = 0.5 * Math.min(1, 0.3 + (0.7 * s) / 10);
       for (let i = 0; i < dura; i++) {
         const borda = Math.min(1, i / rampa, (dura - i) / rampa);
-        x[(COCHILO + s) * taxa + i] = Math.sin((2 * Math.PI * 660 * i) / taxa) * forca * borda;
+        x[(segundos + s) * taxa + i] = Math.sin((2 * Math.PI * 660 * i) / taxa) * forca * borda;
       }
     }
     return wav(x, taxa, 8);
@@ -161,11 +162,18 @@
     agora >= 15 * 60 || (deitar - agora + 1440) % 1440 < 8 * 60;
 
   function cochilo(caixa: Element, horaDeDeitar: () => number) {
+    let dura = +(Guardado.ler('passo-prato-cochilo') || 20);
+    if (!COCHILOS.includes(dura)) dura = 20;
+    const rotulo = () => `Começar cochilo de ${dura} minutos`;
     caixa.innerHTML =
       `<p class="small" id="snCocAviso"></p>` +
-      `<div class="clock" id="snCocRelogio" style="font-size:72px">20:00</div>` +
+      `<div class="row" role="group" aria-label="Tempo do cochilo">${COCHILOS.map(
+        m => `<button type="button" data-cochilo="${m}">${m} min</button>`,
+      ).join('')}</div>` +
+      `<p class="small dim" id="snCocLongo">Com 30 minutos dá para acordar meio grogue.</p>` +
+      `<div class="clock" id="snCocRelogio" style="font-size:72px"></div>` +
       `<div class="row"><button type="button" class="ghost" id="snCocIr">` +
-      `Começar cochilo de 20 minutos</button></div><audio id="snCocAudio"></audio>`;
+      `</button></div><audio id="snCocAudio"></audio>`;
     const audio = caixa.querySelector('audio')!,
       botao = caixa.querySelector('#snCocIr')!,
       mostrador = caixa.querySelector('#snCocRelogio')!;
@@ -173,12 +181,32 @@
     const parar = () => {
       ligado = false;
       audio.pause();
-      mostrador.textContent = '20:00';
-      botao.textContent = 'Começar cochilo de 20 minutos';
+      mostrador.textContent = relogio(dura * 60);
+      botao.textContent = rotulo();
     };
+    const escolhas = caixa.querySelectorAll<HTMLElement>('[data-cochilo]');
+    const marcar = () => {
+      escolhas.forEach(b => {
+        const sim = +b.dataset.cochilo! === dura;
+        b.className = sim ? 'btn' : 'ghost';
+        b.setAttribute('aria-pressed', String(sim));
+      });
+      caixa.querySelector<HTMLElement>('#snCocLongo')!.hidden = dura !== 30;
+    };
+    escolhas.forEach(
+      b =>
+        (b.onclick = () => {
+          dura = +b.dataset.cochilo!;
+          Guardado.gravar('passo-prato-cochilo', String(dura));
+          marcar();
+          parar();
+        }),
+    );
+    marcar();
+    parar();
     audio.ontimeupdate = () => {
       if (!ligado) return;
-      const falta = Math.max(0, Math.ceil(COCHILO - audio.currentTime));
+      const falta = Math.max(0, Math.ceil(dura * 60 - audio.currentTime));
       mostrador.textContent = relogio(falta);
       if (!falta) botao.textContent = 'Acordei, parar o alarme';
     };
@@ -189,7 +217,7 @@
       calar();
       ligado = true;
       botao.textContent = 'Parar';
-      tocar(audio, alarme());
+      tocar(audio, alarme(dura * 60));
     };
     const avisar = () => {
       const d = new Date();
