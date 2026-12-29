@@ -1,5 +1,6 @@
 // Recebe a foto (ou a descrição) do prato e devolve a estimativa de calorias e proteínas.
 // O pedido à IA fica em instrucoes.ts.
+import { livro } from './livro.ts';
 import { buildPrompt, BEBIDAS, PEDIDO_COPO } from './instrucoes.ts';
 import { consumir, idValido, rede, LIVRE, OCUPADO, type Conta } from './limite.ts';
 import {
@@ -219,6 +220,7 @@ export default {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/prato') return analisar(request, env);
     if (pathname === '/api/versao') return versao(env);
+    if (pathname.startsWith('/livro/')) return livro(request);
     try {
       if (pathname === '/api/foto') return await guardarFoto(request, env);
       if (pathname.startsWith('/api/foto/'))

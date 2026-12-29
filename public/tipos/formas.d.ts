@@ -869,6 +869,8 @@ interface SessaoSeries {
 }
 /** Caminhada com cronômetro (app/caminhada.ts). */
 interface CaminhadaEmCurso {
+  /** audiolivro que toca nesta caminhada */
+  livro?: string;
   dt: string;
   min: number;
   /** segundos já andados antes da última pausa */
@@ -1476,4 +1478,11 @@ interface TreinoRecebido {
   ini: string;
   /** último dia; '' = sem fim */
   fim: string;
+}
+
+/** Catálogo de audiolivros (livros/acervo.js, gerado por tools/livros.py). */
+interface Acervo {
+  categorias: string[];
+  /** id, título, autor, categoria, sotaque do Brasil, [arquivo, título, segundos, kB][] */
+  livros: [string, string, string, number, number, [string, string, number, number][]][];
 }
