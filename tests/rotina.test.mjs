@@ -69,3 +69,11 @@ test('sem folga das refeições, vale a rotina: melhor colado que sem treino', (
   ];
   assert.equal(livre({ ...base, compromissos: cheio, refeicoes: mesa }).h, '12:00');
 });
+
+test('aula com o personal afasta o treino 3 horas', () => {
+  const personal = [{ dias: [1], de: '10:00', ate: '11:00', aula: true }];
+  assert.equal(livre({ ...base, compromissos: personal }).h, '14:00');
+  assert.equal(livre({ ...base, compromissos: personal, pref: '18:30' }).h, '18:30');
+  const noMeio = [{ dias: [1], de: '13:00', ate: '14:00', aula: true }];
+  assert.equal(livre({ ...base, compromissos: noMeio, acorda: '10:00', dorme: '18:00' }), null);
+});

@@ -35,6 +35,22 @@ rodar({
       await p.click('#rotLista [data-tirar]');
       A.equal(await texto(p, '#rotLista'), '');
     }),
+  'marca aula com o personal e o treino fica longe dela': () =>
+    com({}, async p => {
+      await ir(p, 'perfil');
+      await p.click('#rotD summary');
+      await p.check('#rotC [name=aula]');
+      for (const d of [0, 6])
+        await p.$eval(`#rotC [name=cd][value="${d}"]`, e => (e.checked = true));
+      await p.fill('#rotC [name=de]', '12:00');
+      await p.fill('#rotC [name=ate]', '13:00');
+      await p.click('#rotC button[type=submit]');
+      A.match(await texto(p, '#rotLista'), /Aula com o personal .*3 h antes e depois/);
+      await ir(p, 'exercicio');
+      A.match(await texto(p, '#exSub'), /Longe da aula com o personal, às/);
+      await ir(p, 'agenda');
+      A.match(await texto(p, '#dia'), /Aula com o personal, até 13:00/);
+    }),
   'o treino sai do horário da aula': () =>
     com({ compromissos: AULA }, async p => {
       await ir(p, 'exercicio');

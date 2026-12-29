@@ -3,6 +3,7 @@
   const DIA = 1440;
   const MARGEM = 60; // o treino termina pelo menos 1 hora antes de dormir
   const CURTO = 15;
+  const LONGE = 180; // folga antes e depois da aula com o personal (regra do app)
   /* minutos entre o começo da refeição e o treino (fonte no Perfil; 30 no lanche é do app) */
   const DEPOIS = [30, 60, 30, 60];
   const NOMES = ['café', 'almoço', 'lanche', 'jantar'];
@@ -78,7 +79,11 @@
   // { h: 'HH:MM', curto, mudou, junto } para o dia, ou null quando não há nenhuma brecha.
   function livre(pedido: PedidoHorario) {
     const { compromissos, wd, duracao, pref, acorda, dorme, refeicoes } = pedido;
-    const cortes = ocupado(compromissos, wd),
+    /* na aula com o personal a folga entra como se fosse caminho */
+    const comFolga = (compromissos || []).map(c =>
+      c.aula ? { ...c, ida: (+c.ida! || 0) + LONGE } : c,
+    );
+    const cortes = ocupado(comFolga, wd),
       mesa = naMesa(refeicoes);
     const p = min(pref);
     const colada = mesa.find(([a, b]) => p < b! && p + duracao > a!);
