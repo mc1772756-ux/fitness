@@ -173,3 +173,11 @@ test('o que a legenda cita aparece no desenho do passo', () => {
     }
   assert.deepEqual(faltam, []);
 });
+
+test('ovo na air fryer: cesto, depois água sem fogo, depois o prato', () => {
+  const texto =
+    'Asse os ovos na air fryer por 15 minutos. Deixe na água gelada por 5 minutos. Sirva.';
+  const [assar, esfriar] = win.Pratos.passos(texto, 'ovo', 'Ovo cozido na air fryer');
+  assert.ok(assar.svg.includes('rx="28"'), 'sem o cesto da air fryer');
+  assert.ok(!esfriar.svg.includes('rx="28"'));
+});

@@ -110,10 +110,10 @@
   const REGRAS: [RegExp, string][] = [
     [/^não (morda|coma)/, 'aviso'],
     [/liquidificador/, 'liquidificador'],
-    [/air fryer/, 'airfryer'],
-    /* esfriar não vai ao fogo */
-    [/água gelada/, 'hidrate'],
     [/^(monte|recheie|abra)\b.*pão|^passe .*no pão/, 'pao'],
+    [/^asse\b.*air fryer/, 'airfryer'],
+    /* esfriar na água gelada não vai ao fogo */
+    [/^deixe na água gelada/, 'hidrate'],
     [/^lave e (corte|pique)/, 'fatie'],
     [/geladeira|véspera/, 'geladeira'],
     [/^hidrate/, 'hidrate'],
