@@ -110,8 +110,7 @@ rodar({
     await p.reload();
     await p.waitForTimeout(300);
     p.erros.length = 0; // tipos errados podem dar erro de tela; aqui só importa não executar
-    for (const aba of ['dieta', 'agenda', 'exercicio', 'perfil'])
-      await p.ir(aba);
+    for (const aba of ['dieta', 'agenda', 'exercicio', 'perfil']) await p.ir(aba);
     await p.waitForTimeout(300);
     p.erros.length = 0;
     A.equal(await p.evaluate(() => window.__x), undefined);
