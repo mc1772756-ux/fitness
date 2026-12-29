@@ -17,9 +17,10 @@
   const JA_TEM = /café com|com café|e café|leite|suco|iogurte|vitamina/i;
 
   /* as que a pessoa pode tomar nesta refeição; a primeira é sempre água */
-  function podem({ dieta, evitar, gosto, dm, vetados }: RegrasBebida): string[] {
+  function podem({ dieta, evitar, gosto, dm, vetados, perfil }: RegrasBebida): string[] {
     const texto = evitar.toLowerCase();
     return OPCOES.filter(([nome, palavra, leite, serveDm]) => {
+      if (perfil && window.Alergia?.texto(perfil, nome).length) return false;
       if (!palavra) return true;
       if (leite && (dieta.includes('e') || dieta.includes('l') || vetados.includes('leite')))
         return false;
@@ -41,6 +42,7 @@
   function regras(p: Perfil, i: number): RegrasBebida {
     const sem = window.Remedios?.analise(p, false).sem[i];
     return {
+      perfil: p,
       dieta: p.dieta,
       evitar: p.evitar,
       gosto: p.food,

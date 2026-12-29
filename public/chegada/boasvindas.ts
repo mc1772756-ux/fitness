@@ -44,14 +44,20 @@
     `${caixa('tem', 'radio', 'nao', 'Não')}${caixa('tem', 'radio', 'sim', 'Sim')}</div></fieldset>` +
     `<div id="bvListas" hidden><p class="small dim">Abra só o que precisar.</p>` +
     `${lista('doe', 'Condições')}${lista('rem', 'Remédios')}${lista('lim', 'Dor ou limitação')}` +
-    `<div class="chips">` +
+    `</div>` +
+    `<fieldset><legend>Tem alergia a algum alimento?</legend><div class="chips">` +
+    `${caixa('temAlergia', 'radio', 'nao', 'Não')}${caixa('temAlergia', 'radio', 'sim', 'Sim')}` +
+    `</div></fieldset>` +
+    `<div id="bvAlergias" hidden style="margin-top:12px">${opcoes('alergias', 'checkbox')}` +
+    `<label>Outra alergia<input name="alergiaOutra" autocomplete="off"></label></div>` +
+    `<div id="bvAceite" class="chips" hidden>` +
     caixa(
       'ok',
       'checkbox',
       '1',
       'Concordo em guardar meus dados de saúde para adaptar o app. Posso apagar quando quiser.',
     ) +
-    `</div></div></section>`;
+    `</div></section>`;
 
   function montar() {
     dlg = document.createElement('dialog');
@@ -113,10 +119,13 @@
         if (homem) g!.checked = false;
         q('#bvPergunta').textContent = pergunta(e.target!.value);
       }
-      if (e.target!.name !== 'tem') return;
-      const sim = e.target!.value === 'sim';
-      q('#bvListas').hidden = !sim;
-      if (!sim)
+      const nome = e.target!.name;
+      if (nome !== 'tem' && nome !== 'temAlergia') return;
+      const marcado = (n: string) => !!f.querySelector(`[name=${n}][value=sim]`)!.checked;
+      q('#bvListas').hidden = !marcado('tem');
+      q('#bvAlergias').hidden = !marcado('temAlergia');
+      q('#bvAceite').hidden = !marcado('tem') && !marcado('temAlergia');
+      if (nome === 'tem' && e.target!.value !== 'sim')
         f.querySelectorAll('[name=doe],[name=rem],[name=lim]').forEach(i => {
           i.checked = false;
         });
@@ -161,8 +170,13 @@
       out: RespostasBv = {};
     for (const n of ['nome', 'obj', 'sexo', 'nivel', 'local']) if (o[n]) out[n] = o[n];
     for (const [k] of LIMITES) if (!fora(k, o[k])) out[k] = o[k];
+    const al = alergia(d);
+    /* "Sim" sem dizer a quê não vale como resposta: o app pergunta de novo */
+    const respondeu =
+      al.temAlergia !== 'sim' || al.alergias.length || /\p{L}{2}/u.test(al.alergiaOutra);
     if (d.get('ok'))
       Object.assign(out, {
+        ...(respondeu ? al : {}),
         doe: d.getAll('doe'),
         rem: d.getAll('rem'),
         lim: d.getAll('lim'),
@@ -170,6 +184,16 @@
       });
     return out;
   }
+
+  /* as respostas de alergia da tela 3 */
+  const alergia = (d: FormData) => {
+    const sim = d.get('temAlergia') === 'sim';
+    return {
+      temAlergia: (d.get('temAlergia') || '') as string,
+      alergias: sim ? (d.getAll('alergias') as string[]) : [],
+      alergiaOutra: sim ? String(d.get('alergiaOutra') || '').trim() : '',
+    };
+  };
 
   function erro(texto: string) {
     q('#bvErro').textContent = texto;
@@ -199,11 +223,16 @@
     const tem = d.get('tem');
     if (!tem) return erro('Responda Sim ou Não.');
     if (tem === 'sim' && !marcou) return erro('Marque o que se aplica ou escolha Não.');
-    if (marcou && !d.get('ok'))
+    const al = alergia(d);
+    if (!al.temAlergia) return erro('Responda se tem alergia: Sim ou Não.');
+    if (al.temAlergia === 'sim' && !al.alergias.length && !/\p{L}{2}/u.test(al.alergiaOutra))
+      return erro('Marque a sua alergia ou escolha Não.');
+    const aceite = marcou || al.temAlergia === 'sim';
+    if (aceite && !d.get('ok'))
       return erro('Para usar os dados de saúde, marque a autorização acima.');
     marcar();
     const semrem = tem === 'nao' ? ['1'] : [];
-    const respostas = { ...o, ...saude, semrem, ok: marcou ? ['1'] : [], pendente: '' };
+    const respostas = { ...o, ...saude, ...al, semrem, ok: aceite ? ['1'] : [], pendente: '' };
     ctx.salvar(respostas);
     dlg!.close();
     window.Intro?.resultado(respostas);

@@ -31,6 +31,8 @@ const Fora = (() => {
       .map(s => semAcento(s.trim()).replace(/s$/, ''))
       .some(s => s.length > 2 && semAcento(nome).includes(s));
 
+  const taco = (apelido: string) => window.FORA_DADOS.TACO[apelido];
+
   function avisos(p: Perfil) {
     const c = p.care,
       a = [];
@@ -39,7 +41,8 @@ const Fora = (() => {
       a.push('Comida pronta costuma ter muito sal: peça molhos à parte.');
     if (c.dm) a.push('Prefira bebida sem açúcar e conte o arroz, a massa e os doces.');
     if (c.d.renal) a.push('Com doença renal, confirme as quantidades com seu nutricionista.');
-    if (p.evitar) a.push('Se tiver alergia, confirme os ingredientes no local.');
+    if (window.Alergia?.tem(p))
+      a.push('Alergia: avise no local e confirme ingredientes e contaminação antes de pedir.');
     return a.map(t => `<p class="tip small">${esc(t)}</p>`).join('');
   }
 
@@ -55,7 +58,12 @@ const Fora = (() => {
 
   function pratos(p: Perfil, l: LugarFora) {
     return l.pratos
-      .filter(([nome, , marcas]) => pode(p, marcas) && !escrito(p, nome))
+      .filter(
+        ([nome, ing, marcas]) =>
+          pode(p, marcas) &&
+          !escrito(p, nome) &&
+          !window.Alergia?.texto(p, nome, marcas, ...Object.keys(ing).map(taco)).length,
+      )
       .map(([nome, ing]): OpcaoFora => ({ nome, ...valores(ing) }))
       .sort((a, b) => b.p / (b.kcal || 1) - a.p / (a.kcal || 1));
   }

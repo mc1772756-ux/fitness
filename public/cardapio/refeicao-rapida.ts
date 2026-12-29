@@ -15,6 +15,8 @@
     if (!ready()) return;
     const itens = deOntem(docs, Compra.mais(today(), -1), nome);
     if (!itens.length) return toast(`Não há ${nome.toLowerCase()} anotado ontem.`);
+    if (window.Alergia?.texto(pf(), ...itens.map(x => x.n)).length)
+      return toast('A de ontem tem algo da sua alergia: não copiei.');
     addMeal(
       nome,
       itens.map(x => ({ ...x })),

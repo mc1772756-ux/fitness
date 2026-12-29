@@ -72,6 +72,10 @@ const OUTRAS: [string, string[][]][] = [
     [
       ['Proteína: ISSN, 2017', doi('10.1186/s12970-017-0177-8')],
       [
+        'Alimentos que causam alergia: ANVISA, RDC 727/2022',
+        'https://antigo.anvisa.gov.br/documents/10181/6370610/RDC_727_2022_.pdf',
+      ],
+      [
         'Tabela TACO, 4ª ed. (NEPA/UNICAMP, 2011)',
         'https://nepa.unicamp.br/publicacoes/tabela-taco-pdf/',
       ],
