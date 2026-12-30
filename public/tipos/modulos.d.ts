@@ -1355,3 +1355,11 @@ interface ModFraseLivre {
   ler: (texto: string, agora: Date) => Leitura;
   cartao: (l: Leitura) => RespostaLupa;
 }
+
+interface ModFuturo {
+  simular: (p: PedidoFuturo) => Estimativa | { falta: string };
+  parar: (p: PedidoFuturo, semanas: number) => number;
+  falta: (docs: Record<string, Registro>, hoje: string) => string | null;
+  chances: (docs: Record<string, Registro>, hoje: string, plano: number[]) => number[];
+  escolher: (plano: number[], c: number[], n: number) => number[];
+}

@@ -240,6 +240,8 @@ const FILES = [
   'frase-livre/separar.js',
   'frase-livre/fatos.js',
   'frase-livre/cartao.js',
+  'futuro/simular.js',
+  'futuro/respostas.js',
   'memoria/datas.js',
   'memoria/comparar.js',
   'memoria/nao.js',

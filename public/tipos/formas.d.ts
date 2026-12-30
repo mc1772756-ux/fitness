@@ -1855,3 +1855,20 @@ interface Leitura {
   trava?: string;
   antigo?: boolean;
 }
+
+// ---- testar o futuro ----
+interface PedidoFuturo {
+  docs: Record<string, Registro>;
+  hoje: string;
+  dias: number[];
+  semanas: 4 | 8 | 12;
+  vezes?: number;
+  lento: boolean;
+  zera: Record<string, number>;
+}
+interface Estimativa {
+  feitos: [number, number];
+  sobem: [number, number];
+  hoje: [number, number];
+  plano: number[];
+}

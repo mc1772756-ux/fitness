@@ -345,6 +345,8 @@
   function conversa(e: Entendido, texto: string): RespostaLupa[] {
     const t = e.t || '';
     if (!t) return [];
+    const futuro = window.FuturoRespostas?.responder(t);
+    if (futuro) return [futuro];
     /* "comi pão e dormi mal": vários fatos de uma vez, confirmados num cartão */
     const livre = window.Fala && window.FraseLivre?.ler(texto, new Date());
     if (livre && livre.fatos.length >= 2) return [window.FraseLivre!.cartao(livre)];
