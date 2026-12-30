@@ -1267,6 +1267,7 @@ interface ModPasso {
   guarda: () => (o: PratoPontuado, outro: PratoPontuado, i: number) => boolean;
   trocarArroz: (semana: DiaCardapio[], pools: PratoPontuado[][][], de: number) => void;
   versao: (nome: string, i: number) => Prato | undefined;
+  retomar: (docs: Record<string, Registro>, hoje: string) => Partial<MemoriaPasso>;
   assinatura: () => unknown[];
   integral: (x: Prato) => Prato | null;
 }

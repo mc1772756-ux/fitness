@@ -239,7 +239,7 @@
     y[4] = ks.map(k => (k == 'arroz' ? 'integral' : k)).join(' ');
     if (x[5]) {
       const { arroz, ...resto } = x[5];
-      y[5] = { ...resto, integral: arroz };
+      y[5] = { ...resto, integral: arroz ?? g };
     }
     return y;
   }
@@ -271,14 +271,35 @@
   /* para opts(): os pratos da refeição e os pontos de cada um. Sem passo, nada muda. */
   function noCardapio(i: number, p: Perfil) {
     const v = valendo(p);
-    if (!v) return null;
-    const usaIntegral = v.ativo == 'integral' || v.firmes.includes('integral');
+    /* o integral já comprado continua no cardápio, mesmo com o passo pausado ou desligado */
+    const comprado = !!docs.passo && !!window.Compra?.ativa()?.itens.integral;
+    if (!v && !comprado) return null;
+    const usaIntegral = comprado || v?.ativo == 'integral' || !!v?.firmes.includes('integral');
     const versoes = usaIntegral && i % 2 ? variantes(i) : [];
+    /* abaixo do peso: só somar, sem o passo escolher o prato no lugar de outro */
+    const soma = !!imc(p) && imc(p) < 18.5;
     return {
       pratos: versoes.length ? [...MENU[i][1], ...versoes] : MENU[i][1],
       pontos: (f: string[]) =>
-        (v.ativo && ajuda(v.ativo, f, i) ? 3 : 0) + (v.firmes.some(id => ajuda(id, f, i)) ? 1 : 0),
+        !v || soma
+          ? 0
+          : (v.ativo && ajuda(v.ativo, f, i) ? 3 : 0) +
+            (v.firmes.some(id => ajuda(id, f, i)) ? 1 : 0),
     };
+  }
+
+  /* volta da pausa: a semana anda os dias parados, sem perder o que já estava marcado */
+  function retomar(docs: Record<string, Registro>, hoje: string): Partial<MemoriaPasso> {
+    const m = (docs.passo || {}) as MemoriaPasso;
+    if (!m.pausado || !m.ini) return { pausado: undefined };
+    const antes = andamento(
+      { ...docs, passo: { ...m, pausado: undefined } as Registro },
+      m.pausado,
+    );
+    const ini = soma(m.ini, Math.max(0, distancia(m.pausado, hoje)));
+    const ajustes: Record<string, boolean> = {};
+    antes?.marcas.forEach((v, k) => v && (ajustes[soma(ini, k)] = true));
+    return { pausado: undefined, ini, ajustes };
   }
 
   /* para semana(): até N almoços e jantares passam a usar arroz integral */
@@ -320,6 +341,6 @@
 
   window.Passo = {
     ...{ PASSOS, TOQUE, nome, permitidos, feitoEm, andamento, resultado, opcoes, ajuda },
-    ...{ noCardapio, trocarArroz, guarda, versao, assinatura, integral },
+    ...{ noCardapio, trocarArroz, guarda, retomar, versao, assinatura, integral },
   };
 })();

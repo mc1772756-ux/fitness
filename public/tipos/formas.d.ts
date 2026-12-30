@@ -1796,7 +1796,8 @@ interface MemoriaPasso {
   /** nível já firme de cada passo */
   firmes?: Partial<Record<IdPasso, number>>;
   reoferta?: IdPasso[];
-  pausado?: boolean;
+  /** dia em que a pessoa pausou */
+  pausado?: string;
   fora?: boolean;
   /** o perfil mudou e o passo saiu */
   guardado?: boolean;

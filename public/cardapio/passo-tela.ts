@@ -48,10 +48,11 @@
   const titulo = (o: OpcaoPasso) =>
     Passo.nome(o.id, o.nivel) + (semNumeros() ? '' : ` em ${o.meta} dias`);
 
-  function escolha(intro = '') {
+  function escolha(intro = '', falhou?: IdPasso) {
     /* no fim da semana, o que acabou de firmar já conta */
     const agora = { ...docs, passo: { ...memoria(), ...fechada(), type: 'passo' } };
-    const { poucos, lista } = Passo.opcoes(agora, today(), pf());
+    const { poucos, lista: todos } = Passo.opcoes(agora, today(), pf());
+    const lista = todos.filter(o => o.id != falhou);
     if (!lista.length) return null;
     const [sug, ...outros] = lista;
     const porque = poucos
@@ -91,7 +92,8 @@
       );
     if (r.firme)
       return escolha(`<p><b>${nome}</b> virou hábito. Quer o próximo?</p>`) || caixa(placar);
-    if (r.naoEncaixou) return escolha('<p>Esse não encaixou. Quer tentar outro?</p>');
+    if (r.naoEncaixou)
+      return escolha('<p>Esse não encaixou. Quer tentar outro?</p>', a.id) || caixa(placar);
     const aviso = a.parado
       ? 'Que bom te ver. Vamos retomar de leve.'
       : r.conta
@@ -164,7 +166,7 @@
     $('psCorpo').innerHTML = x.corpo;
   }
 
-  const semana0 = () => ({ ini: today(), ajustes: {}, como: undefined, pausado: false });
+  const semana0 = () => ({ ini: today(), ajustes: {}, como: undefined, pausado: undefined });
 
   /* guarda como foi a semana que acabou, para a regra das 2 seguidas */
   function fechada(): Partial<MemoriaPasso> {
@@ -203,8 +205,8 @@
     } else if (acao == 'segue') gravar({ ...fechada(), ...semana0(), meta: +v });
     else if (acao == 'como') gravar({ como: v as MemoriaPasso['como'] });
     else if (acao == 'trocar') gravar({ ...fechada(), id: undefined, ini: undefined });
-    else if (acao == 'pausa') gravar({ pausado: true });
-    else if (acao == 'volta') gravar(semana0());
+    else if (acao == 'pausa') gravar({ pausado: today() });
+    else if (acao == 'volta') gravar(Passo.retomar(docs, today()));
     else if (acao == 'estufou' && a) gravar({ meta: Math.max(2, a.meta - 1) });
     else if (acao == 'fora') {
       gravar({ fora: true });
@@ -232,7 +234,7 @@
   /* na próxima compra, o que entrou por causa do passo */
   function linhaCompra(m: MudancasCompra) {
     const { id } = memoria();
-    if (!id || !ativo()) return '';
+    if (!id || !ativo() || !Passo.permitidos(pf(), docs).includes(id)) return '';
     const nomes = m.novos
       .filter(([k]) => Passo.ajuda(id, [k], 1) || (id == 'integral' && k == 'integral'))
       .slice(0, 2)

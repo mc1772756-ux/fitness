@@ -176,3 +176,23 @@ test('a compra fixa não muda no meio da semana', () => {
   app.set({ passo: { id: 'fruta', nivel: 1, meta: 5, ini: dia(1) } });
   assert.deepEqual(limpo(app.virarSemana().dias.map(d => d.map(o => o?.x[0]))), limpo(antes));
 });
+
+test('desligar o passo não tira da semana o integral já comprado', () => {
+  app.relogio(Date.parse(INI + 'T12:00:00'));
+  app.pfDe(BASE, { passo: { id: 'integral', nivel: 1, meta: 3, ini: INI } });
+  app.guardar('passo-prato-compra', '');
+  app.virarSemana();
+  app.relogio(Date.parse(dia(1) + 'T12:00:00'));
+  const nomes = () => limpo(app.virarSemana().dias.map(d => d.map(o => o?.x[0])));
+  const antes = nomes();
+  assert.ok(antes.flat().some(n => n?.startsWith('Arroz integral') || /arroz integral/.test(n)));
+  app.set({ passo: { fora: true, id: 'integral', meta: 3, ini: INI } });
+  assert.deepEqual(nomes(), antes);
+});
+
+test('voltar da pausa mantém o que estava marcado', () => {
+  const passo = { id: 'bebida', meta: 3, ini: INI, pausado: dia(2), ajustes: { [INI]: true } };
+  const volta = limpo(P.retomar({ passo }, dia(5)));
+  assert.equal(volta.ini, dia(3));
+  assert.deepEqual(volta.ajustes, { [dia(3)]: true });
+});
