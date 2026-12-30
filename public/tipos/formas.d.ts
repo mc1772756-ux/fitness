@@ -1595,3 +1595,10 @@ interface AndamentoRecomeco {
   marcas: boolean[];
   feitos: number;
 }
+
+/** Um jeito de mudar o prato recusado; `sem` é o ingrediente que sai. */
+interface OpcaoPrato {
+  rotulo: string;
+  nome: string;
+  sem?: string;
+}

@@ -465,6 +465,47 @@ rodar({
     COM_VOZ(),
     { prof: RENAL, docs: COMIDO },
   ),
+  'não gostou: oferece outro ingrediente, outro preparo e tirar um ingrediente': t(async p => {
+    await naoGostou(p);
+    const nome = 'Pouco arroz, feijão, frango de panela e salada';
+    const r = await p.evaluate(n => Prato.recusar(n), nome);
+    A.deepEqual(
+      r.opcoes.map(o => o.rotulo),
+      ['Outro ingrediente', 'Outro preparo', 'Sem arroz branco'],
+    );
+    const ing = o => p.evaluate(n => MENU[1][1].find(x => x[0] === n)[4], o.nome);
+    A.equal((await ing(r.opcoes[0])).includes('frango'), false);
+    A.equal((await ing(r.opcoes[1])).includes('frango'), true);
+    const almoco = () => p.evaluate(() => pickOf(1)[0]);
+    for (const o of r.opcoes) {
+      await p.evaluate(([n, o]) => Prato.preferir(n, o), [nome, o]);
+      A.equal((await almoco())[0], o.nome);
+    }
+    A.equal((await almoco())[4].split(' ').includes('arroz'), false);
+    await p.evaluate(n => Prato.desfazer(n), r.opcoes[2].nome);
+    A.deepEqual(await recusas(p), []);
+  }),
+  'com a compra da semana fixa, só oferece o que dá para fazer': t(
+    async p => {
+      await naoGostou(p);
+      const faltas = await p.evaluate(() => {
+        semSig = '';
+        renderMenu();
+        Compra.fixar();
+        if (!Compra.ativa()) throw new Error('compra não fixou');
+        const nome = pickOf(1)[0][0];
+        const r = Prato.recusar(nome);
+        const resta = Compra.estoque();
+        return r.opcoes.map(o => {
+          Prato.preferir(nome, o);
+          return Compra.falta(pickOf(1)[0], { ...resta });
+        });
+      });
+      A.deepEqual(faltas.flat(), []);
+    },
+    COM_VOZ(),
+    { prof: { idade: '35', peso: '80', altura: '175' } },
+  ),
   'troca só o prato recusado; as outras refeições ficam': t(async p => {
     await naoGostou(p);
     const nome = await unico(p);

@@ -66,31 +66,153 @@
 
   const atuais = () => MENU.map((_, i) => pickOf(i)[0]?.[0]);
 
-  /* Devolve {novo} se trocou no cardápio, ou {novo: ''} se só anotou. */
-  function recusar(nome: string) {
-    const slot = doCardapio(nome);
-    if (slot < 0 || pf().care.d.renal || !ready()) return { novo: '' };
-    const velho = MENU[slot][1].find(x => x[0] === nome);
-    const antes = atuais();
-    save(chave(nome), { type: 'recusa', date: today(), n: nome, at: Date.now() });
-    const lista = opts(slot);
-    // sem outra opção que respeite saúde e gostos, o prato fica
-    if (!lista.length || lista.some(o => o.x[0] === nome)) {
-      save(chave(nome), null);
-      return { novo: '' };
-    }
-    /* o mais parecido em calorias e proteína */
-    const longe = (o: PratoPontuado) =>
-      Math.abs(o.x[1] - velho![1]) + 10 * Math.abs(o.x[2] - velho![2]);
-    const perto = lista.reduce((a, b) => (longe(b) < longe(a) ? b : a));
-    menuPick[slot] = lista.indexOf(perto);
-    manter(antes, slot);
-    renderMenu();
-    return { novo: perto.x[0] };
+  const VERDURAS =
+    'salada couve repolho tomate cenoura beterraba vagem brocolis abobora ' + 'abobrinha chuchu';
+  const verduras = (f: string[]) => f.filter(k => VERDURAS.split(' ').includes(k)).length;
+  const verdura = (f: string[]) => verduras(f) > 0;
+
+  /* só os pratos que dão para fazer com o que foi comprado, já separado o resto de hoje */
+  function comOQueTem(L: PratoPontuado[], slot: number) {
+    if (!window.Compra?.ativa()) return L;
+    const resta = Compra.estoque();
+    MENU.forEach((_, j) => {
+      const x = j !== slot && pickOf(j)[0];
+      if (x) for (const [k, g] of Object.entries(Compra.usa(x))) resta[k] = (resta[k] || 0) - g;
+    });
+    return L.filter(o => !Compra.falta(o.x, resta).length);
   }
 
-  function desfazer(nome: string) {
+  /* tirar um ingrediente também só vale se o resto do prato foi comprado */
+  function temEmCasa(o: OpcaoPrato, velho: Prato, slot: number) {
+    if (!o.sem) return true;
+    const x = tirar(velho, o.sem);
+    return !!comOQueTem([{ x, f: x[4].split(' '), pr: 1, co: 1, sc: 0 }], slot).length;
+  }
+
+  const PREPAROS = new RegExp(
+    'grelhad|panela|assad|cozid|frit|mexid|omelete|refogad|desfiad|acebolad|ensopad|' +
+      'forno|fryer|molho|moid|escondidinho|panqueca|sopa',
+    'g',
+  );
+  const preparo = (nome: string) => (norm(nome).match(PREPAROS) || []).sort().join(' ');
+
+  /* o que pode sair do prato sem tirar a proteína, na ordem em que sai */
+  const TIRAVEIS =
+    'arroz integral macarrao mandioca batata doce cuscuz polenta cara pao feijao'.split(' ');
+  const SEM = / \(sem [^)]*\)$/;
+
+  /* o mesmo prato sem o ingrediente k, com calorias e proteína refeitas */
+  function tirar(x: Prato, k: string): Prato {
+    const g = Troca.gramas(x),
+      y = [...x] as Prato,
+      resto = Object.entries(g).filter(([i]) => i !== k);
+    y[0] = `${x[0]} (sem ${Troca.nome(k)})`;
+    y[1] = Math.max(0, Math.round((x[1] - (FOOD[k][1] * g[k]) / 100) / 10) * 10);
+    y[2] = Math.max(0, Math.round(x[2] - (FOOD[k][2] * g[k]) / 100));
+    y[4] = resto.map(([i]) => i).join(' ');
+    y[5] = Object.fromEntries(resto);
+    if (x[6]) y[6] = `Sem ${Troca.nome(k)}. ${x[6]}`;
+    return y;
+  }
+
+  /* Três jeitos de mudar: outro ingrediente (outra proteína; no café e no lanche, outra base),
+     outro preparo, ou o mesmo prato sem um ingrediente. */
+  function sugerir(L: PratoPontuado[], velho: Prato, slot: number): OpcaoPrato[] {
+    const f = velho[4].split(' '),
+      tipo = Variar.tipo(f, slot),
+      comum = (o: PratoPontuado) => o.f.filter(k => f.includes(k)).length,
+      semVerdura = (o: PratoPontuado) => (verdura(f) && !verdura(o.f) ? 1 : 0),
+      longe = (o: PratoPontuado) => Math.abs(o.x[1] - velho[1]) + 10 * Math.abs(o.x[2] - velho[2]);
+    const [outro] = paraRodar(L.filter(o => Variar.tipo(o.f, slot) !== tipo)).sort(
+      (a, b) => semVerdura(a) - semVerdura(b) || longe(a) - longe(b),
+    );
+    const [jeito] = paraRodar(
+      L.filter(o => Variar.tipo(o.f, slot) === tipo && preparo(o.x[0]) !== preparo(velho[0])),
+    ).sort(
+      /* primeiro os que dizem o preparo no nome; depois os com mais verdura */
+      (a, b) =>
+        +!preparo(a.x[0]) - +!preparo(b.x[0]) ||
+        verduras(b.f) - verduras(a.f) ||
+        longe(a) - longe(b),
+    );
+    const sai = f.length > 2 ? TIRAVEIS.find(k => f.includes(k)) : undefined;
+    const saida: OpcaoPrato[] = [];
+    if (outro) saida.push({ rotulo: 'Outro ingrediente', nome: outro.x[0] });
+    if (jeito) saida.push({ rotulo: 'Outro preparo', nome: jeito.x[0] });
+    if (sai) saida.push({ rotulo: `Sem ${Troca.nome(sai)}`, nome: tirar(velho, sai)[0], sem: sai });
+    return saida;
+  }
+
+  /* o prato que entrou hoje na refeição i, por causa de um "não gostei" */
+  function escolhido(i: number): PratoPontuado | null {
+    if (window.Compra?.alvo) return null;
+    const r = Object.values(docs)
+      .filter(v => v.type === 'recusa' && v.date === today() && v.slot === i && (v.para || v.sem))
+      .sort((a, b) => b.at! - a.at!)[0];
+    if (!r) return null;
+    if (r.sem) return semIngrediente(r.n!, r.sem, i);
+    const lista = window.Compra ? Compra.livre(() => opts(i, [])) : opts(i);
+    const o = lista.find(o => o.x[0] === r.para);
+    return o ? { ...o, rep: 0, falta: [] } : null;
+  }
+
+  function semIngrediente(nome: string, k: string, i: number): PratoPontuado | null {
+    const velho = MENU[i][1].find(x => x[0] === nome);
+    if (!velho) return null;
+    const x = tirar(velho, k),
+      f = x[4].split(' ');
+    return { x, f, pr: faixaPreco(x, i), co: 1, sc: 0, rep: 0, falta: [] };
+  }
+
+  /* "Trocar" no cartão volta a valer: esquece a escolha de hoje, mas não a recusa */
+  function soltar(i: number) {
+    for (const [k, v] of Object.entries(docs))
+      if (v.type === 'recusa' && v.slot === i) save(k, { ...v, para: '', sem: '' });
+  }
+
+  /* o que grava na recusa para a opção valer */
+  const escolha = (o: OpcaoPrato) => ({ para: o.sem ? '' : o.nome, sem: o.sem || '' });
+
+  /* Devolve {novo} se trocou no cardápio, com as opções para escolher (a primeira já entra),
+     ou {novo: ''} se só anotou. */
+  function recusar(dito: string) {
+    const nada = { novo: '', opcoes: [] as OpcaoPrato[] };
+    const nome = dito.replace(SEM, '');
     const slot = doCardapio(nome);
+    if (slot < 0 || pf().care.d.renal || !ready()) return nada;
+    const velho = MENU[slot][1].find(x => x[0] === nome)!;
+    const antes = atuais();
+    const recusa = { type: 'recusa', date: today(), n: nome, at: Date.now() };
+    save(chave(nome), recusa);
+    const todos = window.Compra ? Compra.livre(() => opts(slot, [])) : opts(slot);
+    // sem outra opção que respeite saúde, gostos e a compra, o prato fica
+    const opcoes = todos.some(o => o.x[0] === nome)
+      ? []
+      : sugerir(comOQueTem(todos, slot), velho, slot).filter(o => temEmCasa(o, velho, slot));
+    if (!opcoes.length) {
+      save(chave(nome), null);
+      return nada;
+    }
+    save(chave(nome), { ...recusa, slot, ...escolha(opcoes[0]) });
+    manter(antes, slot);
+    renderMenu();
+    return { novo: opcoes[0].nome, opcoes };
+  }
+
+  /* a pessoa escolheu outra das opções no lugar do prato recusado */
+  function preferir(dito: string, o: OpcaoPrato) {
+    const nome = dito.replace(SEM, ''),
+      r = docs[chave(nome)];
+    if (!r) return;
+    const antes = atuais();
+    save(chave(nome), { ...r, ...escolha(o), at: Date.now() });
+    manter(antes, r.slot!);
+    renderMenu();
+  }
+
+  function desfazer(dito: string) {
+    const nome = dito.replace(SEM, ''),
+      slot = doCardapio(nome);
     const antes = atuais();
     save(chave(nome), null);
     if (slot < 0) return;
@@ -102,5 +224,8 @@
     renderMenu();
   }
 
-  window.Prato = { candidatos, reconhecer, recusar, desfazer, recusados, atuais, manter };
+  window.Prato = {
+    ...{ candidatos, reconhecer, recusar, desfazer, recusados, atuais, manter },
+    ...{ escolhido, preferir, soltar },
+  };
 })();

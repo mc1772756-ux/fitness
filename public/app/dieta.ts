@@ -701,6 +701,8 @@ const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
   if (pote) return [pote.x, 1, pote];
   const trocado = window.Troca?.prato(i);
   if (trocado) return [trocado.x, 1, trocado];
+  const novo = window.Prato?.escolhido(i);
+  if (novo) return [novo.x, opts(i).length, novo];
   const a = opts(i),
     o = (a.length && a[menuPick[i] % a.length]) as PratoPontuado | null;
   return [o && o.x, a.length, o];
@@ -1114,6 +1116,7 @@ function renderSemana() {
     Favoritos.ler(),
     Marmita.ler(),
     Troca.ler(),
+    MENU.map((_, i) => window.Prato?.escolhido(i)?.x[0]),
     window.BebidaMenu?.escolhas(),
   ]);
   if (sig != semSig) {
@@ -1230,7 +1233,9 @@ $('menu').onclick = (e: MouseEvent) => {
   if (!b) return;
   if (b.dataset.mais) return abrirMais(b);
   if (b.dataset.swap) {
-    menuPick[+b.dataset.swap]++;
+    const i = +b.dataset.swap;
+    window.Prato?.soltar(i);
+    menuPick[i]++;
     renderMenu();
     $('menu').querySelector(`[data-swap="${b.dataset.swap}"]`)?.focus();
     return;
