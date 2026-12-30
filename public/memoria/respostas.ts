@@ -29,7 +29,8 @@
 
   function mudou(): RespostaLupa {
     const m = Motivos.hoje(today());
-    const b = [botao('Ver treino', () => Memoria.ir('exercicio'))];
+    /* sem liberação ou sem perfil, nenhum convite a treinar */
+    const b = semTreino() ? [] : [botao('Ver treino', () => Memoria.ir('exercicio'))];
     if (!m.forca) return { t: 'Hoje não tem treino de força', linhas: [], b };
     return m.linhas.length
       ? { t: 'O que mudou hoje', linhas: m.linhas.slice(0, 5), b }
@@ -267,7 +268,7 @@
         })),
       ],
     }),
-    ia: () => nada('Não.', 'Sigo regras e uso o que você anotou, só neste celular.'),
+    ia: () => nada('Não.', 'Sigo regras e uso o que você anotou.', 'Só a foto do prato usa IA.'),
   };
 
   function trava(e: Entendido): RespostaLupa {
