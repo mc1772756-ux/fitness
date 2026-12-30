@@ -217,7 +217,12 @@
     });
     const deixar: BotaoMemoria = { r: 'Deixar como está', a: 'nao' };
     const nomes = ['Café', 'Almoço', 'Lanche', 'Jantar'];
-    const atrasada = d.refeicoes.find(r => r.estado == 'atrasada' && passou(r.h) < 300);
+    /* só pergunta a quem costuma anotar: senão viraria cobrança diária */
+    const anota = Object.values(docs).filter(
+      x => x.type == 'meal' && x.date! < hoje && diasEntre(x.date!, hoje) <= 7,
+    ).length;
+    const atrasada =
+      anota >= 3 && d.refeicoes.find(r => r.estado == 'atrasada' && passou(r.h) < 300);
     const id = 'replano';
     if (atrasada && !p.care.hipo)
       return {
@@ -232,7 +237,10 @@
         ],
       };
     const t = d.treino;
-    if (t.h && !t.feito && passou(t.h) >= 60 && passou(t.h) < 300)
+    /* quem ainda não usa o treino não é cobrado */
+    const treina = treinosFeitos().some(x => x.date! < hoje && diasEntre(x.date!, hoje) <= 14);
+    /* quem costuma treinar em outra hora recebe a pergunta do horário, não esta */
+    if (t.h && !t.feito && !habitoHora(hoje) && treina && passou(t.h) >= 60 && passou(t.h) < 300)
       return {
         id,
         pergunta: true,

@@ -1837,3 +1837,21 @@ interface MemoriaConselhos {
   volta?: Record<string, string>;
   menos?: Record<string, string>;
 }
+
+// ---- frase livre ----
+type Fato = {
+  tipo: 'comida' | 'agua' | 'sono' | 'cansaco' | 'treino' | 'dor' | 'pulou' | 'atraso';
+  item?: { alimento: AlimentoTaco; gramas: number };
+  i?: number;
+  n?: number;
+  h?: number;
+  como?: 'bem' | 'medio' | 'mal';
+  parte?: string;
+  ontem?: boolean;
+};
+interface Leitura {
+  fatos: Fato[];
+  sobrou: string[];
+  trava?: string;
+  antigo?: boolean;
+}

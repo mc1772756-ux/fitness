@@ -1345,3 +1345,13 @@ interface ModMeuDia {
   pintar: () => void;
   propor: (m: MotivoReplano) => void;
 }
+
+interface ModFraseSeparar {
+  limpo: (s: string) => string;
+  semAcento: (s: string) => string;
+  frases: (t: string) => { pergunta: boolean; partes: string[] }[];
+}
+interface ModFraseLivre {
+  ler: (texto: string, agora: Date) => Leitura;
+  cartao: (l: Leitura) => RespostaLupa;
+}

@@ -119,6 +119,11 @@
         e = Perguntas.entender(texto);
       botoes = [];
       const cartoes = e.trava ? [Respostas.trava(e)] : Respostas.conversa(e, texto);
+      /* numa frase com remédio, os outros fatos ainda podem ser anotados */
+      if (e.trava == 'remedio') {
+        const l = window.FraseLivre?.ler(texto, new Date());
+        if (l?.fatos.length) cartoes.push(window.FraseLivre!.cartao({ ...l, trava: undefined }));
+      }
       caixa.innerHTML = cartoes.map(cartao).join('');
       /* numa trava, nada mais na tela */
       contagem.hidden = achados.hidden = !!e.trava;

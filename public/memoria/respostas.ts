@@ -345,6 +345,9 @@
   function conversa(e: Entendido, texto: string): RespostaLupa[] {
     const t = e.t || '';
     if (!t) return [];
+    /* "comi pão e dormi mal": vários fatos de uma vez, confirmados num cartão */
+    const livre = window.Fala && window.FraseLivre?.ler(texto, new Date());
+    if (livre && livre.fatos.length >= 2) return [window.FraseLivre!.cartao(livre)];
     const hoje = today();
     const imp = Imprevistos.achar(t, hoje);
     const conto = Contos.achar(t, texto, hoje);
@@ -354,7 +357,8 @@
     if (e.ids.length) return e.ids.map(id => responder(id, texto));
     const c = Assunto.continuar(t, hoje);
     if (c) return [continuar(c)];
-    return conto ? [Contos.cartao(conto)] : [];
+    if (conto) return [Contos.cartao(conto)];
+    return livre?.fatos.length ? [window.FraseLivre!.cartao(livre)] : [];
   }
   window.Respostas = { responder, trava, conversa };
 })();

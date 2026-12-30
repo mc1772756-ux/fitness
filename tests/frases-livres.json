@@ -1,0 +1,506 @@
+[
+[
+"comi dois pães e café e dormi mal",
+"comida:pao,cafe;sono:mal"
+],
+[
+"comi arroz, feijão e bife",
+"comida:arroz,feijao,bife"
+],
+[
+"arroz feijao e bife no almoço",
+"comida:arroz,feijao,bife"
+],
+[
+"almocei frango com salada",
+"comida:frango,salada"
+],
+[
+"jantei sopa e um pão",
+"comida:pao"
+],
+[
+"tomei café com leite",
+"comida:cafe,leite"
+],
+[
+"comi uma banana",
+"comida:banana"
+],
+[
+"comi pão, ovo e café",
+"comida:pao,ovo,cafe"
+],
+[
+"dormi mal",
+"sono:mal"
+],
+[
+"dormi bem",
+"sono:bem"
+],
+[
+"dormi mais ou menos",
+"sono:medio"
+],
+[
+"dormi 5 horas",
+"sono:5h"
+],
+[
+"dormi só 6 horas",
+"sono:6h"
+],
+[
+"dormi umas 7 horas",
+"sono:7h"
+],
+[
+"dormi oito horas",
+"sono:8h"
+],
+[
+"tive uma noite ruim",
+"sono:mal"
+],
+[
+"noite péssima",
+"sono:mal"
+],
+[
+"nao dormi direito",
+"sono:mal"
+],
+[
+"virei a noite",
+"sono:mal"
+],
+[
+"tive insônia",
+"sono:mal"
+],
+[
+"bebi 3 copos de água",
+"agua:3"
+],
+[
+"tomei 2 copos de agua",
+"agua:2"
+],
+[
+"bebi um copo de água",
+"agua:1"
+],
+[
+"bebi água",
+"agua:1"
+],
+[
+"tomei 1 litro de água",
+"agua:4"
+],
+[
+"tomei uma garrafa de água",
+"agua:2"
+],
+[
+"estou cansado",
+"cansaco"
+],
+[
+"to muito cansada",
+"cansaco"
+],
+[
+"estou exausto",
+"cansaco"
+],
+[
+"acordei quebrado",
+"cansaco"
+],
+[
+"hoje estou sem energia",
+"cansaco"
+],
+[
+"treinei hoje",
+"treino"
+],
+[
+"já fiz o treino",
+"treino"
+],
+[
+"malhei de manhã",
+"treino"
+],
+[
+"fui na academia",
+"treino"
+],
+[
+"fiz a caminhada",
+"treino"
+],
+[
+"caminhei 30 minutos",
+"treino"
+],
+[
+"nao almocei",
+"pulou:1"
+],
+[
+"pulei o almoço",
+"pulou:1"
+],
+[
+"não jantei hoje",
+"pulou:3"
+],
+[
+"pulei o café da manhã",
+"pulou:0"
+],
+[
+"fiquei sem almoçar",
+"pulou:1"
+],
+[
+"meu joelho está doendo",
+"dor:joelho"
+],
+[
+"estou com dor nas costas",
+"dor:costas"
+],
+[
+"dor no ombro",
+"dor:ombro"
+],
+[
+"me atrasei hoje",
+"atraso"
+],
+[
+"cheguei tarde em casa",
+"atraso"
+],
+[
+"almocei arroz e dormi mal e to cansado",
+"comida:arroz;sono:mal;cansaco"
+],
+[
+"treinei e bebi 2 copos de água",
+"treino;agua:2"
+],
+[
+"dormi 6 horas e não tomei café da manhã",
+"sono:6h;pulou:0"
+],
+[
+"comi ovo, bebi 2 copos de agua e treinei",
+"comida:ovo;agua:2;treino"
+],
+[
+"ontem comi feijoada",
+"comida:feijoada"
+],
+[
+"ontem treinei",
+"treino"
+],
+[
+"comi 3 colheres de arroz",
+"comida:arroz"
+],
+[
+"comi 200 g de frango",
+"comida:frango"
+],
+[
+"tomei um suco de laranja",
+"comida:suco laranja"
+],
+[
+"comi batata doce e frango",
+"comida:batata doce,frango"
+],
+[
+"comi macaxeira com manteiga",
+"comida:mandioca,manteiga"
+],
+[
+"comi aipim",
+"comida:mandioca"
+],
+[
+"comi um cacetinho",
+"comida:pao"
+],
+[
+"comi pão de sal com queijo",
+"comida:pao,queijo"
+],
+[
+"tomei um cafezinho",
+"comida:cafe"
+],
+[
+"tomei um refri",
+"comida:refrigerante"
+],
+[
+"comi cuscuz com ovo no cafe",
+"comida:cuscuz,ovo"
+],
+[
+"merendei uma maçã",
+"comida:maca"
+],
+[
+"lanchei iogurte e banana",
+"comida:iogurte,banana"
+],
+[
+"comi tapioca com queijo",
+"comida:tapioca,queijo"
+],
+[
+"comi dois ovos fritos",
+"comida:ovo frito"
+],
+[
+"comi arros e fejão",
+"comida:arroz,feijao"
+],
+[
+"comi banan e maçã",
+"comida:banana,maca"
+],
+[
+"almocei macarão",
+"comida:macarrao"
+],
+[
+"jantei frnago grelhado",
+"comida:frango"
+],
+[
+"dormi mla",
+"sono:mal"
+],
+[
+"domri mal",
+"sono:mal"
+],
+[
+"dormi mau",
+"sono:mal"
+],
+[
+"bebi 2 copo de agu",
+"agua:2"
+],
+[
+"treniei hoje",
+"treino"
+],
+[
+"estou cansdo",
+"cansaco"
+],
+[
+"pulei o almoco",
+"pulou:1"
+],
+[
+"puley o jantar",
+"pulou:3"
+],
+[
+"comi uma pratada de arroz",
+"comida:arroz"
+],
+[
+"rangamos um churrasco",
+""
+],
+[
+"tô morto de cansaço",
+"cansaco"
+],
+[
+"tô só o pó",
+"cansaco"
+],
+[
+"tô acabado",
+"cansaco"
+],
+[
+"nem preguei o olho",
+"sono:mal"
+],
+[
+"dormi que nem pedra",
+"sono:bem"
+],
+[
+"bati um rango de arroz e feijao",
+"comida:arroz,feijao"
+],
+[
+"mandei ver no cuscuz",
+"comida:cuscuz"
+],
+[
+"fiz um lanche: pão com ovo",
+"comida:pao,ovo"
+],
+[
+"tô moído do trabalho",
+"cansaco"
+],
+[
+"puxei ferro",
+"treino"
+],
+[
+"dei uma corrida",
+"treino"
+],
+[
+"minha filha dormiu mal",
+""
+],
+[
+"meu marido comeu pizza",
+""
+],
+[
+"o cachorro comeu meu pão",
+""
+],
+[
+"minha mãe está cansada",
+""
+],
+[
+"meu filho não almoçou",
+""
+],
+[
+"minha esposa treinou",
+""
+],
+[
+"ele bebeu 3 copos de água",
+""
+],
+[
+"não comi pão",
+""
+],
+[
+"nao bebi agua",
+""
+],
+[
+"não treinei",
+""
+],
+[
+"não estou cansado",
+""
+],
+[
+"vou comer arroz",
+""
+],
+[
+"vou treinar amanhã",
+""
+],
+[
+"amanhã vou almoçar fora",
+""
+],
+[
+"quero comer chocolate",
+""
+],
+[
+"se eu comer pizza engorda?",
+""
+],
+[
+"posso comer banana antes do treino?",
+""
+],
+[
+"quanto de água eu bebi?",
+""
+],
+[
+"o que eu como agora?",
+""
+],
+[
+"dormir mal engorda?",
+""
+],
+[
+"arroz engorda?",
+""
+],
+[
+"qual o próximo treino",
+""
+],
+[
+"por que o treino mudou",
+""
+],
+[
+"semana passada comi feijoada",
+""
+],
+[
+"anteontem treinei",
+""
+],
+[
+"quantas horas devo dormir",
+""
+],
+[
+"preciso beber mais água",
+""
+],
+[
+"devia ter treinado",
+""
+],
+[
+"acho que vou pular o jantar",
+""
+],
+[
+"queria dormir bem",
+""
+],
+[
+"sem café hoje",
+""
+],
+[
+"li que ovo faz mal",
+""
+],
+[
+"a notícia diz que dormir pouco faz mal",
+""
+]
+]

@@ -12,6 +12,8 @@ declare var Cerebro: ModCerebro;
 declare var Replano: ModReplano;
 declare var Conselhos: ModConselhos;
 declare var MeuDia: ModMeuDia;
+declare var FraseSeparar: ModFraseSeparar;
+declare var FraseLivre: ModFraseLivre;
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;
 declare var Desconto: ModDesconto;
