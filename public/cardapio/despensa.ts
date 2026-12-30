@@ -113,7 +113,7 @@ const Despensa = {
     }
     if (botao.dataset.fiz && ready()) {
       const { x, i } = this.prontas[+botao.dataset.fiz];
-      addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
+      addMeal(MENU[i][0], [{ n: x[0], kcal: x[1], p: x[2], q: 1 }], false, true);
     }
   },
 };

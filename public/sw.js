@@ -215,6 +215,8 @@ const FILES = [
   'padroes/padroes.css',
   'padroes/contas.js',
   'padroes/ideias.js',
+  'padroes/series.js',
+  'padroes/graficos.js',
   'padroes/tela.js',
   'memoria/memoria.css',
   'memoria/datas.js',

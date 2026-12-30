@@ -2,7 +2,6 @@
 (() => {
   const AVISO =
     'Apareceram juntos. Isso não prova que um causa o outro: pode ser coincidência ou outro motivo.';
-  const num = (x: number) => x.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
   const memoria = () => (docs.padroes || {}) as MemoriaPadroes;
 
   function gravar(campos: Partial<MemoriaPadroes>) {
@@ -27,41 +26,8 @@
     };
   }
 
-  function tendencias() {
-    const semNum = pf().nums == 'nao',
-      t = PadroesContas.tendencias(docs, today(), semNum);
-    const linha = (nome: string, x: Tendencia, texto: (v: number) => string, antes = texto) => {
-      const fala = (l: Tendencia['agora'], f: typeof texto) =>
-        l.n >= 5 ? f(l.v!) : 'poucos registros';
-      const alto = Math.max(...x.barras.map(v => v ?? 0), 0.01);
-      return (
-        `<div class="pd-t"><span><b>${nome}</b><span>${fala(x.agora, texto)}</span>` +
-        `<span class="dim">Antes: ${fala(x.antes, antes)}</span></span>` +
-        `<span class="pd-s" role="img" aria-label="Últimas 8 semanas">` +
-        x.barras
-          .map((v, i) => {
-            const h = v === null ? 0 : Math.max(6, (v / alto) * 100);
-            return `<i class="${i > 3 ? 'n' : ''}" style="height:${h}%"></i>`;
-          })
-          .join('') +
-        `</span></div>`
-      );
-    };
-    const de = (x: Tendencia['agora']) => `${x.v} de ${x.n}`;
-    return (
-      linha('Alimentação', t.comida, v =>
-        semNum ? `${v} dias com refeição anotada` : `${R(v)} g de proteína por dia`,
-      ) +
-      linha('Exercício', t.exercicio, v => `${num(v)} por semana`) +
-      linha('Sono', t.sono, v => `${num(v)} h por noite`) +
-      linha(
-        'Recuperação',
-        t.recuperacao,
-        () => `${de(t.recuperacao.agora)} treinos pesados`,
-        () => de(t.recuperacao.antes),
-      )
-    );
-  }
+  const series = () => PadroesSeries.semanas(docs, today());
+  const evolucao = () => PadroesGraficos.cartoes(series(), pf().nums == 'nao');
 
   const barra = (nome: string, a: number, n: number) =>
     `<div>${nome}: <b>${a} de ${n}</b><div class="bar" aria-hidden="true">` +
@@ -131,6 +97,7 @@
       return {
         sub: 'Ainda juntando registros',
         corpo:
+          evolucao() +
           '<p>Para comparar, faltam registros. Anote quando quiser.</p>' +
           falta('Sono', j.noites, 14, 'noites') +
           falta('Treinos avaliados', j.treinos, 10, 'treinos') +
@@ -153,7 +120,7 @@
         ? 'Teste terminado: veja as duas semanas'
         : `Teste em andamento: dia ${teste.dia} de 7`
       : c.travas.semIdeias
-        ? 'Últimas 4 semanas'
+        ? 'Últimas 8 semanas'
         : padrao
           ? ideia
             ? '1 padrão e 1 ideia para testar'
@@ -168,8 +135,7 @@
     return {
       sub,
       corpo:
-        '<h3>Últimas 4 semanas</h3>' +
-        tendencias() +
+        evolucao() +
         juntos +
         (teste ? cartaoTeste(teste) : ideia ? cartaoIdeia(ideia) : '') +
         ajuda +
@@ -222,6 +188,7 @@
     const b = (e.target as Element).closest<HTMLElement>('[data-pd]');
     if (b) ACOES[b.dataset.pd!]?.();
   });
+  PadroesGraficos.ligar($('padroes'), series);
   $('padroesOn').onchange = (e: Event) =>
     gravar({ off: (e.target as HTMLInputElement).checked ? undefined : 1 });
   Design.aoPintar(pintar);

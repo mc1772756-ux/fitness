@@ -7,7 +7,8 @@ await import('../gerado/sono/sono-analise.js');
 globalThis.Sono = { ruim: r => !!r && (r.como === 'mal' || r.h < 6) };
 await import('../gerado/padroes/contas.js');
 await import('../gerado/padroes/ideias.js');
-const { PadroesContas: C, PadroesIdeias: I, SonoAnalise: A } = globalThis;
+await import('../gerado/padroes/series.js');
+const { PadroesContas: C, PadroesIdeias: I, PadroesSeries: S, SonoAnalise: A } = globalThis;
 
 const HOJE = '2027-01-10';
 const dia = n => A.somaDia(HOJE, -n);
@@ -49,22 +50,34 @@ test('mínimos: 5 de cada lado, 30 pontos e acaso até 5%', () => {
   assert.equal(C.vale({ a: 6, n: 6, b: 0, m: 6 }), true);
 });
 
-test('semana sem dado fica vazia e não vira zero', () => {
-  const t = C.tendencias(noite(dia(1), 'bem', { h: 8 }), HOJE, false);
-  assert.deepEqual(t.sono.barras.slice(0, 7), Array(7).fill(null));
-  assert.equal(t.sono.barras[7], 8);
-  assert.equal(t.sono.antes.v, null);
-  // hoje não entra: a última semana termina ontem
-  assert.equal(C.tendencias(noite(HOJE, 'bem', { h: 8 }), HOJE, false).sono.agora.n, 0);
+test('semana sem dado fica vazia e não vira zero; a última inclui hoje', () => {
+  const s = S.semanas(noite(HOJE, 'bem', { h: 8 }), HOJE);
+  assert.deepEqual(s.sono, [...Array(7).fill(null), 8]);
+  assert.equal(s.inicio, dia(55));
+  for (const k of ['peso', 'exercicio', 'dieta', 'agua', 'recuperacao'])
+    assert.deepEqual(s[k], Array(8).fill(null), k);
+  assert.equal(S.semanas(noite(dia(56), 'bem', { h: 8 }), HOJE).sono[0], null);
 });
 
-test('dia de comida precisa de 2 refeições; bebida não conta', () => {
-  const docs = { ...ref(dia(1), 1, 50), ...ref(dia(2), 1, 30), ...ref(dia(2), 2, 40) };
-  docs['ref-b'] = { type: 'meal', date: dia(1), bebida: 1, items: [{ p: 9 }] };
-  const t = C.tendencias(docs, HOJE, false);
-  assert.equal(t.comida.agora.n, 1);
-  assert.equal(t.comida.agora.v, 70);
-  assert.equal(C.tendencias(docs, HOJE, true).comida.agora.v, 2);
+test('cada série: peso, treino, recuperação, dieta e água', () => {
+  const docs = {
+    a: { type: 'med', k: 'peso', date: dia(0), a: 80 },
+    b: { type: 'med', k: 'peso', date: dia(1), a: 81 },
+    c: { type: 'med', k: 'cintura', date: dia(1), a: 90 },
+    ...treino(dia(0), 'dificil'),
+    ...treino(dia(1), 'bom'),
+    ...treino(dia(8), undefined),
+    r1: { type: 'meal', date: dia(0), card: 1, items: [{ n: 'x', agua: 1 }] },
+    r2: { type: 'meal', date: dia(0), items: [{ n: 'y' }] },
+    ['agua-' + dia(0)]: { type: 'agua', n: 3 },
+    ['agua-' + dia(1)]: { type: 'agua', n: 6 },
+  };
+  const s = S.semanas(docs, HOJE);
+  assert.equal(s.peso[7], 80.5);
+  assert.deepEqual(s.exercicio.slice(6), [1, 2]);
+  assert.deepEqual(s.recuperacao.slice(6), [null, 1]);
+  assert.equal(s.dieta[7], 1);
+  assert.equal(s.agua[7], 5);
 });
 
 test('virada de ano e janela de 12 semanas', () => {
