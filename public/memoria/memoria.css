@@ -100,3 +100,16 @@ html[data-simples] #conhece .rc {
 #conhece > summary > span:first-child {
   text-align: left;
 }
+/* celular estreito: o texto quebra e o "+12%" não encolhe */
+.cn-l > span {
+  flex: 1;
+  min-width: 0;
+}
+.cn-l > b {
+  flex: none;
+  padding-right: 4px;
+}
+.cn-l {
+  padding-inline: 0;
+  box-sizing: border-box;
+}
