@@ -132,3 +132,8 @@ test('peixe à delícia e sururu avisam na foto e na busca', () => {
   assert.ok(ve('frutos', 'Sururu com leite de coco'));
   assert.ok(!ve('leite', 'Sururu com leite de coco'));
 });
+
+test('molho branco avisa leite e trigo mesmo sem o nome do prato', () => {
+  for (const a of ['leite', 'gluten'])
+    assert.ok(app.Alergia.texto(alergico([a]), 'Peixe com molho branco').length, a);
+});

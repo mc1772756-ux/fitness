@@ -44,6 +44,8 @@
       [
         ['Merluza, filé, assado', 36],
         ['Banana, prata, crua', 16],
+        /* óleo que a banana absorve ao fritar */
+        [OLEO, 2],
         ['Queijo, mozarela', 14],
         ['Creme de Leite', 8],
         ['Manteiga, com sal', 3],

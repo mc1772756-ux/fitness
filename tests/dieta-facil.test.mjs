@@ -109,3 +109,11 @@ test('quanto falta hoje', () => {
   assert.equal(Falta.texto(meta, { kcal: 2100, p: 120 }, sim), 'A meta de hoje está completa.');
   assert.match(Falta.texto(meta, { kcal: 1000, p: 99 }, sim), /^Faltam 1\.000 kcal\.$/);
 });
+
+test('fala: fatia do peixe à delícia e leite de coco', () => {
+  const ver = f => Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  assert.deepEqual(ver('uma fatia de peixe à delícia'), [['Peixe à delícia', 200]]);
+  for (const f of ['sururu cozido com leite de coco', 'sururu, com leite de coco'])
+    assert.deepEqual(ver(f), [['Sururu com leite de coco', 120]], f);
+  assert.equal(ver('arroz com leite de coco')[1][0], 'Leite, de coco');
+});

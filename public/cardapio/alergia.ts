@@ -15,6 +15,7 @@
         'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
         'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
+        'molho branco|gratinad',
       ),
     ],
     [
@@ -35,6 +36,7 @@
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
         'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
+        'molho branco',
       ),
     ],
     [

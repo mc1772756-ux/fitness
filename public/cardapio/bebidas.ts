@@ -13,7 +13,7 @@
     ['Suco de acerola', 94.3, 23, 0.4, 250],
     ['Néctar de manga', 86.6, 51, 0.1, 250],
     ['Suco de tangerina', 90.4, 36, 0.5, 250],
-    ['Outro suco', 88.2, 45, 0.4, 250],
+    ['Outro suco', 89, 41, 0.4, 250],
     ['Leite integral', 88, 61, 3.2, 250],
     ['Leite semidesnatado', 90, 41, 3.5, 250],
     ['Leite desnatado', 91, 34, 3.5, 250],
