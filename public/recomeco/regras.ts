@@ -34,10 +34,14 @@
       curtas = noites - conta('sono'),
       agua = conta('agua'),
       comida = conta('comida');
-    const vezes = (n: number) => (n == 1 ? '1 treino' : `${n || 'nenhum'} treinos`);
+    const vezes = (n: number) => (n > 1 ? `${n} treinos` : `${n || 'nenhum'} treino`);
     const opcoes: [boolean, IdMeta, string][] = [
       [treinos < 8, 'mexer', `Nas últimas 4 semanas o app viu ${vezes(treinos)}.`],
-      [noites >= 5 && curtas / noites >= 0.4, 'sono', `${curtas} de ${noites} noites foram curtas.`],
+      [
+        noites >= 5 && curtas / noites >= 0.4,
+        'sono',
+        `${curtas} de ${noites} noites foram curtas.`,
+      ],
       [agua < 10, 'agua', `A água chegou a 4 copos em ${agua} dos últimos 28 dias.`],
       [comida < 14, 'comida', `Você anotou comida em ${comida} dos últimos 28 dias.`],
     ];
@@ -53,14 +57,27 @@
     const dia = Math.round((Date.parse(hoje) - Date.parse(m.ini)) / 864e5) + 1;
     if (!(dia >= 1 && dia <= 21)) return null;
     const semana = dias(m.ini, 7);
-    const marcas = semana.map(d => feitoEm(m.meta!, docs, d));
+    // o que a pessoa corrigiu com um toque vale sobre os registros
+    const marcas = semana.map(d => m.ajustes?.[d] ?? feitoEm(m.meta!, docs, d));
     return {
       id: m.meta,
       dia: Math.min(dia, 7),
       fim: dia > 7,
+      datas: semana,
       marcas,
       feitos: marcas.filter(Boolean).length,
     };
+  }
+
+  // Os ajustes depois de tocar num dia; igual ao registro, o ajuste deixa de existir.
+  function trocarDia(docs: Record<string, Registro>, hoje: string, dia: string) {
+    const a = andamento(docs, hoje),
+      i = a ? a.datas.indexOf(dia) : -1,
+      ajustes = { ...((docs.recomeco || {}) as MemoriaRecomeco).ajustes };
+    if (!a || i < 0 || dia > hoje) return ajustes;
+    if (!a.marcas[i] == feitoEm(a.id, docs, dia)) delete ajustes[dia];
+    else ajustes[dia] = !a.marcas[i];
+    return ajustes;
   }
 
   // Só se começa em janeiro; uma semana em andamento pode terminar em fevereiro.
@@ -73,5 +90,13 @@
   const ativo = (docs: Record<string, Registro>, hoje: string) =>
     aberto(docs, hoje) && andamento(docs, hoje)?.fim === false;
 
-  window.Recomeco = { METAS, permitidas, sugerir, andamento, aberto, ativo };
+  window.Recomeco = {
+    METAS,
+    permitidas,
+    sugerir,
+    andamento,
+    trocarDia,
+    aberto,
+    ativo,
+  };
 })();

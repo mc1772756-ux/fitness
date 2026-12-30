@@ -21,10 +21,18 @@
     return !!t && !memoria().meta && Date.parse(today()) - Date.parse(t.ini) < 7 * 864e5;
   }
 
-  const bolinhas = (marcas: boolean[]) =>
-    `<div class="rc-dias" role="img" aria-label="${marcas.filter(Boolean).length} dias feitos">` +
-    marcas.map((v, i) => `<i class="${v ? 'ok' : ''}">${v ? '✓' : i + 1}</i>`).join('') +
-    '</div>';
+  // Cada dia é um botão: o app marca sozinho e a pessoa pode corrigir.
+  const bolinhas = (a: AndamentoRecomeco) =>
+    '<div class="rc-dias">' +
+    a.datas
+      .map(
+        (d, i) =>
+          `<button type="button" data-rc="dia:${d}" aria-pressed="${a.marcas[i]}" ` +
+          `aria-label="Dia ${i + 1}"${d > today() ? ' disabled' : ''}>` +
+          `${a.marcas[i] ? '✓' : i + 1}</button>`,
+      )
+      .join('') +
+    '</div><p class="small dim">O app marca sozinho. Toque num dia para corrigir.</p>';
 
   const botao = (acao: string, texto: string, classe = 'ghost') =>
     `<button type="button" class="${classe}" data-rc="${acao}">${texto}</button>`;
@@ -61,8 +69,7 @@
         (a.id == 'mexer'
           ? '<p class="small">Quer algo maior? Há <a href="#exercicio">planos de 12 semanas</a>.</p>'
           : '')
-      : `<p class="small dim">O app marca sozinho com o que você anota.</p>` +
-        `<p class="pd-fim">${botao('trocar', 'Trocar de meta', 'link')}</p>`;
+      : `<p class="pd-fim">${botao('trocar', 'Trocar de meta', 'link')}</p>`;
     return {
       sub: a.fim
         ? `Semana encerrada: ${placar}`
@@ -70,7 +77,7 @@
           ? `Cumprido: ${placar}`
           : `Dia ${a.dia} de 7: ${placar}`,
       corpo:
-        `<div class="pd-c"><p><b>${meta.nome}</b></p>${bolinhas(a.marcas)}` +
+        `<div class="pd-c"><p><b>${meta.nome}</b></p>${bolinhas(a)}` +
         (fala ? `<p>${fala}</p>` : '') +
         depois +
         `</div>`,
@@ -98,10 +105,12 @@
     const b = (e.target as Element).closest<HTMLElement>('[data-rc]');
     if (!b) return;
     const [acao, id] = b.dataset.rc!.split(':');
-    if (acao == 'meta') gravar({ meta: id as IdMeta, ini: today() });
-    else if (acao == 'trocar') gravar({ meta: undefined, ini: undefined });
+    const nova = { ajustes: undefined, ini: today() };
+    if (acao == 'dia') gravar({ ajustes: Recomeco.trocarDia(docs, today(), id) });
+    else if (acao == 'meta') gravar({ ...nova, meta: id as IdMeta });
+    else if (acao == 'trocar') gravar({ ...nova, meta: undefined, ini: undefined });
     else {
-      gravar({ fora: today().slice(0, 4), meta: undefined, ini: undefined });
+      gravar({ ...nova, fora: today().slice(0, 4), meta: undefined, ini: undefined });
       toast('Recomeço guardado para o ano que vem.', 'Desfazer', () => gravar({ fora: undefined }));
     }
   });

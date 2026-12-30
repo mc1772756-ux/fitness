@@ -1578,6 +1578,8 @@ interface MemoriaRecomeco {
   meta?: IdMeta;
   ini?: string;
   fora?: string;
+  /** dias corrigidos à mão */
+  ajustes?: Record<string, boolean>;
 }
 
 interface TravasRecomeco {
@@ -1589,6 +1591,7 @@ interface AndamentoRecomeco {
   id: IdMeta;
   dia: number;
   fim: boolean;
+  datas: string[];
   marcas: boolean[];
   feitos: number;
 }

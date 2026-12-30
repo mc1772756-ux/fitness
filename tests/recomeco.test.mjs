@@ -44,6 +44,16 @@ test('conta os dias pelos registros e encerra no oitavo', () => {
   assert.equal(R.andamento(docs, A.somaDia(HOJE, 30)), null);
 });
 
+test('o toque corrige o dia e o segundo toque desfaz', () => {
+  const docs = { recomeco: { meta: 'mexer', ini: A.somaDia(HOJE, -2) } };
+  const ontem = A.somaDia(HOJE, -1);
+  docs.recomeco.ajustes = R.trocarDia(docs, HOJE, ontem);
+  assert.deepEqual(R.andamento(docs, HOJE).marcas.slice(0, 3), [false, true, false]);
+  docs.recomeco.ajustes = R.trocarDia(docs, HOJE, ontem);
+  assert.deepEqual(docs.recomeco.ajustes, {});
+  assert.deepEqual(R.trocarDia(docs, HOJE, A.somaDia(HOJE, 1)), {});
+});
+
 test('só começa em janeiro; a semana aberta termina em fevereiro', () => {
   assert.equal(R.aberto({}, '2026-12-31'), false);
   assert.equal(R.aberto({}, '2027-01-01'), true);

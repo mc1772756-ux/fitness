@@ -4,19 +4,24 @@
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
 }
-.rc-dias i {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
+.rc-dias button {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
   border: 2px solid var(--line);
-  border-radius: 50%;
-  font-style: normal;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
   font-weight: 900;
 }
-.rc-dias i.ok {
+.rc-dias button[aria-pressed='true'] {
   border-color: var(--ink);
   background: var(--ink);
-  color: #fff;
+  color: var(--bg);
+}
+.rc-dias button:disabled {
+  opacity: 0.45;
 }
 .rc-outras {
   display: grid;
