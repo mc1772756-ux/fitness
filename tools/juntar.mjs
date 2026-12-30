@@ -8,6 +8,10 @@ const SCRIPT = /[ \t]*<script src="([^"]+)"><\/script>\n/g;
 const ESTILO = /[ \t]*<link rel="stylesheet" href="([^"]+)" \/>\n/g;
 // o primeiro script põe o tema antes de a tela aparecer: fica fora
 const SOZINHOS = ['app/aparencia.js'];
+// a tela de baixar o app fecha um grupo próprio, para aparecer sem esperar o resto
+const FECHA = 'chegada/baixar-tela.js';
+// músicas e lista de audiolivros: grupo do fim, baixado com prioridade baixa
+const DEPOIS = /^(musicas\/|livros\/acervo\.js$)/;
 
 // separa a lista em grupos seguidos; quem usa o próprio endereço (currentScript) fica sozinho
 export function grupos(arquivos, ler) {
@@ -17,8 +21,12 @@ export function grupos(arquivos, ler) {
     if (SOZINHOS.includes(f) || /\bcurrentScript\b/.test(ler(f))) {
       saida.push([f]);
       aberto = null;
-    } else if (aberto) aberto.push(f);
-    else saida.push((aberto = [f]));
+    } else {
+      if (aberto && DEPOIS.test(f) && !DEPOIS.test(aberto[0])) aberto = null;
+      if (aberto) aberto.push(f);
+      else saida.push((aberto = [f]));
+      if (f === FECHA) aberto = null;
+    }
   }
   return saida;
 }
@@ -52,7 +60,8 @@ export function juntar(pasta) {
   const tags = grupos(scripts, ler).map(grupo => {
     if (SOZINHOS.includes(grupo[0])) return `    <script src="${grupo[0]}"></script>\n`;
     const nome = grupo.length > 1 ? gravar(grupo, grupo.map(ler).join('\n;\n'), 'js') : grupo[0];
-    return `    <script defer src="${nome}"></script>\n`;
+    const baixa = DEPOIS.test(grupo[0]) ? ' fetchpriority="low"' : '';
+    return `    <script defer${baixa} src="${nome}"></script>\n`;
   });
   html = trocar(html, SCRIPT, tags.join(''));
 

@@ -21,7 +21,7 @@
 }
 
 /* títulos que abrem e fecham: mesmo tamanho e mesma seta */
-:is(.tudo, .quanto, #foraSec, #despensa, #tema, #f details:not(.ajuda)) > summary {
+:is(.tudo, .quanto, #foraSec, #despensa, #tema, #equip, #f details:not(.ajuda)) > summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -35,11 +35,11 @@
   font-stretch: 66%;
   line-height: 1.1;
 }
-:is(.tudo, .quanto, #foraSec, #despensa, #tema, #f details:not(.ajuda))
+:is(.tudo, .quanto, #foraSec, #despensa, #tema, #equip, #f details:not(.ajuda))
   > summary::-webkit-details-marker {
   display: none;
 }
-:is(.tudo, .quanto, #foraSec, #despensa, #tema) > summary :is(h2, b) {
+:is(.tudo, .quanto, #foraSec, #despensa, #tema, #equip) > summary :is(h2, b) {
   display: inline;
   font: inherit;
   font-stretch: inherit;
@@ -68,7 +68,8 @@ details.ajuda > :not(summary) {
   [data-lugar],
   [data-som],
   #despensaItens button,
-  #temaItens button
+  #temaItens button,
+  #equipItens button
 )[aria-pressed] {
   border: 2px solid var(--dim);
   border-radius: 26px;
@@ -80,7 +81,8 @@ details.ajuda > :not(summary) {
   [data-lugar],
   [data-som],
   #despensaItens button,
-  #temaItens button
+  #temaItens button,
+  #equipItens button
 )[aria-pressed='true'] {
   background: var(--act);
   border-color: var(--act);
@@ -91,7 +93,8 @@ details.ajuda > :not(summary) {
     [data-fator],
     [data-som],
     #despensaItens button,
-    #temaItens button
+    #temaItens button,
+  #equipItens button
   )[aria-pressed='true']::after {
   content: ' ✓';
 }

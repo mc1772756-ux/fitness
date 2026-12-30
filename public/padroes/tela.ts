@@ -119,7 +119,9 @@
       j = PadroesContas.juntados(docs, c.hoje),
       teste = PadroesIdeias.teste(docs, c);
     escolhido = PadroesIdeias.escolher(docs, c);
-    const { padrao, ideia, dor } = escolhido;
+    const { padrao, dor } = escolhido;
+    /* uma semana de meta por vez: durante o Recomeço de ano não há ideia nova */
+    const ideia = window.Recomeco?.ativo(docs, c.hoje) ? null : escolhido.ideia;
     const desligar =
       '<p class="pd-fim"><button class="link" data-pd="desligar">Desligar as comparações</button></p>';
     const pouco = j.noites < 14 && j.treinos < 10 && j.comida < 14;

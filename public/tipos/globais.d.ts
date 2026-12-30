@@ -103,6 +103,7 @@ declare var Sono: ModSono;
 declare var SonoAnalise: ModSonoAnalise;
 declare var PadroesContas: ModPadroesContas;
 declare var PadroesIdeias: ModPadroesIdeias;
+declare var Recomeco: ModRecomeco;
 declare var SonoSons: ModSonoSons;
 declare var SonoToque: ModSonoToque;
 declare var SonoGraficos: ModSonoGraficos;
@@ -135,6 +136,7 @@ declare var pintarRelatorio: () => void;
 
 interface Window {
   Alergia?: ModAlergia;
+  PerfilPassos?: { mostrar: (el: Element) => void };
   Ajuste: typeof Ajuste;
   Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;
@@ -147,6 +149,7 @@ interface Window {
   };
   Despensa: typeof Despensa;
   Tematicas: typeof Tematicas;
+  Equipamentos: typeof Equipamentos;
   Dupla: typeof Dupla;
   CodigoTreino: typeof CodigoTreino;
   Recebidos?: typeof Recebidos;

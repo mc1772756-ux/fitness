@@ -1602,3 +1602,36 @@ interface RespostaLupa {
   linhas: string[];
   b: { r: string; faz: () => void }[];
 }
+
+/** Recomeço de ano (recomeco/): as metas de 7 dias. */
+type IdMeta = 'mexer' | 'sono' | 'agua' | 'comida';
+
+interface MetaRecomeco {
+  nome: string;
+  /** dias da semana que cumprem a meta */
+  alvo: number;
+  como: string;
+}
+
+/** docs.recomeco: a meta escolhida, ou o ano em que a pessoa não quis. */
+interface MemoriaRecomeco {
+  meta?: IdMeta;
+  ini?: string;
+  fora?: string;
+  /** dias corrigidos à mão */
+  ajustes?: Record<string, boolean>;
+}
+
+interface TravasRecomeco {
+  semTreino: boolean;
+  semAgua: boolean;
+}
+
+interface AndamentoRecomeco {
+  id: IdMeta;
+  dia: number;
+  fim: boolean;
+  datas: string[];
+  marcas: boolean[];
+  feitos: number;
+}

@@ -1,0 +1,33 @@
+/* Recomeço de ano: os 7 dias e a lista das outras metas. O resto vem de padroes.css. */
+.rc-dias {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.rc-dias button {
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  background: none;
+  color: var(--ink);
+  font-weight: 900;
+}
+.rc-dias button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+.rc-dias button:disabled {
+  opacity: 0.45;
+}
+.rc-outras {
+  display: grid;
+  gap: 8px;
+}
+.rc-outras button {
+  min-height: 48px;
+  justify-content: center;
+}

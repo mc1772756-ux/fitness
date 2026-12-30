@@ -27,7 +27,6 @@ const DEF = {
   mprot: '',
   magua: '',
   hist: '',
-  rotina: '',
   sono: '',
   acad: [] as string[],
   eqcasa: [] as string[],
