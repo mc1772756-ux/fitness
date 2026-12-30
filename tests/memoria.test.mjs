@@ -382,7 +382,7 @@ test('peso usado: última e maior carga', () => {
 test('frases: sem culpa, causa nem "deveria", e não repetem a de ontem', () => {
   const { Frases } = abrir().M;
   for (const [chave, l] of Object.entries(Frases.FRASES)) {
-    assert.ok(l.length >= 3 && l.length <= 4, chave);
+    assert.ok(l.length >= 7, chave);
     for (const t of l) assert.doesNotMatch(t, /culpa|causa|deveria|preguiça|gord/i);
     assert.notEqual(Frases.dizer(chave, '2026-12-31', {}), Frases.dizer(chave, '2027-01-01', {}));
   }

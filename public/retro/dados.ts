@@ -56,7 +56,8 @@
   function humor(r: MesRetro, fechado: boolean): [ChaveRetro, number] {
     if (r.recordes.length) return ['recorde', r.recordes.length];
     if (!r.treinos) return ['nenhum', 0];
-    if (r.antes && r.treinos > r.antes) return ['mais', r.treinos - r.antes];
+    if (r.antes && r.treinos > r.antes)
+      return [r.treinos - r.antes == 1 ? 'umAMais' : 'mais', r.treinos - r.antes];
     if (fechado && r.treinos < r.antes) return ['menos', r.antes - r.treinos];
     if (r.treinos >= 12) return ['muitos', r.treinos];
     return ['normal', r.treinos];

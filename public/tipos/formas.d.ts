@@ -1521,6 +1521,8 @@ interface SeriesEvolucao {
 
 /** `a` de `n` no grupo observado e `b` de `m` no outro. */
 interface Par {
+  /** a diferença comparando só dias iguais da semana */
+  semana?: number;
   id: number;
   a: number;
   n: number;
@@ -1613,6 +1615,12 @@ interface MemoriaApp {
   naos?: Partial<Record<TipoNao, string[]>>;
   /** tipo que a pessoa confirmou calar → quando */
   certo?: Partial<Record<TipoNao, string>>;
+  /** ponto facultativo em que a pessoa disse que tem folga */
+  folga?: Record<string, number>;
+  /** gosto marcado → desde quando vale */
+  desde?: Record<string, string>;
+  /** gosto marcado → quando perguntei se ainda vale */
+  pedi?: Record<string, string>;
   /** dias especiais desfeitos */
   sem?: Record<string, number>;
   /** aniversário, "MM-DD" */
@@ -1704,6 +1712,10 @@ type IdParte =
   'base' | 'treino' | 'hora' | 'comida' | 'sono' | 'exercicios' | 'pratos' | 'respostas';
 interface PedidoConhece {
   hoje: string;
+  /** dias e hora do plano, e nomes dos pratos do cardápio: para conferir se acertou */
+  dias: number[];
+  hora: string;
+  sugestoes: string[];
   docs: Record<string, Registro>;
   salvo: boolean;
   base: number;
@@ -1723,6 +1735,8 @@ interface ParteConhece {
   sei: string;
 }
 interface Conhecimento {
+  /** pontos (até 30) de acerto nas últimas 4 semanas */
+  acerto: number;
   total: number;
   partes: ParteConhece[];
   falta: ParteConhece[];

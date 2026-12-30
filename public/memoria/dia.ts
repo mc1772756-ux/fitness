@@ -19,7 +19,7 @@
     return {
       id,
       pergunta: true,
-      t: `Seu treino é às ${t.h}. Se o dia apertou, tenho uma versão de 10 minutos.`,
+      t: Frases.dizer('perguntas.planob', { h: t.h }, { hoje }),
       q: ['É a hora do treino de hoje e ele ainda não foi marcado.'],
       b: [
         { r: 'Fazer a curta', a: 'faz', faz: responder(() => Memoria.ir('exercicio', 'pouco')) },
@@ -69,14 +69,19 @@
     if (!leve && !cansado) return null;
     const x = parecidos(docs, hoje, leve ? 'leve' : 'cansado');
     if (!x || !Avisos.pode(id, hoje)) return null;
-    const quando = leve ? 'noites curtas' : 'dias de cansaço';
+    /* noites é feminino e dias é masculino */
+    const jeito = leve
+      ? { quando: 'noites curtas', ult: 'últimas', nas: 'nas', das: 'das' }
+      : { quando: 'dias de cansaço', ult: 'últimos', nas: 'nos', das: 'dos' };
     const mantem = x.bem * 2 >= x.n;
     return {
       id,
       pergunta: true,
-      t: mantem
-        ? `Nas últimas ${x.n} ${quando}, o treino mais leve ficou na medida em ${x.bem}. Mantenho?`
-        : `Nas últimas ${x.n} ${quando}, o treino leve ainda pesou. Quer a versão curta?`,
+      t: Frases.dizer(
+        mantem ? 'perguntas.parecidoMantem' : 'perguntas.parecidoCurta',
+        { n: x.n, bem: x.bem, ...jeito },
+        { hoje },
+      ),
       q: [`${x.bem} de ${x.n} treinos desses dias ficaram fáceis ou na medida.`],
       b: [
         {

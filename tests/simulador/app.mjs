@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
-export function carregar(caminho) {
+// `mais`: outros módulos e outra ponte, para simulações que precisam de mais coisas do app.
+export function carregar(caminho, mais = {}) {
   let agora = Date.parse('2026-01-05T12:00:00');
   class Relogio extends Date {
     constructor(...a) {
@@ -82,9 +83,9 @@ export function carregar(caminho) {
   ctx.window = ctx;
   const extras = [...readFileSync(index, 'utf8').matchAll(/<script src="([^"]+)"><\/script>/g)]
     .map(m => m[1])
-    .filter(n => EXTRAS.test(n))
+    .filter(n => EXTRAS.test(n) || mais.extras?.test(n))
     .map(n => readFileSync(join(dirname(index), n), 'utf8'));
-  const script = [nucleo(), ...extras, codigoDoApp(index)].join('\n');
+  const script = [mais.antes ?? '', nucleo(), ...extras, codigoDoApp(index)].join('\n');
   const ponte = `
   let __form; readF = () => __form;
   globalThis.__app = {
@@ -124,9 +125,9 @@ export function carregar(caminho) {
     Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, Equipamentos: window.Equipamentos, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),
-    M: { Habitos: window.Habitos, Motivos: window.Motivos, RecadoDia: window.RecadoDia, Perguntas: window.Perguntas, Respostas: window.Respostas, Frases: window.FrasesRecado, Memoria: window.Memoria, Datas: window.Datas, Assunto: window.Assunto, Imprevistos: window.Imprevistos, ImprevistoTela: window.ImprevistoTela, Contos: window.Contos, Carta: window.Carta, Avisos: window.Avisos, VoltaPergunta: window.VoltaPergunta, Antes: window.Antes, Conhece: window.Conhece, Comparar: window.Comparar, Nao: window.Nao, Dia: window.Dia, Especiais: window.Especiais },
+    M: { Habitos: window.Habitos, Motivos: window.Motivos, RecadoDia: window.RecadoDia, Perguntas: window.Perguntas, Respostas: window.Respostas, Frases: window.FrasesRecado, Memoria: window.Memoria, Datas: window.Datas, Assunto: window.Assunto, Imprevistos: window.Imprevistos, ImprevistoTela: window.ImprevistoTela, Contos: window.Contos, Carta: window.Carta, Avisos: window.Avisos, VoltaPergunta: window.VoltaPergunta, Antes: window.Antes, Conhece: window.Conhece, Comparar: window.Comparar, Nao: window.Nao, Validade: window.Validade, Dia: window.Dia, Especiais: window.Especiais },
   };`;
-  vm.runInContext(script + ponte, ctx, { filename: 'index.js' });
+  vm.runInContext(script + ponte + (mais.ponte ?? ''), ctx, { filename: 'index.js' });
   const app = ctx.__app;
   app.relogio = ms => {
     agora = ms;
