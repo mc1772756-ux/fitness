@@ -485,6 +485,29 @@ rodar({
     await p.evaluate(n => Prato.desfazer(n), r.opcoes[2].nome);
     A.deepEqual(await recusas(p), []);
   }),
+  'prato sem ingrediente: "Faltou algo" vale e recusar de novo não traz o mesmo': t(async p => {
+    await naoGostou(p);
+    const r = await p.evaluate(() => {
+      const nome = 'Pouco arroz, feijão, frango de panela e salada';
+      const sem = Prato.recusar(nome).opcoes.find(o => o.sem);
+      Prato.preferir(nome, sem);
+      Troca.marcar(1, 'frango');
+      renderMenu();
+      const trocado = pickOf(1)[2];
+      const uso = Prato.versao(sem.nome, 1)[4].split(' ').includes('arroz');
+      Troca.desfazer(1);
+      const de = Prato.recusar(sem.nome).opcoes.map(o => o.nome);
+      return { nome: sem.nome, troca: !!trocado.troca, uso, de, agora: pickOf(1)[0][0] };
+    });
+    A.equal(r.troca, true);
+    A.equal(r.uso, false);
+    A.equal(r.de.includes(r.nome), false);
+    A.equal(
+      r.agora.startsWith('Pouco arroz, feijão, frango de panela e salada') &&
+        !r.agora.includes('(sem'),
+      false,
+    );
+  }),
   'com a compra da semana fixa, só oferece o que dá para fazer': t(
     async p => {
       await naoGostou(p);

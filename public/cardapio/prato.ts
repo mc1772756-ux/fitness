@@ -150,18 +150,27 @@
       .filter(v => v.type === 'recusa' && v.date === today() && v.slot === i && (v.para || v.sem))
       .sort((a, b) => b.at! - a.at!)[0];
     if (!r) return null;
-    if (r.sem) return semIngrediente(r.n!, r.sem, i);
-    const lista = window.Compra ? Compra.livre(() => opts(i, [])) : opts(i);
-    const o = lista.find(o => o.x[0] === r.para);
+    const velho = r.sem && MENU[i][1].find(x => x[0] === r.n);
+    const o = opcao(i, velho ? tirar(velho, r.sem)[0] : r.para);
     return o ? { ...o, rep: 0, falta: [] } : null;
   }
 
-  function semIngrediente(nome: string, k: string, i: number): PratoPontuado | null {
-    const velho = MENU[i][1].find(x => x[0] === nome);
-    if (!velho) return null;
-    const x = tirar(velho, k),
-      f = x[4].split(' ');
-    return { x, f, pr: faixaPreco(x, i), co: 1, sc: 0, rep: 0, falta: [] };
+  /* o prato do cardápio com esse nome; "(sem x)" é o prato sem o ingrediente */
+  function versao(nome: string, i: number): Prato | undefined {
+    const base = MENU[i][1].find(x => x[0] === nome.replace(SEM, ''));
+    if (!base || !SEM.test(nome)) return base;
+    const k = TIRAVEIS.find(k => tirar(base, k)[0] === nome && base[4].split(' ').includes(k));
+    return k ? tirar(base, k) : undefined;
+  }
+
+  /* a opção de hoje com esse nome, também na versão sem um ingrediente */
+  function opcao(i: number, nome: string): PratoPontuado | null {
+    const lista = window.Compra ? Compra.livre(() => opts(i, [])) : opts(i);
+    const o = lista.find(o => o.x[0] === nome);
+    if (o) return o;
+    const x = SEM.test(nome) && versao(nome, i);
+    if (!x) return null;
+    return { x, f: x[4].split(' '), pr: faixaPreco(x, i), co: 1, sc: 0 };
   }
 
   /* "Trocar" no cartão volta a valer: esquece a escolha de hoje, mas não a recusa */
@@ -181,16 +190,19 @@
     const slot = doCardapio(nome);
     if (slot < 0 || pf().care.d.renal || !ready()) return nada;
     const velho = MENU[slot][1].find(x => x[0] === nome)!;
-    const antes = atuais();
+    const antes = atuais(),
+      anterior = docs[chave(nome)] || null;
     const recusa = { type: 'recusa', date: today(), n: nome, at: Date.now() };
     save(chave(nome), recusa);
     const todos = window.Compra ? Compra.livre(() => opts(slot, [])) : opts(slot);
     // sem outra opção que respeite saúde, gostos e a compra, o prato fica
     const opcoes = todos.some(o => o.x[0] === nome)
       ? []
-      : sugerir(comOQueTem(todos, slot), velho, slot).filter(o => temEmCasa(o, velho, slot));
+      : sugerir(comOQueTem(todos, slot), velho, slot)
+          /* o que a pessoa acabou de recusar não volta como opção */
+          .filter(o => o.nome !== dito && temEmCasa(o, velho, slot));
     if (!opcoes.length) {
-      save(chave(nome), null);
+      save(chave(nome), anterior);
       return nada;
     }
     save(chave(nome), { ...recusa, slot, ...escolha(opcoes[0]) });
@@ -226,6 +238,6 @@
 
   window.Prato = {
     ...{ candidatos, reconhecer, recusar, desfazer, recusados, atuais, manter },
-    ...{ escolhido, preferir, soltar },
+    ...{ escolhido, preferir, soltar, versao, opcao },
   };
 })();

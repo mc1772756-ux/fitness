@@ -563,6 +563,8 @@ interface ModPrato {
   preferir: (nome: string, o: OpcaoPrato) => void;
   escolhido: (i: number) => PratoPontuado | null;
   soltar: (i: number) => void;
+  versao: (nome: string, i: number) => Prato | undefined;
+  opcao: (i: number, nome: string) => PratoPontuado | null;
   desfazer: (nome: string) => void;
   recusados: () => Set<string>;
   atuais: () => (string | undefined)[];
