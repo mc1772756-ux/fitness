@@ -58,7 +58,7 @@
     >();
     let noites = 0;
     for (const r of Object.values(docs)) {
-      if (r.type !== 'sono' || !(r.h >= 4 && r.h <= 9) || r.date! < corte) continue;
+      if (r.type !== 'sono' || !(r.h >= 4 && r.h <= 9) || !(r.date! >= corte)) continue;
       const fb = docs['treino-' + r.date]?.fb as string;
       if (!(r.como in NOTA) && !(fb in TREINO)) continue;
       const g = grupos.get(r.h) || { n: 0, bem: 0, como: 0, bons: 0, t: 0 };

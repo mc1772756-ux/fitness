@@ -320,7 +320,8 @@ rodar({
     assert.deepEqual(p.erros, []);
   },
   'noite curta de amanhã adianta o dia e alivia o treino, e dá para desfazer': async () => {
-    const p = await abrir({ aba: 'dormir', prof: { hdorme: '23:00', hacorda: '07:00' } });
+    const prof = { hdorme: '23:00', hacorda: '07:00', hjan: '19:30' };
+    const p = await abrir({ aba: 'dormir', prof });
     await p.click('#snIdeal summary:has-text("Vou acordar mais cedo")');
     await p.fill('#snCurta', '04:00');
     await p.click('#snIdeal [data-curta="salvar"]');

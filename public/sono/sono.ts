@@ -25,6 +25,10 @@
     ['Horário muito diferente no fim de semana: Wittmann, 2006', '10.1080/07420520500545979'],
     ['Calor e sono: revisão de Okamoto-Mizuno, 2012', '10.1186/1880-6805-31-14'],
     ['Colchão e sono: revisão de Radwan, 2015', '10.1016/j.sleh.2015.08.001'],
+    ['Barulho e sono: revisão de Basner, 2014', '10.1016/S0140-6736(13)61613-X'],
+    ['Tela à noite: estudo de Chang, 2015', '10.1073/pnas.1418490112'],
+    ['Álcool e sono: revisão de Ebrahim, 2013', '10.1111/acer.12006'],
+    ['Comer perto de deitar: estudo de Crispim, 2011', '10.5664/jcsm.1476'],
   ];
 
   // Noite ruim: dormiu mal, menos de 6 horas ou acordou 4 vezes ou mais.

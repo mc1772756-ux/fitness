@@ -58,7 +58,7 @@
           .join('')}</div>`
       );
     const dia = Math.round((Date.parse(c.hoje) - Date.parse(t.date!)) / 864e5);
-    const titulo = `<p style="margin-top:6px"><b>${MUDANCAS[t.muda as string]}</b></p>`;
+    const titulo = `<p style="margin-top:6px"><b>${MUDANCAS[t.muda as string] ?? 'Teste'}</b></p>`;
     const fez = (t.fez || {}) as Record<string, number>;
     const feitos = Object.values(fez).filter(Boolean).length;
     const sair = `<button type="button" class="link" data-teste="parar">`;

@@ -5,9 +5,6 @@
     `<input type="time" id="${id}" aria-label="Hora de acordar" style="width:130px">` +
     `<button type="button" class="btn" data-curta="salvar">Salvar</button></div>`;
 
-  // Para quem pode ter a glicose baixa ou não quer ver números, o app não mexe no jantar.
-  const mexeNoJantar = (p: Perfil) => p.nums !== 'nao' && !care(p).hipo;
-
   function pintar(
     aba: HTMLElement,
     c: PedidoSono,
@@ -22,7 +19,7 @@
     const dia = P.alvo(agora, hoje, h.acordar);
     const resposta = docs['acordar-' + dia];
     const curta = !!resposta?.curta;
-    const acordar = (resposta?.h as string) || h.acordar;
+    const acordar = A.valida(resposta?.h as string) ? (resposta!.h as string) : h.acordar;
     const falta = A.falta(docs, hoje, h.min);
     const x = P.deitar({
       acordar,
@@ -39,15 +36,14 @@
     const quando = dia === hoje ? 'hoje' : 'amanhã';
 
     const cochilo = A.minutos((docs['acordar-' + hoje]?.h as string) || h.acordar) + 420;
-    const limite = Math.min(
-      cochilo,
-      A.minutos(cama) + (cochilo > A.minutos(cama) ? 1440 : 0) - 360,
-    );
+    // o cochilo termina de ser útil 6h antes de deitar
+    const antes = (A.minutos(cama) - cochilo + 2880) % 1440;
+    const limite = ((antes < 360 ? A.minutos(cama) - 360 : cochilo) + 1440) % 1440;
+    // só aparece o jantar que o app mudou
+    const jantar = curta && dia !== hoje ? pfDia(vespera).hjan : undefined;
     const linhas = curta
       ? [
-          ...(dia !== hoje && mexeNoJantar(c.prof)
-            ? [`Jante até ${A.hhmm(A.minutos(cama) - 150)}.`]
-            : []),
+          ...(jantar && jantar !== c.prof.hjan ? [`Jante até ${jantar}.`] : []),
           ...(dia !== hoje && agora < limite
             ? [`Se puder, cochile 20 minutos por volta das ${A.hhmm(limite)}.`]
             : []),

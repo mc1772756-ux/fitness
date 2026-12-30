@@ -19,7 +19,8 @@ const desvioDe = (p: Perfil, h: string | undefined) => {
 /* noite curta amanhã: o jantar fica pelo menos 2h30 antes de deitar */
 function jantarCedo(jantar: string, deitar: string) {
   const folga = (emMin(deitar) - emMin(jantar) + 1440) % 1440;
-  return folga >= 150 && folga < 720 ? jantar : noRelogio(emMin(deitar) - 150);
+  // menos de 2h30 antes, ou até 6h depois de deitar; longe disso (quem dorme de dia), não mexe
+  return folga >= 150 && folga <= 1080 ? jantar : noRelogio(emMin(deitar) - 150);
 }
 
 /* Horários de um dia. acorda: resposta para o dia; amanha: resposta para o dia seguinte */
