@@ -196,3 +196,43 @@ test('voltar da pausa mantém o que estava marcado', () => {
   assert.equal(volta.ini, dia(3));
   assert.deepEqual(volta.ajustes, { [dia(3)]: true });
 });
+
+test('o backup confere todos os valores do passo', async () => {
+  globalThis.window ??= globalThis;
+  await import('../gerado/aparelho/backup.js');
+  const volta = passo => {
+    const docs = { passo: { type: 'passo', ...passo } };
+    const r = window.Backup.ler(window.Backup.montar({ prof: null, docs }, {}, [], INI), {});
+    return r.docs?.passo;
+  };
+  const bom = {
+    id: 'fruta',
+    nivel: 2,
+    meta: 5,
+    ini: INI,
+    como: 'deu',
+    fora: false,
+    guardado: true,
+    pausado: INI,
+    ajustes: { [INI]: true },
+    firmes: { feijao: 1 },
+    reoferta: ['fruta'],
+    hist: [{ id: 'fruta', nivel: 1, meta: 4, feitos: 4 }],
+  };
+  assert.deepEqual(volta(bom), { type: 'passo', ...bom });
+  const ruins = {
+    id: 'x',
+    nivel: 3,
+    meta: 99,
+    ini: 'ontem',
+    como: 'x',
+    fora: 'sim',
+    guardado: 1,
+    pausado: true,
+    ajustes: { [INI]: 'x' },
+    firmes: { x: 1 },
+    reoferta: ['x'],
+    hist: [{}],
+  };
+  for (const [k, v] of Object.entries(ruins)) assert.equal(volta({ ...bom, [k]: v }), undefined, k);
+});

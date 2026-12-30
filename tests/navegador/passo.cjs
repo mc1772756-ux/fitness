@@ -53,6 +53,19 @@ rodar({
     assert.match(await p.textContent('#psSub'), /0 de 5/);
     await ok(p);
   },
+  'sem números, o Topo mostra o que muda em palavras e bolinhas': async () => {
+    const passo = { type: 'passo', id: 'fruta', nivel: 1, meta: 4, ini: INI, como: 'facil' };
+    const p = await ir({
+      agora: '2026-03-09T10:00',
+      docs: { ...docs, passo },
+      prof: { nums: 'nao' },
+    });
+    const texto = await p.textContent('#psCorpo');
+    assert.match(texto, /Um dia a mais na próxima\?●●●●●○○/);
+    assert.doesNotMatch(texto, /\d/);
+    await foto(p, '5-sem-numeros');
+    await ok(p);
+  },
   'não quero passos e volta pelos Ajustes': async () => {
     const p = await ir();
     await p.click('[data-ps="fora"]');

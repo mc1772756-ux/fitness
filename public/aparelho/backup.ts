@@ -57,14 +57,36 @@
     typeof f.img === 'string' &&
     /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f.img);
 
+  const PASSOS = ['fruta', 'verdura', 'feijao', 'integral', 'bebida', 'lanche'];
+  const passo = (v: unknown) => PASSOS.includes(String(v));
+  const inteiro = (v: unknown, de: number, ate: number) =>
+    Number.isInteger(v) && (v as number) >= de && (v as number) <= ate;
+  const talvez = (v: unknown, ok: (x: any) => boolean) => v === undefined || ok(v);
+  const sim = (v: unknown) => typeof v === 'boolean';
+
+  const semanaOk = (h: any) =>
+    objeto(h) &&
+    passo(h.id) &&
+    inteiro(h.nivel, 1, 2) &&
+    inteiro(h.meta, 2, 5) &&
+    inteiro(h.feitos, 0, 7);
+
   const passoOk = (v: any) =>
-    (v.id === undefined || typeof v.id === 'string') &&
-    (v.ini === undefined || dia(v.ini)) &&
-    (v.meta === undefined || num(v.meta)) &&
-    (v.ajustes === undefined || objeto(v.ajustes)) &&
-    (v.firmes === undefined || objeto(v.firmes)) &&
-    (v.reoferta === undefined || Array.isArray(v.reoferta)) &&
-    (v.hist === undefined || (Array.isArray(v.hist) && v.hist.every(objeto)));
+    talvez(v.id, passo) &&
+    talvez(v.nivel, x => inteiro(x, 1, 2)) &&
+    talvez(v.meta, x => inteiro(x, 2, 5)) &&
+    talvez(v.ini, dia) &&
+    talvez(v.pausado, dia) &&
+    talvez(v.como, x => ['facil', 'deu', 'dificil'].includes(x)) &&
+    talvez(v.fora, sim) &&
+    talvez(v.guardado, sim) &&
+    talvez(v.ajustes, x => objeto(x) && Object.entries(x).every(([d, m]) => dia(d) && sim(m))) &&
+    talvez(
+      v.firmes,
+      x => objeto(x) && Object.entries(x).every(([id, n]) => passo(id) && inteiro(n, 1, 2)),
+    ) &&
+    talvez(v.reoferta, x => Array.isArray(x) && x.every(passo)) &&
+    talvez(v.hist, x => Array.isArray(x) && x.every(semanaOk));
 
   // Confere o formato do que o app conhece. Tipos novos (de versões com mais funções)
   // passam como estão.

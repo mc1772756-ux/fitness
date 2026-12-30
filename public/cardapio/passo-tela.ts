@@ -45,6 +45,14 @@
     return '';
   }
 
+  /* sem números, a meta aparece em bolinhas: uma por dia da semana */
+  const alvo = (meta: number) =>
+    `<span class="ps-alvo" aria-hidden="true">${'●'.repeat(meta)}${'○'.repeat(7 - meta)}</span>`;
+
+  /* o que muda na próxima semana, em palavras */
+  const muda = (de: number, para: number) =>
+    para > de ? 'Um dia a mais' : para < de ? 'Um dia a menos' : 'O mesmo tanto';
+
   const titulo = (o: OpcaoPasso) =>
     Passo.nome(o.id, o.nivel) + (semNumeros() ? '' : ` em ${o.meta} dias`);
 
@@ -63,7 +71,9 @@
       sub: 'Um passo pequeno para 7 dias',
       corpo:
         intro +
-        `<div class="pd-c"><p><b>${titulo(sug)}</b><br><span class="small">${porque} ` +
+        `<div class="pd-c"><p><b>${titulo(sug)}</b><br>` +
+        (semNumeros() ? `${alvo(sug.meta)}<br>` : '') +
+        `<span class="small">${porque} ` +
         `${Passo.PASSOS[sug.id].como}</span></p>${botao(acao(sug), 'Topo', 'btn')}</div>` +
         (outros.length
           ? `<details class="pd-ajuda"><summary>Prefiro outro</summary><div class="rc-outras">` +
@@ -99,7 +109,9 @@
       : r.conta
         ? placar
         : 'Essa semana não conta: foram poucos registros ou uma semana fora do comum.';
-    const proxima = semNumeros() ? 'Mais uma semana?' : `Na próxima, ${r.meta} dias?`;
+    const proxima = semNumeros()
+      ? `${muda(a.meta, r.meta)} na próxima?<br>${alvo(r.meta)}`
+      : `Na próxima, ${r.meta} dias?`;
     return caixa(
       `<div class="pd-c"><p>${aviso}</p><p><b>${proxima}</b></p><div class="row">` +
         botao(`segue:${r.meta}`, 'Topo', 'btn') +
