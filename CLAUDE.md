@@ -63,6 +63,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
 | Sono | `sono/` |
 | Meus padrões (Início) | `padroes/` |
+| Recado do dia, perguntas na lupa e o que o app aprendeu | `memoria/` |
 | Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts`, `app/teclados.ts` |
 | Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
 | Audiolivros na caminhada | `livros/`; `src/livro.ts`; lista: `tools/livros.py` |

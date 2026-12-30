@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -124,6 +124,7 @@ export function carregar(caminho) {
     Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, Equipamentos: window.Equipamentos, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),
+    M: { Habitos: window.Habitos, Motivos: window.Motivos, RecadoDia: window.RecadoDia, Perguntas: window.Perguntas, Respostas: window.Respostas, Frases: window.FrasesRecado, Memoria: window.Memoria },
   };`;
   vm.runInContext(script + ponte, ctx, { filename: 'index.js' });
   const app = ctx.__app;

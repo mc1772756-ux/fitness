@@ -179,6 +179,8 @@ interface ModConversa {
   fechar: () => void;
   entenderTreino: (texto: string) => 'dor' | 'alerta' | 'bom' | 'dificil' | 'facil' | null;
   entenderDieta: (texto: string) => 'gostou' | 'naoGostou' | null;
+  /** tontura, falta de ar, dor no peito, desmaio */
+  mal: (texto: string) => boolean;
   FALAS: Record<string, string>;
 }
 
@@ -1067,6 +1069,56 @@ interface ModPadroesIdeias {
   teste: (docs: Record<string, Registro>, c: PedidoPadroes) => TesteNaTela | null;
 }
 
+interface ModFrasesRecado {
+  FRASES: Record<string, string[]>;
+  dizer: (chave: string, hoje: string, dados?: Record<string, string | number>) => string;
+}
+interface ModHabitos {
+  hora: (
+    docs: Record<string, Registro>,
+    plano: string,
+    duracao: number,
+  ) => { h: string; perto: number; de: number } | null;
+  prato: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    nome: string,
+  ) => { nome: string; chave: string; itens: string[]; n: number; de: number } | null;
+  falha: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    dias: number[],
+  ) => { wd: number; de: number; fez: number } | null;
+  pesa: (docs: Record<string, Registro>) => { id: string; n: number; de: number } | null;
+  chavePrato: (itens: ItemRefeicao[]) => string;
+}
+interface ModMotivos {
+  hoje: (dt: string) => MotivosHoje;
+}
+interface ModMemoria {
+  ler: () => MemoriaApp;
+  gravar: (campos: Partial<MemoriaApp>) => boolean;
+  visto: (id: string) => void;
+  adiar: (id: string, dias: number) => void;
+  nunca: (id: string) => void;
+  recusado: (id: string) => boolean;
+  mudarHora: (h: string) => void;
+  ir: (aba: string, alvo?: string) => void;
+}
+interface ModRecadoDia {
+  escolher: (hoje: string) => Recado | null;
+  habitoHora: (hoje: string) => { h: string; perto: number; de: number } | null;
+}
+interface ModPerguntas {
+  entender: (texto: string) => Entendido;
+  titulo: (id: string) => string;
+  limpo: (s: string) => string;
+  IDS: string[];
+}
+interface ModRespostas {
+  responder: (id: string, texto: string) => RespostaLupa;
+  trava: (e: Entendido) => RespostaLupa;
+}
 interface ModRecomeco {
   METAS: Record<IdMeta, MetaRecomeco>;
   permitidas: (t: TravasRecomeco) => IdMeta[];

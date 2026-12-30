@@ -797,9 +797,23 @@ const poupar = (dt?: string) =>
     const pausa = window.Resposta?.folego(dia!) ? 30 : 0;
     /* disposto: 1 série a mais, dentro dos mesmos tetos e só sem nenhum outro corte */
     const mais = humor == 'disposto' && !corte && !poupar(dt) && podeSubir() ? 1 : 0;
+    const sets = Math.max(1, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0));
+    /* o que de fato tirou série, para o recado e as perguntas (memoria/motivos.ts) */
+    const cortes: string[] = [];
+    if (sets < cheio && corte > 1) cortes.push('pausa', ...(poupar(dt) ? ['sono'] : []));
+    else if (sets < cheio) {
+      if (humor == 'cansado') cortes.push('cansado');
+      if (noPlano && pl.leve) cortes.push('plano');
+      if (window.Pausa?.corte(cheio, dt!)) cortes.push('pausa');
+      if (E[id]?.al) cortes.push('dificil');
+      if (window.Resposta?.forca(dia!)) cortes.push('forca');
+      if (longo) cortes.push('folego');
+      if (poupar(dt)) cortes.push('sono');
+    }
     return {
       ...d,
-      sets: Math.max(1, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0)),
+      sets,
+      cortes,
       /* pressão e coração: a diretriz de hipertensão para em 15 repetições */
       reps: Math.min(c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
       sec: d.sec + 5 * k + aj.sec,
