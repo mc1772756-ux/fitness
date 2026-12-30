@@ -508,7 +508,8 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
           ) + (cheio(x[2]) ? 4 : 0),
         sc:
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
-          (x[7] ? 5 : 0) -
+          (x[7] ? 5 : 0) +
+          (window.Equipamentos?.pontos(x) || 0) -
           excesso(x[2]) -
           leve(x) +
           (window.Foco?.nota(p, x[1], x[2]) || 0) +
@@ -536,6 +537,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     );
     if (L1.length) L0.splice(0, L0.length, ...L1);
   }
+  if (window.Equipamentos) L0.splice(0, L0.length, ...Equipamentos.filtrar(L0));
   if (window.Tematicas) L0.splice(0, L0.length, ...Tematicas.filtrar(L0));
   if (!L0.length) return L0;
   if (window.Compra?.ativa()) return Compra.ordenar(L0, i, antes);
@@ -804,7 +806,7 @@ function renderMenu() {
           }<span ` +
           `class="nv" data-n="${o!.pr}" style="margin:0">${PRN[o!.pr]}<span ` +
           `class="dim" style="font-weight:500">, ${CON[o!.co].toLowerCase()}</span>` +
-          `</span>${
+          `</span>${window.Equipamentos?.selo(x) || ''}${
             x[6]
               ? `<details class="small preparo" data-nome="${esc(x[0])}" data-ing="${x[4]}" ` +
                 `data-prep="${esc(x[6])}"><summary>Como fazer</summary><p>${Object.entries<number>(
@@ -845,6 +847,7 @@ function renderMenu() {
         .join('')}`
     : '';
   window.Despensa?.render();
+  window.Equipamentos?.render();
   window.Tematicas?.render();
   renderSemana();
 }
