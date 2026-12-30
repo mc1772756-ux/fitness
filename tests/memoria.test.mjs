@@ -124,7 +124,10 @@ test('recado: dor por 14 dias, sem piada', () => {
 
 test('saúde: sem liberação só dor e sono; hipoglicemia não muda horário', () => {
   const docs = { ...varios(8), ...sono(5) };
-  const bloq = abrir({ doe: ['cardio'], lib: '' }, { ...docs, memoria: { visto: { sono: HOJE, carta: HOJE } } });
+  const bloq = abrir(
+    { doe: ['cardio'], lib: '' },
+    { ...docs, memoria: { visto: { sono: HOJE, carta: HOJE } } },
+  );
   if (bloq.pf().care.block) assert.equal(bloq.M.RecadoDia.escolher(HOJE), null);
   else assert.fail('o perfil de teste deveria pedir liberação');
   const hipo = abrir({ doe: ['dm1'] }, { ...varios(8), memoria: { visto: { carta: HOJE } } });
@@ -394,7 +397,10 @@ test('sem liberação: nenhum convite a treinar, nem "treino normal"', () => {
 
 test('recado de horário: no máximo 1 vez por semana', () => {
   const com = d =>
-    abrir({}, { ...varios(8), memoria: { horaVista: d } }).M.RecadoDia.escolher(HOJE);
+    abrir(
+      {},
+      { ...varios(8), memoria: { horaVista: d, visto: { carta: HOJE }, nunca: ['ficaram'] } },
+    ).M.RecadoDia.escolher(HOJE);
   assert.notEqual(com(soma(HOJE, -1))?.id, 'hora');
   assert.equal(com(soma(HOJE, -7)).id, 'hora');
 });

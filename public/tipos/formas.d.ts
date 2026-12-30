@@ -1664,6 +1664,42 @@ interface ContoSalvo extends Conto {
   igual?: number;
 }
 
+type IdParte =
+  | 'base'
+  | 'treino'
+  | 'hora'
+  | 'comida'
+  | 'sono'
+  | 'exercicios'
+  | 'pratos'
+  | 'respostas';
+interface PedidoConhece {
+  hoje: string;
+  docs: Record<string, Registro>;
+  salvo: boolean;
+  base: number;
+  nDias: number;
+  exercicios: number;
+  pratos: number;
+  respostas: number;
+  fora: IdParte[];
+}
+interface ParteConhece {
+  id: IdParte;
+  f: number;
+  pts: number;
+  nome: string;
+  como: string;
+  aba: string;
+  sei: string;
+}
+interface Conhecimento {
+  total: number;
+  partes: ParteConhece[];
+  falta: ParteConhece[];
+  velho: ParteConhece[];
+}
+
 interface PedidoCarta {
   docs: Record<string, Registro>;
   meta: number;

@@ -168,7 +168,7 @@
   }
 
   function carta(hoje: string): Recado | null {
-    const l = CartaTela.atual(hoje);
+    const l = window.CartaTela?.atual(hoje);
     return l
       ? { id: 'carta', rot: 'Ler', t: 'Sua semana em poucas frases', q: l, b: [entendi] }
       : null;

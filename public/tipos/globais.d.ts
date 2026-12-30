@@ -176,6 +176,7 @@ interface Window {
 }
 declare var Proximo: { escolher: (e: EstadoInicio) => ProximoInicio };
 declare var Datas: ModDatas;
+declare var Conhece: ModConhece;
 declare var Assunto: ModAssunto;
 declare var Imprevistos: ModImprevistos;
 declare var ImprevistoTela: ModImprevistoTela;

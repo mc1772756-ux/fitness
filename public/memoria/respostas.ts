@@ -15,7 +15,7 @@
     [/\b(bracos?|biceps|triceps)\b/, 'b'],
   ];
   const nada = (t: string, ...linhas: string[]): RespostaLupa => ({ t, linhas, b: [] });
-  const botao = (r: string, faz: () => void) => ({ r, faz });
+  const botao = (r: string, faz: () => void, fica?: boolean) => ({ r, faz, fica });
   const semTreino = () => !!pf().care.block || pf().pend;
   const liberar = () =>
     nada('Antes, a saúde', 'Peça a liberação do seu médico ou complete o Perfil.');
@@ -229,12 +229,16 @@
       t: 'Quer pegar leve hoje?',
       linhas: ['Anotando, o treino fica com 1 série a menos onde der.'],
       b: [
-        botao('Anotar cansaço', () => {
-          if (!ready()) return;
-          const antes = docs[chave] ? { ...docs[chave] } : null;
-          save(chave, { type: 'humor', date: today(), v: 'cansado' });
-          toast('Anotado.', 'Desfazer', () => save(chave, antes));
-        }),
+        botao(
+          'Anotar cansaço',
+          () => {
+            if (!ready()) return;
+            const antes = docs[chave] ? { ...docs[chave] } : null;
+            save(chave, { type: 'humor', date: today(), v: 'cansado' });
+            toast('Anotado.', 'Desfazer', () => save(chave, antes));
+          },
+          true,
+        ),
       ],
     };
   }

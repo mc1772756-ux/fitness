@@ -1115,6 +1115,10 @@ interface ModRespostas {
   trava: (e: Entendido) => RespostaLupa;
   conversa: (e: Entendido, texto: string) => RespostaLupa[];
 }
+interface ModConhece {
+  conta: (e: PedidoConhece) => Conhecimento;
+  frase: (n: number) => string;
+}
 interface ModDatas {
   achar: (t: string, hoje: string) => { de: string; ate: string } | null;
   extenso: (d: string) => string;

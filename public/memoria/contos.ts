@@ -104,7 +104,12 @@
         'Fica só neste aparelho e entra no seu arquivo de backup.',
         ...(c.a == 'incomodo' ? ['Daqui a 7 dias eu pergunto como está.'] : []),
       ],
-      b: [{ r: 'Guardar', faz: () => void guardar(c), fica: true }],
+      b: [
+        {
+          r: 'Guardar',
+          faz: () => ({ t: guardar(c) ? 'Guardado.' : 'Não deu para guardar.', linhas: [], b: [] }),
+        },
+      ],
     };
   }
 

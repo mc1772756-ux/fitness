@@ -142,7 +142,7 @@
         return;
       }
       /* quem sai da lupa a fecha; quem grava atualiza a resposta */
-      if (x.fica) caixa.innerHTML = '';
+      if (x.fica) responder();
       else document.querySelector<HTMLDialogElement>('#busca')!.close();
     };
     caixa.onclick = fichas.onclick = clicar;
