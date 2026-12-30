@@ -7,6 +7,11 @@ declare var claude: any;
 declare var ZXing: any;
 
 declare var ACERVO: Acervo;
+declare var CerebroRegras: ModCerebroRegras;
+declare var Cerebro: ModCerebro;
+declare var Replano: ModReplano;
+declare var Conselhos: ModConselhos;
+declare var MeuDia: ModMeuDia;
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;
 declare var Desconto: ModDesconto;

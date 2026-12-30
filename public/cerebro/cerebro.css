@@ -1,0 +1,21 @@
+/* "Meu dia" no Início */
+#meuDia {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--acL);
+}
+#meuDia .md p {
+  margin: 6px 0;
+}
+#meuDia .md b {
+  margin-right: 6px;
+}
+#meuDia .row {
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+#meuDia ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}

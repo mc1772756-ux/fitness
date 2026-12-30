@@ -101,7 +101,7 @@
 
   function estado(): EstadoInicio {
     const hj = today(),
-      p = pf(),
+      p = pfDia(hj),
       d = planOf(hj),
       wd = new Date().getDay(),
       agora = new Date(),

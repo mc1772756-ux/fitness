@@ -50,6 +50,9 @@
   function teste(c: PedidoSono) {
     const t = c.docs.testesono,
       A = window.SonoAnalise;
+    const outro = window.Cerebro?.compromisso(c.hoje);
+    if (!t && outro)
+      return vazio('Você já tem um teste de 7 dias em andamento. Termine o atual primeiro.');
     if (!t)
       return (
         vazio('Mude uma coisa por 7 dias e compare com a semana anterior.') +

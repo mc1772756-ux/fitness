@@ -38,7 +38,7 @@
   }
 
   const HORAS = () => {
-    const p = pf();
+    const p = pfDia(today());
     return [p.hcafe || '07:00', p.halm || '12:30', p.hlan || '16:00', p.hjan || '19:30'];
   };
   /* a próxima refeição de hoje que ainda não foi anotada */

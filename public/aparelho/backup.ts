@@ -59,6 +59,7 @@
 
   // Confere o formato do que o app conhece. Tipos novos (de versões com mais funções)
   // passam como estão.
+  const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
   function docOk(v: unknown, { ex = [], mk = [] }: ContextoBackup): v is Registro {
     if (!objeto(v) || typeof v.type !== 'string' || ('date' in v && !dia(v.date))) return false;
     if (v.type === 'meal')
@@ -97,6 +98,17 @@
         Array.isArray(v.lista) &&
         v.lista.every((x: any) => objeto(x) && typeof x.n === 'string' && /^\d\d:\d\d$/.test(x.h))
       );
+    if (v.type === 'replano')
+      return (
+        dia(v.date) &&
+        ['atraso', 'pulou', 'dormimal', 'cansado', 'semtempo'].includes(String(v.m)) &&
+        (v.hora === undefined || HORA.test(String(v.hora))) &&
+        (v.refs === undefined ||
+          (objeto(v.refs) &&
+            Object.entries(v.refs).every(([i, h]) => /^[0-3]$/.test(i) && HORA.test(String(h)))))
+      );
+    if (v.type === 'conselhos')
+      return Array.isArray(v.l) && v.l.every((x: any) => objeto(x) && dia(x.d));
     if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);

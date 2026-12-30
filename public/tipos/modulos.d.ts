@@ -762,6 +762,7 @@ interface ModSono {
   leve: (docs: Record<string, Registro>, dia: string) => boolean;
   ruim: (r?: NoiteAnotada | undefined) => boolean;
   FONTES: string[][];
+  faixa: (idade: number) => number[];
 }
 
 interface ModSonoAnalise {
@@ -870,6 +871,7 @@ interface ModSonoDeitar {
     h: { p: Partial<Perfil>; deitar: string; acordar: string; min: number; max: number },
     trocar: (el: Element | null, html: string) => void,
   ) => void;
+  cama: (dt: string) => string;
 }
 
 interface ModSonoMeu {
@@ -1297,4 +1299,49 @@ interface ModRecomeco {
   trocarDia: (docs: Record<string, Registro>, hoje: string, dia: string) => Record<string, boolean>;
   aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
   ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
+}
+
+// ---- cérebro único ----
+interface ModCerebroRegras {
+  decidir: (e: EstadoDia) => DecisaoDia;
+  aceita: (id: string, d: DecisaoDia, x?: PropostaRecado) => boolean;
+  cabe: (h: string, duracao: number, acorda: string, deitar: string) => boolean;
+  desde: (h: string, acorda: string) => number;
+  FOLGA: number;
+}
+interface ModCerebro {
+  ler: (hoje?: string) => EstadoDia;
+  decidir: (e: EstadoDia) => DecisaoDia;
+  aceita: (id: string, d: DecisaoDia, x?: PropostaRecado) => boolean;
+  hoje: () => DecisaoDia;
+  compromisso: (hoje?: string) => EstadoDia['compromisso'];
+  desligado: () => boolean;
+}
+interface ModReplano {
+  propor: (m: MotivoReplano, agora: number) => Proposta | null;
+  aplicar: (dt: string, p: Perfil) => Perfil;
+  aceitar: (x: Proposta) => void;
+  risco: (x: Proposta) => string[];
+}
+interface ModConselhos {
+  mostrou: (id: string, hoje?: string, extra?: Partial<Conselho>) => void;
+  respondeu: (id: string, sim: boolean, hoje?: string, extra?: Partial<Conselho>) => void;
+  fechar: (hoje?: string) => void;
+  nota: (id: string, hoje?: string) => number | null;
+  descansa: (id: string, hoje?: string) => boolean;
+  menos: (id: string, sim: boolean) => void;
+  lista: (hoje?: string) => {
+    id: string;
+    nome: string;
+    aceitos: number;
+    certos: number;
+    vistos: number;
+    descansa: boolean;
+  }[];
+  ordenar: <T extends { id: string }>(l: T[], hoje?: string) => T[];
+  NOMES: Record<string, string>;
+}
+interface ModMeuDia {
+  pintar: () => void;
+  propor: (m: MotivoReplano) => void;
 }

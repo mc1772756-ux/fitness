@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-const ASSUNTOS = ['treino', 'comida', 'recomeco', 'retro', 'recado', 'perguntas', 'inicio'];
+const ASSUNTOS = ['treino', 'comida', 'recomeco', 'retro', 'recado', 'perguntas', 'inicio', 'cerebro'];
 const guardado = {};
 function abrir() {
   const ctx = {

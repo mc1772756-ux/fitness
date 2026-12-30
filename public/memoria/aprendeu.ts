@@ -11,6 +11,8 @@
     faz: () => void;
   }
 
+  const vezes = (n: number) => (n == 1 ? '1 vez' : `${n} vezes`);
+
   function itens(): Item[] {
     const p = pf(),
       l: Item[] = [],
@@ -58,6 +60,15 @@
         prova: `Difícil em ${d.n} dos últimos ${d.de} treinos com ele`,
         usar: 'Trocar por ' + EX[facil].n.toLowerCase(),
         faz: () => trocar(d.id, facil),
+      });
+    for (const c of window.Conselhos?.lista() || [])
+      l.push({
+        id: 'conselho:' + c.id,
+        nome: c.nome,
+        valor: c.descansa ? 'Em descanso' : 'Você aceitou ' + vezes(c.aceitos),
+        prova: c.vistos ? `Deu certo em ${c.certos} de ${c.vistos}` : 'Ainda sem como conferir',
+        usar: c.descansa ? 'Voltar a sugerir' : 'Sugerir menos',
+        faz: () => window.Conselhos!.menos(c.id, !c.descansa),
       });
     return l.filter(x => !Memoria.recusado(x.id));
   }

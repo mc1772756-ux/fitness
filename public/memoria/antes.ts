@@ -44,6 +44,7 @@
     return {
       id,
       pergunta: true,
+      proposta: { para, paraHoje: para == hoje },
       t: Frases.dizer('perguntas.falha', { dia: DIA()[f.wd], para: nome(para, hoje) }, { hoje }),
       q: [`Feito em ${f.fez} das últimas ${f.de} semanas.`],
       b: [
@@ -63,6 +64,7 @@
     return {
       id,
       pergunta: true,
+      ...(para ? { proposta: { para, paraHoje: para == hoje } } : {}),
       t: h
         ? Frases.dizer('perguntas.brechaCurta', {}, { hoje })
         : Frases.dizer('perguntas.brechaPassar', { para: nome(para!, hoje) }, { hoje }),

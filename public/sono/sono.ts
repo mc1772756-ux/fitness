@@ -500,5 +500,5 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
   }
 
   const perguntando = (hoje: string) => diaDaPergunta === hoje;
-  globalThis.Sono = { pintar, leve, ruim, perguntando, FONTES };
+  globalThis.Sono = { pintar, leve, ruim, perguntando, faixa, FONTES };
 })();

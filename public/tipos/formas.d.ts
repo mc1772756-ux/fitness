@@ -1620,6 +1620,7 @@ interface Recado {
   /** conta no limite de perguntas */
   pergunta?: boolean;
   incomodo?: boolean;
+  proposta?: PropostaRecado;
 }
 interface MotivosHoje {
   forca: boolean;
@@ -1719,7 +1720,7 @@ interface Conhecimento {
   velho: ParteConhece[];
 }
 
-type TipoNao = 'dia' | 'hora' | 'curto' | 'troca' | 'viagem';
+type TipoNao = 'dia' | 'hora' | 'curto' | 'troca' | 'viagem' | 'replano';
 interface PedidoTroca {
   semNumeros: boolean;
   emCasa: (k: string) => boolean;
@@ -1772,4 +1773,67 @@ interface OpcaoPrato {
   rotulo: string;
   nome: string;
   sem?: string;
+}
+
+// ---- cérebro único ----
+type MotivoReplano = 'atraso' | 'pulou' | 'dormimal' | 'cansado' | 'semtempo';
+interface EstadoDia {
+  hoje: string;
+  agora: string;
+  acorda: string;
+  travado: boolean;
+  doente: boolean;
+  tipo: string;
+  hora: string | null;
+  curto: boolean;
+  replanoCurto: boolean;
+  replanejado: boolean;
+  duracao: number;
+  cortes: boolean;
+  feito: boolean;
+  semPergunta: boolean;
+  refeicoes: { i: number; h: string; feita: boolean; pulada: boolean; faz: boolean }[];
+  deitar: string;
+  motivos: string[];
+  compromisso: 'recomeco' | 'padroes' | 'passo' | 'sono' | null;
+}
+interface DecisaoDia {
+  treino: { nivel: 'nada' | 'curto' | 'leve' | 'normal'; h?: string; feito: boolean; min: number };
+  refeicoes: { i: number; h: string; estado: 'feita' | 'pulada' | 'atrasada' | 'vem' }[];
+  deitar: string;
+  motivos: string[];
+  compromisso: EstadoDia['compromisso'];
+  doente: boolean;
+  replanejado: boolean;
+}
+interface PropostaRecado {
+  para?: string;
+  paraHoje?: boolean;
+  cabeHoje?: boolean;
+  h?: string;
+  acorda?: string;
+  duracao?: number;
+}
+interface Proposta {
+  m: MotivoReplano;
+  linhas: { o: string; de: string; para: string }[];
+  hora?: string;
+  curto?: number;
+  passar?: string;
+  refs?: Record<string, string>;
+  pular?: number;
+  aviso?: string;
+}
+interface Conselho {
+  id: string;
+  d: string;
+  r?: 0 | 1;
+  ok?: 0 | 1;
+  h?: string;
+  para?: string;
+}
+interface MemoriaConselhos {
+  l?: Conselho[];
+  volta?: Record<string, string>;
+  menos?: Record<string, string>;
 }

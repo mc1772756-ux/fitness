@@ -37,6 +37,10 @@
       el.open = false;
       el.innerHTML = x;
     }
+    {
+      const { id, proposta } = atual;
+      setTimeout(() => window.Conselhos?.mostrou(id, today(), proposta), 0);
+    }
     if (atual.pergunta) {
       const { id } = atual;
       setTimeout(() => Avisos.apareceu(id, today()), 0);
@@ -48,10 +52,17 @@
 
   function agir(b: BotaoMemoria) {
     const id = atual!.id;
+    /* o que foi aceito ou recusado, para o app aprender qual conselho serve */
+    const nao = /^(Deixar|Hoje não|Vou fazer o normal|Entendi)/.test(b.r);
+    window.Conselhos?.respondeu(id, !nao, today(), atual!.proposta);
     if (b.a == 'faz') return b.faz!();
     if (b.a == 'treino') return Memoria.ir('exercicio');
     if (b.a == 'nao') {
       if (id == 'hora') Nao.anotar('hora');
+      if (id == 'replano') {
+        Nao.anotar('replano');
+        return Memoria.visto(id);
+      }
       return Memoria.adiar(id, 30);
     }
     if (b.a == 'hora') return Memoria.mudarHora(b.v!);

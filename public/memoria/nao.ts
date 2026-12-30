@@ -7,6 +7,7 @@
     curto: 'o treino curto',
     troca: 'trocar exercício',
     viagem: 'o treino leve na volta de viagem',
+    replano: 'refazer o resto do dia',
   };
 
   const recentes = (tipo: TipoNao, hoje: string) =>

@@ -38,6 +38,11 @@
     `<button type="button" class="${classe}" data-rc="${acao}">${texto}</button>`;
 
   function escolha() {
+    if (window.Cerebro?.compromisso())
+      return {
+        sub: 'Uma meta pequena para 7 dias',
+        corpo: '<p>Você já tem um teste de 7 dias em andamento. Termine o atual primeiro.</p>',
+      };
     const t = travas(),
       sug = Recomeco.sugerir(docs, today(), t),
       meta = Recomeco.METAS[sug.id];

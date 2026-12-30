@@ -58,7 +58,8 @@ function ajustarHorarios(p: Perfil, acorda?: string, amanha?: string, curta?: bo
 const pfDia = (dt: string): Perfil => {
   const amanha = soma(dt, 1);
   const curta = !!docs['acordar-' + amanha]?.curta;
-  return ajustarHorarios(pf(), acordaEm(dt), acordaEm(amanha), curta);
+  const p = ajustarHorarios(pf(), acordaEm(dt), acordaEm(amanha), curta);
+  return window.Replano ? window.Replano.aplicar(dt, p) : p;
 };
 
 /* ---------- Cartão na aba Exercício ---------- */

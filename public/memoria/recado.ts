@@ -97,6 +97,7 @@
     if (!h) return null;
     return {
       id: 'hora',
+      proposta: { h: h.h, acorda: pfDia(hoje).hacorda || pfDia(hoje).hcafe, duracao: 30 },
       t: FrasesRecado.dizer('hora', hoje, { h: h.h }),
       q: [
         `${h.perto} dos últimos ${h.de} treinos foram perto desse horário.`,
@@ -197,6 +198,59 @@
     };
   }
 
+  /* refeição sem anotação, treino que passou da hora ou cansaço: propõe o resto do dia */
+  function replano(hoje: string): Recado | null {
+    const C = window.Cerebro;
+    if (!C || docs['replano-' + hoje] || window.Nao?.calado('replano')) return null;
+    const d = C.hoje(),
+      p = pf(),
+      agora = new Date(),
+      min = agora.getHours() * 60 + agora.getMinutes();
+    const R = window.CerebroRegras,
+      acorda = C.ler(hoje).acorda,
+      hh = `${agora.getHours()}`.padStart(2, '0') + ':' + `${agora.getMinutes()}`.padStart(2, '0');
+    const passou = (h: string) => R.desde(hh, acorda) - R.desde(h, acorda);
+    const ver = (m: MotivoReplano): BotaoMemoria => ({
+      r: 'Ver proposta',
+      a: 'faz',
+      faz: () => window.MeuDia?.propor(m),
+    });
+    const deixar: BotaoMemoria = { r: 'Deixar como está', a: 'nao' };
+    const nomes = ['Café', 'Almoço', 'Lanche', 'Jantar'];
+    const atrasada = d.refeicoes.find(r => r.estado == 'atrasada' && passou(r.h) < 300);
+    const id = 'replano';
+    if (atrasada && !p.care.hipo)
+      return {
+        id,
+        pergunta: true,
+        t: Frases.dizer('cerebro.refeicao', { r: nomes[atrasada.i] }, { hoje }),
+        q: [`Era para as ${atrasada.h} e não há anotação.`],
+        b: [
+          { r: 'Comi', a: 'faz', faz: () => Memoria.ir('dieta') },
+          { r: 'Vou comer agora', a: 'faz', faz: () => window.MeuDia?.propor('atraso') },
+          { r: 'Pulei', a: 'faz', faz: () => window.MeuDia?.propor('pulou') },
+        ],
+      };
+    const t = d.treino;
+    if (t.h && !t.feito && passou(t.h) >= 60 && passou(t.h) < 300)
+      return {
+        id,
+        pergunta: true,
+        t: Frases.dizer('cerebro.treino', { h: t.h }, { hoje }),
+        q: ['A hora passou e o treino não foi marcado.'],
+        b: [ver('atraso'), deixar],
+      };
+    if (humorDe(hoje) == 'cansado' && t.h && !t.feito)
+      return {
+        id,
+        pergunta: true,
+        t: Frases.dizer('cerebro.cansado', {}, { hoje }),
+        q: ['Você marcou que está cansado.'],
+        b: [ver('cansado'), deixar],
+      };
+    return null;
+  }
+
   function carta(hoje: string): Recado | null {
     const l = window.CartaTela?.atual(hoje);
     return l
@@ -217,6 +271,7 @@
           () => dor(hoje),
           () => Dia.parecido(hoje) || sono(hoje, m),
           () => imprevisto(hoje),
+          () => replano(hoje),
           () => Especiais.recado(hoje),
           () => VoltaPergunta.conto(hoje, 'data'),
           () => Dia.planoB(hoje),
@@ -233,9 +288,23 @@
           () => horario(hoje),
           () => carga(hoje, m),
         ];
-    for (const f of fontes) {
-      const r = f();
-      if (!r || memoria().visto?.[r.id] == hoje) continue;
+    const C = window.Cerebro,
+      decisao = C?.hoje();
+    const serve = (r: Recado) =>
+      memoria().visto?.[r.id] != hoje &&
+      !window.Conselhos?.descansa(r.id, hoje) &&
+      (!decisao || C!.aceita(r.id, decisao, r.proposta));
+    for (let i = 0; i < fontes.length; i++) {
+      let r = fontes[i]();
+      if (!r || !serve(r)) continue;
+      /* entre os conselhos que disputam, o que mais tem dado certo vem primeiro */
+      if (window.Conselhos?.NOMES[r.id]) {
+        const outros = fontes
+          .slice(i + 1)
+          .map(f => f())
+          .filter((o): o is Recado => !!o && !!window.Conselhos!.NOMES[o.id] && serve(o));
+        r = window.Conselhos.ordenar([r, ...outros], hoje)[0];
+      }
       if (travado) r.b = r.b.filter(b => b.a != 'treino' && b.a != 'normal');
       return r;
     }
