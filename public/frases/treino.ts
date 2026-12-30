@@ -4,7 +4,7 @@ Object.assign(Frases.lista, {
   'treino.comecar': [
     'São {n} minutos. Você já gastou mais que isso escolhendo filme.',
     '{n} minutos. Menos que um episódio daquela série.',
-    'Hoje são {n} minutos. O celular aguenta sua ausência.',
+    'Hoje são {n} minutos. O celular dá conta de esperar.',
     '{n} minutos de treino. A louça pode esperar, ela já está acostumada.',
     'Só {n} minutos. A fila do mercado costuma pedir mais.',
     '{n} minutos. Dá tempo, e ainda sobra dia.',

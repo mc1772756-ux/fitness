@@ -63,3 +63,17 @@ test('os campos entram na frase', () => {
   const t = abrir().Frases.dizer('treino.comecar', { n: 20 }, { hoje: dia(0) });
   assert.match(t, /São 20 minutos/);
 });
+
+test('nenhuma frase cobra por comida ou peso', () => {
+  for (const [chave, l] of Object.entries(lista)) {
+    if (!/^(treino|comida)\./.test(chave)) continue;
+    for (const t of l) assert.doesNotMatch(t, /balança|peso|calori|gord|multa|juros/i, chave);
+  }
+});
+
+test('nome que abre a frase sai com maiúscula', () => {
+  for (let i = 0; i < 7; i++) {
+    const t = abrir().Frases.dizer('recado.reps', { ex: 'remada' }, { hoje: dia(100 + i) });
+    assert.match(t, /^[A-ZÀ-Ú]/);
+  }
+});

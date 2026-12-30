@@ -25,7 +25,7 @@ Object.assign(Frases.lista, {
     'Noite ruim anotada. O treino de hoje veio menor.',
     'Sono ruim pede pegar leve. Hoje são menos séries.',
     'Como a noite foi ruim, o plano de hoje encolheu um pouco.',
-    'O travesseiro não colaborou. Encurtei o treino.',
+    'Noite difícil. Encurtei o treino de hoje.',
   ],
   'recado.volta': [
     'Faz {dias} dias do último treino. Voltei com menos séries.',

@@ -43,7 +43,9 @@
   function dizer(chave: string, dados: DadosFrase = {}, onde: OndeFrase = {}) {
     const l = window.Frases.lista[chave];
     const i = escolher(chave, l.length, onde.hoje || hojeLocal(), onde.ocasiao);
-    return l[i].replace(/\{(\w+)\}/g, (_, k) => String(dados[k]));
+    const t = l[i].replace(/\{(\w+)\}/g, (_, k) => String(dados[k]));
+    /* nome de exercício ou comida pode abrir a frase */
+    return t.charAt(0).toUpperCase() + t.slice(1);
   }
 
   window.Rodizio = { escolher, recentes, anotar };

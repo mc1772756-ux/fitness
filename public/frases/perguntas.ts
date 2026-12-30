@@ -16,7 +16,7 @@ Object.assign(Frases.lista, {
     'Das últimas {n} {quando}, {bem} foram bem com o treino leve. Repito?',
     'Olhando {n} {quando}: o leve serviu em {bem}. Seguimos com ele?',
     'Leve e na medida em {bem} das {n} últimas {quando}. Mantenho?',
-    'Seu histórico em {quando}: {bem} de {n} bem com o leve. Igual hoje?',
+    'Em {quando}, o leve foi bem {bem} de {n} vezes. Igual hoje?',
   ],
   'perguntas.parecidoCurta': [
     'Nas últimas {n} {quando}, o treino leve ainda pesou. Quer a versão curta?',
@@ -34,7 +34,7 @@ Object.assign(Frases.lista, {
     'Amanhã é {dia}, dia difícil para o plano. Fica melhor {para}?',
     'O de {dia} é o que mais falta. Quer deixar para {para}?',
     'Seu histórico com {dia} é complicado. Troco por {para}?',
-    'Para o treino de {dia} não sumir de novo, passo para {para}?',
+    'Para o treino de {dia} caber melhor, passo para {para}?',
   ],
   'perguntas.brechaCurta': [
     'Amanhã só há uma brecha curta. Que tal o treino de 15 minutos?',
@@ -76,10 +76,10 @@ Object.assign(Frases.lista, {
     'Você pulou {ex} {n} vezes. O que houve?',
     '{ex} ficou de fora {n} vezes. Qual é o problema?',
     'Já são {n} pulos em {ex}. Me conta?',
-    'Vocês dois andam brigados? {ex} teve {n} pulos.',
+    '{n} pulos em {ex}. Quer me contar o motivo?',
     '{n} vezes sem {ex}. O que atrapalha?',
     'Reparei em {n} pulos de {ex}. O que é?',
-    '{ex} foi para a geladeira {n} vezes. Por quê?',
+    '{ex} ficou para depois {n} vezes. Por quê?',
   ],
   'perguntas.ficaram': [
     'Os treinos andaram ficando. O que mais atrapalha?',
