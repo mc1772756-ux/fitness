@@ -26,7 +26,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 - Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
-- Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
+- Telas e HTML: `public/index.html`. Estilo: `public/estilo.css`,
+  `public/estilo/*.css` e `public/design/*.css`.
 - Dados: só por `nucleo/guardado.ts` (`Guardado.ler`, `gravar`, `lerJson`…), nunca
   `localStorage` direto. Erro que o app contorna: `Erros.anotar('arquivo.função', e)`, sem
   `catch {}` vazio (fica em `passo-erros`, só no aparelho).
@@ -40,13 +41,13 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Assunto | Arquivos |
 | --- | --- |
 | Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
-| Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
+| Plano da semana | `app/plano/`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
 | Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
 | Compartilhar treino (QR e link) | `compartilhar/` |
 | Gosto, cansaço e pausa | `app/gosto.ts`, `app/humor.ts`, `app/pausa-ativa.ts` |
 | Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
 | Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
-| Exercícios | `app/figuras.ts`, `app/novos/`, `app/mais/` |
+| Exercícios | `app/figuras/`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |

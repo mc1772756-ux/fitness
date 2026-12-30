@@ -658,7 +658,7 @@ interface PedidoBv {
   salvar: (respostas: RespostasBv) => void;
 }
 
-/** Onde fica cada articulação num instante, de articular() (app/figuras.ts). */
+/** Onde fica cada articulação num instante, de articular() (app/figuras/desenho.ts). */
 interface ArtDesenho {
   e: Exercicio;
   p: Pose;
@@ -1253,7 +1253,7 @@ interface UtensiliosPreparo {
 
 /** Pose lida campo a campo, para misturar duas poses. */
 type PoseSolta = Record<string, number | (number | string)[]>;
-/** Ferramentas de aparelhos() (app/figuras.ts), no desenho e no 3D. */
+/** Ferramentas de aparelhos() (app/figuras/aparelhos.ts), no desenho e no 3D. */
 interface FerramentasAparelho extends FerramentasDesenho {
   tela: CameraDesenho['tela'];
   se: number;
