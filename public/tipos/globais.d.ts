@@ -135,6 +135,7 @@ declare var pintarRelatorio: () => void;
 
 interface Window {
   Alergia?: ModAlergia;
+  PerfilPassos?: { mostrar: (el: Element) => void };
   Ajuste: typeof Ajuste;
   Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;

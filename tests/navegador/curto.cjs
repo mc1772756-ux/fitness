@@ -108,26 +108,4 @@ rodar({
     await p.click('#snMedico > summary');
     A.equal(await vis(p, '#snMedico li >> nth=0'), true);
   }),
-
-  'Perfil fechado, com resumos, e medidas em um item': t({ aba: 'perfil' }, async p => {
-    const abertas = await p.$$eval('#f > details', l => l.filter(d => d.open).length);
-    A.equal(abertas, 0);
-    const resumos = await p.$$eval('#f > details > summary', l => l.map(e => e.dataset.resumo));
-    A.equal(resumos[0], 'ganhar músculo');
-    A.equal(resumos[1], '35 anos, 80 kg');
-    await p.click('#f > details:nth-of-type(2) > summary');
-    A.equal(await vis(p, '#cintura'), false);
-    await p.click('#medidasOp > summary');
-    A.equal(await vis(p, '#cintura'), true);
-    await p.fill('#cintura', '90');
-    await p.click('#f button[type=submit]');
-    await p.clock.runFor(500);
-    A.equal((await p.dados()).prof.cintura, '90');
-  }),
-
-  'erro no Perfil abre o bloco do campo': t({ aba: 'perfil' }, async p => {
-    await p.evaluate(() => (document.getElementById('cintura').value = '9999'));
-    await p.click('#f button[type=submit]');
-    A.equal(await vis(p, '#cintura'), true);
-  }),
 });

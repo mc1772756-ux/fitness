@@ -452,6 +452,7 @@ F.onsubmit = e => {
       if (id) {
         for (let d = $(id as string).closest('details'); d; d = d.parentElement!.closest('details'))
           d.open = true;
+        window.PerfilPassos?.mostrar($(id as string));
         $(id as string).focus();
       }
     };
