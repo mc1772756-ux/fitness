@@ -1677,14 +1677,7 @@ interface ContoSalvo extends Conto {
 }
 
 type IdParte =
-  | 'base'
-  | 'treino'
-  | 'hora'
-  | 'comida'
-  | 'sono'
-  | 'exercicios'
-  | 'pratos'
-  | 'respostas';
+  'base' | 'treino' | 'hora' | 'comida' | 'sono' | 'exercicios' | 'pratos' | 'respostas';
 interface PedidoConhece {
   hoje: string;
   docs: Record<string, Registro>;

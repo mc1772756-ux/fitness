@@ -34,8 +34,7 @@
     // tudo igual: a linha fica no meio
     const y = (n: number) => h - pe - (max > min ? (n - min) / (max - min) : 0.5) * (h - topo - pe);
     const pontos = com.map(q => `${x(q.i).toFixed(1)},${y(q.n).toFixed(1)}`).join(' ');
-    const bola = (q: { i: number; n: number }) =>
-      `<circle cx="${x(q.i)}" cy="${y(q.n)}" r="4"/>`;
+    const bola = (q: { i: number; n: number }) => `<circle cx="${x(q.i)}" cy="${y(q.n)}" r="4"/>`;
     const valor = (q: { i: number; n: number }) =>
       `<text x="${x(q.i)}" y="${y(q.n) - 10}" text-anchor="` +
       `${q.i == 0 ? 'start' : q.i == v.length - 1 ? 'end' : 'middle'}">${num(q.n)}</text>`;
