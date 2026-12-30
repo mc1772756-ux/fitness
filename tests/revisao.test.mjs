@@ -2,11 +2,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { doIndex } from './fonte.mjs';
 
 const ler = f => readFileSync(new URL('../gerado/' + f, import.meta.url), 'utf8');
 
 test('"não como" entende lácteos, carne suína e aves', () => {
-  const dieta = ler('app/dieta.js');
+  const dieta = doIndex('app/dieta');
   const sin = dieta.slice(dieta.indexOf('const SIN = ['), dieta.indexOf('function vetados'));
   const SIN = new Function(sin + 'return SIN;')();
   const tira = w => SIN.filter(([re]) => re.test(w)).flatMap(([, ks]) => ks.split(' '));
