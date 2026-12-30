@@ -122,6 +122,17 @@ export function carregar(caminho, mais = {}) {
     guardar: (k, v) => localStorage.setItem(k, v),
     Compra, CompraTela, virarSemana: () => Compra.semana(),
     Alergia: window.Alergia, Proteina: window.Proteina, Suplementos: window.Suplementos, BebidaMenu: window.BebidaMenu, fixaDe: (p, i, wd) => fixaDe(p, i, wd), pf: () => pf(),
+    /* tudo de comida que o app põe na frente da pessoa hoje, para a auditoria */
+    sugestoes(dia) { sel = dia; const de = (o) => o?.x, p = pf();
+      const pratos = MENU.map((_, i) => ({ onde: 'prato do dia', x: pickOf(i)[0] }));
+      const extras = (planoHoje().extras || []).map((o) => ({ onde: 'reforço', x: de(o) }));
+      const trocas = MENU.flatMap((_, i) => opts(i).map((o) => ({ onde: 'opção de troca', x: o.x })));
+      const bebidas = MENU.flatMap((_, i) => [window.BebidaMenu?.da(p, i, pickOf(i)[2])].flat().filter(Boolean));
+      const h = planoHoje(), total = { k: 0, p: 0 };
+      for (const s of [...pratos, ...extras]) if (s.x) { const f = s.onde == 'reforço' ? 1 : h.f; total.k += s.x[1] * f; total.p += s.x[2] * f; }
+      return { pratos: [...pratos, ...extras, ...trocas].filter((s) => s.x), bebidas, total }; },
+    listaCompras() { return compras(semana().dias ?? [], semana().planos ?? []); },
+    FOODn: (k) => FOOD[k]?.[0] || k,
     Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, Equipamentos: window.Equipamentos, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),

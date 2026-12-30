@@ -4,10 +4,16 @@
 process.env.TZ = 'America/Sao_Paulo';
 import { writeFileSync } from 'node:fs';
 import { carregar } from './app.mjs';
-import { INICIO, DIAS, PERFIL, VERDADE, PERIODOS, CONTA } from './um-ano-pessoa.mjs';
+import * as CARLA from './um-ano-pessoa.mjs';
+import { PESSOAS } from './pessoas.mjs';
+import { auditar } from './auditoria.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const SEMENTE = +(args.semente ?? 1);
+/* --pessoa=0..19 troca a Carla por uma das 20 de pessoas.mjs */
+const { PERFIL, VERDADE, PERIODOS, CONTA, INSISTE, rotulo } =
+  args.pessoa === undefined ? CARLA : PESSOAS[+args.pessoa];
+const { INICIO, DIAS } = CARLA;
 
 const app = carregar(undefined, {
   /* guarda quem desenha na tela, para pintar a barra "quanto eu te conheço" */
@@ -125,6 +131,9 @@ const envio = app.enviarPerfil({ ...app.DEF, ...PERFIL });
 if (!envio.salvo) throw new Error('perfil recusado: ' + envio.erro);
 app.pronto();
 app.estado(envio.salvo, {});
+/* dado gravado à força (backup antigo, p. ex.): as travas precisam segurar mesmo assim */
+if (INSISTE) app.perfil(INSISTE);
+const audit = auditar(app, PERFIL);
 /* ela contou o aniversário nos Ajustes (ideia N) */
 app.M.Memoria.gravar({ aniv: '08-18' });
 /* --capricho=1: marca 4 exercícios e 8 comidas quaisquer no 1º dia, para testar a barra */
@@ -156,7 +165,8 @@ const meses = Array.from({ length: 12 }, (_, i) => ({
   docs: 0,
 }));
 const respostas = { recado: {}, aprendeu: {} };
-const CAFE_DELA = { n: 'Pão com ovo', kcal: 280, p: 14, q: 1 };
+const CAFE_DELA = { n: VERDADE.cafeItem ?? 'Pão com ovo', kcal: 280, p: 14, q: 1 };
+const FIXA = VERDADE.outra && { n: VERDADE.outra, kcal: 550, p: 28, q: 1 };
 const OUTRA = [
   { n: 'Pizza', kcal: 800, p: 32, q: 1 },
   { n: 'Marmita da firma', kcal: 650, p: 30, q: 1 },
@@ -164,8 +174,10 @@ const OUTRA = [
   { n: 'Macarrão com molho', kcal: 600, p: 20, q: 1 },
   { n: 'Lanche da padaria', kcal: 420, p: 12, q: 1 },
 ];
-const PEIXE = /peixe|atum|sardinha|pintado|til[aá]pia/i;
-let peso = 78,
+const PEIXE =
+  VERDADE.naoCome === undefined ? /peixe|atum|sardinha|pintado|til[aá]pia/i : VERDADE.naoCome;
+const naoCome = nome => !!PEIXE?.test(nome);
+let peso = +PERFIL.peso,
   ultimoTreino = '',
   marcouGosto = 0,
   recusas = 0,
@@ -246,6 +258,9 @@ for (let n = 0; n < DIAS; n++) {
     tenta('humor', () => app.salvar('humor-' + dt, { type: 'humor', date: dt, v: 'cansado' }));
 
   const plano = tenta('dia', () => app.dia(dt));
+  tenta('auditoria', () => audit.dia(dt, plano));
+  if (plano?.ids?.length && (!audit.retrato.length || (m == 7 && audit.retrato.length < 2)))
+    audit.foto(dt, plano);
   M.horaPlano = plano.hora;
   M.horaVerdade = verdadeHora;
   if (plano.k == 'forca') {
@@ -278,7 +293,7 @@ for (let n = 0; n < DIAS; n++) {
     const nome = tenta('prato', () => app.prato(i)) || '';
     if (nome) {
       M.pratos++;
-      if (PEIXE.test(nome)) M.peixe++;
+      if (naoCome(nome)) M.peixe++;
     }
     if (!nAnota || !chance([0.85, 0.75, 0.3, 0.55][i] * nAnota)) continue;
     M.refeicoes++;
@@ -290,24 +305,24 @@ for (let n = 0; n < DIAS; n++) {
         continue;
       }
     }
-    if (PEIXE.test(nome)) {
+    if (naoCome(nome)) {
       /* não come: às vezes toca em "Não", às vezes só come outra coisa */
       if (chance(0.35)) {
         recusas++;
         tenta('recusar', () => app.recusar(nome));
       } else {
-        tenta('anotar', () => app.anotar(i, { ...um(OUTRA) }));
+        tenta('anotar', () => app.anotar(i, { ...(FIXA || um(OUTRA)) }));
         continue;
       }
     }
     if (per.festa && i >= 1 && chance(0.6)) {
-      tenta('anotar', () => app.anotar(i, { ...OUTRA[0] }));
+      tenta('anotar', () => app.anotar(i, { ...(FIXA || OUTRA[0]) }));
       continue;
     }
     if (chance(i == 3 && (wd == 6 || wd == 0) ? 0.25 : 0.55)) {
       tenta('comer', () => app.comer(i));
       M.comiSugerido++;
-    } else tenta('anotar', () => app.anotar(i, { ...um(OUTRA) }));
+    } else tenta('anotar', () => app.anotar(i, { ...(FIXA || um(OUTRA)) }));
   }
   if (per.festa && abriu && chance(0.35))
     tenta('deslize', () => {
@@ -558,7 +573,11 @@ const resumo = Object.fromEntries(
   ]),
 );
 const saida = {
+  rotulo,
   semente: SEMENTE,
+  auditoria: audit.fim(ditos),
+  conta: audit.conta,
+  retrato: audit.retrato,
   meses,
   resumo,
   respostas,
