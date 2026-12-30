@@ -1,7 +1,12 @@
 /* Alimentos que a TACO não tem. Entram na mesma tabela: [nome, kcal, proteína, medidas] por 100 g.
    Queijo cheddar: USDA FoodData Central, FDC 173414.
    Cheddar cremoso e complementos: média aproximada de rótulos (o rótulo do seu vale mais).
-   Tortas: conta feita aqui, somando os ingredientes da TACO numa receita comum. */
+   Suco de acerola: USDA FoodData Central, FDC 171687.
+   Sururu cozido: tabela do IBGE, lida em tabelatacoonline.com.br.
+   Sururu com leite de coco: TBCA (USP), código BRC0392E.
+   Tortas e peixe à delícia: conta feita aqui, somando os ingredientes da TACO numa receita comum.
+   Peixe à delícia: peixe, molho branco (leite, farinha, manteiga, cebola, creme de leite),
+   banana frita e mussarela. Proporções das receitas 8562 e 171596 do tudogostoso.com.br. */
 (() => {
   const linha = (nome: string) => window.TABELA.find(a => a[0] === nome)!;
   /* receita: gramas de cada ingrediente em 100 g do prato pronto (o resto é água) */
@@ -34,6 +39,25 @@
     );
 
   const LINHAS: AlimentoTaco[] = [
+    receita(
+      'Peixe à delícia',
+      [
+        ['Merluza, filé, assado', 36],
+        ['Banana, prata, crua', 16],
+        /* óleo que a banana absorve ao fritar */
+        [OLEO, 2],
+        ['Queijo, mozarela', 14],
+        ['Creme de Leite', 8],
+        ['Manteiga, com sal', 3],
+        [FARINHA, 3],
+        ['Leite, de vaca, integral, pó', 4],
+        [CEBOLA, 5],
+      ],
+      200,
+    ),
+    ['Acerola, suco', 23, 0.4, [['copo', 250]]],
+    ['Sururu, cozido', 148, 25.6, []],
+    ['Sururu com leite de coco', 130, 11.9, []],
     ['Queijo, cheddar', 403, 22.9, [['fatia', 20]]],
     ['Queijo, cheddar cremoso', 270, 9, [['colher de sopa', 30]]],
     empadao('Empadão de frango', FRANGO),
