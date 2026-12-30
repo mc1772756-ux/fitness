@@ -71,6 +71,21 @@ const OUTRAS: [string, string[][]][] = [
     'Comida',
     [
       ['Proteína: ISSN, 2017', doi('10.1186/s12970-017-0177-8')],
+      ['Creatina, dose e segurança: ISSN, 2017', doi('10.1186/s12970-017-0173-z')],
+      ['Creatina e massa magra, 2022', doi('10.1016/j.nut.2022.111791')],
+      ['Creatina em vegetarianos, 2020', doi('10.3390/ijerph17093041')],
+      ['Creatina e exame de creatinina, 2025', 'https://pubmed.ncbi.nlm.nih.gov/41199218/'],
+      [
+        'Creatina, máximo de 5 g: ANVISA, IN 373/2025',
+        'https://anvisalegis.datalegis.net/action/ActionDatalegis.php?acao=abrirTextoAto' +
+          '&tipo=INM&numeroAto=00000373&valorAno=2025&orgao=DC%2FANVISA%2FMS' +
+          '&cod_menu=8542&cod_modulo=310&seqAto=000&link=S',
+      ],
+      [
+        'Whey e creatina em menores: Sociedade Brasileira de Pediatria, 2026',
+        'https://www.sbp.com.br/pediatras-alertam-sobre-perigos-do-uso-de-suplementos-' +
+          'proteicos-de-whey-protein-e-creatina-por-criancas-e-adolescentes/',
+      ],
       [
         'Alimentos que causam alergia: ANVISA, RDC 727/2022',
         'https://antigo.anvisa.gov.br/documents/10181/6370610/RDC_727_2022_.pdf',

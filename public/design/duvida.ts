@@ -12,6 +12,8 @@
     ['#dieta .hero .txt > p, #comoPrato', '#dieta h1'],
     ['#goalNote, #nutSrc, #gastoConta, #gastoDica', () => perto('#nut', 'h2')],
     ['#foraSec > p', '#foraSec > summary b'],
+    ['#suplInfo', '#suplT'],
+    ['#suplInfoP', '#suplBox legend'],
     ['#menuSub', '#menuSec h2'],
     ['#despensa > p', '#despensa > summary b'],
     ['#semSub', '#semSec h2'],

@@ -105,6 +105,7 @@ function renderDiet() {
   /* quem já usava o app ainda não respondeu sobre alergia */
   $('alergiaPergunta').hidden = !prof || !!prof.temAlergia;
   window.Proteina?.render(G);
+  window.Suplementos?.render();
   const falta =
     hide || pf().care.d.renal ? '' : (window.Falta?.texto(G, T, Proteina.permitidos(pf())) ?? '');
   $('falta').hidden = !falta;

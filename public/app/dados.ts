@@ -28,6 +28,9 @@ const DEF = {
   magua: '',
   hist: '',
   sono: '',
+  /* whey e creatina: o que a pessoa toma e quando respondeu */
+  supl: [] as string[],
+  suplVisto: '',
   acad: [] as string[],
   eqcasa: [] as string[],
   eqacad: [
