@@ -178,6 +178,7 @@ declare var Proximo: { escolher: (e: EstadoInicio) => ProximoInicio };
 declare var Datas: ModDatas;
 declare var Comparar: ModComparar;
 declare var Nao: ModNao;
+declare var Validade: ModValidade;
 declare var Dia: ModDia;
 declare var Especiais: ModEspeciais;
 declare var Conhece: ModConhece;

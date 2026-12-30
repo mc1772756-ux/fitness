@@ -1,6 +1,9 @@
 // A proposta de um imprevisto, como cartão da lupa. Nada muda sem toque.
 (() => {
   const nomeDia = (d: string) => (d == today() ? 'hoje' : Datas.extenso(d));
+  /* "hoje", "no sábado, 3 de janeiro", "na terça, 6 de janeiro" */
+  const noDia = (d: string) =>
+    d == today() ? 'hoje' : (Datas.semana(d) % 6 ? 'na ' : 'no ') + Datas.extenso(d);
   const botao = (r: string, faz: () => void | RespostaLupa, fica?: boolean) => ({ r, faz, fica });
   const feito = (d: string) => !!docs['treino-' + d];
   const forca = (d: string) => planOf(d).k == 'forca';
@@ -104,7 +107,7 @@
     if (!x.de) return semDia(x, texto);
     if (x.de < today()) return { t: 'Esse dia já passou', linhas: [], b: [] };
     if (diasEntre(x.de, x.ate) >= 30) return { t: 'Até 30 dias', linhas: [], b: [] };
-    const t = `Entendi: ${x.palavra} ${x.de == x.ate ? 'em ' + nomeDia(x.de) : ''}`.trim();
+    const t = `Entendi: ${x.palavra} ${x.de == x.ate ? noDia(x.de) : ''}`.trim();
     const linhas = x.de == x.ate ? [] : [`De ${nomeDia(x.de)} até ${nomeDia(x.ate)}.`];
     const so = botao('Só anotar', () => aplicar(x));
     if (x.tipo == 'viagem') {

@@ -105,6 +105,24 @@
       }
       return x;
     };
+    /* a diferença só entre dias iguais da semana: domingo com domingo */
+    const mesmoDia = (ver: (d: string) => [boolean, boolean] | null) => {
+      let soma = 0,
+        peso = 0;
+      for (let wd = 0; wd < 7; wd++) {
+        const x = par(0, d => (new Date(d + 'T12:00Z').getUTCDay() == wd ? ver(d) : null));
+        if (!x.n || !x.m) continue;
+        const w = (x.n * x.m) / (x.n + x.m);
+        soma += w * (x.a / x.n - x.b / x.m);
+        peso += w;
+      }
+      /* sem dias comparáveis, não dá para afirmar */
+      return peso >= 2 ? soma / peso : 0;
+    };
+    const semTreinoNaVespera = (d: string): [boolean, boolean] | null => {
+      const r = noite(d);
+      return r ? [!docs['treino-' + soma(d, -1)], Sono.ruim(r)] : null;
+    };
     const treino = (d: string) => {
       const t = docs['treino-' + d];
       return avaliado(t) && !(c.semDor && t.fb === 'dor') ? t : null;
@@ -120,10 +138,7 @@
           r = noite(d);
         return h && r ? [Sono.ruim(r), h.v === 'cansado'] : null;
       }),
-      par(3, d => {
-        const r = noite(d);
-        return r ? [!docs['treino-' + soma(d, -1)], Sono.ruim(r)] : null;
-      }),
+      { ...par(3, semTreinoNaVespera), semana: mesmoDia(semTreinoNaVespera) },
       par(4, d => {
         const r = noite(d);
         // sem 2 refeições anotadas na véspera, não dá para saber
@@ -161,7 +176,8 @@
     x.n >= 5 &&
     x.m >= 5 &&
     Math.abs(diferenca(x)) >= 0.3 - 1e-9 &&
-    fisher(x.a, x.n, x.b, x.m) <= 0.05;
+    fisher(x.a, x.n, x.b, x.m) <= 0.05 &&
+    (x.semana === undefined || x.semana * Math.sign(diferenca(x)) >= 0.3 - 1e-9);
 
   globalThis.PadroesContas = { tendencias, juntados, pares, fisher, diferenca, vale };
 })();

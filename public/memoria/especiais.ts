@@ -1,4 +1,4 @@
-// Dias especiais: feriado nacional, aniversário e volta de viagem. Valem só no dia, com Desfazer.
+// Dias especiais: feriado, ponto facultativo, aniversário e volta de viagem. Valem só no dia, com Desfazer.
 (() => {
   const memoria = () => (docs.memoria || {}) as MemoriaApp;
   const FIXOS: Record<string, string> = {
@@ -29,19 +29,21 @@
     const fixo = FIXOS[dia.slice(5)];
     if (fixo) return fixo;
     const n = Math.round((Date.parse(dia + 'T12:00Z') - pascoa(+dia.slice(0, 4))) / 864e5);
-    return n == -48 || n == -47
-      ? 'Carnaval'
-      : n == -2
-        ? 'Sexta-feira Santa'
-        : n == 60
-          ? 'Corpus Christi'
-          : '';
+    return n == -2 ? 'Sexta-feira Santa' : '';
+  }
+
+  /* não é feriado nacional: só há folga se a pessoa disser */
+  function facultativo(dia: string) {
+    const n = Math.round((Date.parse(dia + 'T12:00Z') - pascoa(+dia.slice(0, 4))) / 864e5);
+    return n == -48 || n == -47 ? 'Carnaval' : n == 60 ? 'Corpus Christi' : '';
   }
 
   const TRABALHO = /trabalh|emprego|servi[cç]o|escola|faculdade|est[aá]gio|plant[aã]o/i;
   /* no feriado, trabalho e estudo não ocupam horário */
   function compromissos<T extends { n?: string; aula?: unknown }>(l: T[], dia: string): T[] {
-    if (!dia || !feriado(dia) || memoria().sem?.[dia]) return l;
+    if (!dia) return l;
+    const livre = memoria().folga?.[dia] || (feriado(dia) && !memoria().sem?.[dia]);
+    if (!livre) return l;
     return l.filter(c => c.aula || !TRABALHO.test(c.n || ''));
   }
 
@@ -69,6 +71,12 @@
     toast('Desfeito.', 'Refazer', () => Memoria.gravar({ sem: antes }));
   }
 
+  function folgar(dia: string) {
+    const antes = memoria().folga;
+    Memoria.gravar({ folga: { ...antes, [dia]: 1 } });
+    toast('Anotado: folga hoje.', 'Desfazer', () => Memoria.gravar({ folga: antes }));
+  }
+
   function recado(hoje: string): Recado | null {
     const id = 'especial';
     const ok: BotaoMemoria = { r: 'Entendi', a: 'fechar' };
@@ -85,6 +93,12 @@
     const trabalho = pf().compromissos.some(
       c => !c.aula && TRABALHO.test(c.n || '') && c.dias.map(Number).includes(Datas.semana(hoje)),
     );
+    const pf2 = facultativo(hoje);
+    if (pf2 && trabalho && !memoria().folga?.[hoje])
+      return base(`Hoje é ${pf2}, ponto facultativo. Você trabalha?`, 'Nem todos têm folga.', [
+        { r: 'Trabalho', a: 'fechar' },
+        { r: 'Estou de folga', a: 'faz', faz: () => folgar(hoje) },
+      ]);
     if (f && trabalho && !memoria().sem?.[hoje])
       return base(
         `Hoje é ${f}: não contei o seu trabalho no horário do treino.`,
@@ -94,5 +108,8 @@
     return null;
   }
 
-  window.Especiais = { pascoa, feriado, compromissos, aniversario, voltou, leveNaVolta, recado };
+  window.Especiais = {
+    ...{ pascoa, feriado, facultativo, compromissos },
+    ...{ aniversario, voltou, leveNaVolta, recado },
+  };
 })();

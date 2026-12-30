@@ -13,7 +13,7 @@ const app = carregar(undefined, {
   /* guarda quem desenha na tela, para pintar a barra "quanto eu te conheço" */
   antes: 'globalThis.__pintores = []; window.Design = { aoPintar: f => __pintores.push(f) };',
   extras:
-    /^(memoria\/(datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|conhece|conhece-tela|comparar|nao|dia|especiais)|padroes\/(contas|ideias)|retro\/(dados|frases)|recomeco\/regras|voz\/frase-fim|plano\/energia|sono\/sono-analise|evolucao\/dados|cardapio\/(favoritos|repetir|prato|botoes))\.js$/,
+    /^(memoria\/(datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|conhece|conhece-tela|comparar|nao|validade|dia|especiais)|padroes\/(contas|ideias)|retro\/(dados|frases)|recomeco\/regras|voz\/frase-fim|plano\/energia|sono\/sono-analise|evolucao\/dados|cardapio\/(favoritos|repetir|prato|botoes))\.js$/,
   ponte: `
   Object.assign(globalThis.__app, {
     contar(texto) { if (!window.Respostas.conversa) return '';
@@ -100,6 +100,8 @@ function responderPergunta(r) {
   if (r.id.startsWith('k:'))
     return /peixe|atum|sardinha|pintado/.test(r.id) ? achar(/Marcar/) : achar(/Certo|^Não$/);
   if (r.id.startsWith('conto:')) return achar(/Melhorou|Obrigado|Indo bem/);
+  /* "ainda vale?": o que é verdade sobre ela continua, o resto ela solta */
+  if (r.id.startsWith('val:')) return achar(/peixe|prancha|cadeira/.test(r.t) ? /Ainda/ : /Mudou/);
   return r.b[0];
 }
 
@@ -172,6 +174,7 @@ let peso = 78,
 /* recado do dia: lê e reage. Abre de manhã e à noite (os avisos de véspera só saem após 17h) */
 function lerRecado(dt, verdadeHora) {
   tenta('recado', () => {
+    app.M.Validade.atualizar(dt);
     const r = app.M.RecadoDia.escolher(dt);
     if (!r) return;
     if (!ditos.some(d => d.dt == dt && d.texto == r.t)) fala('recado', r.t, dt, { id: r.id });

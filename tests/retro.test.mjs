@@ -48,7 +48,7 @@ test('o mês em andamento nunca é chamado de fraco', () => {
   const r = { treinos: 1, antes: 8, recordes: [] };
   assert.equal(R.humor(r, false)[0], 'normal');
   assert.equal(R.humor(r, true)[0], 'menos');
-  for (const k of ['nenhum', 'recorde', 'mais', 'menos', 'muitos', 'normal']) {
+  for (const k of ['nenhum', 'recorde', 'mais', 'umAMais', 'menos', 'muitos', 'normal']) {
     assert.ok(ctx.window.Frases.retro[k]);
   }
 });

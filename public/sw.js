@@ -220,6 +220,7 @@ const FILES = [
   'memoria/datas.js',
   'memoria/comparar.js',
   'memoria/nao.js',
+  'memoria/validade.js',
   'memoria/dia.js',
   'memoria/especiais.js',
   'memoria/assunto.js',

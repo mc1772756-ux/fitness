@@ -47,23 +47,55 @@
     return null;
   }
 
-  /* comida recusada em 3 pratos diferentes: oferece marcar "não gosto" */
+  /* alimentos que contam como um só */
+  const GRUPOS_COMIDA: Record<string, [string, string[]]> = {
+    peixe: ['peixe', ['peixe', 'pintado', 'atum', 'sardinha']],
+    ovo: ['ovo', ['ovo', 'ovof']],
+  };
+  /* o que costuma ser o motivo da recusa; o resto é acompanhamento */
+  const PRINCIPAIS = 'peixe ovo frango coxa carne moida musculo porco linguica tofu'.split(' ');
+  const grupo = (k: string) =>
+    Object.keys(GRUPOS_COMIDA).find(g => GRUPOS_COMIDA[g][1].includes(k)) || k;
+  const itens = (g: string) => GRUPOS_COMIDA[g]?.[1] || [g];
+
+  /* O que explica as recusas: 3 pratos com o principal, ou 2 tipos dele (atum e sardinha).
+     Acompanhamento (tomate) só quando os pratos não têm o mesmo principal. */
+  function motivo(pratos: string[][], serve: (g: string) => boolean) {
+    const com = (g: string) => pratos.filter(f => f.some(k => grupo(k) == g));
+    const todos = [...new Set(pratos.flat().map(grupo))];
+    const principal = todos
+      .filter(g => PRINCIPAIS.includes(g) && serve(g))
+      .filter(g => {
+        const l = com(g);
+        const tipos = new Set(l.flat().filter(k => grupo(k) == g));
+        return l.length >= 3 || (l.length >= 2 && tipos.size >= 2);
+      })
+      .sort((a, b) => com(b).length - com(a).length)[0];
+    if (principal) return principal;
+    return todos.find(g => {
+      const l = com(g);
+      if (PRINCIPAIS.includes(g) || !serve(g) || l.length < 3) return false;
+      const motivos = PRINCIPAIS.map(p => l.filter(f => f.some(k => grupo(k) == p)).length);
+      return Math.max(...motivos) < 2;
+    });
+  }
+
+  /* comida recusada em pratos diferentes: oferece marcar "não gosto" */
   function comida(hoje: string): Recado | null {
     const nomes = [...(window.Prato?.recusados() || [])] as string[];
-    const contagem: Record<string, number> = {};
-    for (const n of nomes) {
-      const prato = MENU.flatMap(([, l]) => l).find(x => x[0] === n);
-      for (const k of new Set(prato?.[4].split(' ') || [])) contagem[k] = (contagem[k] || 0) + 1;
-    }
-    const k = Object.keys(contagem).find(k => contagem[k] >= 3 && FOOD[k] && !pf().food[k]);
-    if (!k || !Avisos.pode('k:' + k, hoje)) return null;
-    const id = 'k:' + k,
-      nome = FOOD[k][0].toLowerCase();
+    const todos = MENU.flatMap(([, l]) => l);
+    const pratos = nomes.map(n => todos.find(x => x[0] === n)?.[4].split(' ') || []);
+    const gosto = pf().food;
+    const g = motivo(pratos, g => itens(g).some(k => FOOD[k] && !gosto[k]));
+    if (!g || !Avisos.pode('k:' + g, hoje)) return null;
+    const id = 'k:' + g,
+      nome = GRUPOS_COMIDA[g]?.[0] || FOOD[g][0].toLowerCase();
+    const n = pratos.filter(f => f.some(k => grupo(k) == g)).length;
     return {
       id,
       pergunta: true,
-      t: `Você recusou 3 pratos com ${nome}. Marco que não gosta?`,
-      q: ['Dá para mudar quando quiser no Perfil.'],
+      t: `Você recusou ${n} pratos com ${nome}. Marco que não gosta?`,
+      q: ['Vale por uns meses. Depois eu pergunto de novo.'],
       b: [
         {
           r: 'Marcar',
@@ -72,7 +104,9 @@
             Avisos.respondeu(id);
             if (!ready()) return;
             const antes = { ...pf().food };
-            save('perfil', { ...(prof || {}), food: { ...antes, [k]: -1 } });
+            const food = { ...antes };
+            for (const k of itens(g)) if (FOOD[k]) food[k] = -1;
+            save('perfil', { ...(prof || {}), food });
             toast('Anotado.', 'Desfazer', () => save('perfil', { ...(prof || {}), food: antes }));
           },
         },
@@ -81,5 +115,5 @@
     };
   }
 
-  window.Nao = { anotar, calado, recado, comida };
+  window.Nao = { anotar, calado, recado, comida, motivo };
 })();

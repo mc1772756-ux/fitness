@@ -12,9 +12,9 @@ function cheio(atras = 0) {
   const d = {};
   for (let i = 0; i < 28; i++) {
     const date = soma(-atras - i);
-    d['m' + i] = { type: 'meal', date };
+    d['m' + i] = { type: 'meal', date, items: [{ n: 'Pão com ovo' }] };
     d['s' + i] = { type: 'sono', date, h: 7 };
-    d['t' + i] = { type: 'treino', date, fb: 'bom', at: Date.parse(date + 'T18:00:00') };
+    d['treino-' + date] = { type: 'treino', date, fb: 'bom', at: Date.parse(date + 'T18:00:00') };
   }
   return d;
 }
@@ -24,6 +24,9 @@ const pedido = (o = {}) => ({
   salvo: true,
   base: 5,
   nDias: 3,
+  dias: [1, 3, 5],
+  hora: '17:30',
+  sugestoes: ['Pão com ovo'],
   exercicios: 4,
   pratos: 8,
   respostas: 4,
@@ -55,7 +58,7 @@ test('dado velho perde valor aos poucos, sem queda brusca', () => {
     assert.ok(n <= antes && antes - n <= 12, `${atras}: ${antes} -> ${n}`);
     antes = n;
   }
-  assert.equal(antes, 50);
+  assert.equal(antes, 35);
   assert.ok(Conhece.conta(pedido({ docs: cheio(60) })).velho.length);
 });
 
@@ -63,4 +66,14 @@ test('nenhum texto cita doença', () => {
   const r = Conhece.conta(pedido(vazio));
   const t = JSON.stringify([r.partes, [0, 25, 60, 90].map(Conhece.frase)]);
   assert.doesNotMatch(t, /doença|remédio|alergia|diabet|pressão|peso/i);
+});
+
+test('só o que a pessoa anota para em 70; os outros 30 são de acerto', () => {
+  const errou = Conhece.conta(pedido({ hora: '07:00', sugestoes: [], dias: [] }));
+  assert.equal(errou.acerto, 7.5);
+  assert.equal(errou.total, 77);
+  const nada = cheio();
+  for (const v of Object.values(nada)) if (v.type == 'treino') v.fb = 'dificil';
+  const r = Conhece.conta(pedido({ docs: nada, hora: '07:00', sugestoes: [], dias: [] }));
+  assert.equal(r.total, 70);
 });

@@ -72,9 +72,10 @@ test('Páscoa de 2026 a 2035, feriados móveis e 29 de fevereiro', () => {
   ).split(' ');
   for (const d of datas)
     assert.equal(new Date(Especiais.pascoa(+d.slice(0, 4))).toISOString().slice(0, 10), d);
-  assert.equal(Especiais.feriado('2026-02-17'), 'Carnaval');
+  assert.equal(Especiais.feriado('2026-02-17'), '');
+  assert.equal(Especiais.facultativo('2026-02-17'), 'Carnaval');
   assert.equal(Especiais.feriado('2026-04-03'), 'Sexta-feira Santa');
-  assert.equal(Especiais.feriado('2026-06-04'), 'Corpus Christi');
+  assert.equal(Especiais.facultativo('2026-06-04'), 'Corpus Christi');
   assert.equal(Especiais.feriado('2026-12-25'), 'Natal');
   assert.equal(Especiais.feriado('2026-03-10'), '');
   assert.ok(Especiais.aniversario('2027-02-28', '02-29'));
