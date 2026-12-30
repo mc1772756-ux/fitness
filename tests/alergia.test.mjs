@@ -125,3 +125,10 @@ test('semanas temáticas não trazem o alérgeno', () => {
   }
   app.guardar('passo-prato-tema', 'null');
 });
+
+test('peixe à delícia e sururu avisam na foto e na busca', () => {
+  const ve = (a, nome) => app.Alergia.texto(alergico([a]), nome).length > 0;
+  for (const a of ['peixe', 'leite', 'gluten']) assert.ok(ve(a, 'Peixe à delícia'), a);
+  assert.ok(ve('frutos', 'Sururu com leite de coco'));
+  assert.ok(!ve('leite', 'Sururu com leite de coco'));
+});

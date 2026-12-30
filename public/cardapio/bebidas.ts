@@ -1,6 +1,6 @@
 // Bebidas prontas: anota calorias e proteína como refeição e soma a água delas na água do dia.
 // Por 100 ml. TACO (com a umidade); leite, soja, abacaxi, uva, maçã, manga e refrigerante
-// zero: tabelas USDA e CoFID. "Outro suco" é a média dos sucos da lista.
+// zero: tabelas USDA e CoFID. Acerola: USDA FDC 171687. "Outro suco" é a média dos sucos da lista.
 (() => {
   // [nome, % de água que conta, kcal, proteína em g, tamanho mais comum em ml]
   // Bebida alcoólica não conta como água.
@@ -10,6 +10,7 @@
     ['Suco de uva integral', 84.5, 60, 0.4, 250],
     ['Suco de maçã', 88.2, 46, 0.1, 250],
     ['Suco de abacaxi', 88, 41, 0.3, 250],
+    ['Suco de acerola', 94.3, 23, 0.4, 250],
     ['Néctar de manga', 86.6, 51, 0.1, 250],
     ['Suco de tangerina', 90.4, 36, 0.5, 250],
     ['Outro suco', 88.2, 45, 0.4, 250],

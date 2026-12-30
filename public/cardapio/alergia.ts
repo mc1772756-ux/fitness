@@ -14,7 +14,7 @@
         'manteiga(?! de amendoim)|whey|caseina|lactose|laticinio|lacte|cheddar|chocolate',
         'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
-        'linguica|salsicha|croissant|cookie|waffle',
+        'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
       ),
     ],
     [
@@ -34,7 +34,7 @@
         'empada|empadao|esfiha|esfirra|\\btortas?\\b|lasanha|nhoque|sanduiche|hamburguer',
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
-        'yakisoba|croissant|cookie|waffle',
+        'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
       ),
     ],
     [
