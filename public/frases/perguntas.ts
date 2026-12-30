@@ -34,7 +34,7 @@ Object.assign(Frases.lista, {
     'Amanhã é {dia}, dia difícil para o plano. Fica melhor {para}?',
     'O de {dia} é o que mais falta. Quer deixar para {para}?',
     'Seu histórico com {dia} é complicado. Troco por {para}?',
-    'Para o treino de {dia} caber melhor, passo para {para}?',
+    'Para o treino de {dia} não sumir de novo, passo para {para}?',
   ],
   'perguntas.brechaCurta': [
     'Amanhã só há uma brecha curta. Que tal o treino de 15 minutos?',
@@ -76,10 +76,10 @@ Object.assign(Frases.lista, {
     'Você pulou {ex} {n} vezes. O que houve?',
     '{ex} ficou de fora {n} vezes. Qual é o problema?',
     'Já são {n} pulos em {ex}. Me conta?',
-    '{n} pulos em {ex}. Quer me contar o motivo?',
+    'Vocês dois andam brigados? {ex} teve {n} pulos.',
     '{n} vezes sem {ex}. O que atrapalha?',
     'Reparei em {n} pulos de {ex}. O que é?',
-    '{ex} ficou para depois {n} vezes. Por quê?',
+    '{ex} foi para a geladeira {n} vezes. Por quê?',
   ],
   'perguntas.ficaram': [
     'Os treinos andaram ficando. O que mais atrapalha?',
