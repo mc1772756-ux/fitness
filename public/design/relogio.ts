@@ -64,9 +64,15 @@
     if (!caixa.open) caixa.showModal();
   }
 
+  /* o campo volta ao normal na hora: o aviso de "fechou" do navegador chega depois */
+  function fechar() {
+    if (campo) campo.readOnly = false;
+    caixa.close();
+  }
+
   function gravar(valor: string) {
     const el = campo;
-    caixa.close();
+    fechar();
     if (!el || el.value === valor) return;
     el.value = valor;
     el.dispatchEvent(new Event('input', { bubbles: true }));
@@ -79,7 +85,7 @@
       const r = caixa.getBoundingClientRect();
       const dentro =
         e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
-      if (!dentro) caixa.close();
+      if (!dentro) fechar();
       return;
     }
     const b = e.target!.closest('button');
@@ -95,7 +101,7 @@
     if (d.m || d.soma) return pintar('m');
     if (d.fim === 'ok') return gravar(`${h}:${m}`);
     if (d.fim === 'limpar') return gravar('');
-    caixa.close();
+    fechar();
   };
   caixa.onclose = () => {
     if (campo) campo.readOnly = false;
