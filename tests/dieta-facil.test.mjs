@@ -59,6 +59,31 @@ test('falar o que comi entende os novos', () => {
   assert.deepEqual(nomes('duas fatias de queijo cheddar'), ['Queijo, cheddar']);
 });
 
+test('sururu: foto, fala e pedido à IA', () => {
+  assert.equal(achar('Sururu'), 'Sururu, cozido');
+  assert.equal(achar('Sururu com leite de coco'), 'Sururu com leite de coco');
+  assert.equal(achar('Sururu com molho cremoso'), 'Sururu com leite de coco');
+  const nomes = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  assert.deepEqual(nomes('sururu'), ['Sururu, cozido']);
+  assert.deepEqual(nomes('sururu com leite de coco'), ['Sururu com leite de coco']);
+  assert.match(buildPrompt({ temFoto: true }), /"Sururu", não frango/);
+});
+
+test('peixe à delícia: tabela, foto, fala e pedido à IA', () => {
+  const [, kcal, p] = TABELA.find(a => a[0] == 'Peixe à delícia');
+  assert.ok(kcal > 150 && kcal < 220 && p > 11 && p < 18, `${kcal} kcal, ${p} g`);
+  assert.equal(achar('Peixe à delícia'), 'Peixe à delícia');
+  const nomes = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  assert.deepEqual(nomes('comi peixe à delícia'), ['Peixe à delícia']);
+  assert.match(buildPrompt({ temFoto: true }), /banana frita é "Peixe à delícia"/);
+});
+
+test('suco de acerola: tabela e fala', () => {
+  assert.equal(achar('Suco de acerola'), 'Acerola, suco');
+  const nomes = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  assert.deepEqual(nomes('um copo de suco de acerola'), ['Acerola, suco']);
+});
+
 test('medida caseira', () => {
   assert.equal(Caseira.de('Arroz branco', 100), '4 colheres de sopa');
   assert.equal(Caseira.de('Arroz branco', 150), '6 colheres de sopa');
@@ -83,4 +108,12 @@ test('quanto falta hoje', () => {
   );
   assert.equal(Falta.texto(meta, { kcal: 2100, p: 120 }, sim), 'A meta de hoje está completa.');
   assert.match(Falta.texto(meta, { kcal: 1000, p: 99 }, sim), /^Faltam 1\.000 kcal\.$/);
+});
+
+test('fala: fatia do peixe à delícia e leite de coco', () => {
+  const ver = f => Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  assert.deepEqual(ver('uma fatia de peixe à delícia'), [['Peixe à delícia', 200]]);
+  for (const f of ['sururu cozido com leite de coco', 'sururu, com leite de coco'])
+    assert.deepEqual(ver(f), [['Sururu com leite de coco', 120]], f);
+  assert.equal(ver('arroz com leite de coco')[1][0], 'Leite, de coco');
 });

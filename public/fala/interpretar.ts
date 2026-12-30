@@ -37,6 +37,11 @@ const Fala = (() => {
     ['linguica', 'Lingüiça, porco, grelhada', 60, {}],
     ['peixe frito', 'Merluza, filé, frito', 120, {}],
     ['peixe', 'Merluza, filé, assado', 120, {}],
+    /* "com leite de coco" vira uma palavra só antes de separar os alimentos */
+    ['sururu leite coco', 'Sururu com leite de coco', 120, {}],
+    ['sururu', 'Sururu, cozido', 100, {}],
+    ['peixe a delicia', 'Peixe à delícia', 200, { fatia: 200 }],
+    ['peixe delicia', 'Peixe à delícia', 200, { fatia: 200 }],
     ['salmao', 'Salmão, sem pele, fresco, grelhado', 120, {}],
     ['sardinha', 'Sardinha, conserva em óleo', 60, {}],
     ['atum', 'Atum, conserva em óleo', 60, {}],
@@ -58,9 +63,11 @@ const Fala = (() => {
     ['barra proteina', 'Barra de proteína', 45, {}],
     ['requeijao', 'Queijo, requeijão, cremoso', 30, { colher: 30 }],
     ['iogurte', 'Iogurte, natural', 170, {}],
+    ['leite coco', 'Leite, de coco', 20, { colher: 20 }],
     ['leite', 'F:leite', 200, { copo: 200, xicara: 200 }],
     ['cafe', 'Café, infusão 10%', 50, { copo: 150, xicara: 50 }],
     ['refrigerante', 'Refrigerante, tipo cola', 350, { copo: 240, lata: 350 }],
+    ['suco acerola', 'Acerola, suco', 240, { copo: 240 }],
     ['suco laranja', 'Laranja, pêra, suco', 240, { copo: 240 }],
     ['suco', 'Laranja, pêra, suco', 240, { copo: 240 }],
     ['pera', 'Pêra, Williams, crua', 130, {}],
@@ -159,6 +166,7 @@ const Fala = (() => {
       /* "sem leite" e "não comi carne" não entram */
       .replace(/\bsem\b/g, ', sem')
       .replace(/(\d),(\d)/g, '$1.$2')
+      .replace(/\b(sururu)(?: cozido)?,? (?:com|no|ao|em) leite de coco\b/g, '$1 leite coco')
       .split(/\s*(?:[,;+]|\.(?!\d)|\be\b(?! (?:meio|meia)\b)|\bmais\b|\bcom\b)\s*/);
     for (const t of trechos) {
       /* palavras de conversa que sobram: "comi", "no almoço" */

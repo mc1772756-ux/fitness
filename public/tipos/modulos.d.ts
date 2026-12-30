@@ -356,7 +356,7 @@ interface ModFotos {
 
 interface ModFraseFim {
   situacao: (d: FimDoTreino, sorte?: () => number) => string;
-  escolher: (d: FimDoTreino, sorte?: () => number) => string;
+  escolher: (d: FimDoTreino, sorte?: () => number, usadas?: (string | number)[]) => string;
 }
 
 interface ModGeneros {
@@ -1053,15 +1053,22 @@ interface ModMusculos {
   erro: (o: Record<string, string>) => string[] | null;
 }
 
-type ChaveRetro = 'nenhum' | 'recorde' | 'mais' | 'menos' | 'muitos' | 'normal';
+type ChaveRetro = 'nenhum' | 'recorde' | 'mais' | 'umAMais' | 'menos' | 'muitos' | 'normal';
 
+type DadosFrase = Record<string, string | number>;
+interface OndeFrase {
+  hoje?: string;
+  /** separa dois usos no mesmo dia */
+  ocasiao?: string;
+}
 interface ModFrases {
-  comecar: string;
-  volta: string;
-  fim: string;
-  deslize: string[];
-  retro: Record<ChaveRetro, string>;
-  recomeco: { convite: string; cumpriu: string; quase: string; nada: string };
+  lista: Record<string, string[]>;
+  dizer: (chave: string, dados?: DadosFrase, onde?: OndeFrase) => string;
+}
+interface ModRodizio {
+  escolher: (chave: string, total: number, hoje: string, ocasiao?: string) => number;
+  recentes: (chave: string, hoje: string) => (string | number)[];
+  anotar: (chave: string, frase: string | number, dia: string, ocasiao?: string) => void;
 }
 
 interface MesRetro {
@@ -1192,6 +1199,7 @@ interface ModNao {
   calado: (tipo: TipoNao) => boolean;
   recado: (hoje: string) => Recado | null;
   comida: (hoje: string) => Recado | null;
+  motivo: (pratos: string[][], serve: (g: string) => boolean) => string | undefined;
 }
 interface ModDia {
   naJanela: (agora: number, hora: number) => boolean;
@@ -1206,6 +1214,7 @@ interface ModDia {
 interface ModEspeciais {
   pascoa: (ano: number) => number;
   feriado: (dia: string) => string;
+  facultativo: (dia: string) => string;
   compromissos: <T extends { n?: string; aula?: unknown }>(l: T[], dia: string) => T[];
   aniversario: (dia: string, aniv?: string) => boolean;
   voltou: (d: Record<string, Registro>, dia: string) => boolean;
@@ -1231,6 +1240,8 @@ interface ModImprevistos {
   destinos: (p: PedidoDestino) => string[];
   no: (docs: Record<string, Registro>, dia: string) => Registro | undefined;
   emCasa: (dia: string) => boolean;
+  frase: (e: Registro, quando: string) => string;
+  partes: (e: Registro, quando: string) => { frase: string; f: string };
 }
 interface ModImprevistoTela {
   cartao: (x: Imprevisto, texto: string) => RespostaLupa;
@@ -1251,8 +1262,13 @@ interface ModCarta {
 interface ModCartaTela {
   atual: (hoje: string) => string[] | null;
 }
+interface ModValidade {
+  atualizar: (hoje: string) => void;
+  perguntou: (chave: string, hoje: string) => void;
+  recado: (hoje: string) => Recado | null;
+}
 interface ModAvisos {
-  pode: (id: string, hoje: string) => boolean;
+  pode: (id: string, hoje: string, urgente?: boolean) => boolean;
   apareceu: (id: string, hoje: string) => void;
   respondeu: (id: string) => void;
 }
@@ -1267,7 +1283,7 @@ interface ModVoltaPergunta {
   faltas: (d: Record<string, Registro>, hoje: string, plano: number[]) => number;
   pulo: (hoje: string) => Recado | null;
   ficaram: (hoje: string) => Recado | null;
-  conto: (hoje: string, soIncomodo?: boolean) => Recado | null;
+  conto: (hoje: string, so?: 'incomodo' | 'data') => Recado | null;
 }
 interface ModRecomeco {
   METAS: Record<IdMeta, MetaRecomeco>;

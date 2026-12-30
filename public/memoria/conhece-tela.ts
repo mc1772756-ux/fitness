@@ -30,6 +30,9 @@
       salvo: !!prof?.idade,
       base: base.filter(Boolean).length,
       nDias: p.dias.length,
+      dias: p.dias.map(Number),
+      hora: p.hora,
+      sugestoes: MENU.flatMap(([, l]) => l.map(x => x[0])),
       exercicios: gosto.size,
       pratos,
       respostas: respostas.size,
@@ -51,7 +54,10 @@
           `<b>+${Math.max(1, Math.round(x.pts * (1 - x.f)))}%</b></button>`,
       );
     const velhos = r.velho.map(x => `<p>Faz tempo que não sei sobre ${x.sei}.</p>`);
-    return velhos.join('') + '<h3>Para eu acertar mais</h3>' + linhas.join('');
+    const nota =
+      '<p class="small dim">Os últimos 30% só enchem quando eu acerto: seu horário, seus dias, ' +
+      'a comida e o treino na medida.</p>';
+    return velhos.join('') + '<h3>Para eu acertar mais</h3>' + linhas.join('') + nota;
   }
 
   let mostrado = '';

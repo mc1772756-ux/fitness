@@ -144,7 +144,7 @@
       return {
         id: 'evolucao',
         pergunta: true,
-        t: Comparar.frase(EX[id].n.toLowerCase(), e),
+        t: Frases.dizer('perguntas.evolucao', { ...e, ex: EX[id].n.toLowerCase() }, { hoje }),
         q: ['Os dois números são seus.'],
         b: [{ r: 'Boa', a: 'faz', faz: () => Avisos.respondeu('evolucao') }],
       };
@@ -162,7 +162,7 @@
       };
       return {
         id: 'imprevisto',
-        t: `Hoje tem ${e.palavra}, como combinado.`,
+        t: Frases.dizer('perguntas.imprevisto', Imprevistos.partes(e, 'Hoje'), { hoje }),
         q: ['Você me contou, e ajustei o que era preciso.'],
         b: [...(botoes[e.tipo as string] || []), entendi],
       };
@@ -210,7 +210,7 @@
     if (memoria().off) return null;
     const travado = !!p.care.block || p.pend;
     const m = Motivos.hoje(hoje);
-    const incomodo = () => VoltaPergunta.conto(hoje, true);
+    const incomodo = () => VoltaPergunta.conto(hoje, 'incomodo');
     const fontes = travado
       ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
       : [
@@ -218,6 +218,7 @@
           () => Dia.parecido(hoje) || sono(hoje, m),
           () => imprevisto(hoje),
           () => Especiais.recado(hoje),
+          () => VoltaPergunta.conto(hoje, 'data'),
           () => Dia.planoB(hoje),
           () => volta(hoje, m),
           () => carta(hoje),
@@ -226,6 +227,7 @@
           () => VoltaPergunta.ficaram(hoje),
           () => VoltaPergunta.conto(hoje),
           () => Nao.recado(hoje) || Nao.comida(hoje),
+          () => window.Validade?.recado(hoje) || null,
           () => ajuste(hoje, m),
           () => evolucao(hoje),
           () => horario(hoje),
