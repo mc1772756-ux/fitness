@@ -172,3 +172,10 @@ interface Window {
   Safra: typeof Safra;
 }
 declare var Proximo: { escolher: (e: EstadoInicio) => ProximoInicio };
+declare var FrasesRecado: ModFrasesRecado;
+declare var Habitos: ModHabitos;
+declare var Motivos: ModMotivos;
+declare var Memoria: ModMemoria;
+declare var RecadoDia: ModRecadoDia;
+declare var Perguntas: ModPerguntas;
+declare var Respostas: ModRespostas;

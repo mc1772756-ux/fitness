@@ -40,6 +40,8 @@ interface Dose {
   /** descanso, em segundos */
   rest: number;
   st?: number;
+  /** por que o dia tem menos séries */
+  cortes?: string[];
 }
 
 /** O degrau de um exercício, de evoluir(). */

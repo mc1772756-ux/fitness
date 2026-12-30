@@ -1,0 +1,53 @@
+/* recado do dia, perguntas na lupa e "o que o app aprendeu" */
+#recado {
+  margin: 12px 0;
+  padding: 10px 12px;
+  border-left: 3px solid var(--acL);
+}
+#recado summary {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+#recado summary span {
+  flex: 1;
+}
+#recado summary u {
+  white-space: nowrap;
+  font-size: 0.85em;
+}
+#recado ul,
+.perg-c ul {
+  margin: 8px 0;
+  padding-left: 18px;
+}
+#pergF {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+#pergF p {
+  width: 100%;
+  margin: 0;
+}
+.perg-c {
+  margin: 10px 0;
+}
+.ap {
+  margin: 8px 0;
+}
+.ap p {
+  margin: 0 0 4px;
+  overflow-wrap: anywhere;
+}
+.ap .row,
+#recado .row,
+.perg-c .row {
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+html[data-simples] #aprendeu {
+  display: none;
+}

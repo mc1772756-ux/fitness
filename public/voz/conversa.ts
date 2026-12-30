@@ -592,5 +592,6 @@
     if (window.Comecar) window.Comecar.usado = false;
   });
 
-  window.Conversa = { iniciar, fechar, entenderTreino, entenderDieta, FALAS };
+  const mal = (texto: string) => tem(limpar(texto), MAL);
+  window.Conversa = { iniciar, fechar, entenderTreino, entenderDieta, mal, FALAS };
 })();

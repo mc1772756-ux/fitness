@@ -1562,3 +1562,43 @@ interface Acervo {
   /** id, título, autor, categoria, sotaque do Brasil, [arquivo, título, segundos, kB][] */
   livros: [string, string, string, number, number, [string, string, number, number][]][];
 }
+
+/** docs.memoria: o que o app lembra sobre recados e hábitos */
+interface MemoriaApp {
+  type?: 'memoria';
+  off?: number;
+  /** dispensados hoje: id → data */
+  visto?: Record<string, string>;
+  /** recusados: id → não voltar antes desta data */
+  nao?: Record<string, string>;
+  nunca?: string[];
+  /** refeições que vêm primeiro em Repetir */
+  primeiro?: string[];
+  horaVista?: string;
+}
+interface BotaoMemoria {
+  r: string;
+  a: 'treino' | 'fechar' | 'normal' | 'hora' | 'nao';
+  v?: string;
+}
+interface Recado {
+  id: string;
+  t: string;
+  q: string[];
+  b: BotaoMemoria[];
+}
+interface MotivosHoje {
+  forca: boolean;
+  linhas: string[];
+  ids: string[];
+}
+interface Entendido {
+  trava?: 'crise' | 'mal' | 'remedio' | 'posso';
+  comida?: string;
+  ids: string[];
+}
+interface RespostaLupa {
+  t: string;
+  linhas: string[];
+  b: { r: string; faz: () => void }[];
+}

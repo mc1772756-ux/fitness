@@ -23,11 +23,17 @@ window.Repetir = {
   },
   /* o index.html chama a cada desenho da aba Dieta e passa o que o módulo usa */
   render({ docs, hide, esc, R, sum, ready, addMeal }: PedidoRepetir) {
+    const primeiro = (m: RefeicaoFrequente) =>
+      !!(docs.memoria as MemoriaApp | undefined)?.primeiro?.includes(
+        window.Habitos!.chavePrato(m.items),
+      );
     const box = document.getElementById('repetir'),
       el = document.getElementById('repLista'),
       /* refeição antiga com alérgeno não volta como atalho */
       lista = this.frequentes(docs, 40)
         .filter(m => !window.Alergia?.texto(pf(), ...m.items.map((x: ItemRefeicao) => x.n)).length)
+        /* o que a pessoa pôs em 1º em "O que o app aprendeu" */
+        .sort((a, b) => +primeiro(b) - +primeiro(a))
         .slice(0, 4);
     box!.hidden = !lista.length;
     el!.innerHTML = lista
