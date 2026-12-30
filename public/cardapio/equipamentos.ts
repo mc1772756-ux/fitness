@@ -13,14 +13,21 @@ const Equipamentos = {
   FRASES: [
     ['airfryer', /air fryer/i],
     ['micro', /micro-ondas/i],
-    ['liquid', /liquidificador/i],
+    /* vitamina e polpa não se batem à mão */
+    ['liquid', /liquidificador|^\s*bata (?!os? ovos?\b|a ricota|a massa)/i],
     ['forno', /\bforno\b|\basse\b|gratine/i],
     [
       'fogao',
-      /\b(cozinhe|doure|refogue|grelhe|frite|toste|ferva|aqueça|salteie|sele|escalde)\b|/.source +
-        /frigideira|panela|pressão|vapor|água fervente|\bchapa\b|mexa (os ovos|no azeite)/.source,
+      new RegExp(
+        '\\b(cozinhe|doure|refogue|grelhe|frite|toste|ferva|aqueça|salteie|sele|escalde)\\b|' +
+          'frigideira|panela|pressão|vapor|água fervente|café|\\bchapa\\b|\\bfogo\\b|' +
+          'mexa (os ovos|no azeite)|(frango|carne|músculo|lombo)[^.]*já (cozid|assad|desfiad)',
+        'i',
+      ),
     ],
-  ] as [string, RegExp | string][],
+  ] as [string, RegExp][],
+  /* vão à mesa cozidos: pedem fogão mesmo que o preparo só mande servir */
+  GRAOS: 'arroz integral macarrao feijao preto fradinho lentilha'.split(' '),
 
   ler(): string[] {
     const lista = Guardado.lerJson<string[]>(this.CHAVE, []);
@@ -31,10 +38,12 @@ const Equipamentos = {
   pede(x: Prato): string[] {
     const preparo = x[6];
     if (!preparo) return this.pedeSemPreparo(x);
-    const achados = preparo.split('.').flatMap(frase => {
-      const regra = this.FRASES.find(([, re]) => new RegExp(re, 'i').test(frase));
-      return regra ? [regra[0]] : [];
-    });
+    const achados: string[] = [];
+    for (const frase of preparo.split('.')) {
+      const regra = this.FRASES.find(([, re]) => re.test(frase));
+      if (regra) achados.push(regra[0]);
+    }
+    if (x[4].split(' ').some(k => this.GRAOS.includes(k))) achados.push('fogao');
     return [...new Set(achados)];
   },
 
@@ -45,7 +54,7 @@ const Equipamentos = {
     const crus = window.Tematicas?.CRUS || [];
     const cru =
       x[4].split(' ').every(k => crus.includes(k)) &&
-      !/cozid|cozinh|mexid|frit|grelh|refog|panela|omelete|sopa|quente/.test(nome);
+      !/cozid|cozinh|mexid|frit|grelh|refog|panela|omelete|sopa|quente|café/.test(nome);
     return cru ? [] : ['fogao'];
   },
 
@@ -54,10 +63,9 @@ const Equipamentos = {
     return tem.length ? this.pede(x).filter(k => !tem.includes(k)) : [];
   },
 
-  /* só o que dá para fazer; se não sobrar nada na refeição, vale a lista inteira */
+  /* sem o aparelho, o prato não aparece; os que não pedem nenhum sempre passam */
   filtrar(lista: PratoPontuado[]) {
-    const dentro = lista.filter(o => !this.falta(o.x).length);
-    return dentro.length ? dentro : lista;
+    return lista.filter(o => !this.falta(o.x).length);
   },
 
   /* quem marcou air fryer ou micro-ondas quer usar: esses pratos sobem na fila */
@@ -68,12 +76,9 @@ const Equipamentos = {
 
   /* linha no cartão do prato */
   selo(x: Prato) {
-    const falta = this.falta(x);
-    if (falta.length)
-      return `<p class="tip small">Pede ${falta.map(k => this.NOMES[k].toLowerCase()).join(' e ')}.</p>`;
-    const usa = this.pontos(x) ? this.pede(x).find(k => k === 'airfryer' || k === 'micro') : '';
-    if (!usa) return '';
-    return `<p class="small dim">Feito para a sua ${usa === 'airfryer' ? 'air fryer' : 'cozinha'}.</p>`;
+    if (!this.pontos(x) || this.falta(x).length) return '';
+    const air = this.pede(x).includes('airfryer') && this.ler().includes('airfryer');
+    return `<p class="small dim">Feito para ${air ? 'a sua air fryer' : 'o seu micro-ondas'}.</p>`;
   },
 
   render() {

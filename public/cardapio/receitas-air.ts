@@ -47,9 +47,9 @@
       'Peixe na air fryer com salada|peixe:150 salada:100 tomate:80 azeite:8|Tempere o peixe ' +
         'com limão e alho. Asse na air fryer a 180 °C por 12 minutos, até soltar em lascas. ' +
         'Sirva com a salada, o tomate e o azeite.',
-      'Batata recheada na air fryer|batata:200 frango:80 queijo:20 salada:50|Fure a batata ' +
+      'Batata recheada na air fryer|batata:200 atum:60 queijo:20 salada:50|Fure a batata ' +
         'com um garfo. Asse na air fryer a 200 °C por 35 minutos, até ficar macia. Abra, ' +
-        'recheie com o frango já cozido e o queijo. Sirva com a salada.',
+        'recheie com o atum escorrido e o queijo. Sirva com a salada.',
       'Tofu dourado na air fryer com legumes|tofu:150 abobrinha:100 cenoura:60 azeite:8|Corte ' +
         'o tofu e os legumes em cubos. Misture com o azeite. Asse na air fryer a 200 °C por ' +
         '15 minutos, mexendo na metade.',
