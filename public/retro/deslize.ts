@@ -8,12 +8,11 @@
       b.innerHTML = '<button type="button" class="ghost" id="deslizeSim">Exagerei hoje</button>';
       $('deslizeSim').onclick = () => {
         if (!ready()) return;
-        const vezes = Object.values(docs).filter(v => v.type == 'deslize').length;
-        save(chave, { type: 'deslize', date: today(), f: vezes });
+        save(chave, { type: 'deslize', date: today() });
       };
       return;
     }
-    const frase = Frases.deslize[(feito.f || 0) % Frases.deslize.length];
+    const frase = Frases.dizer('comida.deslize', {}, { hoje: today() });
     b.innerHTML =
       `<p class="small" role="status">${esc(frase)}</p>` +
       '<button type="button" class="link" id="deslizeNao">Desfazer</button>';

@@ -19,7 +19,7 @@
     return {
       id,
       pergunta: true,
-      t: `Seu treino é às ${t.h}. Se o dia apertou, tenho uma versão de 10 minutos.`,
+      t: Frases.dizer('perguntas.planob', { h: t.h }, { hoje }),
       q: ['É a hora do treino de hoje e ele ainda não foi marcado.'],
       b: [
         { r: 'Fazer a curta', a: 'faz', faz: responder(() => Memoria.ir('exercicio', 'pouco')) },
@@ -74,9 +74,11 @@
     return {
       id,
       pergunta: true,
-      t: mantem
-        ? `Nas últimas ${x.n} ${quando}, o treino mais leve ficou na medida em ${x.bem}. Mantenho?`
-        : `Nas últimas ${x.n} ${quando}, o treino leve ainda pesou. Quer a versão curta?`,
+      t: Frases.dizer(
+        mantem ? 'perguntas.parecidoMantem' : 'perguntas.parecidoCurta',
+        { n: x.n, quando, bem: x.bem },
+        { hoje },
+      ),
       q: [`${x.bem} de ${x.n} treinos desses dias ficaram fáceis ou na medida.`],
       b: [
         {

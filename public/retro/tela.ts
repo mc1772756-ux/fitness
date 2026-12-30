@@ -25,7 +25,7 @@
     const semPeso = pf().nums == 'nao';
     const r = RetroDados.mes(docs, escolhido, id => EX[id]?.n || id, semPeso);
     const [chave, n] = RetroDados.humor(r, escolhido < today().slice(0, 7));
-    const frase = Frases.retro[chave].replace('{n}', String(n));
+    const frase = Frases.dizer('retro.' + chave, { n }, { ocasiao: escolhido });
     const bloco = (v: number, um: string, varios: string) =>
       `<div><b>${v}</b><span>${v == 1 ? um : varios}</span></div>`;
     const peso =

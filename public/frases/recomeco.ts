@@ -1,0 +1,43 @@
+// Recomeço de janeiro (meta de 7 dias).
+Object.assign(Frases.lista, {
+  'recomeco.convite': [
+    'Ano novo, mesmo sofá. Não precisa virar atleta: uma coisa só, por 7 dias.',
+    'Janeiro chegou com planos. Escolha um só, por 7 dias.',
+    'Lista de 20 metas não precisa. Uma, por uma semana.',
+    'O ano mal começou e já pode ter algo feito. São 7 dias.',
+    'Sem virada radical: uma meta pequena, uma semana.',
+    'Promessa de ano novo em tamanho que cabe: 7 dias.',
+    'Antes de planejar o ano inteiro, que tal só esta semana?',
+    'O calendário está novinho. Comece com uma coisa só.',
+  ],
+  'recomeco.cumpriu': [
+    'Meta cumprida. Janeiro não estava esperando por essa.',
+    'Sete dias, meta feita. Alguém avise as promessas antigas.',
+    'Cumpriu. Essa promessa de ano novo sobreviveu.',
+    'Feito! A semana saiu como combinado, o que é raro.',
+    'Meta fechada. Pode riscar com gosto.',
+    'Deu certo. Uma semana inteira de palavra cumprida.',
+    'Conseguiu. O calendário está impressionado.',
+    'Meta batida. Agora dá para escolher a próxima.',
+  ],
+  'recomeco.quase': [
+    'Faltou um pouco. O que você fez continua valendo.',
+    'Quase. Os dias feitos ficam no placar.',
+    'Não fechou a meta, mas saiu do zero.',
+    'Passou perto. A próxima semana começa sabendo o caminho.',
+    'Uma parte foi feita, e parte é mais que nada.',
+    'Faltou pouco chão. O andado não se perde.',
+    'A meta ficou para depois. O esforço ficou com você.',
+    'Deu para fazer um pedaço. Dá para repetir sem drama.',
+  ],
+  'recomeco.nada': [
+    'A semana passou voando. Sem bronca: dá para começar de novo hoje.',
+    'Essa semana não rolou. A próxima não faz perguntas.',
+    'A meta ficou na gaveta. Dá para abrir hoje.',
+    'Semana cheia acontece. O botão de recomeçar não vence.',
+    'Nada marcado desta vez. O placar zera sem comentários.',
+    'O plano esperou sentado, sem mágoa. Vamos de novo?',
+    'Não foi desta vez. Hoje também serve como primeiro dia.',
+    'A semana escapou. Outra já está na porta.',
+  ],
+});

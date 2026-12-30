@@ -19,6 +19,14 @@
 
   const emDias = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
 
+  /* sorteios comuns: dia da semana, piadas e, conforme a hora, manhã ou noite */
+  function gerais(d: FimDoTreino) {
+    const l = [DIAS[new Date(d.data + 'T12:00Z').getUTCDay()], 'piadas'];
+    if (d.hora < 8) l.push('cedo');
+    if (d.hora >= 20) l.push('noite');
+    return l;
+  }
+
   /* d: {data, hora, anteriores (datas), recorde, dormiuMal, seguidos, curto} */
   function situacao(d: FimDoTreino, sorte = Math.random) {
     const dia = d.data.slice(5);
@@ -31,18 +39,23 @@
     if (dia === '12-31' || dia === '01-01') return 'ano-novo';
     if (d.seguidos) return 'sequencia-de-treinos';
     if (d.curto) return 'treino-curto';
-    const gerais = [DIAS[new Date(d.data + 'T12:00Z').getUTCDay()], 'piadas'];
-    if (d.hora < 8) gerais.push('cedo');
-    if (d.hora >= 20) gerais.push('noite');
-    return gerais[Math.floor(sorte() * gerais.length)];
+    const l = gerais(d);
+    return l[Math.floor(sorte() * l.length)];
   }
 
-  function escolher(d: FimDoTreino, sorte = Math.random) {
-    const s = situacao(d, sorte);
-    let n = Math.floor(sorte() * (QUANTAS[s] || 3));
-    // "O dia não começou bem" não combina com a manhã.
-    if (s === 'dormiu-mal-e-treinou' && n === 0 && d.hora < 12) n = 1;
-    return `${s}-${n}`;
+  const ids = (s: string, d: FimDoTreino) =>
+    Array.from({ length: QUANTAS[s] || 3 }, (_, n) => `${s}-${n}`)
+      /* "O dia não começou bem" não combina com a manhã. */
+      .filter(id => id !== 'dormiu-mal-e-treinou-0' || d.hora >= 12);
+
+  /* usadas: falas dos últimos 7 dias. Se a situação esgotou, vem uma das comuns. */
+  function escolher(d: FimDoTreino, sorte = Math.random, usadas: (string | number)[] = []) {
+    const da = ids(situacao(d, sorte), d);
+    const nova = (l: string[]) => l.filter(id => !usadas.includes(id));
+    let l = nova(da);
+    if (!l.length) l = nova(gerais(d).flatMap(s => ids(s, d)));
+    if (!l.length) l = da;
+    return l[Math.floor(sorte() * l.length)];
   }
 
   window.FraseFim = { situacao, escolher };

@@ -77,7 +77,7 @@
       return base('Parabéns! Hoje o treino é só se você quiser.', 'Você me contou a data.', [ok]);
     if (leveNaVolta(hoje))
       return base(
-        'Bem de volta. Deixei o primeiro treino mais leve. Vale rever a compra.',
+        Frases.dizer('perguntas.viagem', {}, { hoje }),
         'Ontem terminou a viagem que você anotou.',
         [ok, { r: 'Desfazer', a: 'faz', faz: () => desfazer(hoje, 'viagem') }],
       );
@@ -86,11 +86,10 @@
       c => !c.aula && TRABALHO.test(c.n || '') && c.dias.map(Number).includes(Datas.semana(hoje)),
     );
     if (f && trabalho && !memoria().sem?.[hoje])
-      return base(
-        `Hoje é ${f}: não contei o seu trabalho no horário do treino.`,
-        'É feriado nacional.',
-        [ok, { r: 'Trabalho hoje', a: 'faz', faz: () => desfazer(hoje) }],
-      );
+      return base(Frases.dizer('perguntas.feriado', { f }, { hoje }), 'É feriado nacional.', [
+        ok,
+        { r: 'Trabalho hoje', a: 'faz', faz: () => desfazer(hoje) },
+      ]);
     return null;
   }
 

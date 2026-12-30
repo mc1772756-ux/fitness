@@ -356,7 +356,7 @@ interface ModFotos {
 
 interface ModFraseFim {
   situacao: (d: FimDoTreino, sorte?: () => number) => string;
-  escolher: (d: FimDoTreino, sorte?: () => number) => string;
+  escolher: (d: FimDoTreino, sorte?: () => number, usadas?: (string | number)[]) => string;
 }
 
 interface ModGeneros {
@@ -1005,13 +1005,20 @@ interface ModMusculos {
 
 type ChaveRetro = 'nenhum' | 'recorde' | 'mais' | 'menos' | 'muitos' | 'normal';
 
+type DadosFrase = Record<string, string | number>;
+interface OndeFrase {
+  hoje?: string;
+  /** separa dois usos no mesmo dia */
+  ocasiao?: string;
+}
 interface ModFrases {
-  comecar: string;
-  volta: string;
-  fim: string;
-  deslize: string[];
-  retro: Record<ChaveRetro, string>;
-  recomeco: { convite: string; cumpriu: string; quase: string; nada: string };
+  lista: Record<string, string[]>;
+  dizer: (chave: string, dados?: DadosFrase, onde?: OndeFrase) => string;
+}
+interface ModRodizio {
+  escolher: (chave: string, total: number, hoje: string, ocasiao?: string) => number;
+  recentes: (chave: string, hoje: string) => (string | number)[];
+  anotar: (chave: string, frase: string | number, dia: string, ocasiao?: string) => void;
 }
 
 interface MesRetro {

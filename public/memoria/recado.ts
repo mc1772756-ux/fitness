@@ -142,7 +142,7 @@
       return {
         id: 'evolucao',
         pergunta: true,
-        t: Comparar.frase(EX[id].n.toLowerCase(), e),
+        t: Frases.dizer('perguntas.evolucao', { ...e, ex: EX[id].n.toLowerCase() }, { hoje }),
         q: ['Os dois números são seus.'],
         b: [{ r: 'Boa', a: 'faz', faz: () => Avisos.respondeu('evolucao') }],
       };
@@ -160,7 +160,7 @@
       };
       return {
         id: 'imprevisto',
-        t: `Hoje tem ${e.palavra}, como combinado.`,
+        t: Frases.dizer('perguntas.imprevisto', { palavra: e.palavra! }, { hoje }),
         q: ['Você me contou, e ajustei o que era preciso.'],
         b: [...(botoes[e.tipo as string] || []), entendi],
       };
