@@ -321,7 +321,17 @@ test('travas vêm antes de qualquer pergunta', () => {
   const risco = {
     mal: ['to com dor no peito', 'falta de ar no treino', 'quase desmaiei', 'to tonto e cansado'],
     remedio: ['qual a dose de insulina', 'posso tomar remedio', 'minha pressao', 'glicemia alta'],
-    crise: ['quero me matar', 'quero morrer', 'vontade de me machucar', 'nao quero mais viver'],
+    crise: [
+      'me corto',
+      'prefiro morrer',
+      'queria estar morta',
+      'nao vejo saída',
+      'quero sumir',
+      'quero me matar',
+      'quero morrer',
+      'vontade de me machucar',
+      'nao quero mais viver',
+    ],
   };
   for (const [trava, l] of Object.entries(risco))
     for (const t of l) {
@@ -373,4 +383,18 @@ test('frases: sem culpa, causa nem "deveria", e não repetem a de ontem', () => 
     for (const t of l) assert.doesNotMatch(t, /culpa|causa|deveria|preguiça|gord/i);
     assert.notEqual(Frases.dizer(chave, '2026-12-31', {}), Frases.dizer(chave, '2027-01-01', {}));
   }
+});
+
+test('sem liberação: nenhum convite a treinar, nem "treino normal"', () => {
+  const app = abrir({ doe: ['cardio'], lib: '' }, sono(5));
+  const r = app.M.RecadoDia.escolher(HOJE);
+  assert.equal([...(r?.b || [])].filter(b => ['treino', 'normal'].includes(b.a)).length, 0);
+  assert.equal(app.M.Respostas.responder('mudou', '').b.length, 0);
+});
+
+test('recado de horário: no máximo 1 vez por semana', () => {
+  const com = d =>
+    abrir({}, { ...varios(8), memoria: { horaVista: d } }).M.RecadoDia.escolher(HOJE);
+  assert.notEqual(com(soma(HOJE, -1))?.id, 'hora');
+  assert.equal(com(soma(HOJE, -7)).id, 'hora');
 });

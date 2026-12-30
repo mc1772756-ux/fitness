@@ -800,7 +800,8 @@ const poupar = (dt?: string) =>
     const sets = Math.max(1, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0));
     /* o que de fato tirou série, para o recado e as perguntas (memoria/motivos.ts) */
     const cortes: string[] = [];
-    if (sets < cheio) {
+    if (sets < cheio && corte > 1) cortes.push('pausa', ...(poupar(dt) ? ['sono'] : []));
+    else if (sets < cheio) {
       if (humor == 'cansado') cortes.push('cansado');
       if (noPlano && pl.leve) cortes.push('plano');
       if (window.Pausa?.corte(cheio, dt!)) cortes.push('pausa');

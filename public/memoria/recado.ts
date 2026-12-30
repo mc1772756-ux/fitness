@@ -88,7 +88,7 @@
   }
 
   function horario(hoje: string): Recado | null {
-    const ultima = memoria().visto?.hora;
+    const ultima = memoria().horaVista;
     /* no máximo uma vez por semana */
     if (ultima && ultima != hoje && dias(ultima, hoje) < 7) return null;
     const h = habitoHora(hoje);
@@ -144,7 +144,7 @@
     for (const f of fontes) {
       const r = f();
       if (!r || memoria().visto?.[r.id] == hoje) continue;
-      if (travado) r.b = r.b.filter(b => b.a != 'treino');
+      if (travado) r.b = r.b.filter(b => b.a != 'treino' && b.a != 'normal');
       return r;
     }
     return null;

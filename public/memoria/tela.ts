@@ -37,11 +37,7 @@
       el.innerHTML = x;
     }
     /* anota quando ofereceu o horário, para não insistir na mesma semana */
-    if (
-      atual.id == 'hora' &&
-      Memoria.ler().visto?.hora != today() &&
-      Memoria.ler().horaVista != today()
-    )
+    if (atual.id == 'hora' && Memoria.ler().horaVista != today())
       setTimeout(() => Memoria.gravar({ horaVista: today() }), 0);
   }
 
@@ -51,10 +47,10 @@
     if (b.a == 'nao') return Memoria.adiar(id, 30);
     if (b.a == 'hora') return Memoria.mudarHora(b.v!);
     if (b.a == 'normal') {
-      const chave = 'sono-' + today(),
-        antes = { ...docs[chave] };
       if (!ready()) return;
-      save(chave, { ...antes, normal: 1 });
+      const chave = 'sono-' + today(),
+        antes = docs[chave] ? { ...docs[chave] } : null;
+      save(chave, { ...antes, type: 'sono', date: today(), normal: 1, at: Date.now() });
       return toast('Treino normal hoje.', 'Desfazer', () => save(chave, antes));
     }
     Memoria.visto(id);
