@@ -46,18 +46,118 @@
 .pd-t .dim {
   font-size: 14px;
 }
-.pd-t .pd-s {
+.pd-gs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+.pd-g {
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
-  height: 40px;
+  min-height: 0;
+  padding: 12px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;
 }
-.pd-s i {
-  flex: 1;
-  background: var(--line);
+.pd-n {
+  font-size: 14px;
+  font-weight: 800;
 }
-.pd-s i.n {
-  background: var(--ink);
+.pd-u {
+  font-size: 13px;
+  color: var(--dim);
+}
+.pd-v,
+.pd-vg {
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 1;
+}
+.pd-v {
+  font-size: 30px;
+}
+.pd-vg {
+  font-size: 56px;
+}
+.pd-g svg,
+#pdGrande svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pd-g polyline,
+#pdGrande polyline {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pd-g polygon,
+#pdGrande polygon {
+  fill: var(--accent);
+  opacity: 0.1;
+}
+.pd-g circle,
+#pdGrande circle {
+  fill: var(--accent);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+#pdGrande {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  height: fit-content;
+  width: min(94vw, 420px);
+  max-height: 85vh;
+  padding: 18px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--ink);
+}
+#pdGrande::backdrop {
+  background: #0009;
+}
+#pdGrande h3 {
+  font-size: 21px;
+  font-weight: 900;
+  font-stretch: 66%;
+  margin: 0;
+}
+#pdGrande p {
+  margin: 8px 0;
+}
+#pdGrande line {
+  stroke: var(--line);
+}
+#pdGrande text {
+  font-size: 13px;
+  font-weight: 800;
+  fill: var(--ink);
+}
+.pd-eixo {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--dim);
+}
+#pdGrande button {
+  width: 100%;
+  min-height: 48px;
+  justify-content: center;
 }
 .pd-c {
   border: 2px solid var(--ink);

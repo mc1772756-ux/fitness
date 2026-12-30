@@ -21,11 +21,42 @@ const cabe = async p =>
   assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);
 
 rodar({
-  'abre com tendências, um padrão e uma ideia': async () => {
+  'abre com os gráficos, um padrão e uma ideia': async () => {
     const p = await ir();
     assert.match(await p.textContent('#pdSub'), /1 padrão e 1 ideia/);
-    assert.strictEqual(await p.locator('#pdCorpo .pd-t').count(), 4);
+    assert.strictEqual(await p.locator('#pdCorpo .pd-g').count(), 6);
     assert.match(await p.textContent('#pdCorpo'), /não prova que um causa o outro/);
+    sem(p);
+  },
+  'segurar abre grande; toque curto não; Enter abre': async () => {
+    const p = await ir();
+    const cartao = p.locator('[data-g="sono"]');
+    await cartao.click();
+    assert(!(await p.isVisible('#pdGrande')));
+    await cartao.hover();
+    await p.mouse.down();
+    await p.clock.runFor(600);
+    await p.mouse.up();
+    assert(await p.isVisible('#pdGrande'));
+    assert.match(await p.textContent('#pdGrande'), /Sono.*últimos 7 dias/);
+    await p.click('#pdGrande button');
+    assert(!(await p.isVisible('#pdGrande')));
+    await cartao.press('Enter');
+    assert(await p.isVisible('#pdGrande'));
+    sem(p);
+  },
+  'quem não vê números não vê o peso': async () => {
+    const p = await ir({ prof: { nums: 'nao' } });
+    assert.strictEqual(await p.locator('[data-g="peso"]').count(), 0);
+    assert.strictEqual(await p.locator('#pdCorpo .pd-g').count(), 5);
+    sem(p);
+  },
+  '"Comi isso" marca a refeição para o gráfico': async () => {
+    const hoje = { 'sono-2026-12-23': { type: 'sono', date: '2026-12-23', como: 'bem', h: 8 } };
+    const p = await abrir({ aba: 'inicio', agora: '2026-12-23T12:00', docs: hoje });
+    await p.click('#inB [data-comi]');
+    const meals = Object.values((await p.dados()).docs).filter(v => v.type === 'meal');
+    assert.strictEqual(meals[0].card, 1);
     sem(p);
   },
   'Quero testar, Fiz ontem no dia seguinte e Parar': async () => {

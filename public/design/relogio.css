@@ -1,0 +1,91 @@
+/* Relógio do app (design/relogio.ts). Medidas em "em" para acompanhar a letra do celular. */
+dialog#relogio {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 20px));
+  height: fit-content;
+  max-height: calc(100dvh - 20px);
+  margin: auto;
+  padding: 14px;
+  overflow: auto;
+  background: var(--pbg);
+  color: var(--pink);
+  border: 2px solid var(--pline);
+  border-radius: 16px;
+}
+dialog#relogio::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+#relogio [hidden] {
+  display: none;
+}
+#relogio button {
+  min-width: 0;
+  margin: 0;
+}
+#relogio .rel-nome {
+  text-align: center;
+  color: var(--pdim);
+  margin: 0;
+}
+#relogio .rel-visor {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: min(56px, 17vw);
+  line-height: 1;
+  margin: 6px 0 12px;
+}
+#relogio .rel-visor button {
+  font: inherit;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  color: var(--pink);
+  border: 0;
+  border-bottom: 4px solid transparent;
+  padding: 2px 8px;
+}
+#relogio .rel-visor button[aria-pressed='true'] {
+  color: var(--pac);
+  border-bottom-color: var(--pac);
+}
+#relogio .rel-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(3.2em, 1fr));
+  gap: 6px;
+}
+#relogio .rel-grade button,
+#relogio .rel-fino button {
+  min-height: 48px;
+  padding: 4px 0;
+  font: inherit;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  background: none;
+  color: var(--pink);
+  border: 2px solid var(--pline);
+  border-radius: 10px;
+}
+#relogio .rel-grade button[aria-pressed='true'] {
+  background: var(--field);
+  border-color: var(--field);
+  color: var(--fon);
+}
+#relogio .rel-fino {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+#relogio .rel-fim {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+}
+#relogio .rel-fim [data-fim='limpar'] {
+  margin-right: auto;
+}

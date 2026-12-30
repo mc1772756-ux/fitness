@@ -1483,11 +1483,16 @@ interface TreinoRecebido {
   fim: string;
 }
 
-/** Meus padrões (padroes/): uma linha de tendência, com as 8 semanas. */
-interface Tendencia {
-  barras: (number | null)[];
-  antes: { n: number; v: number | null };
-  agora: { n: number; v: number | null };
+/** Sua evolução (padroes/series.ts): um valor por semana, do mais antigo ao atual. */
+interface SeriesEvolucao {
+  /** primeiro dia da primeira semana */
+  inicio: string;
+  peso: (number | null)[];
+  exercicio: (number | null)[];
+  dieta: (number | null)[];
+  sono: (number | null)[];
+  agua: (number | null)[];
+  recuperacao: (number | null)[];
 }
 
 /** `a` de `n` no grupo observado e `b` de `m` no outro. */
@@ -1672,14 +1677,7 @@ interface ContoSalvo extends Conto {
 }
 
 type IdParte =
-  | 'base'
-  | 'treino'
-  | 'hora'
-  | 'comida'
-  | 'sono'
-  | 'exercicios'
-  | 'pratos'
-  | 'respostas';
+  'base' | 'treino' | 'hora' | 'comida' | 'sono' | 'exercicios' | 'pratos' | 'respostas';
 interface PedidoConhece {
   hoje: string;
   docs: Record<string, Registro>;

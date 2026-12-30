@@ -1043,12 +1043,16 @@ interface ModRetroImagem {
   enviar: (titulo: string, r: MesRetro, frase: string) => Promise<void>;
 }
 
+interface ModPadroesSeries {
+  semanas: (docs: Record<string, Registro>, hoje: string) => SeriesEvolucao;
+}
+
+interface ModPadroesGraficos {
+  cartoes: (s: SeriesEvolucao, semPeso: boolean) => string;
+  ligar: (el: HTMLElement, series: () => SeriesEvolucao) => void;
+}
+
 interface ModPadroesContas {
-  tendencias: (
-    docs: Record<string, Registro>,
-    hoje: string,
-    semNum: boolean,
-  ) => Record<'comida' | 'exercicio' | 'sono' | 'recuperacao', Tendencia>;
   juntados: (
     docs: Record<string, Registro>,
     hoje: string,

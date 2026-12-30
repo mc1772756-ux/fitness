@@ -65,6 +65,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Meus padrões (Início) | `padroes/` |
 | Recado do dia, perguntas na lupa e o que o app aprendeu | `memoria/` |
 | Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts`, `app/teclados.ts` |
+| Relógio de horário (no lugar do nativo, em todo `type="time"`) | `design/relogio.ts` |
 | Voz | `voz/` (voz, falas, avisos, conversa, microfone); gravações em `vozes/` |
 | Audiolivros na caminhada | `livros/`; `src/livro.ts`; lista: `tools/livros.py` |
 | Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |

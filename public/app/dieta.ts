@@ -1272,7 +1272,7 @@ $('menu').onclick = (e: MouseEvent) => {
   const bebe = bebidaDe(i, o);
   const itens = [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])];
   /* a confirmação é o próprio botão: sem aviso */
-  addMeal(MENU[i][0], itens, true);
+  addMeal(MENU[i][0], itens, true, true);
 };
 /* o coração não troca o que já está na tela */
 function favoritar(i: number) {
@@ -1315,7 +1315,8 @@ $('reforco').onclick = (e: MouseEvent) => {
   const x = planoHoje().extras[+n].x;
   addMeal('Reforço', [{ n: x[0], kcal: x[1], p: x[2], q: 1 }]);
 };
-function addMeal(name: string, items: ItemRefeicao[], calado = false) {
+// doCardapio: veio do "Comi isso" e conta no gráfico da dieta
+function addMeal(name: string, items: ItemRefeicao[], calado = false, doCardapio = false) {
   const id = 'ref-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6);
   save(id, {
     type: 'meal',
@@ -1323,6 +1324,7 @@ function addMeal(name: string, items: ItemRefeicao[], calado = false) {
     at: Date.now(),
     name,
     items,
+    ...(doCardapio ? { card: 1 } : {}),
   });
   if (!calado) toast(name + ': refeição salva.', 'Desfazer', () => save(id, null));
 }

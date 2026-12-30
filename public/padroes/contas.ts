@@ -4,7 +4,6 @@
   const dias = (de: string, n: number) => Array.from({ length: n }, (_, i) => soma(de, i));
   const pesado = (t: Registro) => t.fb === 'dificil' || t.fb === 'dor';
   const avaliado = (t?: Registro) => !!t && ['facil', 'bom', 'dificil', 'dor'].includes(t.fb);
-  const media = (l: number[]) => (l.length ? l.reduce((s, x) => s + x, 0) / l.length : null);
 
   const refeicoes = (docs: Record<string, Registro>) => {
     const m: Record<string, Registro[]> = {};
@@ -19,55 +18,6 @@
       : l
           .flatMap(x => x.items as ItemRefeicao[])
           .reduce((s, i) => s + i.p * ((i as { q?: number }).q ?? 1), 0);
-
-  // As 8 semanas até ontem. `n` é quantos registros há em cada período de 4 semanas.
-  function tendencias(docs: Record<string, Registro>, hoje: string, semNum: boolean) {
-    const comida = refeicoes(docs);
-    const semanas = Array.from({ length: 8 }, (_, s) => dias(soma(hoje, -56 + s * 7), 7));
-    const linha = <T>(valor: (dia: string) => T | null) => {
-      const s = semanas.map(l => l.map(valor).filter((v): v is T => v !== null));
-      return [s, s.slice(0, 4).flat(), s.slice(4).flat()] as const;
-    };
-    const treino = (d: string) => docs['treino-' + d] ?? null;
-    const monta = <T>(
-      [s, antes, agora]: readonly [T[][], T[], T[]],
-      altura: (l: T[]) => number | null,
-      total: (l: T[]) => number | null,
-    ): Tendencia => ({
-      barras: s.map(l => (l.length ? altura(l) : null)),
-      antes: { n: antes.length, v: total(antes) },
-      agora: { n: agora.length, v: total(agora) },
-    });
-    const nums = (l: number[]) => media(l);
-    return {
-      comida: semNum
-        ? monta(
-            linha(d => (comida[d] ? 1 : null)),
-            l => l.length,
-            l => l.length,
-          )
-        : monta(
-            linha(d => proteina(comida[d])),
-            nums,
-            nums,
-          ),
-      exercicio: monta(
-        linha(treino),
-        l => l.length,
-        l => l.length / 4,
-      ),
-      sono: monta(
-        linha(d => (docs['sono-' + d]?.h as number) || null),
-        nums,
-        nums,
-      ),
-      recuperacao: monta(
-        linha(d => (avaliado(docs['treino-' + d]) ? +pesado(docs['treino-' + d]) : null)),
-        l => l.filter(Boolean).length / l.length,
-        l => l.filter(Boolean).length,
-      ),
-    };
-  }
 
   // Quantos registros há nas últimas 12 semanas, para dizer o que falta juntar.
   function juntados(docs: Record<string, Registro>, hoje: string) {
@@ -163,5 +113,5 @@
     Math.abs(diferenca(x)) >= 0.3 - 1e-9 &&
     fisher(x.a, x.n, x.b, x.m) <= 0.05;
 
-  globalThis.PadroesContas = { tendencias, juntados, pares, fisher, diferenca, vale };
+  globalThis.PadroesContas = { juntados, pares, fisher, diferenca, vale };
 })();
