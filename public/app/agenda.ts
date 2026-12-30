@@ -316,7 +316,7 @@ function calendario() {
       'SUMMARY:' + (x.k == 'forca' ? 'Treino de força' : 'Caminhada'),
       'BEGIN:VALARM',
       'ACTION:DISPLAY',
-      'DESCRIPTION:Hora de se preparar',
+      'DESCRIPTION:Hora de se preparar. Sem tempo? Abra e escolha a versão curta',
       'TRIGGER:-PT15M',
       'END:VALARM',
       'END:VEVENT',

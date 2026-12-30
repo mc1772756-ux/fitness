@@ -24,6 +24,7 @@ function trocarExercicio(g: Guiado) {
   }
   const de = g.steps[g.i].id!,
     usados = g.steps.map(t => t.id!),
+    semPeso = (x: string) => (comPeso(de) && !comPeso(x) ? ' (não precisa de peso)' : ''),
     op = ([[-1, 'Mais fácil'], ...(lento(pf()) ? [] : [[1, 'Mais difícil']])] as [number, string][])
       .map(([k, t]) => [viz(de, k, usados), t])
       .filter(([x]) => x && !((g.curto as OpcoesCurto | undefined)?.semPeso && comPeso(x)));
@@ -35,7 +36,15 @@ function trocarExercicio(g: Guiado) {
     `Trocar ${EX[de].n.toLowerCase()}</h2><p>Se doeu, escolha o mais ` +
     `fácil ou pule.</p>${op
       .map(
-        ([x, t]) => `<button class="ghost" data-x="` + x + `">` + t + `: ` + EX[x].n + `</button>`,
+        ([x, t]) =>
+          `<button class="ghost" data-x="` +
+          x +
+          `">` +
+          t +
+          `: ` +
+          EX[x].n +
+          semPeso(x) +
+          `</button>`,
       )
       .join('')}<button ` +
     `class="btn" id="pula">Pular este exercício</button></div>`;

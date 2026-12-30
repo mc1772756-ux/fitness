@@ -561,7 +561,7 @@ interface ModPorque {
 interface ModPrato {
   candidatos: () => string[];
   reconhecer: (texto: string, lista: string[]) => string[];
-  recusar: (nome: string) => { novo: string };
+  recusar: (nome: string) => { novo: string; porque?: string };
   desfazer: (nome: string) => void;
   recusados: () => Set<string>;
   atuais: () => (string | undefined)[];
@@ -1118,6 +1118,40 @@ interface ModRespostas {
 interface ModConhece {
   conta: (e: PedidoConhece) => Conhecimento;
   frase: (n: number) => string;
+}
+interface ModComparar {
+  prato: (velho: Prato, novo: Prato, c: PedidoTroca) => string;
+  evolucao: (
+    docs: Record<string, Registro>,
+    id: string,
+    hoje: string,
+  ) => { dias: number; de: number; para: number } | null;
+  frase: (nome: string, e: { dias: number; de: number; para: number }) => string;
+}
+interface ModNao {
+  anotar: (tipo: TipoNao) => void;
+  calado: (tipo: TipoNao) => boolean;
+  recado: (hoje: string) => Recado | null;
+  comida: (hoje: string) => Recado | null;
+}
+interface ModDia {
+  naJanela: (agora: number, hora: number) => boolean;
+  planoB: (hoje: string) => Recado | null;
+  parecidos: (
+    d: Record<string, Registro>,
+    hoje: string,
+    marca: 'leve' | 'cansado',
+  ) => { n: number; bem: number } | null;
+  parecido: (hoje: string) => Recado | null;
+}
+interface ModEspeciais {
+  pascoa: (ano: number) => number;
+  feriado: (dia: string) => string;
+  compromissos: <T extends { n?: string; aula?: unknown }>(l: T[], dia: string) => T[];
+  aniversario: (dia: string, aniv?: string) => boolean;
+  voltou: (d: Record<string, Registro>, dia: string) => boolean;
+  leveNaVolta: (dia: string) => boolean;
+  recado: (hoje: string) => Recado | null;
 }
 interface ModDatas {
   achar: (t: string, hoje: string) => { de: string; ate: string } | null;

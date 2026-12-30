@@ -49,7 +49,10 @@
     const id = atual!.id;
     if (b.a == 'faz') return b.faz!();
     if (b.a == 'treino') return Memoria.ir('exercicio');
-    if (b.a == 'nao') return Memoria.adiar(id, 30);
+    if (b.a == 'nao') {
+      if (id == 'hora') Nao.anotar('hora');
+      return Memoria.adiar(id, 30);
+    }
     if (b.a == 'hora') return Memoria.mudarHora(b.v!);
     if (b.a == 'normal') {
       if (!ready()) return;
@@ -155,7 +158,21 @@
   const chave = document.getElementById('memoriaOn') as HTMLInputElement | null;
   if (chave) chave.onchange = () => Memoria.gravar({ off: chave.checked ? undefined : 1 });
 
+  const aniv = document.getElementById('aniv') as HTMLInputElement | null;
+  if (aniv)
+    aniv.onchange = () => {
+      const m = /^(\d{1,2})\D(\d{1,2})$/.exec(aniv.value.trim());
+      const d = m ? new Date(Date.UTC(2024, +m[2] - 1, +m[1])) : null;
+      const vale = !!d && d.getUTCDate() == +m![1] && d.getUTCMonth() == +m![2] - 1;
+      if (aniv.value.trim() && !vale) return toast('Escreva como dia/mês, por exemplo 7/3.');
+      Memoria.gravar({ aniv: vale ? d!.toISOString().slice(5, 10) : undefined });
+    };
+
   Design.aoPintar(() => {
+    if (aniv && document.activeElement != aniv) {
+      const a = Memoria.ler().aniv;
+      aniv.value = a ? `${+a.slice(3)}/${+a.slice(0, 2)}` : '';
+    }
     if (chave) chave.checked = !Memoria.ler().off;
     if (tab == 'inicio') recado();
   });

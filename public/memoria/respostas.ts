@@ -88,7 +88,20 @@
     if (!o || o.x[0] == atual[0]?.[0]) return nada('Não há outra opção para essa refeição');
     return {
       t: o.x[0],
-      linhas: [`Outra opção para ${REFEICAO[i]}.`],
+      linhas: [
+        `Outra opção para ${REFEICAO[i]}.`,
+        ...(atual[0]
+          ? [
+              Comparar.prato(atual[0], o.x, {
+                semNumeros: pf().nums == 'nao',
+                emCasa: () => false,
+                safra: k => !!window.Safra?.tem(k, today()),
+                nome: k => (FOOD[k]?.[0] || k).toLowerCase(),
+                favorito: !!window.Favoritos?.tem(o.x[0]),
+              }),
+            ].filter(Boolean)
+          : []),
+      ],
       b: [
         botao('Usar este', () => {
           menuPick[i]++;

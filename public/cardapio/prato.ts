@@ -66,6 +66,14 @@
 
   const atuais = () => MENU.map((_, i) => pickOf(i)[0]?.[0]);
 
+  const pedidoTroca = (nome: string): PedidoTroca => ({
+    semNumeros: pf().nums == 'nao' || !!pf().care.d.renal,
+    emCasa: k => !!Compra.ativa() && !!Compra.ler()?.itens?.[k],
+    safra: k => !!window.Safra?.tem(k, today()),
+    nome: k => (FOOD[k]?.[0] || k).toLowerCase(),
+    favorito: !!window.Favoritos?.tem(nome),
+  });
+
   /* Devolve {novo} se trocou no cardápio, ou {novo: ''} se só anotou. */
   function recusar(nome: string) {
     const slot = doCardapio(nome);
@@ -86,7 +94,8 @@
     menuPick[slot] = lista.indexOf(perto);
     manter(antes, slot);
     renderMenu();
-    return { novo: perto.x[0] };
+    const porque = window.Comparar?.prato(velho!, perto.x, pedidoTroca(perto.x[0]));
+    return { novo: perto.x[0], porque };
   }
 
   function desfazer(nome: string) {

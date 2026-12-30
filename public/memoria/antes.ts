@@ -28,11 +28,8 @@
   };
 
   function recusar(id: string) {
-    const n = (((docs.memoria || {}) as MemoriaApp).recusas || 0) + 1;
-    Memoria.gravar({ recusas: n });
-    if (n < 3) return Memoria.adiar(id, 30);
-    Memoria.nunca(id);
-    toast('Se esse dia não dá, mude no Perfil.', 'Abrir', () => Memoria.ir('perfil'));
+    Nao.anotar('dia');
+    Memoria.adiar(id, 30);
   }
 
   function falha(hoje: string, amanha: string): Recado | null {
@@ -98,7 +95,7 @@
   }
 
   function recado(hoje: string): Recado | null {
-    if (!noHorario()) return null;
+    if (!noHorario() || Nao.calado('dia')) return null;
     const amanha = Datas.soma(hoje, 1);
     return falha(hoje, amanha) || semBrecha(hoje, amanha) || evento(hoje, amanha);
   }

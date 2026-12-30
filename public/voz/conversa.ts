@@ -447,9 +447,9 @@
 
   function escolher(nome: string) {
     calarTudo();
-    const { novo } = Prato.recusar(nome);
+    const { novo, porque } = Prato.recusar(nome);
     if (!novo) return encerrar('anotado');
-    mostrar(`Saiu: ${nome}. Entrou: ${novo}.`);
+    mostrar(`Saiu: ${nome}. Entrou: ${novo}. ${porque || ''}`.trim());
     // fica na tela até a pessoa fechar, para dar tempo de desfazer
     const desfazer = document.createElement('button');
     desfazer.type = 'button';

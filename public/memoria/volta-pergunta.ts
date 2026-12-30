@@ -66,6 +66,7 @@
   };
 
   function pulo(hoje: string): Recado | null {
+    if (window.Nao?.calado('troca')) return null;
     const x = pulados(docs, hoje);
     if (!x || !EX[x.id] || pf().troca[x.id]) return null;
     const chave = 'pulo:' + x.id;
@@ -101,7 +102,7 @@
             )),
         botao(
           'Prefiro não dizer',
-          responder(chave, () => {}),
+          responder(chave, () => Nao.anotar('troca')),
         ),
       ],
     };

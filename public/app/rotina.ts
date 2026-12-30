@@ -32,7 +32,7 @@ function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
     ? []
     : [p.hcafe, p.halm, p.hlan, p.hjan].map((h, i) => (naoDa(p, i, wd) ? '' : h));
   return Rotina.livre({
-    compromissos: p.compromissos,
+    compromissos: window.Especiais?.compromissos(p.compromissos, dt || '') ?? p.compromissos,
     wd,
     duracao: duracao as number,
     pref: p.hora,

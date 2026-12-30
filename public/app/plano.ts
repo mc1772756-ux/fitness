@@ -796,6 +796,7 @@ const poupar = (dt?: string) =>
       humor == 'cansado' ? 1 : 0,
       noPlano && pl.leve ? 1 : 0,
       window.Pausa?.corte(cheio, dt!) || 0,
+      window.Especiais?.leveNaVolta(dataDe(dt)!) ? 1 : 0,
       dificil,
     );
     /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
@@ -810,6 +811,7 @@ const poupar = (dt?: string) =>
     else if (sets < cheio) {
       if (humor == 'cansado') cortes.push('cansado');
       if (noPlano && pl.leve) cortes.push('plano');
+      if (window.Especiais?.leveNaVolta(dia!)) cortes.push('viagem');
       if (window.Pausa?.corte(cheio, dt!)) cortes.push('pausa');
       if (E[id]?.al) cortes.push('dificil');
       if (window.Resposta?.forca(dia!)) cortes.push('forca');

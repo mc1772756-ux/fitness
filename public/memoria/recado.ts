@@ -8,7 +8,7 @@
 
   function habitoHora(hoje: string) {
     const p = pf();
-    if (p.care.hipo || recusado('hora', hoje)) return null;
+    if (p.care.hipo || recusado('hora', hoje) || window.Nao?.calado('hora')) return null;
     return Habitos.hora(docs, p.hora, mins('A', 1) || 40);
   }
 
@@ -125,6 +125,25 @@
     return null;
   }
 
+  /* comparação com você mesmo, no máximo 1 vez por semana */
+  function evolucao(hoje: string): Recado | null {
+    const p = pf();
+    if (p.care.d.gest || window.Pausa?.volta(hoje) || !Avisos.pode('evolucao', hoje)) return null;
+    for (const id of Object.keys(EX)) {
+      if (doeu(id)) continue;
+      const e = Comparar.evolucao(docs, id, hoje);
+      if (!e) continue;
+      return {
+        id: 'evolucao',
+        pergunta: true,
+        t: Comparar.frase(EX[id].n.toLowerCase(), e),
+        q: ['Os dois números são seus.'],
+        b: [{ r: 'Boa', a: 'faz', faz: () => Avisos.respondeu('evolucao') }],
+      };
+    }
+    return null;
+  }
+
   /* o que foi combinado para hoje */
   function imprevisto(hoje: string): Recado | null {
     const e = Imprevistos.no(docs, hoje);
@@ -188,15 +207,19 @@
       ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
       : [
           () => dor(hoje),
-          () => sono(hoje, m),
+          () => Dia.parecido(hoje) || sono(hoje, m),
           () => imprevisto(hoje),
+          () => Especiais.recado(hoje),
+          () => Dia.planoB(hoje),
           () => volta(hoje, m),
           () => carta(hoje),
           () => Antes.recado(hoje),
           () => VoltaPergunta.pulo(hoje),
           () => VoltaPergunta.ficaram(hoje),
           () => VoltaPergunta.conto(hoje),
+          () => Nao.recado(hoje) || Nao.comida(hoje),
           () => ajuste(hoje, m),
+          () => evolucao(hoje),
           () => horario(hoje),
           () => carga(hoje, m),
         ];

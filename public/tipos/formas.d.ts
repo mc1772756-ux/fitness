@@ -1580,7 +1580,14 @@ interface MemoriaApp {
   /** "dia|id" das perguntas mostradas nos últimos 7 dias */
   pdias?: string[];
   /** vezes que recusou mudar o dia que mais falha */
-  recusas?: number;
+  /** recusas por tipo de sugestão: datas */
+  naos?: Partial<Record<TipoNao, string[]>>;
+  /** tipo que a pessoa confirmou calar → quando */
+  certo?: Partial<Record<TipoNao, string>>;
+  /** dias especiais desfeitos */
+  sem?: Record<string, number>;
+  /** aniversário, "MM-DD" */
+  aniv?: string;
   /** exercícios que vão para o fim do treino */
   fim?: string[];
 }
@@ -1698,6 +1705,15 @@ interface Conhecimento {
   partes: ParteConhece[];
   falta: ParteConhece[];
   velho: ParteConhece[];
+}
+
+type TipoNao = 'dia' | 'hora' | 'curto' | 'troca' | 'viagem';
+interface PedidoTroca {
+  semNumeros: boolean;
+  emCasa: (k: string) => boolean;
+  safra: (k: string) => boolean;
+  nome: (k: string) => string;
+  favorito: boolean;
 }
 
 interface PedidoCarta {

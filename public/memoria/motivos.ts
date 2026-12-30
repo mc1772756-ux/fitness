@@ -10,6 +10,7 @@
       return v ? `Faz ${v.dias} dias do último treino de força.` : 'Esta semana é mais leve.';
     },
     dificil: () => 'Você achou o último treino difícil.',
+    viagem: () => 'É o primeiro treino depois da viagem.',
     forca: () => 'Você disse que faltou força.',
     folego: () => 'Faltou fôlego: o descanso cresceu e saiu uma série.',
     sono: dt => {

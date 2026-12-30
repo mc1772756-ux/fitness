@@ -65,6 +65,22 @@
     return `${maiuscula(dia)} tem ${e.palavra}, e o plano já conta com isso.`;
   }
 
+  /* repetições a mais num exercício, contra o mês anterior */
+  function melhora(c: PedidoCarta, seg: string) {
+    if (!window.Comparar) return '';
+    const fim = Datas.soma(seg, 6);
+    const ids = new Set(
+      Object.values(c.docs)
+        .filter(v => v.type == 'carga')
+        .map(v => v.id as string),
+    );
+    for (const id of ids) {
+      const e = Comparar.evolucao(c.docs, id, fim);
+      if (e && c.nome(id)) return Comparar.frase(c.nome(id), e);
+    }
+    return '';
+  }
+
   /* com menos de 3 dias anotados, não há carta */
   function montar(c: PedidoCarta, seg: string) {
     const d = da(c.docs, seg);
@@ -74,7 +90,9 @@
       ),
     ).length;
     if (comRegistro < 3) return null;
-    const l = [treino(c, d), sono(c, d), comida(c, d), adiante(c, seg)].filter(Boolean);
+    const l = [treino(c, d), melhora(c, seg), sono(c, d), comida(c, d), adiante(c, seg)].filter(
+      Boolean,
+    );
     if (l.length < 2) l.push(`Você anotou algo em ${dias(comRegistro)}.`);
     return l.length < 2 ? null : l.slice(0, 4);
   }
