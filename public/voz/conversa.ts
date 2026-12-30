@@ -447,22 +447,36 @@
 
   function escolher(nome: string) {
     calarTudo();
-    const { novo, porque } = Prato.recusar(nome);
+    const { novo, opcoes, porque } = Prato.recusar(nome);
     if (!novo) return encerrar('anotado');
-    mostrar(`Saiu: ${nome}. Entrou: ${novo}. ${porque || ''}`.trim());
-    // fica na tela até a pessoa fechar, para dar tempo de desfazer
-    const desfazer = document.createElement('button');
-    desfazer.type = 'button';
-    desfazer.className = 'ghost';
-    desfazer.id = 'conversaDesfazer';
-    desfazer.textContent = 'Desfazer a troca';
-    desfazer.onclick = () => {
-      Prato.desfazer(nome);
-      desfazer.remove();
-      encerrar('nenhum');
-    };
-    $('conversaSair')!.before(desfazer);
+    mostrarTroca(nome, novo, opcoes, porque);
     falar(FALAS.trocado);
+  }
+
+  /* fica na tela até a pessoa fechar, para dar tempo de escolher outra ou desfazer */
+  function mostrarTroca(nome: string, novo: string, opcoes: OpcaoPrato[], porque = '') {
+    const outro = opcoes.length > 1 ? ' Pode escolher outro:' : '';
+    mostrar(`Saiu: ${nome}. Entrou: ${novo}.${porque && ' ' + porque}${outro}`);
+    botoesDe([
+      ...opcoes
+        .filter(o => o.nome !== novo)
+        .map((o): [string, () => void] => [
+          o.sem ? `Mesmo prato, ${o.rotulo.toLowerCase()}` : `${o.rotulo}: ${o.nome}`,
+          () => {
+            calarTudo();
+            Prato.preferir(nome, o);
+            mostrarTroca(nome, o.nome, opcoes);
+          },
+        ]),
+      [
+        'Desfazer a troca',
+        () => {
+          Prato.desfazer(nome);
+          encerrar('nenhum');
+        },
+      ],
+    ]);
+    $('conversaPratos')!.lastElementChild!.id = 'conversaDesfazer';
   }
 
   function salvarDieta(gostou: boolean) {

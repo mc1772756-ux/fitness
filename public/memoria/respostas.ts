@@ -104,6 +104,7 @@
       ],
       b: [
         botao('Usar este', () => {
+          window.Prato?.soltar(i);
           menuPick[i]++;
           renderMenu();
           Memoria.ir('dieta');

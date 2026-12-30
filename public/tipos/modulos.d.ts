@@ -561,7 +561,12 @@ interface ModPorque {
 interface ModPrato {
   candidatos: () => string[];
   reconhecer: (texto: string, lista: string[]) => string[];
-  recusar: (nome: string) => { novo: string; porque?: string };
+  recusar: (nome: string) => { novo: string; opcoes: OpcaoPrato[]; porque: string };
+  preferir: (nome: string, o: OpcaoPrato) => void;
+  escolhido: (i: number) => PratoPontuado | null;
+  soltar: (i: number) => void;
+  versao: (nome: string, i: number) => Prato | undefined;
+  opcao: (i: number, nome: string) => PratoPontuado | null;
   desfazer: (nome: string) => void;
   recusados: () => Set<string>;
   atuais: () => (string | undefined)[];
@@ -1219,11 +1224,7 @@ interface ModRecomeco {
     t: TravasRecomeco,
   ) => { id: IdMeta; porque: string };
   andamento: (docs: Record<string, Registro>, hoje: string) => AndamentoRecomeco | null;
-  trocarDia: (
-    docs: Record<string, Registro>,
-    hoje: string,
-    dia: string,
-  ) => Record<string, boolean>;
+  trocarDia: (docs: Record<string, Registro>, hoje: string, dia: string) => Record<string, boolean>;
   aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
   ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
 }

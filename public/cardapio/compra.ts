@@ -337,7 +337,8 @@ const Compra = {
     const dias = this.trocados(r, feito),
       previsto = { ...r.previsto },
       f = r.porcoes?.[feito?.dia as string] || 1;
-    const prato = (nome: string, i: number) => MENU[i][1].find(y => y[0] === nome);
+    const prato = (nome: string, i: number) =>
+      window.Prato ? Prato.versao(nome, i) : MENU[i][1].find(y => y[0] === nome);
     for (const d in dias)
       dias[d].forEach((nome, i) => {
         if (nome === r.dias[d][i]) return;

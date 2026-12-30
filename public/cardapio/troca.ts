@@ -106,7 +106,7 @@ const Troca = {
   prato(i: number): PratoPontuado | null {
     const t = this.ler()[i];
     if (!t) return null;
-    const o = Compra.livre(() => opts(i, [])).find(o => o.x[0] === t.n);
+    const o = Prato.opcao(i, t.n);
     if (!o) return null;
     const pode = this.permitidos(i);
     if (!t.pares.every(([, para]) => pode.has(para))) return null;
@@ -144,7 +144,7 @@ const Troca = {
   outra(i: number) {
     const trocas = this.ler(),
       t = trocas[i];
-    const o = Compra.livre(() => opts(i, [])).find(o => o.x[0] === t?.n);
+    const o = t && Prato.opcao(i, t.n);
     if (!o) return;
     const feitos = t.pares.slice(0, -1),
       [de, atual] = t.pares.at(-1)!;
