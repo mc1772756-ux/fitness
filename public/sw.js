@@ -28,6 +28,11 @@ const ehDado = url => url.includes('/boneco3d/dados/');
 const FILES = [
   './',
   'estilo.css',
+  'estilo/agua-e-formularios.css',
+  'estilo/agenda.css',
+  'estilo/avisos.css',
+  'estilo/telas-pequenas.css',
+  'estilo/comida.css',
   'fontes/archivo-latin.woff2',
   'fontes/archivo-latin-ext.woff2',
   'aparelho/lembretes.js',

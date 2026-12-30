@@ -1,0 +1,148 @@
+/* Desenho de cada refeição do cardápio (pratos/montagem.js). */
+.menu .prato {
+  display: block;
+  width: 100%;
+  max-width: 190px;
+  height: auto;
+  border-radius: 6px;
+}
+#porque h3 {
+  display: inline;
+}
+#porque details {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+#porque summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#porque p {
+  margin-top: 8px;
+}
+/* a seção inteira vem fechada; o título é o botão que abre */
+#porque .tudo,
+#objS .tudo {
+  border: 0;
+  padding: 0;
+}
+#porque .tudo > summary h2,
+#objS .tudo > summary h2 {
+  display: inline;
+}
+
+/* dedo: toda linha que abre e fecha tem pelo menos 44 px de altura */
+:where(summary) {
+  min-height: 44px;
+  padding-block: 10px;
+}
+
+/* nomes longos de exercício quebram em vez de cortar (letras grandes em telas estreitas) */
+.ex summary h3,
+.ex summary span {
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+/* tela estreita: o número menor deixa o nome do exercício caber sem partir */
+@media (max-width: 420px) {
+  .ex summary .dose {
+    font-size: 24px;
+  }
+}
+
+/* setas de mês da agenda: alvo de toque de pelo menos 44px */
+#mesA,
+#mesP {
+  min-height: 44px;
+}
+
+/* tabela de alimentos */
+#tabelaBox:not([hidden]),
+#tabelaBox > div:not([hidden]) {
+  display: grid;
+  gap: 12px;
+  justify-items: stretch;
+}
+
+/* Preparo ilustrado, um desenho por passo (pratos/passos.js). */
+.passos {
+  padding: 0 0 0 1.3em;
+  margin: 8px 0 0;
+  gap: 16px;
+}
+.menu .passos svg {
+  display: block;
+  width: 100%;
+  max-width: 260px;
+  height: auto;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.passos li {
+  font-weight: 600;
+}
+
+/* código de barras */
+#leitorBox:not([hidden]),
+#leProduto:not(:empty) {
+  display: grid;
+  gap: 12px;
+}
+#leVideo {
+  width: 100%;
+  max-height: 60vh;
+  background: #000;
+}
+#leVideo[hidden] {
+  display: none;
+}
+/* o nome e os valores usam a linha toda; os botões ficam embaixo */
+#scan .item {
+  grid-template-columns: minmax(0, 1fr);
+}
+#scan .step {
+  justify-content: flex-end;
+}
+#scan .gramas {
+  display: block;
+  margin-top: 6px;
+  font-weight: 500;
+}
+#scan .gramas input {
+  width: 7em;
+  margin-left: 8px;
+}
+
+/* Minha rotina */
+#rotS h3 {
+  margin: 22px 0 10px;
+}
+#rotS label {
+  display: block;
+  margin-bottom: 10px;
+}
+#rotS .chips {
+  margin-bottom: 12px;
+}
+#rotS .chips label {
+  margin-bottom: 0;
+}
+
+/* contador do modo flow: "4 de 12" numa linha só */
+#play #reps {
+  font-size: 64px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* dias da semana: dá para arrastar um sobre o outro */
+#week [data-wd] {
+  touch-action: pan-y;
+  user-select: none;
+}
+#week .arrasta {
+  outline: 2px dashed currentColor;
+}
+.mudaDia .chips {
+  margin-top: 8px;
+}
