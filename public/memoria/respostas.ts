@@ -312,6 +312,9 @@
         ...(window.Alergia?.itens(pf(), itens) || []),
       ]),
     ];
+    const nao = window.Alergia?.duvidas(pf(), itens) || [];
+    if (!alergia.length && nao.length)
+      return nada('Não sei se tem o seu alérgeno', `Confira: ${nao.join(', ')}.`);
     return alergia.length
       ? nada('Atenção: alergia', `Você marcou alergia a: ${alergia.join(', ')}.`)
       : nada(

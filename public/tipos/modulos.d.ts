@@ -18,6 +18,9 @@ interface ModBebidas {
 }
 
 interface ModAlergia {
+  /** ingredientes fora da tabela que não deu para conferir */
+  duvidas: (p: Perfil, lista: { ing?: string[] }[]) => string[];
+  avisoItens: (p: Perfil, lista: { n: string; ing?: string[] }[]) => string;
   /** refeição anotada: nomes e ingredientes dos itens */
   itens: (p: Perfil, lista: { n: string; ing?: string[] }[]) => string[];
   OPCOES: [string, string][];

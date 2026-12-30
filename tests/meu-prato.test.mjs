@@ -115,3 +115,11 @@ test('ingredientes de nome comum fora da tabela também contam', () => {
   assert.ok(com('peixe', 'Tainha') && com('frutos', 'vôngole') && com('leite', 'provolone'));
   assert.ok(com('gluten', 'farinha de rosca') && !com('peixe', 'frango dourado no azeite'));
 });
+
+test('ingrediente não reconhecido vira dúvida, nunca silêncio', () => {
+  const { Alergia } = montar();
+  const p = alergico(['peixe']);
+  const lista = [{ n: 'x', ing: ['tempero da feira', 'Sururu, cozido', 'atum'] }];
+  assert.deepEqual(Alergia.duvidas(p, lista), ['tempero da feira']);
+  assert.deepEqual(Alergia.duvidas({ temAlergia: 'nao' }, lista), []);
+});

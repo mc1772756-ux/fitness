@@ -104,6 +104,7 @@ rodar({
       await p.click('#abreTabela');
       await p.fill('#tabBusca', 'moqueca');
       await p.click('[data-al="0"]');
+      A.match(await p.innerText('#tabEscolha'), /Não sei se dendê da feira/);
       A.match(await p.innerText('#tabEscolha'), /Atenção, alergia/);
       await p.click('#tabMais');
       await p.click('#tabSalvar');

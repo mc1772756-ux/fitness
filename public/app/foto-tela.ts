@@ -109,7 +109,7 @@ function avisoAlergia(s: PratoMontado) {
     return n ? [{ n, ing: window.MeusPratos.ingredientes(n) }] : [];
   });
   return (
-    Alergia.aviso(p, Alergia.itens(p, [...s.items, ...sugeridos])) ||
+    Alergia.avisoItens(p, [...s.items, ...sugeridos]) ||
     (s.blob ? '<p class="tip small">A foto não serve para descartar alergia.</p>' : '')
   );
 }

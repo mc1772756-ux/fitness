@@ -140,7 +140,7 @@ const Tabela = {
   alergia(itens: ItemRefeicao[]) {
     const p = pf();
     if (!window.Alergia) return '';
-    return Alergia.aviso(p, Alergia.itens(p, itens));
+    return Alergia.avisoItens(p, itens);
   },
 
   previa() {

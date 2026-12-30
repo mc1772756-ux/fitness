@@ -11,12 +11,12 @@
       .replace(/[\u0300-\u036f]/g, '')
       .trim();
   /* aspas, barra e < > fariam o backup recusar a chave inteira */
-  const limpo = (t: string) =>
+  const limpo = (t: string, max = 60) =>
     String(t)
       .replace(/[<>"`\\]/g, '')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 60);
+      .slice(0, max);
 
   function ler(): MeuPrato[] {
     const l = Guardado.lerJson<MeuPrato[]>(CHAVE, []);
@@ -72,7 +72,8 @@
       id: x.id,
       n: limpo(x.n),
       porcoes: Math.min(50, Math.max(1, Math.round(x.porcoes) || 1)),
-      ing: x.ing.map(y => ({ ...y, n: limpo(y.n) })),
+      /* o nome da tabela fica inteiro: cortado, podia perder o alérgeno */
+      ing: x.ing.map(y => ({ ...y, n: limpo(y.n, 200) })),
     };
     if (i < 0) lista.push(novo);
     else lista[i] = novo;

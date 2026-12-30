@@ -171,6 +171,25 @@
     return [...new Set(lista.flatMap(x => [x.n, ...(x.ing || [])].flatMap(n => nomeado(p, n))))];
   }
 
+  /* ingredientes digitados fora da tabela em que nada foi reconhecido: não é "liberado" */
+  function duvidas(p: Perfil, lista: { ing?: string[] }[]): string[] {
+    if (!tem(p)) return [];
+    const fora = lista
+      .flatMap(x => x.ing || [])
+      .filter(n => !window.TABELA?.some(a => a[0] === n) && !nomeado(p, n).length);
+    return [...new Set(fora)];
+  }
+
+  /* aviso de uma refeição: o que foi achado e o que não deu para conferir */
+  function avisoItens(p: Perfil, lista: { n: string; ing?: string[] }[]): string {
+    const nao = duvidas(p, lista);
+    const duvida = nao.length
+      ? `<p class="tip" role="alert">Não sei se ${esc(nao.join(', '))} tem algo da sua ` +
+        'alergia. Confira antes de comer.</p>'
+      : '';
+    return aviso(p, itens(p, lista)) + duvida;
+  }
+
   /* prato do cardápio: ingredientes, nome e modo de fazer */
   const prato = (p: Perfil, x: Prato): boolean =>
     tem(p) &&
@@ -196,5 +215,17 @@
 
   const OPCOES = TIPOS.map(([id, nome]): [string, string] => [id, nome]);
 
-  window.Alergia = { OPCOES, tem, texto, itens, chave, chaves, prato, nomes, aviso };
+  window.Alergia = {
+    OPCOES,
+    tem,
+    texto,
+    itens,
+    chave,
+    chaves,
+    prato,
+    nomes,
+    aviso,
+    duvidas,
+    avisoItens,
+  };
 })();

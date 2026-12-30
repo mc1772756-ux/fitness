@@ -35,7 +35,7 @@
       '<label>Nome do prato<input id="mpNome" type="text" maxlength="60" autocomplete="off" ' +
       'placeholder="Ex.: Moqueca da casa"></label>' +
       aviso +
-      '<div id="mpLista"></div>' +
+      '<div id="mpLista"></div><div id="mpAlergia"></div>' +
       '<label>Ingrediente<input id="mpBusca" type="search" autocomplete="off" ' +
       'placeholder="Ex.: camarão"></label>' +
       '<div id="mpAchados"></div><div id="mpEscolha" hidden></div>' +
@@ -117,6 +117,8 @@
           `aria-label="Tirar ${esc(x.n)}">×</button></div>`,
       )
       .join('');
+    const ing = prato.ing.map(x => x.n);
+    $('mpAlergia').innerHTML = window.Alergia?.avisoItens(pf(), [{ n: prato.n, ing }]) || '';
     total();
   }
 
