@@ -71,10 +71,13 @@
     toast('Desfeito.', 'Refazer', () => Memoria.gravar({ sem: antes }));
   }
 
-  function folgar(dia: string) {
+  /* 1: folga; 0: trabalha, e não pergunto de novo */
+  function folgar(dia: string, folga = 1) {
     const antes = memoria().folga;
-    Memoria.gravar({ folga: { ...antes, [dia]: 1 } });
-    toast('Anotado: folga hoje.', 'Desfazer', () => Memoria.gravar({ folga: antes }));
+    Memoria.gravar({ folga: { ...antes, [dia]: folga } });
+    toast(folga ? 'Anotado: folga hoje.' : 'Anotado: você trabalha hoje.', 'Desfazer', () =>
+      Memoria.gravar({ folga: antes }),
+    );
   }
 
   function recado(hoje: string): Recado | null {
@@ -94,9 +97,9 @@
       c => !c.aula && TRABALHO.test(c.n || '') && c.dias.map(Number).includes(Datas.semana(hoje)),
     );
     const pf2 = facultativo(hoje);
-    if (pf2 && trabalho && !memoria().folga?.[hoje])
+    if (pf2 && trabalho && memoria().folga?.[hoje] === undefined)
       return base(`Hoje é ${pf2}, ponto facultativo. Você trabalha?`, 'Nem todos têm folga.', [
-        { r: 'Trabalho', a: 'fechar' },
+        { r: 'Trabalho', a: 'faz', faz: () => folgar(hoje, 0) },
         { r: 'Estou de folga', a: 'faz', faz: () => folgar(hoje) },
       ]);
     if (f && trabalho && !memoria().sem?.[hoje])

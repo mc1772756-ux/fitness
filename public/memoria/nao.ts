@@ -105,7 +105,8 @@
             if (!ready()) return;
             const antes = { ...pf().food };
             const food = { ...antes };
-            for (const k of itens(g)) if (FOOD[k]) food[k] = -1;
+            /* o que ela marcou que gosta continua */
+            for (const k of itens(g)) if (FOOD[k] && !(food[k] > 0)) food[k] = -1;
             save('perfil', { ...(prof || {}), food });
             toast('Anotado.', 'Desfazer', () => save('perfil', { ...(prof || {}), food: antes }));
           },

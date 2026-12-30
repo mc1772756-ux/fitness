@@ -12,7 +12,7 @@ function cheio(atras = 0) {
   const d = {};
   for (let i = 0; i < 28; i++) {
     const date = soma(-atras - i);
-    d['m' + i] = { type: 'meal', date, items: [{ n: 'Pão com ovo' }] };
+    d['m' + i] = { type: 'meal', date, name: 'Café', items: [{ n: 'Pão com ovo' }] };
     d['s' + i] = { type: 'sono', date, h: 7 };
     d['treino-' + date] = { type: 'treino', date, fb: 'bom', at: Date.parse(date + 'T18:00:00') };
   }
@@ -69,11 +69,28 @@ test('nenhum texto cita doença', () => {
 });
 
 test('só o que a pessoa anota para em 70; os outros 30 são de acerto', () => {
-  const errou = Conhece.conta(pedido({ hora: '07:00', sugestoes: [], dias: [] }));
+  const nada = cheio();
+  /* cada refeição diferente: nada de "de sempre" */
+  for (const [k, v] of Object.entries(nada)) if (v.type == 'meal') v.items = [{ n: k }];
+  const errou = Conhece.conta(pedido({ docs: nada, hora: '07:00', sugestoes: [], dias: [] }));
   assert.equal(errou.acerto, 7.5);
   assert.equal(errou.total, 77);
-  const nada = cheio();
   for (const v of Object.values(nada)) if (v.type == 'treino') v.fb = 'dificil';
   const r = Conhece.conta(pedido({ docs: nada, hora: '07:00', sugestoes: [], dias: [] }));
   assert.equal(r.total, 70);
+});
+
+test('quem o app conhece bem chega a 100, mesmo faltando ou achando difícil de vez em quando', () => {
+  const docs = cheio();
+  delete docs['treino-' + soma(-5)];
+  for (const d of [-3, -10, -17]) docs['treino-' + soma(d)].fb = 'dificil';
+  /* o mesmo café de sempre, que não é do cardápio, e 4 refeições fora do comum */
+  for (let i = 0; i < 28; i++) docs['m' + i].items = [{ n: i < 24 ? 'Cuscuz meu' : 'Outro ' + i }];
+  const r = Conhece.conta(pedido({ docs, base: 2, sugestoes: [] }));
+  assert.equal(r.total, 100);
+});
+
+test('treino só com data futura não quebra a barra', () => {
+  const docs = { ['treino-' + soma(3)]: { type: 'treino', date: soma(3), fb: 'bom' } };
+  assert.doesNotThrow(() => Conhece.conta(pedido({ docs })));
 });

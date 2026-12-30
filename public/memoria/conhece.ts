@@ -42,15 +42,19 @@
         forca: l.length ? Math.max(0, Math.min(1, (56 - novo) / 42)) : 0,
       };
     }
-    const parte = (l: boolean[], minimo: number, forca: number) =>
-      l.length ? (l.filter(Boolean).length / l.length) * Math.min(1, l.length / minimo) * forca : 0;
+    /* ninguém acerta tudo: 85% já vale a parte inteira */
+    const parte = (l: boolean[], minimo: number, forca: number) => {
+      if (!l.length) return 0;
+      const certo = Math.min(1, l.filter(Boolean).length / l.length / 0.85);
+      return certo * Math.min(1, l.length / minimo) * forca;
+    };
     const T = janela('treino'),
       C = janela('meal');
     const primeiro = D.filter(x => x.type == 'treino' && x.date)
       .map(x => x.date!)
       .sort()[0];
     const marcados: boolean[] = [];
-    for (let i = 1; primeiro && i <= 28; i++) {
+    for (let i = 1; primeiro && T.l.length && i <= 28; i++) {
       const t = new Date(Date.parse(e.hoje + 'T12:00Z') - (i + (T.novo || 0)) * 864e5);
       const d = t.toISOString().slice(0, 10);
       if (d >= primeiro && e.dias.includes(t.getUTCDay())) marcados.push(!!e.docs['treino-' + d]);
@@ -65,10 +69,21 @@
         const atraso = d.getHours() * 60 + d.getMinutes() - emMinutos(e.hora);
         return atraso >= -15 && atraso <= 120;
       });
-    const comeu = C.l.map(x =>
-      ((x.items || []) as ItemRefeicao[]).some(i =>
-        sugerido.has(String(i.n).replace(/ \(sem [^)]*\)$/, '')),
-      ),
+    /* acerto: comeu o sugerido, ou o "de sempre" que o app já sabe (5 vezes iguais) */
+    const igual = (x: Registro) =>
+      x.name +
+      ((x.items || []) as ItemRefeicao[])
+        .map(i => i.n)
+        .sort()
+        .join('|');
+    const vezes: Record<string, number> = {};
+    for (const x of C.l) vezes[igual(x)] = (vezes[igual(x)] || 0) + 1;
+    const comeu = C.l.map(
+      x =>
+        vezes[igual(x)] >= 5 ||
+        ((x.items || []) as ItemRefeicao[]).some(i =>
+          sugerido.has(String(i.n).replace(/ \(sem [^)]*\)$/, '')),
+        ),
     );
     const medida = T.l
       .filter(x => x.fb)
@@ -91,7 +106,8 @@
     ];
     const noites = D.filter(x => x.type == 'sono' && (x.como || x.h)).map(x => x.date!);
     const fr: Record<IdParte, number> = {
-      base: e.base / 5,
+      /* quem treina há 8 vezes com o plano de fábrica confirmou que ele serve */
+      base: treinos.length >= 8 ? 1 : e.base / 5,
       treino: soma(treinos.filter(x => x.fb).map(x => x.date!)) / Math.min(16, 5 * (e.nDias || 3)),
       hora: soma(treinos.filter(x => x.at && local(x.at) == x.date).map(x => x.date!)) / 8,
       comida: soma(comida) / 28,

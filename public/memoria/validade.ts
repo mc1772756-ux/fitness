@@ -1,7 +1,12 @@
 // O que a pessoa marcou de gosto não é para sempre: depois de 4 meses o app pergunta se ainda
 // vale; sem resposta em 30 dias, volta ao normal. Alergia e restrição alimentar ficam fora disso.
 (() => {
-  const PEIXES = ['peixe', 'pintado', 'atum', 'sardinha'];
+  const GRUPOS_COMIDA: Record<string, string[]> = {
+    peixe: ['peixe', 'pintado', 'atum', 'sardinha'],
+    ovo: ['ovo', 'ovof'],
+  };
+  const grupo = (k: string) =>
+    Object.keys(GRUPOS_COMIDA).find(g => GRUPOS_COMIDA[g].includes(k)) || k;
   const VALE = 120,
     ESPERA = 30;
   const memoria = () => (docs.memoria || {}) as MemoriaApp;
@@ -11,13 +16,15 @@
     const p = pf();
     const comida = Object.entries(p.food)
       .filter(([, v]) => v)
-      .map(([k, v]) => `${v < 0 ? 'nao' : 'sim'}:${PEIXES.includes(k) ? 'peixe' : k}`);
+      .map(([k, v]) => `${v < 0 ? 'nao' : 'sim'}:${grupo(k)}`);
     return [
       ...new Set([
         ...comida,
-        ...p.fora.map(k => 'fora:' + k),
-        ...p.gosta.map(k => 'gosta:' + k),
-        ...Object.keys(p.troca).map(k => 'troca:' + k),
+        ...p.fora.filter(k => EX[k]).map(k => 'fora:' + k),
+        ...p.gosta.filter(k => EX[k]).map(k => 'gosta:' + k),
+        ...Object.keys(p.troca)
+          .filter(k => EX[k])
+          .map(k => 'troca:' + k),
       ]),
     ];
   }
@@ -34,7 +41,9 @@
       delete campos.troca[k];
     } else {
       campos.food = { ...p.food };
-      for (const c of k == 'peixe' ? PEIXES : [k]) delete campos.food[c];
+      /* só o mesmo sentido: "gosta de atum" não sai junto com "não gosta de peixe" */
+      for (const c of GRUPOS_COMIDA[k] || [k])
+        if (campos.food[c] < 0 == (tipo == 'nao')) delete campos.food[c];
     }
     save('perfil', { ...(prof || {}), ...campos });
   }
@@ -58,7 +67,13 @@
     );
     const igual = (a: object, b?: object) => JSON.stringify(a) == JSON.stringify(b || {});
     if (!igual(desde, m.desde) || !igual(pedi, m.pedi)) Memoria.gravar({ desde, pedi });
+    if (!vencidas.length) return;
+    const { food, fora, gosta, troca } = pf(),
+      antes = { food, fora, gosta, troca };
     vencidas.forEach(soltar);
+    toast(`Sem resposta, deixei de considerar que ${frase(vencidas[0])}.`, 'Desfazer', () =>
+      save('perfil', { ...(prof || {}), ...antes }),
+    );
   }
 
   function perguntou(chave: string, hoje: string) {
