@@ -56,6 +56,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
 | Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
+| Meu prato e correção da foto | `meuprato/`, `foto/nomes.ts`, `foto/trocar.ts`, `cardapio/alergia.ts` |
 | Desenhos de preparo e modo cozinha | `pratos/` |
 | Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
 | Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
