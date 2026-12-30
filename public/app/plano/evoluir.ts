@@ -39,7 +39,7 @@ function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: Opcoes
       }
       /* sem resposta: o alívio do "difícil" já foi usado neste treino */
       if (!t.fb) {
-        if (!t.curto) e.al = false;
+        e.al = false;
         continue;
       }
       /* difícil alivia já no próximo: desce um degrau ou, no primeiro, tira 1 série (al).
