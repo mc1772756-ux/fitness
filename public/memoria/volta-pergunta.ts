@@ -56,6 +56,26 @@
     });
   }
 
+  /* "Não quero ver": sai do treino e entra outro do mesmo músculo */
+  function esconder(id: string) {
+    if (!ready()) return;
+    const p = pf(),
+      cs = onde(sel) == 'academia';
+    const usados = session(planOf(today()).v || 'A');
+    if (!substituto(id, usados, cs) && !p.care.d.gest)
+      return toast('Fica no treino: não achei outro para o mesmo músculo.');
+    const antes = { gosta: p.gosta, fora: p.fora };
+    save('perfil', {
+      ...(prof || {}),
+      gosta: p.gosta.filter(x => x != id),
+      fora: [...new Set([...p.fora, id])],
+    });
+    toast('Não aparece mais.', 'Desfazer', () => {
+      save('perfil', { ...(prof || {}), ...antes });
+      reabrir('pulo:' + id);
+    });
+  }
+
   function efeito(id: string, m: string) {
     if (m == 'dor') return doer(id);
     if (m == 'ocupado' || m == 'tempo') return paraOFim(id);
@@ -64,10 +84,10 @@
     trocarPor(id, viz(id, -1, usados));
   }
 
-  const responder = (chave: string, faz: () => void) => () => {
+  const responder = (chave: string, faz: () => void, ate?: string) => () => {
     const m = (docs.memoria || {}) as MemoriaApp;
     Avisos.respondeu(chave);
-    Memoria.gravar({ nao: { ...m.nao, [chave]: Datas.soma(today(), 30) } });
+    Memoria.gravar({ nao: { ...m.nao, [chave]: ate || Datas.soma(today(), 30) } });
     faz();
   };
   /* desfazer a ação traz a pergunta de volta */
@@ -83,7 +103,7 @@
   function pulo(hoje: string): Recado | null {
     if (window.Nao?.calado('troca')) return null;
     const x = pulados(docs, hoje);
-    if (!x || !EX[x.id] || pf().troca[x.id]) return null;
+    if (!x || !EX[x.id] || pf().troca[x.id] || pf().fora.includes(x.id)) return null;
     const chave = 'pulo:' + x.id;
     if (!Avisos.pode(chave, hoje)) return null;
     const ex = EX[x.id].n.toLowerCase();
@@ -115,6 +135,14 @@
                 responder(chave, () => efeito(x.id, m)),
               ),
             )),
+        ...(x.motivo == 'dor'
+          ? []
+          : [
+              botao(
+                'Não quero ver',
+                responder(chave, () => esconder(x.id)),
+              ),
+            ]),
         botao(
           'Prefiro não dizer',
           responder(chave, () => Nao.anotar('troca')),
@@ -167,11 +195,14 @@
   }
 
   /* volta ao que a pessoa contou */
-  function conto(hoje: string, soIncomodo = false): Recado | null {
+  function conto(hoje: string, so?: 'incomodo' | 'data'): Recado | null {
     for (const c of Contos.lista()) {
-      if (soIncomodo && c.a != 'incomodo') continue;
+      if (so && c.a != so) continue;
       const chave = 'conto:' + c.chave;
-      if (!Avisos.pode(chave, hoje)) continue;
+      /* na véspera e no dia, a data marcada passa na frente */
+      const perto = c.a == 'data' && c.quando! >= hoje && dias(hoje, c.quando!) <= 1;
+      if (so == 'data' && !perto) continue;
+      if (!Avisos.pode(chave, hoje, perto)) continue;
       const passou = dias(c.ult || c.date, hoje);
       const feito = (campos: Partial<ContoSalvo>) =>
         responder(chave, () => Contos.mudar(c.chave, { ult: hoje, ...campos }));
@@ -204,7 +235,16 @@
         return {
           ...base,
           t: `Lembrei: ${c.txt} ${quando}. Que seja bom!`,
-          b: [botao('Obrigado', feito({}))],
+          b: [
+            botao(
+              'Obrigado',
+              responder(
+                chave,
+                () => Contos.mudar(c.chave, { ult: hoje }),
+                falta > 1 ? Datas.soma(c.quando!, -1) : undefined,
+              ),
+            ),
+          ],
         };
       }
       if (c.a == 'meta' && passou >= 30)

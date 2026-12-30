@@ -20,6 +20,7 @@
         if (b) agir(atual!.b[+b.dataset.rc!]);
       };
     }
+    setTimeout(() => window.Validade?.atualizar(today()), 0);
     atual = RecadoDia.escolher(today());
     el.hidden = !atual;
     if (!atual) return;

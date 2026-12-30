@@ -66,7 +66,22 @@
       v => v.type == 'evento' && v.date! <= dia && String(v.ate || v.date) >= dia,
     );
 
+  /* "Hoje tem churrasco": a palavra dita nem sempre cabe na frase */
+  function frase(e: Registro, quando: string) {
+    const p = String(e.palavra || '');
+    const fixas: Record<string, string> = {
+      viagem: `${quando} é dia de viagem`,
+      doente: `${quando} é dia de se cuidar`,
+      semacademia: `${quando} é dia sem academia`,
+      semtempo: `${quando} o dia é corrido`,
+    };
+    const nomes: Record<string, string> = { aniversario: 'aniversário', rodizio: 'rodízio' };
+    nomes.confraternizacao = 'confraternização';
+    nomes.chovendo = nomes.chover = 'chuva';
+    return fixas[String(e.tipo)] || `${quando} tem ${nomes[p] || p}`;
+  }
+
   const emCasa = (dia: string) => no(docs, dia)?.tipo == 'semacademia';
 
-  window.Imprevistos = { TIPOS, achar, destinos, no, emCasa };
+  window.Imprevistos = { TIPOS, achar, destinos, no, emCasa, frase };
 })();
