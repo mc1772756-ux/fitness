@@ -89,3 +89,14 @@ html[data-simples] #aprendeu {
 html[data-simples] #conhece .rc {
   display: none;
 }
+/* como na tela aprovada: sem seta, frase à esquerda */
+#conhece > summary::before,
+#conhece > summary::after {
+  content: none;
+}
+#conhece > summary {
+  padding-left: 0;
+}
+#conhece > summary > span:first-child {
+  text-align: left;
+}
