@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 export function carregar(caminho) {
@@ -120,7 +120,7 @@ export function carregar(caminho) {
     escolha: i => pickOf(i)[2],
     guardar: (k, v) => localStorage.setItem(k, v),
     Compra, CompraTela, virarSemana: () => Compra.semana(),
-    Alergia: window.Alergia, Proteina: window.Proteina, BebidaMenu: window.BebidaMenu, fixaDe: (p, i, wd) => fixaDe(p, i, wd), pf: () => pf(),
+    Alergia: window.Alergia, Proteina: window.Proteina, Suplementos: window.Suplementos, BebidaMenu: window.BebidaMenu, fixaDe: (p, i, wd) => fixaDe(p, i, wd), pf: () => pf(),
     Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, Equipamentos: window.Equipamentos, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),

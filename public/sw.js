@@ -73,6 +73,7 @@ const FILES = [
   'cardapio/receitas-air.js',
   'cardapio/tematicas-receitas.js',
   'cardapio/proteina.js',
+  'cardapio/suplementos.js',
   'cardapio/falta.js',
   'cardapio/caseira.js',
   'cardapio/segurar.js',

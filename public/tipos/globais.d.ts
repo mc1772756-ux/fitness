@@ -162,6 +162,15 @@ interface Window {
   Musculos: ModMusculos;
   Pausa: typeof Pausa;
   Proteina: typeof Proteina;
+  Suplementos: {
+    pode(p: Perfil): string[];
+    ativos(p: Perfil): string[];
+    indicaCreatina(p: Perfil): boolean;
+    pergunta(p: Perfil): string;
+    oferta(p: Perfil): string[];
+    render(): void;
+    perfil(p: Perfil): void;
+  };
   Remedios: typeof Remedios;
   Resposta: typeof Resposta;
   fixaDe: typeof fixaDe;
