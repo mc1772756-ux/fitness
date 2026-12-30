@@ -30,7 +30,9 @@
     const duracao = d.k == 'descanso' ? 0 : forca ? mins(d.v!, wd, hoje) : d.min || 0;
     const t = d.k == 'descanso' ? null : horaTreino(wd, duracao, hoje);
     const m = window.Motivos?.hoje(hoje);
-    const cortes = !!m?.ids.some(id => doseDe(id, evo(), hoje).cortes?.length);
+    /* os motivos já consultam a dose: há corte quando alguma linha fala de séries */
+    const E = m?.ids.length ? evo() : null;
+    const cortes = !!E && m!.ids.some(id => doseDe(id, E, hoje).cortes?.length);
     const comidas = mealsOf(hoje)
       .filter(([, x]) => !x.bebida)
       .map(([, x]) => x.name as string);

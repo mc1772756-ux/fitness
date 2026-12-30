@@ -99,7 +99,11 @@
     /* refeições: só atrasam; nenhuma some sozinha */
     if (!hipo && !p.care.d.ta) {
       const refs: Record<string, string> = {};
-      const faltam = e.refeicoes.filter(r => !r.feita && !r.pulada);
+      /* a que passou há mais de 3 horas já foi: sem anotação não dá para saber, não se mexe */
+      const faltam = e.refeicoes.filter(r => !r.feita && !r.pulada && rel(r.h) + 180 > jaE);
+      /* sem refeição colada no treino novo */
+      const treino = x.hora ? rel(x.hora) : null,
+        fimTreino = treino === null ? 0 : treino + (x.curto ? 15 : e.duracao);
       if (m == 'pulou') {
         const atrasada = faltam.find(r => rel(r.h) + 90 <= jaE);
         if (atrasada) {
@@ -113,12 +117,14 @@
         const plano = rel(r.h);
         let novo = Math.max(plano, antes + ENTRE);
         if (plano < jaE) novo = Math.max(novo, jaE);
+        if (treino !== null && novo > treino - 60 && novo < fimTreino) novo = fimTreino;
         if (novo == plano) {
           antes = plano;
           continue;
         }
         novo = acima(novo);
-        if (r.i == 3) novo = Math.min(novo, Math.max(plano, rel(deitar) - 150));
+        /* jantar não cola na hora de deitar; e nunca volta para antes de agora */
+        if (r.i == 3) novo = Math.min(novo, Math.max(plano, rel(deitar) - 150, jaE));
         if (novo >= rel(deitar) - 30) {
           if (r.i == 2) x.aviso = 'Lanche só se tiver fome.';
           continue;

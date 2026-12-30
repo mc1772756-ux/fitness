@@ -93,14 +93,16 @@ test('atraso: treino depois de agora e antes da folga; almoço empurra o resto',
   const app = abrir({}, {}, '19:00');
   const x = app.P.propor('atraso', 19 * 60);
   assert.equal(x.hora, '19:15');
-  assert.ok(x.refs);
-  for (const h of Object.values(x.refs)) assert.ok(h <= '22:30', h);
+  /* o jantar sai de cima do treino, sem passar da hora de deitar */
+  assert.ok(x.refs[3] >= '19:45' && x.refs[3] <= '22:30', x.refs[3]);
+  const tarde = abrir({}, {}, '17:00').P.propor('atraso', 17 * 60);
+  assert.ok(tarde.refs[2] >= '17:00');
 });
 
 test('perto de deitar vira curto ou outro dia; depois de deitar, nada', () => {
-  const x = abrir({}, {}, '21:30').P.propor('atraso', 21 * 60 + 30);
+  const x = abrir({}, {}, '21:45').P.propor('atraso', 21 * 60 + 45);
   assert.ok(x.curto || x.passar || x.aviso);
-  if (x.hora) assert.ok(x.hora <= '21:45');
+  if (x.hora) assert.ok(x.hora <= '22:00', x.hora);
   assert.equal(abrir({}, {}, '23:30').P.propor('atraso', 23 * 60 + 30), null);
 });
 
@@ -184,4 +186,10 @@ test('no máximo 300 itens', () => {
   const app = abrir({}, conferidos('brecha', 400, 400));
   app.K.mostrou('planob', HOJE);
   assert.ok(app.docs().conselhos.l.length <= 300);
+});
+
+test('refeição que passou há muito tempo não é remarcada, nem cola no treino', () => {
+  const x = abrir({}, {}, '19:40').P.propor('atraso', 19 * 60 + 40);
+  assert.deepEqual(Object.keys(x.refs || {}), ['3']);
+  assert.ok(x.refs[3] >= '20:30', x.refs[3]);
 });
