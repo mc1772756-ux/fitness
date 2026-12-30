@@ -1562,3 +1562,33 @@ interface Acervo {
   /** id, título, autor, categoria, sotaque do Brasil, [arquivo, título, segundos, kB][] */
   livros: [string, string, string, number, number, [string, string, number, number][]][];
 }
+
+/** Recomeço de ano (recomeco/): as metas de 7 dias. */
+type IdMeta = 'mexer' | 'sono' | 'agua' | 'comida';
+
+interface MetaRecomeco {
+  nome: string;
+  /** dias da semana que cumprem a meta */
+  alvo: number;
+  como: string;
+}
+
+/** docs.recomeco: a meta escolhida, ou o ano em que a pessoa não quis. */
+interface MemoriaRecomeco {
+  meta?: IdMeta;
+  ini?: string;
+  fora?: string;
+}
+
+interface TravasRecomeco {
+  semTreino: boolean;
+  semAgua: boolean;
+}
+
+interface AndamentoRecomeco {
+  id: IdMeta;
+  dia: number;
+  fim: boolean;
+  marcas: boolean[];
+  feitos: number;
+}

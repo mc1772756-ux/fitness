@@ -1059,3 +1059,16 @@ interface ModPadroesIdeias {
   ) => { padrao: Par | null; ideia: string | null; dor: boolean };
   teste: (docs: Record<string, Registro>, c: PedidoPadroes) => TesteNaTela | null;
 }
+
+interface ModRecomeco {
+  METAS: Record<IdMeta, MetaRecomeco>;
+  permitidas: (t: TravasRecomeco) => IdMeta[];
+  sugerir: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    t: TravasRecomeco,
+  ) => { id: IdMeta; porque: string };
+  andamento: (docs: Record<string, Registro>, hoje: string) => AndamentoRecomeco | null;
+  aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
+  ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
+}

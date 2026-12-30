@@ -1,9 +1,11 @@
-/* Meus padrões: linha recolhida no Início. */
-#padroes {
+/* Meus padrões e Recomeço de ano: linhas recolhidas no Início. */
+#padroes,
+#recomeco {
   padding-block: 0;
   border-bottom: 1px solid var(--line);
 }
-#padroes > summary {
+#padroes > summary,
+#recomeco > summary {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -12,15 +14,18 @@
   cursor: pointer;
   list-style: none;
 }
-#padroes > summary::-webkit-details-marker {
+#padroes > summary::-webkit-details-marker,
+#recomeco > summary::-webkit-details-marker {
   display: none;
 }
-#padroes > summary small {
+#padroes > summary small,
+#recomeco > summary small {
   display: block;
   font-size: 14px;
   color: var(--dim);
 }
-#padroes h3 {
+#padroes h3,
+#recomeco h3 {
   font-size: 21px;
   font-weight: 900;
   font-stretch: 66%;
@@ -87,6 +92,7 @@
 .pd-fim {
   margin: 8px 0 18px;
 }
-html[data-simples] #padroes {
+html[data-simples] #padroes,
+html[data-simples] #recomeco {
   display: none;
 }
