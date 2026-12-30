@@ -132,6 +132,7 @@ interface ModBaixarPassos {
 
 interface ModTelaBaixar {
   antes: (depois: () => void) => boolean;
+  convite: () => ConviteInstalar | null;
 }
 
 interface ModNomes {

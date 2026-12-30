@@ -27,6 +27,8 @@ function quadroLivros(titulo: string, corpo: string, voltar: () => void, rotulo:
 }
 
 function telaLivros(dt: string, min: number) {
+  /* a lista chega por último: nos primeiros segundos pode não estar aqui */
+  if (!window.ACERVO) return toast('Preparando o app…');
   const { ultimo } = Estante.lido();
   const atual = ultimo ? Estante.livro(ultimo) : undefined;
   let corpo = '<p>Baixe só o que quiser. Depois toca sem internet.</p>';
