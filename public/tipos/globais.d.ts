@@ -147,6 +147,7 @@ interface Window {
   };
   Despensa: typeof Despensa;
   Tematicas: typeof Tematicas;
+  Equipamentos: typeof Equipamentos;
   Dupla: typeof Dupla;
   CodigoTreino: typeof CodigoTreino;
   Recebidos?: typeof Recebidos;
