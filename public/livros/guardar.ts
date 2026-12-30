@@ -17,7 +17,7 @@ interface Marca {
 
 const Estante = {
   livro(id: string): ItemLivro | undefined {
-    return ACERVO.livros.find(l => l[0] === id);
+    return window.ACERVO?.livros.find(l => l[0] === id);
   },
 
   lido(): { ultimo?: string; marcas: Record<string, Marca> } {

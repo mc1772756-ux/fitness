@@ -1,5 +1,5 @@
 /* ---------- Instalar no celular (só fora do claude.ai) ---------- */
-let ip: ConviteInstalar | null = null,
+let ip: ConviteInstalar | null = window.TelaBaixar?.convite() ?? null,
   instalado = false;
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault();
