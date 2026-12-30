@@ -88,7 +88,7 @@
     return {
       id: 'evento',
       pergunta: true,
-      t: `Amanhã tem ${e.palavra}. Está tudo combinado.`,
+      t: `${Imprevistos.frase(e, 'Amanhã')}. Está tudo combinado.`,
       q: ['Você me contou, e o plano já conta com isso.'],
       b: [{ r: 'Entendi', a: 'faz', faz: () => Avisos.respondeu('evento') }],
     };

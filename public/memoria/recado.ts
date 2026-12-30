@@ -160,7 +160,7 @@
       };
       return {
         id: 'imprevisto',
-        t: `Hoje tem ${e.palavra}, como combinado.`,
+        t: `${Imprevistos.frase(e, 'Hoje')}, como combinado.`,
         q: ['Você me contou, e ajustei o que era preciso.'],
         b: [...(botoes[e.tipo as string] || []), entendi],
       };
@@ -208,7 +208,7 @@
     if (memoria().off) return null;
     const travado = !!p.care.block || p.pend;
     const m = Motivos.hoje(hoje);
-    const incomodo = () => VoltaPergunta.conto(hoje, true);
+    const incomodo = () => VoltaPergunta.conto(hoje, 'incomodo');
     const fontes = travado
       ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
       : [
@@ -216,6 +216,7 @@
           () => Dia.parecido(hoje) || sono(hoje, m),
           () => imprevisto(hoje),
           () => Especiais.recado(hoje),
+          () => VoltaPergunta.conto(hoje, 'data'),
           () => Dia.planoB(hoje),
           () => volta(hoje, m),
           () => carta(hoje),
@@ -224,6 +225,7 @@
           () => VoltaPergunta.ficaram(hoje),
           () => VoltaPergunta.conto(hoje),
           () => Nao.recado(hoje) || Nao.comida(hoje),
+          () => window.Validade?.recado(hoje) || null,
           () => ajuste(hoje, m),
           () => evolucao(hoje),
           () => horario(hoje),

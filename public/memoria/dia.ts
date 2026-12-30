@@ -69,14 +69,15 @@
     if (!leve && !cansado) return null;
     const x = parecidos(docs, hoje, leve ? 'leve' : 'cansado');
     if (!x || !Avisos.pode(id, hoje)) return null;
-    const quando = leve ? 'noites curtas' : 'dias de cansaço';
+    const quando = leve ? 'Nas últimas %n noites curtas' : 'Nos últimos %n dias de cansaço';
+    const abre = quando.replace('%n', String(x.n));
     const mantem = x.bem * 2 >= x.n;
     return {
       id,
       pergunta: true,
       t: mantem
-        ? `Nas últimas ${x.n} ${quando}, o treino mais leve ficou na medida em ${x.bem}. Mantenho?`
-        : `Nas últimas ${x.n} ${quando}, o treino leve ainda pesou. Quer a versão curta?`,
+        ? `${abre}, o treino mais leve ficou na medida em ${x.bem}. Mantenho?`
+        : `${abre}, o treino leve ainda pesou. Quer a versão curta?`,
       q: [`${x.bem} de ${x.n} treinos desses dias ficaram fáceis ou na medida.`],
       b: [
         {
