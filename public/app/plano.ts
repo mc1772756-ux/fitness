@@ -437,7 +437,11 @@ function evoluir(treinos: Registro[], { lento = false, hoje, zera = {} }: Opcoes
         if (e.dor) e.st = Math.max(0, e.st - 2);
         continue;
       }
-      if (!t.fb) continue;
+      /* sem resposta: o alívio do "difícil" já foi usado neste treino */
+      if (!t.fb) {
+        if (!t.curto) e.al = false;
+        continue;
+      }
       /* difícil alivia já no próximo: desce um degrau ou, no primeiro, tira 1 série (al).
          Se a pessoa disse qual, só aquele; falta de fôlego muda o descanso, não a dificuldade */
       if (t.fb == 'dificil' && t.falta != 'folego' && (!t.dif || t.dif.includes(id))) {
