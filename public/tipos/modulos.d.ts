@@ -1004,6 +1004,7 @@ interface ModFrases {
   fim: string;
   deslize: string[];
   retro: Record<ChaveRetro, string>;
+  recomeco: { convite: string; cumpriu: string; quase: string; nada: string };
 }
 
 interface MesRetro {
@@ -1059,4 +1060,22 @@ interface ModPadroesIdeias {
     c: PedidoPadroes,
   ) => { padrao: Par | null; ideia: string | null; dor: boolean };
   teste: (docs: Record<string, Registro>, c: PedidoPadroes) => TesteNaTela | null;
+}
+
+interface ModRecomeco {
+  METAS: Record<IdMeta, MetaRecomeco>;
+  permitidas: (t: TravasRecomeco) => IdMeta[];
+  sugerir: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    t: TravasRecomeco,
+  ) => { id: IdMeta; porque: string };
+  andamento: (docs: Record<string, Registro>, hoje: string) => AndamentoRecomeco | null;
+  trocarDia: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    dia: string,
+  ) => Record<string, boolean>;
+  aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
+  ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
 }

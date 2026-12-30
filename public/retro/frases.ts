@@ -13,6 +13,12 @@
       'Feito. Ninguém vai te mandar viver de alface.',
       'Anotado. Um dia não desfaz a semana.',
     ],
+    recomeco: {
+      convite: 'Ano novo, mesmo sofá. Não precisa virar atleta: uma coisa só, por 7 dias.',
+      cumpriu: 'Meta cumprida. Janeiro não estava esperando por essa.',
+      quase: 'Faltou um pouco. O que você fez continua valendo.',
+      nada: 'A semana passou voando. Sem bronca: dá para começar de novo hoje.',
+    },
     retro: {
       nenhum: 'Mês de descanso bem levado a sério. O tênis manda lembranças.',
       recorde: 'Recorde novo. O halter pediu para você pegar leve com ele.',
