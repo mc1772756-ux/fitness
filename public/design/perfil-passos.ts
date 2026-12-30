@@ -1,74 +1,123 @@
 // Perfil em passos: poucas perguntas por vez, cada passo com o seu porquê.
-// Quem já preencheu vê a lista dos passos e abre só o que quer mudar.
+// Quem é novo responde o essencial; quem já preencheu vê a lista e abre só o que quer mudar.
+// Os primeiros ESSENCIAIS passos são os obrigatórios para quem é novo.
 // Pergunta nova: ponha o nome do campo num passo de PASSOS (ou crie um passo).
 (() => {
   if (Design.ler('novastelas') == '0') return;
   const form = $('f');
+  /* o que já foi respondido entra na frase do porquê */
+  type Dito = { nome: string; obj: string; idade: number; condicoes: string[] };
+  const oi = (d: Dito, frase: string) =>
+    d.nome ? `${d.nome}, ${frase}` : frase[0].toUpperCase() + frase.slice(1);
+  const quer = (d: Dito, depois: string, sem: string) =>
+    d.obj ? `você quer ${d.obj}, então ${depois}` : sem;
+
   /* [id, título, porquê, campos] — campo é o name do controle ou um seletor começando com # */
-  const PASSOS: [string, string, string, string[]][] = [
+  const PASSOS: [string, string, (d: Dito) => string, string[]][] = [
     [
       'voce',
       'Você',
-      'O objetivo define o treino; o sexo, as calorias e o boneco.',
+      () => 'O objetivo define o treino; o sexo, as calorias e o boneco.',
       ['nome', 'obj', 'obj2', 'sexo'],
     ],
     [
       'corpo',
       'Seu corpo',
-      'Servem para calcular as calorias e um esforço seguro.',
+      d =>
+        oi(
+          d,
+          quer(
+            d,
+            'preciso das suas medidas para acertar as calorias.',
+            'com suas medidas eu acerto as calorias e o esforço.',
+          ),
+        ),
       ['idade', 'cintura'],
     ],
     [
       'saude',
       'Saúde',
-      'Algumas condições mudam o treino e a comida.',
-      ['#saudeIntro', 'doe', 'outra'],
+      d =>
+        oi(
+          d,
+          d.idade >= 60
+            ? `aos ${d.idade} anos vale conferir: algo pede cuidado no treino?`
+            : 'antes de montar o treino: algo pede cuidado?',
+        ),
+      ['#saudeIntro', 'doe', 'outra', 'lim', 'lesao'],
     ],
     [
       'remedios',
       'Remédios',
-      'Alguns mudam o esforço seguro e a hora de comer.',
+      d =>
+        oi(
+          d,
+          d.condicoes.length
+            ? `você marcou ${d.condicoes[0]}. Algum remédio muda o esforço seguro.`
+            : 'alguns remédios mudam o esforço seguro e a hora de comer.',
+        ),
       ['rem', 'gi', 'outrem', 'semrem', 'lib'],
     ],
-    ['dores', 'Dores e sono', 'Para evitar o que machuca.', ['lim', 'lesao', 'sono']],
     [
-      'ritmo',
-      'Seu ritmo',
-      'Para o treino não começar nem fácil nem pesado demais.',
-      ['nivel', 'hist', 'trab'],
-    ],
-    [
-      'local',
-      'Onde treina',
-      'Só aparece exercício que você consegue fazer.',
-      ['local', 'eqcasa', 'eqacad', 'acad'],
+      'alergias',
+      'Alergias',
+      d => oi(d, 'agora a comida: o que dá alergia eu nunca sugiro.'),
+      ['temAlergia', 'alergias'],
     ],
     [
       'horarios',
       'Seus horários',
-      'A semana é montada sem cair em hora ocupada.',
+      d =>
+        oi(
+          d,
+          quer(
+            d,
+            'vou separar os dias sem cair em hora ocupada.',
+            'vou montar a semana sem cair em hora ocupada.',
+          ),
+        ),
       ['dias', 'hora', 'hcafe'],
     ],
-    ['alergias', 'Alergias', 'O que dá alergia nunca é sugerido.', ['temAlergia', 'alergias']],
+    [
+      'ritmo',
+      'Seu ritmo',
+      d => oi(d, 'assim o treino não começa nem fácil nem pesado demais.'),
+      ['nivel', 'hist', 'trab', 'sono'],
+    ],
+    [
+      'local',
+      'Onde treina',
+      d =>
+        oi(
+          d,
+          quer(
+            d,
+            'me diga onde e com o que você treina.',
+            'só vou mostrar exercício que você consegue fazer.',
+          ),
+        ),
+      ['local', 'eqcasa', 'eqacad', 'acad'],
+    ],
     [
       'gosto',
       'O que você come',
-      'Para sugerir pratos que você come de verdade.',
+      d => oi(d, 'quero sugerir pratos que você come de verdade.'),
       ['refeicoes', '#fpref', 'evitar'],
     ],
     [
       'compras',
       'Compras',
-      'O cardápio cabe no seu bolso e na sua região.',
+      d => oi(d, 'o cardápio precisa caber no seu bolso e na sua região.'),
       ['dieta', 'estilo', 'gasto', 'orc', 'regiao'],
     ],
     [
       'metas',
       'Metas',
-      'Você escolhe o que ver e quem define os números.',
+      d => oi(d, 'você escolhe o que ver e quem define os números.'),
       ['nums', 'meta', 'mkcal'],
     ],
   ];
+  const ESSENCIAIS = 6;
 
   const campo = (n: string): Element => $(n).closest('label')!;
   /* medidas que quase ninguém sabe de cor ficam recolhidas */
@@ -92,9 +141,6 @@
     );
   const intro = [...form.querySelectorAll('.sec > p')].find(p => p.textContent.includes('Conte'));
   if (intro) intro.id = 'saudeIntro';
-  /* repete "como é o seu dia" e o app não usa: fica fora da tela, o valor salvo continua */
-  form.querySelector('[name="rotina"]')!.closest('fieldset')!.hidden = true;
-
   const secoes = [...form.querySelectorAll(':scope > details')];
   const soltos = secoes.flatMap(d => [...d.querySelector(':scope > .sec')!.children]);
   soltos.push(sexo);
@@ -111,12 +157,13 @@
   topo.innerHTML = '<p class="small dim" id="passoN"></p><progress id="passoBarra"></progress>';
   const antes = $('nadaBox');
   antes.before(lista, topo);
+  const barra = topo.querySelector('progress')!;
 
-  const caixas = PASSOS.map(([id, titulo, porque, campos]) => {
+  const caixas = PASSOS.map(([id, titulo, , campos]) => {
     const s = document.createElement('section');
     s.className = 'passo';
     s.dataset.passo = id;
-    s.innerHTML = `<h2>${titulo}</h2><p class="porque">${porque}</p>`;
+    s.innerHTML = `<h2>${titulo}</h2><p class="porque"></p>`;
     for (const c of campos) {
       const e = acha(c);
       if (e) s.append(e);
@@ -141,12 +188,34 @@
   const salvar = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
   const linhaSalvar = salvar.closest('.row')!;
   linhaSalvar.before(botoes);
+  const depois = document.createElement('p');
+  depois.className = 'small dim';
+  depois.textContent = 'Isso já basta. O resto você responde quando quiser.';
+  linhaSalvar.before(depois);
 
   let atual = -1; /* -1 é a lista */
   let novo = false;
   let tentou = false;
 
   const rotulo = (i: Element) => i.nextElementSibling!.textContent!;
+  const marcados = (n: string) => [
+    ...form.querySelectorAll<HTMLInputElement>(`[name="${n}"]:checked`),
+  ];
+  const valor = (n: string) => form.querySelector<HTMLInputElement>(`[name="${n}"]`)!.value.trim();
+  /* textContent: o nome é texto da pessoa */
+  function explicar() {
+    const obj = marcados('obj')[0];
+    const d: Dito = {
+      nome: window.Nomes?.arrumar(valor('nome')) || '',
+      obj: obj && obj.value != 'naosei' ? rotulo(obj).toLowerCase() : '',
+      idade: +valor('idade') || 0,
+      condicoes: marcados('doe')
+        .filter(i => i.value != 'outra')
+        .map(i => rotulo(i).toLowerCase()),
+    };
+    caixas.forEach((s, i) => (s.querySelector('.porque')!.textContent = PASSOS[i][2](d)));
+  }
+  const UNIDADE: Record<string, string> = { idade: 'anos', peso: 'kg', altura: 'cm' };
   /* o que já foi respondido no passo, para a lista */
   function resumo(s: Element) {
     const partes: string[] = [];
@@ -154,7 +223,7 @@
       if (i.closest('[hidden]:not(.passo)') || !i.name) continue;
       if (i.type == 'radio' || i.type == 'checkbox') {
         if (i.checked && i.value) partes.push(rotulo(i));
-      } else if (i.value.trim()) partes.push(i.value.trim());
+      } else if (i.value.trim()) partes.push(`${i.value.trim()} ${UNIDADE[i.name] || ''}`.trim());
     }
     const n = partes.length;
     return n > 3 ? `${partes.slice(0, 3).join(', ')} +${n - 3}` : partes.join(', ');
@@ -181,14 +250,19 @@
     lista.hidden = !naLista;
     topo.hidden = botoes.hidden = naLista;
     caixas.forEach((s, i) => (s.hidden = i !== n));
-    const ultimo = n == caixas.length - 1;
-    salvar.textContent = naLista || ultimo ? 'Salvar meu plano' : 'Salvar';
-    salvar.className = !naLista && novo && !ultimo ? 'link' : 'btn';
-    linhaSalvar.toggleAttribute('hidden', naLista || (novo && !ultimo && !tentou));
+    /* quem é novo para no último essencial */
+    const curto = novo && n < ESSENCIAIS;
+    const total = curto ? ESSENCIAIS : caixas.length;
+    const ultimo = n == total - 1;
+    salvar.textContent = !naLista && !ultimo ? 'Salvar' : 'Salvar meu plano';
+    salvar.className = novo && !naLista && !ultimo ? 'link' : 'btn';
+    linhaSalvar.toggleAttribute('hidden', naLista ? !novo : novo && !ultimo && !tentou);
+    depois.hidden = !(curto && ultimo);
     if (naLista) return listar();
-    $('passoN').textContent = `Passo ${n + 1} de ${caixas.length}`;
-    $('passoBarra').max = caixas.length;
-    $('passoBarra').value = n + 1;
+    explicar();
+    $('passoN').textContent = `Passo ${n + 1} de ${total}`;
+    barra.max = total;
+    barra.value = n + 1;
     $('passoSeguir').hidden = ultimo;
     $('passoVoltar').hidden = n == 0;
   }
@@ -200,7 +274,7 @@
   };
 
   lista.onclick = e => {
-    const b = e.target!.closest<HTMLElement>('[data-ir]');
+    const b = (e.target as HTMLElement).closest<HTMLElement>('[data-ir]');
     if (b) ir(+b.dataset.ir!);
   };
   $('passoSeguir').onclick = () => ir(atual + 1);
@@ -208,12 +282,14 @@
   $('passoVer').onclick = () => ir(-1);
   /* Enter no teclado do celular avança o passo, sem salvar pela metade */
   form.addEventListener('keydown', (e: KeyboardEvent) => {
-    const t = e.target!;
+    const t = e.target as HTMLElement;
     if (e.key != 'Enter' || t.tagName != 'INPUT' || atual < 0 || !novo) return;
-    if (atual == caixas.length - 1) return;
+    if ($('passoSeguir').hidden) return;
     e.preventDefault();
     ir(atual + 1);
   });
+
+  form.addEventListener('change', explicar);
 
   /* primeiro desenho com os dados: quem é novo começa no passo 1; sem saúde, na saúde */
   let pronto = false;

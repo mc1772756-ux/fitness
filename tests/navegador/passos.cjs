@@ -21,10 +21,10 @@ const salvar = async p => {
 rodar({
   'quem já preencheu vê a lista com resumos': t({}, async p => {
     A.deepEqual(await abertos(p), []);
-    A.equal(await p.$$eval('#passoLista button', l => l.length), 12);
+    A.equal(await p.$$eval('#passoLista button', l => l.length), 11);
     const texto = await p.innerText('#passoLista');
     A.match(texto, /Ganhar músculo/);
-    A.match(texto, /35, 80, 175/);
+    A.match(texto, /35 anos, 80 kg, 175 cm/);
     A.equal(await vis(p, '#f button[type=submit]'), false);
   }),
 
@@ -40,32 +40,41 @@ rodar({
     A.equal(await vis(p, '#passoLista'), true);
   }),
 
-  'pessoa nova segue passo a passo até salvar': t({ prof: null }, async p => {
+  'pessoa nova responde só o essencial e salva': t({ prof: null }, async p => {
     A.deepEqual(await abertos(p), ['voce']);
     A.equal(await vis(p, '#passoVoltar'), false);
     A.equal(await vis(p, '#f button[type=submit]'), false);
-    await p.click('#f label:has(> [name=sexo][value=f])');
+    await p.fill('#f [name=nome]', 'Ana');
+    await p.click('label:has(> #obj-musculo)');
+    await p.click('label:has(> #sexo-f)');
     await p.click('#passoSeguir');
+    A.match(await p.innerText('.passo:not([hidden]) .porque'), /^Ana, você quer ganhar músculo/);
     await p.fill('#idade', '30');
     await p.fill('#peso', '70');
     await p.fill('#altura', '165');
     await p.press('#altura', 'Enter');
     A.deepEqual(await abertos(p), ['saude']);
-    for (let i = 3; i <= 12; i++) {
-      await p.click('#passoSeguir');
-      if ((await abertos(p))[0] == 'horarios') {
-        for (const d of [1, 3, 5]) {
-          const c = p.locator(`#dias-${d}`);
-          if (!(await c.isChecked())) await p.click(`label:has(> #dias-${d})`);
-        }
-        await p.fill('#hora', '18:00');
-      }
-      if ((await abertos(p))[0] == 'alergias') await p.click('label:has(> #temAlergia-nao)');
-    }
-    A.deepEqual(await abertos(p), ['metas']);
+    await p.click('#passoSeguir');
+    await p.click('#passoSeguir');
+    await p.click('label:has(> #temAlergia-nao)');
+    await p.click('#passoSeguir');
+    A.deepEqual(await abertos(p), ['horarios']);
+    A.equal(await p.innerText('#passoN'), 'Passo 6 de 6');
     A.equal(await vis(p, '#passoSeguir'), false);
+    for (const d of [1, 3, 5])
+      if (!(await p.isChecked(`#dias-${d}`))) await p.click(`label:has(> #dias-${d})`);
+    await p.fill('#hora', '18:00');
     await salvar(p);
     A.equal((await p.dados()).prof.idade, '30');
+  }),
+
+  'nome com sinais de HTML aparece como texto': t({ prof: { nome: '<b>x</b>' } }, async p => {
+    await p.click('#passoLista [data-ir="1"]');
+    A.equal(await p.$$eval('.porque b', l => l.length), 0);
+  }),
+
+  'a pergunta repetida sobre o dia saiu': t({}, async p => {
+    A.equal(await p.$$eval('#f [name=rotina]', l => l.length), 0);
   }),
 
   'erro ao salvar leva ao passo do campo': t({}, async p => {

@@ -82,14 +82,6 @@ $('f').innerHTML =
         ]),
       ) +
       fs(
-        'Como é seu dia?',
-        chips('rotina', 'radio', [
-          ['sentado', 'Quase sempre sentado'],
-          ['pe', 'Muito tempo em pé'],
-          ['pesado', 'Trabalho pesado'],
-        ]),
-      ) +
-      fs(
         'Onde você treina?',
         chips('local', 'radio', [
           ['casa', 'Em casa'],
