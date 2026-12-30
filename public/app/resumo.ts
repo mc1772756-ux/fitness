@@ -14,7 +14,9 @@ function ajusteDaSemana(feitos: Registro[], planejados: number, andou: number, m
   const p = pf();
   /* sem liberação médica, nada de pedir mais treino ou caminhada */
   if (p.care.block) {
-    return { txt: 'Antes de treinar, peça a liberação do seu médico.' };
+    const doeu = feitos.some(t => t.fb == 'dor') || semanaDocs('dor').length;
+    const antes = 'Antes de treinar, peça a liberação do seu médico.';
+    return { txt: doeu ? `Houve dor: conte ao médico. ${antes}` : antes };
   }
   if (feitos.some(t => t.fb == 'dor') || semanaDocs('dor').length) {
     return { txt: 'Houve dor. Na próxima semana, use a versão mais fácil do que doeu.' };

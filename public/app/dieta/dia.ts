@@ -6,9 +6,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] as PratoPontuado[] };
-  /* abaixo do peso: o dia mira a meta inteira; sem doença, a proteína pode passar um pouco mais */
+  /* abaixo do peso: o dia mira a meta inteira; sem doença e antes dos 60, a proteína pode passar mais */
   const magro = imc(p) > 0 && imc(p) < 18.5,
-    folga = magro && !p.doe.length ? 1.6 : teto();
+    folga = magro && !p.doe.length && +p.idade < 60 ? 1.6 : teto();
   if (p.nums == 'nao' || !G.kcal) return o;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
