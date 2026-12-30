@@ -335,11 +335,12 @@ const Compra = {
   /* o plano com as trocas, e o gasto de cada dia já invertido */
   efetivar(r: CompraGuardada, feito: DiaEscolhido | null | undefined = r.hoje) {
     const dias = this.trocados(r, feito),
-      previsto = { ...r.previsto },
-      f = r.porcoes?.[feito?.dia as string] || 1;
+      previsto = { ...r.previsto };
     const prato = (nome: string, i: number) =>
       window.Prato ? Prato.versao(nome, i) : MENU[i][1].find(y => y[0] === nome);
-    for (const d in dias)
+    for (const d in dias) {
+      /* cada dia tem a sua porção */
+      const f = r.porcoes?.[d] || 1;
       dias[d].forEach((nome, i) => {
         if (nome === r.dias[d][i]) return;
         const entra = prato(nome, i),
@@ -348,6 +349,7 @@ const Compra = {
         if (entra) this.somar(previsto[d], entra, f);
         if (sai) this.somar(previsto[d], sai, -f);
       });
+    }
     return { dias, previsto };
   },
 

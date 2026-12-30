@@ -83,8 +83,10 @@
     const i = a.refeicao!;
     if (a.dia != today()) return nada('Troco quando o dia chegar', 'Peça de novo no dia.');
     const atual = pickOf(i);
-    const lista = atual[1] > 1 ? opts(i) : [];
-    const o = lista[(menuPick[i] + 1) % (lista.length || 1)];
+    const fixo = atual[2]?.fixa || atual[2]?.marmita || window.Troca?.prato(i);
+    const lista = fixo || pf().care.d.renal ? [] : opts(i);
+    const n = (lista.findIndex(o => o.x[0] == atual[0]?.[0]) + 1) % (lista.length || 1);
+    const o = lista[n];
     if (!o || o.x[0] == atual[0]?.[0]) return nada('Não há outra opção para essa refeição');
     return {
       t: o.x[0],
@@ -93,7 +95,7 @@
         ...(atual[0]
           ? [
               Comparar.prato(atual[0], o.x, {
-                semNumeros: pf().nums == 'nao',
+                semNumeros: pf().nums == 'nao' || !!pf().care.d.renal,
                 emCasa: () => false,
                 safra: k => !!window.Safra?.tem(k, today()),
                 nome: k => (FOOD[k]?.[0] || k).toLowerCase(),
@@ -105,7 +107,7 @@
       b: [
         botao('Usar este', () => {
           window.Prato?.soltar(i);
-          menuPick[i]++;
+          menuPick[i] = n;
           renderMenu();
           Memoria.ir('dieta');
         }),

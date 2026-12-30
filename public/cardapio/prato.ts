@@ -214,6 +214,12 @@
       return nada;
     }
     save(chave(nome), { ...recusa, slot, ...escolha(opcoes[0]) });
+    /* a troca de ingrediente era do prato que saiu: não pode trazê-lo de volta */
+    const trocas = window.Troca?.ler();
+    if (trocas?.[slot]) {
+      delete trocas[slot];
+      Troca.gravar(trocas);
+    }
     manter(antes, slot);
     renderMenu();
     const entrou = pickOf(slot)[0];
