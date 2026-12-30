@@ -41,7 +41,9 @@
   }
 
   function sono(hoje: string, m: MotivosHoje): Recado | null {
-    if (!Sono.leve(docs, hoje) || !m.forca || docs['treino-' + hoje]) return null;
+    // a noite curta avisada na véspera já tem o aviso dela no Exercício
+    if (!Sono.leve(docs, hoje) || !Sono.ruim(docs['sono-' + hoje])) return null;
+    if (!m.forca || docs['treino-' + hoje]) return null;
     if (!m.ids.some(id => doseDe(id, evo(), hoje).cortes!.includes('sono'))) return null;
     const h = docs['sono-' + hoje]?.h as number | undefined;
     return {

@@ -319,4 +319,53 @@ rodar({
     assert.doesNotMatch(await p.locator('#dormir').innerText(), /NaN|undefined/);
     assert.deepEqual(p.erros, []);
   },
+  'noite curta de amanhã adianta o dia e alivia o treino, e dá para desfazer': async () => {
+    const p = await abrir({ aba: 'dormir', prof: { hdorme: '23:00', hacorda: '07:00' } });
+    await p.click('#snIdeal summary:has-text("Vou acordar mais cedo")');
+    await p.fill('#snCurta', '04:00');
+    await p.click('#snIdeal [data-curta="salvar"]');
+    assert.equal((await p.dados()).docs['acordar-2026-12-24'].curta, 1);
+    const texto = await p.locator('#snIdeal').innerText();
+    assert.match(texto, /Deite às 20:00/);
+    assert.match(texto, /Jante até 17:30/);
+    assert.match(texto, /cochile 20 minutos/);
+    await p.click('#snIdeal [data-curta="desfazer"]');
+    assert.equal((await p.dados()).docs['acordar-2026-12-24'], undefined);
+    assert.deepEqual(p.erros, []);
+  },
+  'no dia da noite curta o treino fica mais leve': async () => {
+    const curta = { type: 'acordar', date: HOJE, h: '04:00', curta: 1, at: 1 };
+    const a = await abrir(),
+      b = await abrir({ docs: { ['acordar-' + HOJE]: curta } });
+    assert.deepEqual(
+      await series(b),
+      (await series(a)).map(n => Math.max(1, n - 1)),
+    );
+    assert.deepEqual(b.erros, []);
+  },
+  'teste de 1 semana começa, marca o dia e compara': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    await p.click('[data-teste="cafe"]');
+    assert.equal((await p.dados()).docs.testesono.muda, 'cafe');
+    const docs = { testesono: { type: 'testesono', date: '2026-12-13', muda: 'cafe', at: 1 } };
+    for (let d = 7; d <= 20; d++) {
+      const date = '2026-12-' + String(d).padStart(2, '0');
+      docs['sono-' + date] = { type: 'sono', date, h: d < 14 ? 5 : 8, at: 1 };
+    }
+    const q = await abrir({ aba: 'dormir', docs });
+    assert.match(await q.locator('#snTeste').innerText(), /Semana antes\s+5,0 h, 7 de 7 ruins/);
+    assert.deepEqual(q.erros, []);
+  },
+  'quarto em dia dá uma dica para o que mais atrapalha': async () => {
+    const p = await abrir({ aba: 'dormir' });
+    for (const [k, v] of [
+      ['luz', 1],
+      ['barulho', 2],
+      ['calor', 0],
+      ['colchao', 0],
+    ])
+      await p.click(`[data-q="${k}"][data-v="${v}"]`);
+    assert.match(await p.locator('#snQuarto').innerText(), /protetor de ouvido/);
+    assert.deepEqual(p.erros, []);
+  },
 });

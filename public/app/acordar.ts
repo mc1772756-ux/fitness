@@ -16,13 +16,21 @@ const desvioDe = (p: Perfil, h: string | undefined) => {
   return ((((d + 720) % 1440) + 1440) % 1440) - 720;
 };
 
+/* noite curta amanhã: o jantar fica pelo menos 2h30 antes de deitar */
+function jantarCedo(jantar: string, deitar: string) {
+  const folga = (emMin(deitar) - emMin(jantar) + 1440) % 1440;
+  return folga >= 150 && folga < 720 ? jantar : noRelogio(emMin(deitar) - 150);
+}
+
 /* Horários de um dia. acorda: resposta para o dia; amanha: resposta para o dia seguinte */
-function ajustarHorarios(p: Perfil, acorda?: string, amanha?: string): Perfil {
+function ajustarHorarios(p: Perfil, acorda?: string, amanha?: string, curta?: boolean): Perfil {
   const r = { ...p },
     d = desvioDe(p, acorda),
     noite = desvioDe(p, amanha);
   /* a hora de dormir de hoje acompanha a hora de acordar de amanhã */
   if (noite) r.hdorme = noRelogio(emMin(p.hdorme || '23:00') + noite);
+  const semMexer = p.nums === 'nao' || !curta || care(p).hipo;
+  if (!semMexer && p.hjan) r.hjan = jantarCedo(p.hjan, r.hdorme!);
   if (!acorda) return r;
   r.hacorda = acorda;
   if (!d) return r;
@@ -30,12 +38,14 @@ function ajustarHorarios(p: Perfil, acorda?: string, amanha?: string): Perfil {
     cafe = Math.min(teto, Math.max(0, emMin(p.hcafe || '07:00') + d));
   r.hcafe = noRelogio(cafe);
   /* as outras refeições só atrasam se ficarem coladas na anterior */
+  const jantar = r.hjan;
   let antes = cafe;
   for (const k of ['halm', 'hlan', 'hjan'] as const) {
     if (!p[k]) continue;
     antes = Math.min(teto, Math.max(emMin(p[k]), antes + ENTRE_REFEICOES));
     r[k] = noRelogio(antes);
   }
+  if (curta) r.hjan = jantar;
   /* treino de manhã anda junto; o de mais tarde só não pode cair antes de a pessoa levantar */
   if (p.hora) {
     const t = emMin(p.hora),
@@ -44,7 +54,11 @@ function ajustarHorarios(p: Perfil, acorda?: string, amanha?: string): Perfil {
   }
   return r;
 }
-const pfDia = (dt: string): Perfil => ajustarHorarios(pf(), acordaEm(dt), acordaEm(soma(dt, 1)));
+const pfDia = (dt: string): Perfil => {
+  const amanha = soma(dt, 1);
+  const curta = !!docs['acordar-' + amanha]?.curta;
+  return ajustarHorarios(pf(), acordaEm(dt), acordaEm(amanha), curta);
+};
 
 /* ---------- Cartão na aba Exercício ---------- */
 let htmlAcordar = '';

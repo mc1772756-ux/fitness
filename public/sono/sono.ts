@@ -21,14 +21,21 @@
     ['Pouco sono e desempenho no exercício: revisão, 2022', '10.1007/s40279-022-01706-y'],
     ['Acordar à noite: National Sleep Foundation, 2017', '10.1016/j.sleh.2016.11.006'],
     ['Cochilo curto à tarde: estudo de Brooks e Lack, 2006', '10.1093/sleep/29.6.831'],
+    ['Dormir mais antes de dormir pouco: estudo de Rupp, 2009', '10.1093/sleep/32.3.311'],
+    ['Horário muito diferente no fim de semana: Wittmann, 2006', '10.1080/07420520500545979'],
+    ['Calor e sono: revisão de Okamoto-Mizuno, 2012', '10.1186/1880-6805-31-14'],
+    ['Colchão e sono: revisão de Radwan, 2015', '10.1016/j.sleh.2015.08.001'],
   ];
 
   // Noite ruim: dormiu mal, menos de 6 horas ou acordou 4 vezes ou mais.
   const ruim = (r?: NoiteAnotada) => !!r && (r.como === 'mal' || r.h! < 6 || r.acordou! >= 4);
-  // O treino do dia fica mais leve, a não ser que a pessoa peça o normal.
+  // O treino do dia fica mais leve (noite ruim, ou noite curta avisada antes),
+  // a não ser que a pessoa peça o normal.
+  const curtaNoite = (docs: Record<string, Registro>, dia: string) =>
+    !!docs['acordar-' + dia]?.curta;
   const leve = (docs: Record<string, Registro>, dia: string) => {
     const r = docs['sono-' + dia];
-    return ruim(r) && !r.normal;
+    return (ruim(r) || curtaNoite(docs, dia)) && !r?.normal;
   };
 
   const faixa = (idade: number) =>
@@ -87,10 +94,10 @@
       )
       .join('')}</div>`;
 
-  const aviso = (r?: NoiteAnotada) =>
-    !ruim(r)
+  const aviso = (r?: NoiteAnotada, curta?: boolean) =>
+    !ruim(r) && !curta
       ? ''
-      : r!.normal
+      : r?.normal
         ? '<p>Você pediu o treino normal. Se sentir tontura ou muito cansaço, ' +
           'pare.</p><button type="button" class="link" data-normal="0">Deixar ' +
           'o treino mais leve</button>'
@@ -140,11 +147,12 @@
     if (card) {
       // No Exercício, só o aviso de noite ruim; a pergunta fica no Início.
       if (!r?.como) perguntar(hoje);
-      card.hidden = !ruim(r);
+      const curta = curtaNoite(docs, hoje);
+      card.hidden = !ruim(r) && !curta;
       ligar(card);
       trocar(
         card,
-        card.hidden ? '' : `<div class="note" style="margin-top:20px">${aviso(r)}</div>`,
+        card.hidden ? '' : `<div class="note" style="margin-top:20px">${aviso(r, curta)}</div>`,
       );
     }
     if (!aba) return;
@@ -209,6 +217,14 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       { minimo: faixa(+h0.p.idade)[0], deitar: h0.hojeDeitar },
       trocar,
     );
+    const [min, max] = faixa(+h0.p.idade);
+    window.SonoDeitar?.pintar(
+      aba,
+      c,
+      { p: h0.p, deitar: h0.hojeDeitar, acordar: h0.hojeAcordar, min, max },
+      trocar,
+    );
+    window.SonoMeu?.pintar(aba, c, min, trocar);
     pintarHorario(aba);
     pintarAnalise(aba);
     avisarCochilo?.();
@@ -409,20 +425,22 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `do treino.</p></div></div>
 <div class="wrap" style="max-width:720px;` +
       `padding-bottom:30px"><section class="b"><div id="snToque" style="margin-bottom:18px">` +
-      `</div><div id="snHoje"></div>` +
+      `</div><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
       `<div class="two" style="margin-top:14px"><label>Deitei às<input type="time" id="snDeitou">` +
       `</label><label>Levantei às<input type="time" id="snLevantou"></label></div>` +
       `<p class="small dim" style="margin-top:6px">Opcional. Com os dois, as horas são ` +
       `calculadas.</p><div id="snAcordou" style="margin-top:14px;display:grid;gap:8px"></div>` +
       `<div id="snFatores" style="margin-top:14px;display:grid;gap:8px"></div>` +
       `</section>` +
-      `<section class="b" id="snSemana"></section><section class="b" id="snFalta"></section>` +
+      `<section class="b" id="snMeu"></section><section class="b" id="snSemana"></section>` +
+      `<section class="b" id="snFalta"></section>` +
       `<section class="b" id="snMes"></section><section class="b" ` +
       `id="snHora"><h2>Seu horário</h2><div class="two" style="margin-top:12px">` +
       `<label>Costumo deitar às<input type="time" id="snDm"></label>` +
       `<label>Preciso acordar às<input type="time" id="snAc"></label></div>` +
       `<div id="snConta"></div></section>` +
-      `<section class="b" id="snPlano"></section><section class="b" id="snReg"></section>` +
+      `<section class="b" id="snPlano"></section><section class="b" id="snTeste"></section>` +
+      `<section class="b" id="snReg"></section>` +
       `<section class="b" id="snPadrao"></section><section class="b" id="snTreino"></section>` +
       `<section class="b"><h2>Cochilo</h2><div id="snCoc" style="margin-top:10px;display:grid;` +
       `gap:10px"></div></section>` +
@@ -431,7 +449,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `<section class="b"><h2>Música para dormir</h2>` +
       `<p style="margin:6px 0 12px">Música calma, sem bateria, que vai baixando até parar.</p>` +
       `<div id="snSom" style="display:grid;gap:12px;max-width:360px"></div></section>
-<section class="b"><details class="note" id="snDicas">` +
+<section class="b" id="snQuarto"></section>` +
+      `<section class="b"><details class="note" id="snDicas">` +
       `<summary><b>Para dormir melhor</b></summary><ul>` +
       `<li>Acorde no mesmo horário todos os dias, inclusive no fim de semana.</li>` +
       `<li>Quarto escuro, silencioso e fresco.</li>` +

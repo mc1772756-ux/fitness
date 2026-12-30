@@ -831,6 +831,56 @@ interface ModSonoGraficos {
   ) => void;
 }
 
+interface ModSonoPlanos {
+  alvo: (agora: number, hoje: string, acordar: string) => string;
+  deitar: (d: {
+    acordar: string;
+    min: number;
+    max: number;
+    cedo: number;
+    horasFalta: number;
+    treino: boolean;
+    ideal?: number;
+  }) => { hora: string; sono: number; motivos: string[] };
+  meuSono: (
+    docs: Record<string, Registro>,
+    hoje: string,
+  ) => {
+    noites: number;
+    melhor: { h: number; n: number; bem: number; como: number; bons: number; t: number } | null;
+  };
+  comparar: (
+    docs: Record<string, Registro>,
+    ini: string,
+    ruim: (r?: NoiteAnotada) => boolean,
+  ) => Record<'antes' | 'depois', { noites: number; media: number; ruins: number }>;
+  fimDeSemana: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    padrao: string,
+  ) => { usual: string; atraso: number };
+  texto: (min: number) => string;
+  diaDaSemana: (dia: string) => number;
+}
+
+interface ModSonoDeitar {
+  pintar: (
+    aba: HTMLElement,
+    c: PedidoSono,
+    h: { p: Partial<Perfil>; deitar: string; acordar: string; min: number; max: number },
+    trocar: (el: Element | null, html: string) => void,
+  ) => void;
+}
+
+interface ModSonoMeu {
+  pintar: (
+    aba: HTMLElement,
+    c: PedidoSono,
+    minimo: number,
+    trocar: (el: Element | null, html: string) => void,
+  ) => void;
+}
+
 interface ModSonoSons {
   sons: (caixa: Element) => void;
   cochilo: (caixa: Element, horaDeDeitar: () => number) => () => void;

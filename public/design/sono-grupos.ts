@@ -3,10 +3,14 @@
   if (Design.ler('novastelas') == '0') return;
   const secao = (id: string) => $(id)?.closest('section');
   const GRUPOS: [string, string, string[]][] = [
-    ['gSono', 'Meu sono', ['snSemana', 'snFalta', 'snMes', 'snReg', 'snPadrao', 'snTreino']],
-    ['gHora', 'Meu horário', ['snHora', 'snPlano', 'snCoc']],
+    [
+      'gSono',
+      'Meu sono',
+      ['snMeu', 'snSemana', 'snFalta', 'snMes', 'snReg', 'snPadrao', 'snTreino'],
+    ],
+    ['gHora', 'Meu horário', ['snHora', 'snPlano', 'snTeste', 'snCoc']],
     ['gSom', 'Sons e música', ['snRuido', 'snSom']],
-    ['gAjuda', 'Ajuda', ['snDicas']],
+    ['gAjuda', 'Ajuda', ['snQuarto', 'snDicas']],
   ];
   Design.aoPintar(() => {
     if (!$('snHoje') || $('gSono')) return;
