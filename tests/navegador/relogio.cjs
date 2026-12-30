@@ -71,6 +71,26 @@ rodar({
       A.equal(await aberto(p), true);
       A.equal(await p.isVisible('#relogio [data-fim="limpar"]'), false);
     }),
+  'mostra uma grade de cada vez e a margem não fecha': () =>
+    com(390, async p => {
+      await p.click('#snDm');
+      A.equal(await p.isVisible('#relogio [data-m="45"]'), false);
+      await p.click('#relogio', { position: { x: 5, y: 5 } });
+      A.equal(await aberto(p), true);
+      await p.mouse.click(5, 5);
+      A.equal(await aberto(p), false);
+    }),
+  'arrastar para fora não prende o campo': () =>
+    com(390, async p => {
+      await p.locator('#snDm').scrollIntoViewIfNeeded();
+      const c = await p.locator('#snDm').boundingBox();
+      await p.mouse.move(c.x + 10, c.y + 10);
+      await p.mouse.down();
+      await p.mouse.move(c.x + 10, c.y - 120);
+      await p.mouse.up();
+      await p.clock.runFor(100);
+      A.equal(await p.getAttribute('#snDm', 'readonly'), null);
+    }),
   'cabe em tela estreita com letra grande': () =>
     com(320, async p => {
       await letraGrande(p);

@@ -43,6 +43,7 @@
     ]) {
       const visor = um(`[data-ver="${parte}"]`);
       visor.textContent = valor!;
+      visor.setAttribute('aria-label', `${parte === 'h' ? 'Hora' : 'Minutos'}: ${valor}`);
       visor.setAttribute('aria-pressed', String(parte === ver));
       um(`[data-grade="${parte}"]`).hidden = parte !== ver;
       for (const b of caixa.querySelectorAll<HTMLElement>(`[data-${parte}]`))
@@ -73,7 +74,14 @@
   }
 
   caixa.onclick = (e: MouseEvent) => {
-    if (e.target === caixa) return caixa.close();
+    /* toque fora da janela fecha; na margem de dentro, não */
+    if (e.target === caixa) {
+      const r = caixa.getBoundingClientRect();
+      const dentro =
+        e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+      if (!dentro) caixa.close();
+      return;
+    }
     const b = e.target!.closest('button');
     if (!b) return;
     const d = b.dataset;
@@ -97,12 +105,16 @@
   const horario = (alvo: EventTarget | null) =>
     alvo instanceof HTMLInputElement && alvo.type === 'time' && !alvo.disabled ? alvo : null;
 
+  let tocado: HTMLInputElement | null = null;
+
   /* só leitura enquanto o dedo está no campo: é o que segura o relógio do celular */
   document.addEventListener(
     'pointerdown',
     e => {
       const el = horario(e.target);
-      if (el) el.readOnly = true;
+      if (!el) return;
+      el.readOnly = true;
+      tocado = el;
     },
     true,
   );
@@ -112,6 +124,19 @@
     e => {
       const el = horario(e.target);
       if (el) el.readOnly = false;
+    },
+    true,
+  );
+  /* o dedo saiu do campo sem clicar: devolve o campo depois que o clique teria chegado */
+  document.addEventListener(
+    'pointerup',
+    () => {
+      const el = tocado;
+      tocado = null;
+      if (el)
+        setTimeout(() => {
+          if (el !== campo) el.readOnly = false;
+        }, 50);
     },
     true,
   );
