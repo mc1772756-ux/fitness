@@ -21,7 +21,8 @@
   /* doença, remédio, gravidez, exame e tristeza não ficam guardados */
   const PRIVADO = new RegExp(
     '\\b(doenc\\w*|diabet\\w*|cancer|hipertens\\w*|gravid\\w*|gestante|exame\\w*|cirurgia|' +
-      'operac\\w*|hernia|artrose|triste\\w*|depress\\w*|ansiedade|terapia|psic\\w*)\\b',
+      'operac\\w*|peso|pesar' +
+      '|emagrec\\w*|engord\\w*|gordura|quilos?|kg|hernia|artrose|triste\\w*|depress\\w*|ansiedade|terapia|psic\\w*)\\b',
   );
   const MAX = 10;
   const SAUDE = /\b(doenc\w*|diabet\w*|hipertens\w*|gravid\w*|gestante|cirurgia|hernia|artrose)\b/;
@@ -63,8 +64,10 @@
     return `Meta: ${c.txt}`;
   }
 
+  const ativos = () => lista().filter(c => !c.fim && !(c.a == 'data' && c.quando! < today()));
+
   function guardar(c: Conto) {
-    if (!ready() || lista().length >= MAX) return false;
+    if (!ready() || ativos().length >= MAX) return false;
     const chave = 'conto-' + Date.now();
     save(chave, { type: 'conto', ...c, date: today() } as unknown as Registro);
     toast('Guardado.', 'Desfazer', () => save(chave, null));
@@ -91,7 +94,7 @@
             : ['Não guardo nome de outra pessoa, remédio, exame nem como você se sente.'],
         b: c.txt == 'saude' ? [{ r: 'Abrir o Perfil', faz: () => Memoria.ir('perfil') }] : [],
       };
-    if (lista().length >= MAX)
+    if (ativos().length >= MAX)
       return {
         t: 'Já guardo 10 coisas',
         linhas: ['Apague uma em "O que você sabe de mim?".'],

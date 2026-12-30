@@ -175,3 +175,23 @@ test('carta: 3 dias com registro, só descreve e respeita quem não quer número
   assert.doesNotMatch(l.join(' '), /melhor |pior|porque|falhou/i);
   assert.equal(app.M.Carta.montar({ docs: {}, meta: 0, nome: () => '' }, seg), null);
 });
+
+test('doente: negação e doença de outra pessoa não viram descanso', () => {
+  const { Imprevistos } = abrir().M;
+  for (const t of ['nao estou doente', 'vou cuidar da minha filha que esta doente'])
+    assert.equal(Imprevistos.achar(t, HOJE), null, t);
+});
+
+test('sem liberação médica: só anota, sem convite a treinar', () => {
+  const app = abrir({ doe: ['cardio'], lib: '' });
+  for (const t of ['sabado vou viajar', 'estou cansado']) {
+    const texto = JSON.stringify(conversa(app, t));
+    assert.doesNotMatch(texto, /10 minutos|1 série/, t);
+  }
+});
+
+test('lembrar: peso não vira meta', () => {
+  const app = abrir();
+  const t = 'quero perder peso';
+  assert.equal(app.M.Contos.achar(limpo(app, t), t, HOJE).a, 'privado');
+});

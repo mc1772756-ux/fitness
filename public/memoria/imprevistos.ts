@@ -27,7 +27,14 @@
     const tipo = (Object.keys(TIPOS) as TipoEvento[]).find(k => TIPOS[k].re.test(t));
     if (!tipo) return null;
     const d = Datas.achar(t, hoje);
-    if (!d && !INTENCAO.test(t)) return null;
+    if (tipo == 'doente') {
+      /* só a própria pessoa, e sem "não" antes */
+      const outro = /\b(filh\w+|mae|pai|marido|esposa|amig\w+|chefe|cachorro|gato)\b/;
+      if (/\b(nao|nem) (estou|to|tenho|fiquei|peguei)\b|\bnao (estou |to )?doente\b/.test(t))
+        return null;
+      if (outro.test(t) || (!d && !/\b(estou|to|tenho|peguei|fiquei|estarei)\b/.test(t)))
+        return null;
+    } else if (!d && !INTENCAO.test(t)) return null;
     const palavra = TIPOS[tipo].re.exec(t)![1];
     const agora = tipo == 'doente' || tipo == 'chuva';
     return {

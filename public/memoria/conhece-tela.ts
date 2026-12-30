@@ -4,7 +4,17 @@
     const p = pf(),
       s = (prof || {}) as Partial<Perfil>,
       m = (docs.memoria || {}) as MemoriaApp;
-    const base = [s.obj, [...(s.dias || [])].length, s.hora, s.local, s.hcafe || s.halm || s.hjan];
+    /* o que veio de fábrica não conta como resposta */
+    const fabrica = DEF as unknown as Record<string, unknown>,
+      dele = s as Record<string, unknown>;
+    const mudou = (k: string) => !!dele[k] && String(dele[k]) != String(fabrica[k]);
+    const base = [
+      mudou('obj'),
+      mudou('dias'),
+      mudou('hora'),
+      mudou('local'),
+      mudou('hcafe') || mudou('halm') || mudou('hjan'),
+    ];
     const gosto = new Set([...p.gosta, ...p.fora, ...Object.keys(p.troca)]);
     const pratos =
       Object.keys(p.food).length + Favoritos.ler().length + (window.Prato?.recusados().size || 0);

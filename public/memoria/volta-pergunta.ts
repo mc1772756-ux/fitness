@@ -31,24 +31,29 @@
     if (!para || !ready()) return toast('Não achei outro para o mesmo músculo.');
     const antes = { ...pf().troca };
     save('perfil', { ...(prof || {}), troca: { ...antes, [de]: para } });
-    toast('Trocado por ' + EX[para].n.toLowerCase() + '.', 'Desfazer', () =>
-      save('perfil', { ...(prof || {}), troca: antes }),
-    );
+    toast('Trocado por ' + EX[para].n.toLowerCase() + '.', 'Desfazer', () => {
+      save('perfil', { ...(prof || {}), troca: antes });
+      reabrir('pulo:' + de);
+    });
   }
 
   function doer(id: string) {
     const chave = 'dor-' + today() + '-' + id;
     if (!ready()) return;
     save(chave, { type: 'dor', date: today(), at: Date.now(), id });
-    toast('Alivio por 2 semanas. Se continuar, procure um profissional.', 'Desfazer', () =>
-      save(chave, null),
-    );
+    toast('Alivio por 2 semanas. Se continuar, procure um profissional.', 'Desfazer', () => {
+      save(chave, null);
+      reabrir('pulo:' + id);
+    });
   }
 
   function paraOFim(id: string) {
     const antes = ((docs.memoria || {}) as MemoriaApp).fim || [];
     Memoria.gravar({ fim: [...new Set([...antes, id])] });
-    toast('Vai para o fim do treino.', 'Desfazer', () => Memoria.gravar({ fim: antes }));
+    toast('Vai para o fim do treino.', 'Desfazer', () => {
+      Memoria.gravar({ fim: antes });
+      reabrir('pulo:' + id);
+    });
   }
 
   function efeito(id: string, m: string) {
@@ -60,9 +65,19 @@
   }
 
   const responder = (chave: string, faz: () => void) => () => {
+    const m = (docs.memoria || {}) as MemoriaApp;
     Avisos.respondeu(chave);
-    Memoria.adiar(chave, 30);
+    Memoria.gravar({ nao: { ...m.nao, [chave]: Datas.soma(today(), 30) } });
     faz();
+  };
+  /* desfazer a ação traz a pergunta de volta */
+  const reabrir = (chave: string) => {
+    const m = (docs.memoria || {}) as MemoriaApp;
+    const nao = { ...m.nao },
+      visto = { ...m.visto };
+    delete nao[chave];
+    delete visto[chave];
+    Memoria.gravar({ nao, visto });
   };
 
   function pulo(hoje: string): Recado | null {
@@ -121,7 +136,9 @@
       if (dia <= datas[0]) break;
       const e = Imprevistos.no(d, dia);
       if (e?.tipo == 'doente' || e?.tipo == 'viagem') return 0;
-      if (plano.includes(Datas.semana(dia)) && !d['treino-' + dia]) n++;
+      const mudado = d['dia-' + dia]?.k;
+      const tinha = mudado ? mudado == 'forca' : plano.includes(Datas.semana(dia));
+      if (tinha && !d['treino-' + dia]) n++;
     }
     return n;
   }
@@ -150,8 +167,9 @@
   }
 
   /* volta ao que a pessoa contou */
-  function conto(hoje: string): Recado | null {
+  function conto(hoje: string, soIncomodo = false): Recado | null {
     for (const c of Contos.lista()) {
+      if (soIncomodo && c.a != 'incomodo') continue;
       const chave = 'conto:' + c.chave;
       if (!Avisos.pode(chave, hoje)) continue;
       const passou = dias(c.ult || c.date, hoje);

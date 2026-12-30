@@ -1208,7 +1208,7 @@ interface ModVoltaPergunta {
   faltas: (d: Record<string, Registro>, hoje: string, plano: number[]) => number;
   pulo: (hoje: string) => Recado | null;
   ficaram: (hoje: string) => Recado | null;
-  conto: (hoje: string) => Recado | null;
+  conto: (hoje: string, soIncomodo?: boolean) => Recado | null;
 }
 interface ModRecomeco {
   METAS: Record<IdMeta, MetaRecomeco>;

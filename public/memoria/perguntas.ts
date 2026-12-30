@@ -129,7 +129,7 @@
         'suicid\\w*|me machucar|me cortar|me ferir|tirar (a )?minha vida|',
         'acabar com (a )?minha vida|nao (quero|aguento) (mais )?viver|sumir do mundo|',
         'me machuco|me corto|me firo|prefiro morrer|queria estar mort[oa]|nao vejo saida|',
-        'quero sumir|acabar com tudo',
+        'quero sumir(?! com)|acabar com tudo',
       ].join('') +
       ')\\b',
   );

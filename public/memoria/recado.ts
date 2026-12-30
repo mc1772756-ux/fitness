@@ -23,11 +23,11 @@
           x.date! <= hoje &&
           dias(x.date!, hoje) <= 14,
       )
+      /* a dor de hoje só vale a partir de amanhã (doeuHaPouco) */
+      .filter(x => x.date != hoje)
       .sort((a, b) => b.date!.localeCompare(a.date!))[0];
     const id = v && ((v.dor as string[] | undefined)?.[0] ?? (v.id as string));
     if (!id || !EX[id]) return null;
-    /* a dor de hoje só vale a partir de amanhã (doeuHaPouco) */
-    if (v.date == hoje) return null;
     return {
       id: 'dor',
       t: FrasesRecado.dizer('dor', hoje, { ex: EX[id].n.toLowerCase() }),
@@ -128,7 +128,13 @@
   /* comparação com você mesmo, no máximo 1 vez por semana */
   function evolucao(hoje: string): Recado | null {
     const p = pf();
-    if (p.care.d.gest || window.Pausa?.volta(hoje) || !Avisos.pode('evolucao', hoje)) return null;
+    if (
+      p.care.d.gest ||
+      window.Pausa?.volta(hoje) ||
+      plano()?.leve ||
+      !Avisos.pode('evolucao', hoje)
+    )
+      return null;
     for (const id of Object.keys(EX)) {
       if (doeu(id)) continue;
       const e = Comparar.evolucao(docs, id, hoje);
@@ -172,8 +178,11 @@
           a: 'faz',
           faz: () => {
             if (!ready()) return;
-            save('dia-' + hoje, { type: 'dia', date: hoje, k: 'descanso' });
-            save('evento-' + hoje, {
+            const chaves = ['dia-' + hoje, `evento-${hoje}-doente`];
+            const antes = chaves.map(c => (docs[c] ? { ...docs[c]! } : null));
+            toast('Descanso hoje.', 'Desfazer', () => chaves.forEach((c, n) => save(c, antes[n])));
+            save(chaves[0], { type: 'dia', date: hoje, k: 'descanso' });
+            save(chaves[1], {
               type: 'evento',
               date: hoje,
               ate: hoje,
@@ -199,10 +208,7 @@
     if (memoria().off) return null;
     const travado = !!p.care.block || p.pend;
     const m = Motivos.hoje(hoje);
-    const incomodo = () => {
-      const c = VoltaPergunta.conto(hoje);
-      return c?.incomodo ? c : null;
-    };
+    const incomodo = () => VoltaPergunta.conto(hoje, true);
     const fontes = travado
       ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
       : [

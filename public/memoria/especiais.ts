@@ -65,7 +65,7 @@
   function desfazer(dia: string, tipo?: TipoNao) {
     const antes = memoria().sem;
     if (tipo) Nao.anotar(tipo);
-    Memoria.gravar({ sem: { [dia]: 1 } });
+    Memoria.gravar({ sem: { ...antes, [dia]: 1 } });
     toast('Desfeito.', 'Refazer', () => Memoria.gravar({ sem: antes }));
   }
 

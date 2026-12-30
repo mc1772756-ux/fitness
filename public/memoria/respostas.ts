@@ -235,6 +235,7 @@
   }
 
   function cansado(): RespostaLupa {
+    if (semTreino()) return liberar();
     const chave = 'humor-' + today();
     if (docs[chave]?.v == 'cansado')
       return nada('Anotado: hoje é dia de pegar leve', textoHumor('cansado'));

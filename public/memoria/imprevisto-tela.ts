@@ -25,7 +25,7 @@
     });
 
   function gravar(x: Imprevisto) {
-    const chave = 'evento-' + x.de,
+    const chave = `evento-${x.de}-${x.tipo}`,
       antes = docs[chave] ? { ...docs[chave] } : null;
     save(chave, { type: 'evento', date: x.de, ate: x.ate, tipo: x.tipo, palavra: x.palavra });
     return () => save(chave, antes);
@@ -89,11 +89,21 @@
     };
   }
 
+  /* sem liberação médica, só anota: nenhum convite a treinar */
+  function soAnota(x: Imprevisto): RespostaLupa {
+    return {
+      t: `Entendi: ${x.palavra}`,
+      linhas: ['Antes de treinar, vale a liberação do seu médico.'],
+      b: x.de ? [botao('Só anotar', () => aplicar(x))] : [],
+    };
+  }
+
   function cartao(x: Imprevisto, texto: string): RespostaLupa {
+    if (pf().care.block || pf().pend) return soAnota(x);
     if (x.tipo == 'doente') return doente(x);
     if (!x.de) return semDia(x, texto);
     if (x.de < today()) return { t: 'Esse dia já passou', linhas: [], b: [] };
-    if (diasDoEvento(x).length > 30) return { t: 'Até 30 dias', linhas: [], b: [] };
+    if (diasEntre(x.de, x.ate) >= 30) return { t: 'Até 30 dias', linhas: [], b: [] };
     const t = `Entendi: ${x.palavra} ${x.de == x.ate ? 'em ' + nomeDia(x.de) : ''}`.trim();
     const linhas = x.de == x.ate ? [] : [`De ${nomeDia(x.de)} até ${nomeDia(x.ate)}.`];
     const so = botao('Só anotar', () => aplicar(x));
@@ -121,7 +131,11 @@
       else linhas.push('Não há treino de força para mudar.');
       return { t, linhas, b: [botao('Pode ser', () => aplicar(x))] };
     }
-    const para = chuva ? x.de : destinos(x, de)[0];
+    const serveChuva = () =>
+      Imprevistos.destinos({ de: de!, hoje: today(), fora: () => false, forca, livre }).includes(
+        x.de,
+      );
+    const para = chuva ? (serveChuva() ? x.de : undefined) : destinos(x, de)[0];
     if (!para) return { t, linhas: [...linhas, 'Melhor deixar passar. O plano segue.'], b: [so] };
     linhas.push(
       chuva
