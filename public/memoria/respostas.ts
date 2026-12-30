@@ -301,7 +301,15 @@
       );
     if (e.trava == 'mal') return nada('Pare agora', Conversa.FALAS.alerta);
     if (e.trava == 'remedio') return nada('Isso é com seu médico ou farmacêutico');
-    const alergia = window.Alergia?.texto(pf(), e.comida) || [];
+    /* prato meu com esse nome: confere também os ingredientes dele */
+    const meus = (e.comida && window.MeusPratos?.buscar(e.comida)) || [];
+    const itens = meus.map(x => ({ n: x.n, ing: x.ing.map(i => i.n) }));
+    const alergia = [
+      ...new Set([
+        ...(window.Alergia?.texto(pf(), e.comida) || []),
+        ...(window.Alergia?.itens(pf(), itens) || []),
+      ]),
+    ];
     return alergia.length
       ? nada('Atenção: alergia', `Você marcou alergia a: ${alergia.join(', ')}.`)
       : nada(

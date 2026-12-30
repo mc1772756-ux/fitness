@@ -40,7 +40,7 @@
     if (!x.lido) return `<b>${esc(x.n)}</b>`;
     return (
       `<button type="button" class="nomeItem" data-nome="${i}" aria-expanded="${s.trocando === i}" ` +
-      `aria-label="Trocar ${esc(x.n)}">${esc(x.n)} <span aria-hidden="true">✎</span></button>`
+      `aria-label="Trocar ${esc(x.n)}">${esc(x.n)}</button>`
     );
   }
 
