@@ -18,6 +18,8 @@
 
   /* a mesma conta das boas-vindas: nunca preencheu nem registrou nada */
   const pessoaNova = () => {
+    /* armazenamento bloqueado: não dá para saber, então não abre antes do app */
+    if (Guardado.ler('passo-prato-v1', 'bloqueado') === 'bloqueado') return false;
     const d = Guardado.lerJson<{ prof?: unknown; docs?: object }>('passo-prato-v1', {});
     return !d.prof && !Object.keys(d.docs || {}).length && !Guardado.ler('passo-prato-bv');
   };
