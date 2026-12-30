@@ -57,7 +57,10 @@ rodar({
       await p.reload();
       A.equal(await aberta(p, 'baixarTela'), true);
       await p.click('#btNao');
-      A.match(await p.textContent('#toast'), /Preparando o app/);
+      await p.waitForFunction(() =>
+        document.getElementById('toast').textContent.includes('Preparando'),
+      );
+      A.equal(await aberta(p, 'bv'), false);
     } finally {
       await p.context().close();
     }
