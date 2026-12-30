@@ -81,7 +81,13 @@
     return fixas[String(e.tipo)] || `${quando} tem ${nomes[p] || p}`;
   }
 
+  /* a frase inteira, e a mesma com inicial minúscula para vir depois de dois-pontos */
+  function partes(e: Registro, quando: string) {
+    const t = frase(e, quando);
+    return { frase: t, f: t.charAt(0).toLowerCase() + t.slice(1) };
+  }
+
   const emCasa = (dia: string) => no(docs, dia)?.tipo == 'semacademia';
 
-  window.Imprevistos = { TIPOS, achar, destinos, no, emCasa, frase };
+  window.Imprevistos = { TIPOS, achar, destinos, no, emCasa, frase, partes };
 })();

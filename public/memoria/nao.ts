@@ -32,7 +32,7 @@
       return {
         id,
         pergunta: true,
-        t: `Não vou mais sugerir ${NOMES[tipo]}. Certo?`,
+        t: Frases.dizer('perguntas.naoParar', { o: NOMES[tipo] }, { hoje }),
         q: ['Você disse não 3 vezes nos últimos 60 dias.'],
         b: [
           { r: 'Certo', a: 'faz', faz: fim({ certo: { ...memoria().certo, [tipo]: hoje } }) },
@@ -94,7 +94,7 @@
     return {
       id,
       pergunta: true,
-      t: `Você recusou ${n} pratos com ${nome}. Marco que não gosta?`,
+      t: Frases.dizer('perguntas.comida', { nome, n }, { hoje }),
       q: ['Vale por uns meses. Depois eu pergunto de novo.'],
       b: [
         {

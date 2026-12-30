@@ -17,20 +17,25 @@ function frasePeloFim(dt: string, curto: Curto, ids: string[]) {
     const d = new Date(Date.parse(dt) - n * 864e5);
     if (plano[d.getUTCDay()]?.k == 'forca') passados.push(d.toISOString().slice(0, 10));
   }
-  const id = FraseFim.escolher({
-    data: dt,
-    hora: new Date().getHours(),
-    anteriores,
-    recorde: ids.some(x => {
-      const h = cargas(x);
-      const hoje = h.filter(c => c.date == dt).map(c => c.kg);
-      const antes = h.filter(c => c.date! < dt).map(c => c.kg);
-      return hoje.length && antes.length && Math.max(...hoje) > Math.max(...antes);
-    }),
-    dormiuMal: !!window.Sono?.leve(docs, dt),
-    seguidos: passados.length == 2 && passados.every(d => anteriores.includes(d)),
-    curto: !!curto,
-  });
+  const id = FraseFim.escolher(
+    {
+      data: dt,
+      hora: new Date().getHours(),
+      anteriores,
+      recorde: ids.some(x => {
+        const h = cargas(x);
+        const hoje = h.filter(c => c.date == dt).map(c => c.kg);
+        const antes = h.filter(c => c.date! < dt).map(c => c.kg);
+        return hoje.length && antes.length && Math.max(...hoje) > Math.max(...antes);
+      }),
+      dormiuMal: !!window.Sono?.leve(docs, dt),
+      seguidos: passados.length == 2 && passados.every(d => anteriores.includes(d)),
+      curto: !!curto,
+    },
+    Math.random,
+    Rodizio.recentes('fala.fim', dt),
+  );
+  Rodizio.anotar('fala.fim', id, dt, String(Date.now()));
   window.Voz?.parar();
   /* a pausa deixa a fanfarra do fim acabar */
   const nomes = window.Nomes?.falas(base().nome) ?? [];

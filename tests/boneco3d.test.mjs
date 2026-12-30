@@ -1,6 +1,7 @@
 // Posa o boneco 3D em todos os exercícios, sexos e momentos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { doIndex } from './fonte.mjs';
 import { readFileSync } from 'node:fs';
 
 const ler = nome => readFileSync(new URL(`../gerado/${nome}`, import.meta.url), 'utf8');
@@ -31,7 +32,7 @@ const app = [
   'mais/ritmo',
   'mais/mobilidade',
   'novos/bracos',
-].map(n => ler(`app/${n}.js`));
+].map(n => (n === 'figuras' ? doIndex('app/figuras') : ler(`app/${n}.js`)));
 const tres = ['base', 'movimento', 'cenario', 'contato'].map(n => ler(`boneco3d/${n}.js`));
 
 const { EX, posar } = new Function(`

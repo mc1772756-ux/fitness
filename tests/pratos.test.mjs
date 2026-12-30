@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
+import { doIndex } from './fonte.mjs';
 
 const ler = caminho => readFileSync(new URL(`../gerado/${caminho}`, import.meta.url), 'utf8');
 const win = {};
@@ -37,9 +38,9 @@ rodar('cardapio/receitas.js');
 rodar('cardapio/receitas-mais.js');
 rodar('cardapio/regioes-mais.js');
 
-// FOOD e CP são lidos de app/dieta.js, para que as chaves das receitas sejam conferidas
+// FOOD e CP são lidos de app/dieta/, para que as chaves das receitas sejam conferidas
 // contra a tabela do app. juntar() monta as receitas a partir deles.
-const dieta = ler('app/dieta.js');
+const dieta = doIndex('app/dieta');
 const trecho = (inicio, fim) => {
   const a = dieta.indexOf(inicio);
   return dieta.slice(a, dieta.indexOf(fim, a) + fim.length);

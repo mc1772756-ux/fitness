@@ -73,6 +73,13 @@ const Casar = (() => {
     ],
     ['Merluza, filé, frito', 'peixe frito|file peixe frito'],
     ['Salmão, sem pele, fresco, grelhado', 'salmao|salmao grelhado|salmao assado|file salmao'],
+    ['Peixe à delícia', 'peixe delicia|peixe delicia cearense|file peixe delicia'],
+    ['Sururu, cozido', 'sururu'],
+    [
+      'Sururu com leite de coco',
+      'sururu leite coco|sururu com leite coco|sururu molho|sururu com molho|' +
+        'sururu molho cremoso|sururu com molho cremoso|moqueca sururu|ensopado sururu',
+    ],
     ['Sardinha, conserva em óleo', 'sardinha lata|sardinha enlatada'],
     ['Sardinha, frita', 'sardinha frita'],
     ['Sardinha, assada', 'sardinha|sardinha assada|sardinha grelhada'],
@@ -146,6 +153,7 @@ const Casar = (() => {
     ['Uva, Rubi, crua', 'uva rubi|uva roxa'],
     ['Kiwi, cru', 'kiwi'],
     ['Laranja, pêra, suco', 'suco laranja|suco laranja sem acucar|suco laranja natural'],
+    ['Acerola, suco', 'suco acerola|suco acerola sem acucar|suco acerola natural'],
     ['Refrigerante, tipo cola', 'refrigerante|refrigerante cola|coca cola'],
     ['Refrigerante, tipo guaraná', 'guarana|refrigerante guarana'],
     ['Café, infusão 10%', 'cafe|cafe preto|cafe sem acucar|cafe preto sem acucar'],

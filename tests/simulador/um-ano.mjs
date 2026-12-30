@@ -326,9 +326,8 @@ for (let n = 0; n < DIAS; n++) {
   }
   if (per.festa && abriu && chance(0.35))
     tenta('deslize', () => {
-      const f = Object.values(app.estadoAtual().docs).filter(v => v.type == 'deslize').length;
-      app.salvar('deslize-' + dt, { type: 'deslize', date: dt, f });
-      fala('exagerei', app.X.Frases.deslize[f % app.X.Frases.deslize.length], dt);
+      app.salvar('deslize-' + dt, { type: 'deslize', date: dt });
+      fala('exagerei', app.X.Frases.dizer('comida.deslize', {}, { hoje: dt }), dt);
     });
   quando(dt, '15:00');
   if (nAnota) {
@@ -357,7 +356,11 @@ for (let n = 0; n < DIAS; n++) {
     }
     quando(dt, verdadeHora);
     if (!curto)
-      fala('começar', volta ? app.X.Frases.volta : app.X.Frases.comecar.replace('{n}', min), dt);
+      fala(
+        'começar',
+        app.X.Frases.dizer(volta ? 'treino.volta' : 'treino.comecar', { n: min }, { hoje: dt }),
+        dt,
+      );
     /* quando o app treina a pessoa a pedir gosto: usa os botões poucas vezes no ano */
     if (chance(0.04)) {
       const id = ids.find(x => VERDADE.gosta.includes(x));
@@ -397,7 +400,7 @@ for (let n = 0; n < DIAS; n++) {
         tenta('responder', () => app.responder(dt, resp)),
         dt,
       );
-    fala('fim do treino', app.X.Frases.fim, dt);
+    fala('fim do treino', app.X.Frases.dizer('treino.fim', {}, { hoje: dt }), dt);
     const anteriores = Object.values(app.estadoAtual().docs)
       .filter(v => v.type == 'treino' && v.date < dt)
       .map(v => v.date);
@@ -502,7 +505,12 @@ for (let n = 0; n < DIAS; n++) {
       const r = R.mes(app.estadoAtual().docs, mes, app.nome, false);
       if (!r.treinos && n < 31) return;
       const [chave, num] = R.humor(r, true);
-      fala('retrospectiva', app.X.Frases.retro[chave].replace('{n}', num), dt);
+      const t = num == 1 ? 'treino' : 'treinos';
+      fala(
+        'retrospectiva',
+        app.X.Frases.dizer('retro.' + chave, { n: num, t }, { ocasiao: mes }),
+        dt,
+      );
     });
     tenta('energia', () => {
       const e = app.energia();

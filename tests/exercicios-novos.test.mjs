@@ -1,6 +1,7 @@
 // Exercícios extras: dados completos, desenho sem número quebrado e famílias coerentes.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { doIndex } from './fonte.mjs';
 import { readFileSync } from 'node:fs';
 
 const ler = f => readFileSync(new URL(`../gerado/app/${f}`, import.meta.url), 'utf8');
@@ -32,7 +33,8 @@ const codigo = [
   'mais/ritmo',
   'mais/mobilidade',
 ]
-  .map(f => ler(`${f}.js`).split('/* girar: arrastar')[0])
+  .map(f => (f === 'figuras' ? doIndex('app/figuras') : ler(`${f}.js`)))
+  .map(c => c.split('/* girar: arrastar')[0])
   .join('\n');
 const { EX, INFO, FAMILIAS, draw } = new Function(
   `const lerp=(a,b,t)=>a+(b-a)*t,clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),

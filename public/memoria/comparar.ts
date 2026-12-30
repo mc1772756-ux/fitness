@@ -26,7 +26,8 @@
   function evolucao(docs: Record<string, Registro>, id: string, hoje: string) {
     const idade = (d: string) => Math.round((Date.parse(hoje) - Date.parse(d)) / 864e5);
     const antes = (d: string) => idade(d) >= 21 && idade(d) <= 60;
-    const subiu = (a: number, b: number) => b >= a * 1.1 && b - a >= 2;
+    /* a partir de 2: as frases dizem "repetições", no plural */
+    const subiu = (a: number, b: number) => a >= 2 && b >= a * 1.1 && b - a >= 2;
     const pares: [string, number, number][] = [];
     /* teste de repetições */
     const testes = Object.values(docs)

@@ -69,7 +69,7 @@ interface DiaPlano {
 /** Onde o corpo fica preso ao cenário: junta (h, k, f ou sh), x e y no desenho. */
 type Pino = [string, number, number];
 
-/** Uma pose do boneco: ângulos em graus de cada parte (app/figuras.ts). */
+/** Uma pose do boneco: ângulos em graus de cada parte (app/figuras/). */
 interface Pose {
   /** tronco, e a cabeça quando é diferente */
   t: number;

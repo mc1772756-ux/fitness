@@ -117,9 +117,11 @@
     return {
       id: chave,
       pergunta: true,
-      t: x.motivo
-        ? `Você pulou ${ex} ${x.n} vezes pelo mesmo motivo. Quer que eu resolva?`
-        : `Você pulou ${ex} ${x.n} vezes. O que houve?`,
+      t: Frases.dizer(
+        x.motivo ? 'perguntas.puloMotivo' : 'perguntas.pulo',
+        { ex, n: x.n },
+        { hoje },
+      ),
       q: [`Pulado em ${x.n} dos últimos treinos com esse exercício.`],
       b: [
         ...(x.motivo
@@ -179,7 +181,7 @@
     return {
       id: chave,
       pergunta: true,
-      t: 'Os treinos andaram ficando. O que mais atrapalha?',
+      t: Frases.dizer('perguntas.ficaram', {}, { hoje }),
       q: [`${n} treinos do plano sem registro em 14 dias.`],
       b: [
         botao('Tempo', ir('exercicio', 'pouco')),
@@ -234,7 +236,7 @@
           falta == 0 ? 'é hoje' : falta == 1 ? 'é amanhã' : `é ${Datas.extenso(c.quando!)}`;
         return {
           ...base,
-          t: `Lembrei: ${c.txt} ${quando}. Que seja bom!`,
+          t: Frases.dizer('perguntas.contoData', { txt: c.txt!, quando }, { hoje }),
           b: [
             botao(
               'Obrigado',
@@ -250,7 +252,7 @@
       if (c.a == 'meta' && passou >= 30)
         return {
           ...base,
-          t: `Como está indo: "${c.txt}"?`,
+          t: Frases.dizer('perguntas.contoMeta', { txt: c.txt! }, { hoje }),
           b: [
             botao('Indo bem', feito({})),
             botao('Devagar', feito({})),

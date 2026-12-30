@@ -26,7 +26,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 - Sem framework: scripts clássicos com escopo global.
   **A ordem das tags `<script>` em `public/index.html` importa.**
-- Telas e HTML: `public/index.html`. Estilo: `public/estilo.css` e `public/design/*.css`.
+- Telas e HTML: `public/index.html`. Estilo: `public/estilo.css`,
+  `public/estilo/*.css` e `public/design/*.css`.
 - Dados: só por `nucleo/guardado.ts` (`Guardado.ler`, `gravar`, `lerJson`…), nunca
   `localStorage` direto. Erro que o app contorna: `Erros.anotar('arquivo.função', e)`, sem
   `catch {}` vazio (fica em `passo-erros`, só no aparelho).
@@ -40,17 +41,17 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Assunto | Arquivos |
 | --- | --- |
 | Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
-| Plano da semana | `app/plano.ts`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
+| Plano da semana | `app/plano/`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |
 | Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
 | Compartilhar treino (QR e link) | `compartilhar/` |
 | Gosto, cansaço e pausa | `app/gosto.ts`, `app/humor.ts`, `app/pausa-ativa.ts` |
 | Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
 | Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
-| Exercícios | `app/figuras.ts`, `app/novos/`, `app/mais/` |
+| Exercícios | `app/figuras/`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
-| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
+| Dieta | `app/dieta/`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
 | Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
@@ -58,9 +59,10 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Desenhos de preparo e modo cozinha | `pratos/` |
 | Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
 | Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
-| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
+| Perfil e relatório | `app/perfil/`, `relatorio/`, `evolucao/` |
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
-| "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
+| "Exagerei hoje" e retrospectiva | `retro/` |
+| Frases e rodízio sem repetição | `frases/` (um arquivo por assunto; 7 ou mais por situação) |
 | Sono | `sono/` |
 | Meus padrões (Início) | `padroes/` |
 | Recado do dia, perguntas na lupa e o que o app aprendeu | `memoria/` |

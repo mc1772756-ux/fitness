@@ -1,0 +1,140 @@
+// Porções do dia, bebidas e desconto.
+/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
+   das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
+   entram só lanches pequenos, para comer ao longo do dia. */
+function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia {
+  const p = pf(),
+    G = goals(),
+    o = { f: 1, extras: [] as PratoPontuado[] };
+  /* abaixo do peso: o dia mira a meta inteira; sem doença, a proteína pode passar um pouco mais */
+  const magro = imc(p) > 0 && imc(p) < 18.5,
+    folga = magro && !p.doe.length ? 1.6 : teto();
+  if (p.nums == 'nao' || !G.kcal) return o;
+  /* refeição fixa e marmita contam no total, mas a porção delas não muda */
+  const soma = (n: 1 | 2, fixa: boolean) =>
+    dia.reduce(
+      (s, x) => s + (x && !!(x.fixa || x.marmita) == fixa ? x.x[n] * fatorDe(x, 1) : 0),
+      0,
+    );
+  const base = soma(1, false),
+    bebidas = dia.flatMap((x, i) => bebidaDe(i, x) ?? []),
+    fixoK = soma(1, true) + bebidas.reduce((s, b) => s + b.kcal, 0),
+    fixoP = soma(2, true) + bebidas.reduce((s, b) => s + b.p, 0);
+  if (!base && !fixoK) return o;
+  const sintomas = p.care.m.glp1 && p.gi.length;
+  const protBase = soma(2, false);
+  if (!sintomas && base) {
+    const resto = G.kcal * (magro ? 1 : 0.9) - fixoK;
+    /* a porção só encolhe quando os pratos passam 10% da meta */
+    const menor =
+      !p.care.noDef && base + fixoK > G.kcal * 1.1 && base * 0.75 + fixoK > G.kcal * 0.8 ? 0.75 : 1;
+    o.f = clamp(Math.round((resto / base) * 4) / 4, menor, p.care.m.glp1 ? 1.25 : 1.5);
+    if (protBase && G.p) {
+      const cabem = G.p * folga - fixoP;
+      o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
+    }
+    if (window.Compra?.ativa()) o.f = Compra.porcao(dia, o.f);
+  }
+  let k = fixoK + base * o.f,
+    pr = fixoP + protBase * o.f;
+  const usados = new Set(dia.map(x => x?.x[0]));
+  /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
+  const cabe = (x: PratoPontuado) =>
+    !usados.has(x.x[0]) &&
+    k + x.x[1] <= G.kcal * 1.1 &&
+    (!G.p || pr + x.x[2] <= G.p * (folga + (x.x[2] <= 5 ? 0.05 : 0))) &&
+    (!sintomas || x.x[1] <= 250);
+  /* as bebidas já dão parte da energia: reforço só por caloria fica de fora */
+  while (o.extras.length < 3 && (k + bebido < G.kcal * (magro ? 0.95 : 0.85) || pr < G.p * 0.85)) {
+    const falta = pr < G.p * 0.85;
+    let c = saudaveis(opts(2, dia).filter(cabe));
+    if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);
+    if (!c.length) break;
+    const e = Variar.reforco(
+      c,
+      falta ? G.p * 0.85 - pr : 0,
+      G.kcal * 0.85 - k,
+      dia,
+      o.extras,
+      casa,
+    );
+    usados.add(e.x[0]);
+    o.extras.push(e);
+    k += e.x[1];
+    pr += e.x[2];
+  }
+  return o;
+}
+/* quantas porções do prato, num dia em que as outras são f */
+const gramasDe = (nome: string, g: number) => window.Caseira?.gramas(nome, g) ?? `${g} g`;
+const fatorDe = (o: PratoPontuado, f: number) => (o.fixa ? 1 : (o.marmita ?? f));
+const vezes = (f: number) => f.toLocaleString('pt-BR');
+const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
+  CON = ['', 'Bem comum', 'Conhecido', 'Menos comum'];
+/* o dia de hoje: pulando refeição com risco de hipoglicemia, as outras não crescem */
+const planoHoje = (): PlanoDoDia =>
+  window.Remedios?.travado(pf())
+    ? { f: 1, extras: [] as PratoPontuado[] }
+    : planoDia(
+        MENU.map((_, i) => pickOf(i)[2] || null),
+        undefined,
+        bebidasHoje().reduce((s, b) => s + b.kcal, 0),
+      );
+/* a bebida sugerida com o prato da refeição i */
+function bebidaDe(i: number, o: PratoPontuado | null): ItemRefeicao | null {
+  return window.BebidaMenu?.item(BebidaMenu.da(pf(), i, o)) ?? null;
+}
+const bebidasHoje = () =>
+  mealsOf(today())
+    .filter(([, m]) => m.bebida)
+    .map(([, m]) => ({ kcal: sum(m.items).kcal, at: m.at! }));
+/* Com insulina, semaglutida, doença do coração ou dos rins e peso baixo, nada encolhe. */
+function descontoHoje(f: number): number[] {
+  const p = pf(),
+    c = p.care,
+    G = goals(),
+    baixo = +p.peso / (+p.altura / 100) ** 2 < 18.5;
+  const nada = MENU.map(() => 1);
+  if (!window.Desconto || !G.kcal || p.nums == 'nao' || baixo) return nada;
+  if (c.noDef || c.m.glp1 || c.d.cardio || c.d.renal || window.Remedios?.travado(p)) return nada;
+  const pratos = MENU.map((_, i) => pickOf(i)[2] || null);
+  const planejado = pratos.reduce(
+    (s, o, i) => s + (o ? o.x[1] * fatorDe(o, f) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
+    0,
+  );
+  return Desconto.calcular({
+    pratos,
+    f,
+    bebidas: bebidasHoje(),
+    feitas: mealsOf(today()).flatMap(([, m]) => {
+      const i = MENU.findIndex(([n]) => n === m.name);
+      return i < 0 ? [] : [{ i, at: m.at! }];
+    }),
+    sobra: Math.max(0, G.kcal * 0.9 - planejado),
+  });
+}
+/* o prato de uma refeição de hoje, já com o desconto das bebidas */
+const porcaoHoje = (x: Prato, f: number, m: number) =>
+  window.Desconto?.prato(x, f, m) ?? {
+    kcal: x[1] * f,
+    p: x[2] * f,
+    gramas: (k: string) => x[5][k] * f,
+  };
+const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
+  if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
+    return [null, 0, null];
+  const fixa = window.fixaDe?.(pf(), i);
+  if (fixa) {
+    const o = pratoFixo(fixa, i);
+    return [o.x, 1, o];
+  }
+  const pote = window.Marmita?.prato(i, today());
+  if (pote) return [pote.x, 1, pote];
+  const trocado = window.Troca?.prato(i);
+  if (trocado) return [trocado.x, 1, trocado];
+  const novo = window.Prato?.escolhido(i);
+  if (novo) return [novo.x, opts(i).length, novo];
+  const a = opts(i),
+    o = (a.length && a[menuPick[i] % a.length]) as PratoPontuado | null;
+  return [o && o.x, a.length, o];
+};

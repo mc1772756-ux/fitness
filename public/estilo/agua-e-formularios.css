@@ -1,0 +1,263 @@
+/* a água não chega à borda, para o desenho continuar parecendo um copo */
+.cups i.f {
+  background: linear-gradient(transparent 20%, #2f7fd1 20%);
+}
+/* as fontes aparecem só no Perfil; o aviso sobre médico fica em todas as abas */
+body:has(#perfil[hidden]) #fontes {
+  display: none;
+}
+#exercicio .quanto {
+  border: 0;
+  padding: 0;
+}
+#exercicio .quanto > summary h2 {
+  display: inline;
+}
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+  align-items: center;
+}
+.step {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.step button,
+.x {
+  width: 44px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  font-weight: 700;
+  font-size: 19px;
+}
+.step output {
+  min-width: 54px;
+  text-align: center;
+  font-weight: 700;
+}
+.panel {
+  --bg: var(--pbg);
+  --ink: var(--pink);
+  --dim: var(--pdim);
+  --accent: var(--pac);
+  --line: var(--pline);
+  --leaf: var(--pleaf);
+  --act: var(--field);
+  --on: var(--fon);
+  background: var(--bg);
+  color: var(--ink);
+  border-radius: 4px;
+  padding: 18px;
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+.photo {
+  width: 100%;
+  max-height: 320px;
+  object-fit: cover;
+  border-radius: 4px;
+  display: block;
+}
+label,
+.lab {
+  font-weight: 600;
+  display: grid;
+  gap: 6px;
+}
+input:not([type='radio'], [type='checkbox'], [type='file']),
+select,
+textarea {
+  width: 100%;
+  min-height: 48px;
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  background: var(--bg);
+  padding: 10px 12px;
+  font-size: 16px;
+  font-weight: 500;
+}
+fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+legend {
+  font-weight: 700;
+  padding: 0;
+  margin-bottom: 6px;
+}
+/* opções como quadradinhos de formulário, marcadas com X */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+.chips label {
+  display: block;
+  position: relative;
+  font-weight: 500;
+}
+.chips input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.chips span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 44px;
+}
+.chips span::before {
+  content: '';
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+}
+.chips input:checked + span {
+  font-weight: 700;
+}
+.chips input:checked + span::before {
+  background:
+    linear-gradient(45deg, transparent 42%, var(--accent) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--accent) 42% 58%, transparent 58%);
+}
+.chips input:focus-visible + span {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+.nv {
+  font-size: 15px;
+  font-weight: 700;
+}
+.nv[data-n='1'] {
+  color: var(--leaf);
+}
+.nv[data-n='2'] {
+  color: var(--dim);
+}
+.nv[data-n='3'] {
+  color: var(--accent);
+}
+.flist {
+  gap: 8px;
+}
+.fchip {
+  border: 2px solid var(--line);
+  border-radius: 3px;
+  padding: 7px 12px;
+}
+.fchip[data-v='1'] {
+  background: var(--leaf);
+  color: var(--bg);
+  border-color: var(--leaf);
+  font-weight: 700;
+}
+.fchip[data-v='-1'] {
+  text-decoration: line-through 2px;
+  color: var(--accent);
+  border-color: var(--accent);
+}
+form {
+  display: grid;
+  gap: 24px;
+}
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+#f {
+  gap: 0;
+}
+#f details {
+  border-bottom: 2px solid var(--ink);
+}
+#f details:first-child {
+  border-top: 2px solid var(--ink);
+}
+#f summary {
+  font-stretch: 66%;
+  font-weight: 900;
+  font-size: 31px;
+  padding: 15px 0;
+  cursor: pointer;
+}
+#f .sec {
+  display: grid;
+  gap: 24px;
+  padding: 4px 0 26px;
+}
+#f > p,
+#f > .row {
+  margin-top: 20px;
+}
+.note {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+#semDias {
+  border-top: 2px solid var(--ink);
+  margin-top: 14px;
+}
+#semDias details {
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+#semDias summary {
+  cursor: pointer;
+}
+#semDias ul,
+#compras {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+.menu {
+  display: grid;
+  gap: 0 40px;
+  border-top: 2px solid var(--ink);
+  margin-top: 14px;
+}
+.menu article {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+/* coração no título da refeição e resumo da marmita */
+.menu .titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.menu .coracao {
+  min-width: 44px;
+  min-height: 44px;
+  font-size: 26px;
+  line-height: 1;
+}
+.menu .coracao[aria-pressed='true'] {
+  color: var(--accent);
+}
+.menu .marmita ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.menu .marmita p {
+  margin: 6px 0;
+}

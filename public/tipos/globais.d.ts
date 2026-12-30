@@ -48,6 +48,7 @@ declare var Lembretes: ModLembretes;
 declare var Linha: ModLinha;
 declare var LinhaDados: ModLinhaDados;
 declare var Frases: ModFrases;
+declare var Rodizio: ModRodizio;
 declare var RetroDados: ModRetroDados;
 declare var RetroImagem: ModRetroImagem;
 declare var Microfone: ModMicrofone;

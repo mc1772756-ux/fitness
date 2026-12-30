@@ -44,7 +44,7 @@
     return {
       id,
       pergunta: true,
-      t: `Amanhã é ${DIA()[f.wd]}, o treino que mais fica para trás. Quer passar para ${nome(para, hoje)}?`,
+      t: Frases.dizer('perguntas.falha', { dia: DIA()[f.wd], para: nome(para, hoje) }, { hoje }),
       q: [`Feito em ${f.fez} das últimas ${f.de} semanas.`],
       b: [
         { r: 'Passar para ' + nome(para, hoje), a: 'faz', faz: trocar(amanha, para, id) },
@@ -64,8 +64,8 @@
       id,
       pergunta: true,
       t: h
-        ? 'Amanhã só há uma brecha curta. Que tal o treino de 15 minutos?'
-        : `Amanhã não achei brecha para treinar. Quer passar para ${nome(para!, hoje)}?`,
+        ? Frases.dizer('perguntas.brechaCurta', {}, { hoje })
+        : Frases.dizer('perguntas.brechaPassar', { para: nome(para!, hoje) }, { hoje }),
       q: ['Olhei os seus compromissos e refeições de amanhã.'],
       b: [
         ...(para
@@ -88,7 +88,7 @@
     return {
       id: 'evento',
       pergunta: true,
-      t: `${Imprevistos.frase(e, 'Amanhã')}. Está tudo combinado.`,
+      t: Frases.dizer('perguntas.evento', Imprevistos.partes(e, 'Amanhã'), { hoje }),
       q: ['Você me contou, e o plano já conta com isso.'],
       b: [{ r: 'Entendi', a: 'faz', faz: () => Avisos.respondeu('evento') }],
     };

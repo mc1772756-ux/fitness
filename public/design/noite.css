@@ -20,7 +20,7 @@ html:is([data-momento='noite'], [data-momento='sono']):not([data-contraste])
 html:is([data-momento='noite'], [data-momento='sono']):not([data-contraste]) #heroFig {
   background: url(estrelas.svg) center no-repeat;
 }
-/* Na hora do sono o azul escurece (app/plano.js) e aparecem os brilhos */
+/* Na hora do sono o azul escurece (app/plano/cores.js) e aparecem os brilhos */
 html[data-momento='sono']:not([data-contraste]) main > .field:first-child::before {
   background-image: url(estrelas-sono.svg);
 }
