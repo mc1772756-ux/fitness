@@ -72,7 +72,8 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
     /* número do dia corrido, no fuso da pessoa: a volta não recomeça na virada do mês */
     day = Math.round(Date.parse(today() + 'T00:00:00Z') / 864e5),
     veto = vetados(bad),
-    fora = window.Prato?.recusados();
+    fora = window.Prato?.recusados(),
+    passo = window.Passo?.noCardapio(i, p);
   /* gestação e amamentação: sem peixe grande e sem queijo fresco (risco de listéria) */
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   /* remédio perto desta refeição tira alguns alimentos dela */
@@ -84,7 +85,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const proteinaAntes = antes.reduce((s, o) => s + (o?.x?.[2] || 0), 0);
   const cheio = (prot: number) =>
     meta && proteinaAntes + prot > meta * folga * [0.35, 0.7, 0.8, 1][i];
-  const L0 = MENU[i][1]
+  const L0 = (passo?.pratos || MENU[i][1])
     .map((x): PratoPontuado => {
       const f = x[4].split(' '),
         pr = faixaPreco(x, i),
@@ -102,7 +103,8 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
         sc:
           f.reduce((s, k) => s + (p.food[k] > 0 ? 1 : 0), 0) +
           (x[7] ? 5 : 0) +
-          (window.Equipamentos?.pontos(x) || 0) -
+          (window.Equipamentos?.pontos(x) || 0) +
+          (passo?.pontos(f) || 0) -
           excesso(x[2]) -
           leve(x) +
           (window.Foco?.nota(p, x[1], x[2]) || 0) +

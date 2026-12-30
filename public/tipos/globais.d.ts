@@ -107,6 +107,8 @@ declare var PadroesIdeias: ModPadroesIdeias;
 declare var PadroesSeries: ModPadroesSeries;
 declare var PadroesGraficos: ModPadroesGraficos;
 declare var Recomeco: ModRecomeco;
+declare var Passo: ModPasso;
+declare var PassoTela: ModPassoTela;
 declare var SonoSons: ModSonoSons;
 declare var SonoToque: ModSonoToque;
 declare var SonoGraficos: ModSonoGraficos;

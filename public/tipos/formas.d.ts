@@ -1773,3 +1773,52 @@ interface OpcaoPrato {
   nome: string;
   sem?: string;
 }
+
+/** Passo da semana (cardapio/passo.ts). */
+type IdPasso = 'fruta' | 'verdura' | 'feijao' | 'integral' | 'bebida' | 'lanche';
+interface MetaPasso {
+  nome: string;
+  /** nome do segundo degrau */
+  dois?: string;
+  como: string;
+}
+/** docs.passo: o passo em andamento e o que já aconteceu. */
+interface MemoriaPasso {
+  type?: 'passo';
+  id?: IdPasso;
+  nivel?: number;
+  /** dias da semana */
+  meta?: number;
+  ini?: string;
+  ajustes?: Record<string, boolean>;
+  como?: 'facil' | 'deu' | 'dificil';
+  hist?: { id: IdPasso; nivel: number; meta: number; feitos: number }[];
+  /** nível já firme de cada passo */
+  firmes?: Partial<Record<IdPasso, number>>;
+  reoferta?: IdPasso[];
+  pausado?: boolean;
+  fora?: boolean;
+  /** o perfil mudou e o passo saiu */
+  guardado?: boolean;
+}
+interface OpcaoPasso {
+  id: IdPasso;
+  nivel: number;
+  meta: number;
+}
+interface AndamentoPasso extends OpcaoPasso {
+  dia: number;
+  fim: boolean;
+  /** semana acabada há mais de 14 dias */
+  parado: boolean;
+  datas: string[];
+  marcas: boolean[];
+  feitos: number;
+}
+interface ResultadoPasso {
+  /** a semana tem registro suficiente */
+  conta: boolean;
+  meta: number;
+  firme?: boolean;
+  naoEncaixou?: boolean;
+}

@@ -57,6 +57,15 @@
     typeof f.img === 'string' &&
     /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f.img);
 
+  const passoOk = (v: any) =>
+    (v.id === undefined || typeof v.id === 'string') &&
+    (v.ini === undefined || dia(v.ini)) &&
+    (v.meta === undefined || num(v.meta)) &&
+    (v.ajustes === undefined || objeto(v.ajustes)) &&
+    (v.firmes === undefined || objeto(v.firmes)) &&
+    (v.reoferta === undefined || Array.isArray(v.reoferta)) &&
+    (v.hist === undefined || (Array.isArray(v.hist) && v.hist.every(objeto)));
+
   // Confere o formato do que o app conhece. Tipos novos (de versões com mais funções)
   // passam como estão.
   function docOk(v: unknown, { ex = [], mk = [] }: ContextoBackup): v is Registro {
@@ -100,6 +109,7 @@
     if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
+    if (v.type === 'passo') return passoOk(v);
     if (v.type === 'humor')
       return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
     if (v.type === 'deslize') return dia(v.date);

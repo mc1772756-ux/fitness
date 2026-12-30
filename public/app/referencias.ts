@@ -126,6 +126,29 @@ const OUTRAS: [string, string[][]][] = [
     ],
   ],
   [
+    'Passo da semana',
+    [
+      [
+        'Frutas, verduras, fibra e açúcar: OMS, 2026',
+        'https://www.who.int/news-room/fact-sheets/detail/healthy-diet',
+      ],
+      [
+        'Feijão e comida de verdade: Guia Alimentar, 2014',
+        'https://bvsms.saude.gov.br/bvs/publicacoes/' +
+          'guia_alimentar_populacao_brasileira_2ed.pdf',
+      ],
+      ['Meta e registro em degraus, 2017', doi('10.1186/s12966-017-0494-y')],
+      ['Tempo para formar um hábito, 2024', doi('10.3390/healthcare12232488')],
+      ['Carboidrato com insulina em dose fixa: ADA, 2026', doi('10.2337/dc26-S005')],
+      ['Transtorno alimentar: NICE NG69', 'https://www.nice.org.uk/guidance/ng69'],
+      [
+        'Doença renal: KDIGO, 2024',
+        'https://kdigo.org/wp-content/uploads/2025/01/' +
+          'Key-Takeaways_KDIGO-2024-CKD-Guideline_People-Living-with-CKD.pdf',
+      ],
+    ],
+  ],
+  [
     'Corpo e medidas',
     [
       ['Gordura pela cintura (RFM), 2018', doi('10.1038/s41598-018-29362-1')],

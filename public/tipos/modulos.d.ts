@@ -1248,3 +1248,29 @@ interface ModRecomeco {
   aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
   ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
 }
+
+interface ModPasso {
+  PASSOS: Record<IdPasso, MetaPasso>;
+  TOQUE: IdPasso[];
+  nome: (id: IdPasso, nivel: number) => string;
+  permitidos: (p: Perfil, docs?: Record<string, Registro>) => IdPasso[];
+  feitoEm: (id: IdPasso, nivel: number, docs: Record<string, Registro>, dia: string) => boolean;
+  andamento: (docs: Record<string, Registro>, hoje: string) => AndamentoPasso | null;
+  resultado: (docs: Record<string, Registro>, a: AndamentoPasso) => ResultadoPasso;
+  opcoes: (
+    docs: Record<string, Registro>,
+    hoje: string,
+    p: Perfil,
+  ) => { poucos: boolean; lista: OpcaoPasso[] };
+  ajuda: (id: IdPasso, f: string[], i: number) => boolean;
+  noCardapio: (i: number, p: Perfil) => { pratos: Prato[]; pontos: (f: string[]) => number } | null;
+  guarda: () => (o: PratoPontuado, outro: PratoPontuado, i: number) => boolean;
+  trocarArroz: (semana: DiaCardapio[], pools: PratoPontuado[][][], de: number) => void;
+  versao: (nome: string, i: number) => Prato | undefined;
+  assinatura: () => unknown[];
+  integral: (x: Prato) => Prato | null;
+}
+interface ModPassoTela {
+  linhaCompra: (m: MudancasCompra) => string;
+  ativo: () => boolean;
+}

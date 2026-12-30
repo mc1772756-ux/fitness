@@ -166,7 +166,8 @@
   /* o prato do cardápio com esse nome; "(sem x)" é o prato sem o ingrediente */
   function versao(nome: string, i: number): Prato | undefined {
     const base = MENU[i][1].find(x => x[0] === nome.replace(SEM, ''));
-    if (!base || !SEM.test(nome)) return base;
+    if (!base) return window.Passo?.versao(nome, i);
+    if (!SEM.test(nome)) return base;
     const k = TIRAVEIS.find(k => tirar(base, k)[0] === nome && base[4].split(' ').includes(k));
     return k ? tirar(base, k) : undefined;
   }

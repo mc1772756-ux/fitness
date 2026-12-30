@@ -52,6 +52,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
 | Dieta | `app/dieta/`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
+| Passo da semana (progressão da dieta) | `cardapio/passo.ts` (regras), `cardapio/passo-tela.ts` |
 | Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |

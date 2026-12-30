@@ -42,6 +42,7 @@
     <link rel="stylesheet" href="padroes/padroes.css" />
     <link rel="stylesheet" href="memoria/memoria.css" />
     <link rel="stylesheet" href="recomeco/recomeco.css" />
+    <link rel="stylesheet" href="cardapio/passo.css" />
     <link rel="stylesheet" href="livros/livros.css" />
   </head>
   <body>
@@ -385,6 +386,16 @@
             <div id="foraLista"></div>
           </details>
         </section>
+        <details id="passo" class="b" hidden>
+          <summary>
+            <span>
+              <h2>Passo da semana</h2>
+              <small id="psSub"></small>
+            </span>
+            <span id="psPontos" aria-hidden="true"></span>
+          </summary>
+          <div id="psCorpo"></div>
+        </details>
         <section class="b" id="menuSec">
           <h2>Cardápio sugerido para hoje</h2>
           <p class="dim" id="menuSub" style="margin-top: 6px"></p>
@@ -514,6 +525,7 @@
             <label><input type="checkbox" id="letraOn" /><span>Letras grandes</span></label
             ><label><input type="checkbox" id="simplesOn" /><span>Modo simples</span></label
             ><label><input type="checkbox" id="padroesOn" /><span>Meus padrões</span></label
+            ><label><input type="checkbox" id="passoOn" /><span>Passo da semana</span></label
             ><label><input type="checkbox" id="memoriaOn" /><span>Recados e aprendizado</span></label
             ><label
               >Aniversário (opcional)
@@ -945,6 +957,8 @@
     <script src="memoria/conhece-tela.js"></script>
     <script src="recomeco/regras.js"></script>
     <script src="recomeco/tela.js"></script>
+    <script src="cardapio/passo.js"></script>
+    <script src="cardapio/passo-tela.js"></script>
     <script src="retro/dados.js"></script>
     <script src="retro/imagem.js"></script>
     <script src="retro/tela.js"></script>
