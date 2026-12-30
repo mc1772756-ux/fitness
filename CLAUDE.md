@@ -51,7 +51,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
-| Dieta | `app/dieta.ts`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
+| Dieta | `app/dieta/`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
 | Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
@@ -59,7 +59,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Desenhos de preparo e modo cozinha | `pratos/` |
 | Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |
 | Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
-| Perfil e relatório | `app/perfil.ts`, `relatorio/`, `evolucao/` |
+| Perfil e relatório | `app/perfil/`, `relatorio/`, `evolucao/` |
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
 | "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
 | Sono | `sono/` |

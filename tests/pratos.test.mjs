@@ -38,7 +38,7 @@ rodar('cardapio/receitas.js');
 rodar('cardapio/receitas-mais.js');
 rodar('cardapio/regioes-mais.js');
 
-// FOOD e CP são lidos de app/dieta.js, para que as chaves das receitas sejam conferidas
+// FOOD e CP são lidos de app/dieta/, para que as chaves das receitas sejam conferidas
 // contra a tabela do app. juntar() monta as receitas a partir deles.
 const dieta = doIndex('app/dieta');
 const trecho = (inicio, fim) => {

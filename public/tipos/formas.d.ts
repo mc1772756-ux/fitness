@@ -1034,7 +1034,7 @@ interface PedidoAnalise {
   signal: AbortSignal;
   images?: Blob[];
 }
-/** Um prato do cardápio com a nota para a pessoa, de opts() (app/dieta.ts). */
+/** Um prato do cardápio com a nota para a pessoa, de opts() (app/dieta/escolha.ts). */
 interface PratoPontuado {
   x: Prato;
   /** ingredientes */
