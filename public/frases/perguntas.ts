@@ -95,8 +95,8 @@ Object.assign(Frases.lista, {
     'Entendi o recado sobre {o}. Paro de sugerir?',
     'Três nãos para {o}. Encerro a sugestão?',
     'Parece que {o} não é para você. Deixo de oferecer?',
-    'Vou guardar a ideia de {o}. Pode ser?',
-    'Chega de insistir em {o}. Confirma?',
+    'Posso largar de vez esta ideia: {o}?',
+    'Sem mais insistência: {o}. Confirma?',
     'Sobre {o}: posso parar de perguntar?',
   ],
   'perguntas.comida': [
