@@ -60,7 +60,7 @@
     }
     const [chave, e] = [...c].sort((a, b) => b[1].n - a[1].n)[0] || [];
     return e && e.n >= 5
-      ? { nome, chave: chave!, itens: e.itens.map(i => i.n), n: e.n, de: l.length }
+      ? { nome, chave: chave!, itens: e.itens.map(i => i.n), comida: e.itens, n: e.n, de: l.length }
       : null;
   }
 

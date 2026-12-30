@@ -155,6 +155,20 @@
     return [...new Set([...lista, ...texto(p, window.FOOD?.[k]?.[0])])];
   }
 
+  /* um nome anotado: o texto e o que o alimento do cardápio de mesmo nome costuma conter */
+  function nomeado(p: Perfil, n: string): string[] {
+    const chaves = Object.entries(window.FOOD || {})
+      .filter(([, f]) => f[0] === n || window.Casar?.achar(f[0])?.[0] === n)
+      .map(([k]) => k);
+    return [...texto(p, n), ...chaves.flatMap(k => chave(p, k))];
+  }
+
+  /* refeição anotada: o nome de cada item e os ingredientes dele ("meu prato") */
+  function itens(p: Perfil, lista: { n: string; ing?: string[] }[]): string[] {
+    if (!tem(p)) return [];
+    return [...new Set(lista.flatMap(x => [x.n, ...(x.ing || [])].flatMap(n => nomeado(p, n))))];
+  }
+
   /* prato do cardápio: ingredientes, nome e modo de fazer */
   const prato = (p: Perfil, x: Prato): boolean =>
     tem(p) &&
@@ -180,5 +194,5 @@
 
   const OPCOES = TIPOS.map(([id, nome]): [string, string] => [id, nome]);
 
-  window.Alergia = { OPCOES, tem, texto, chave, chaves, prato, nomes, aviso };
+  window.Alergia = { OPCOES, tem, texto, itens, chave, chaves, prato, nomes, aviso };
 })();

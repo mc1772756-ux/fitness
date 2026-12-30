@@ -18,6 +18,8 @@ interface ModBebidas {
 }
 
 interface ModAlergia {
+  /** refeição anotada: nomes e ingredientes dos itens */
+  itens: (p: Perfil, lista: { n: string; ing?: string[] }[]) => string[];
   OPCOES: [string, string][];
   tem: (p: Perfil) => boolean;
   /** nomes das alergias da pessoa que aparecem no texto */
@@ -1087,7 +1089,14 @@ interface ModHabitos {
     docs: Record<string, Registro>,
     hoje: string,
     nome: string,
-  ) => { nome: string; chave: string; itens: string[]; n: number; de: number } | null;
+  ) => {
+    nome: string;
+    chave: string;
+    itens: string[];
+    comida: ItemRefeicao[];
+    n: number;
+    de: number;
+  } | null;
   falha: (
     docs: Record<string, Registro>,
     hoje: string,
@@ -1231,4 +1240,33 @@ interface ModRecomeco {
   trocarDia: (docs: Record<string, Registro>, hoje: string, dia: string) => Record<string, boolean>;
   aberto: (docs: Record<string, Registro>, hoje: string) => boolean;
   ativo: (docs: Record<string, Registro>, hoje: string) => boolean;
+}
+/** "Meu prato" (meuprato/dados.ts). */
+interface ModMeusPratos {
+  ler: () => MeuPrato[];
+  achar: (nome: string) => MeuPrato | undefined;
+  porcao: (x: { ing: IngredienteMeu[]; porcoes: number }) => {
+    g: number;
+    kcal: number;
+    p: number;
+    incompleto: boolean;
+  };
+  alimento: (x: MeuPrato) => AlimentoTaco;
+  problema: (nome: string, id?: string) => string;
+  salvar: (x: MeuPrato) => string;
+  apagar: (id: string) => () => void;
+  buscar: (texto: string) => MeuPrato[];
+  opcao: (nome: string) => AlimentoTaco | undefined;
+  ingredientes: (nome: string) => string[] | undefined;
+  limpo: (t: string) => string;
+}
+/** Troca de nome na foto (foto/trocar.ts). */
+interface ModTrocar {
+  sugestao: (x: ItemDoPrato) => string | null;
+  trocar: (x: ItemDoPrato, nome: string) => ItemDoPrato;
+  nome: (x: ItemDoPrato, i: number, s: AnalisePrato) => string;
+  abaixo: (x: ItemDoPrato, i: number, s: AnalisePrato) => string;
+  ligar: (s: PratoMontado) => void;
+  clique: (b: HTMLElement, s: PratoMontado) => boolean;
+  aprender: (itens: ItemDoPrato[]) => void;
 }

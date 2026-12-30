@@ -556,6 +556,22 @@ interface ItemRefeicao {
   q?: number;
   /** copos de água, quando é bebida */
   agua?: number;
+  /** ingredientes daquele dia, quando é "meu prato" (para a regra de alergia) */
+  ing?: string[];
+}
+/** Ingrediente de "meu prato": totais para os gramas dados; g = 0 é fora da tabela. */
+interface IngredienteMeu {
+  n: string;
+  g: number;
+  kcal: number;
+  p: number;
+}
+/** Prato cadastrado pela pessoa (meuprato/dados.ts). */
+interface MeuPrato {
+  id: string;
+  n: string;
+  ing: IngredienteMeu[];
+  porcoes: number;
 }
 /** Alimento da TACO (tabela/dados.js): nome, kcal e proteína em 100 g, e as medidas em gramas. */
 type AlimentoTaco = [string, number, number, [string, number][]];
@@ -988,6 +1004,11 @@ interface PedidoSono {
 }
 /** Um item da foto do prato, na lista para corrigir. */
 interface ItemDoPrato extends Partial<ItemDaFoto> {
+  /** o nome que a IA deu, só na foto */
+  lido?: string;
+  /** a pessoa trocou o alimento */
+  trocado?: boolean;
+  ing?: string[];
   n: string;
   /** medida caseira */
   por?: string;
@@ -998,6 +1019,9 @@ interface ItemDoPrato extends Partial<ItemDaFoto> {
 }
 /** A análise do prato em andamento (app/foto.ts). */
 interface AnalisePrato {
+  /** item com a troca de nome aberta, e o que foi digitado nela */
+  trocando?: number;
+  tq?: string;
   txt: string;
   /** 0 café, 1 almoço, 2 lanche, 3 jantar */
   meal: number;

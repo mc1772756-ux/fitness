@@ -39,7 +39,11 @@ const Leitura = (() => {
   function itens(resposta: RespostaIA | null, daFoto: boolean) {
     const lista = Array.isArray(resposta?.itens) ? resposta.itens : [];
     const mapa = daFoto ? window.Correcoes.ler() : null;
-    return lista.slice(0, 20).map(x => item(x, mapa));
+    return lista.slice(0, 20).map(x => {
+      const i = item(x, mapa);
+      /* o nome original da IA não muda quando a pessoa troca o item */
+      return daFoto ? { ...i, lido: i.n } : i;
+    });
   }
 
   /* chamada ao salvar a refeição da foto */

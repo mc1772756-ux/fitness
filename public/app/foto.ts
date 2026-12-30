@@ -57,7 +57,20 @@ function clearScan() {
 $('scan').onclick = (e: Event) => {
   const b = e.target!.closest('button');
   if (!b || !scan?.items) return;
-  if (b.dataset.f) {
+  if (window.Trocar.clique(b, scan as PratoMontado)) return;
+  if (b.dataset.al) {
+    juntarAlimento(b.dataset.al);
+  } else if (b.dataset.cadb !== undefined) {
+    const s = scan;
+    window.PratoTela.abrir({
+      nome: s.fq,
+      depois: n => {
+        if (scan !== s) return;
+        juntarAlimento(n);
+        $('scan').scrollIntoView({ block: 'start' });
+      },
+    });
+  } else if (b.dataset.f) {
     const f = FOOD[b.dataset.f];
     scan.items.push({
       n: f[0],
@@ -79,6 +92,7 @@ $('scan').onclick = (e: Event) => {
     renderScan();
     $('scan').querySelector(`[data-i="${i}"][data-q="${b.dataset.q}"]`)?.focus();
   } else if (b.dataset.rm) {
+    scan.trocando = undefined;
     scan.items.splice(+b.dataset.rm, 1);
     renderScan();
   }
@@ -92,11 +106,29 @@ $('scan').onchange = (e: Event) => {
   /* espera o toque em andamento (por exemplo em Salvar) antes de redesenhar */
   setTimeout(renderScan, 150);
 };
+/* meu prato ou alimento da tabela, escolhido na busca da foto */
+function juntarAlimento(nome: string) {
+  const a = window.MeusPratos.opcao(nome);
+  if (!a || !scan?.items) return;
+  const [medida, gr] = a[3][0] || ['100 g', 100];
+  const ing = window.MeusPratos.ingredientes(a[0]);
+  scan.items.push({
+    n: a[0],
+    por: '1 ' + medida,
+    gr,
+    kcal: Math.round((a[1] * gr) / 100),
+    p: Math.round((a[2] * gr) / 10) / 10,
+    q: 1,
+    ...(ing && { ing }),
+  });
+  scan.fq = '';
+  renderScan();
+}
 /* Avisos calculados no aparelho: doenças e remédios não vão para a IA */
 function tips(s: PratoMontado) {
   const c = pf().care,
     t = s.items
-      .map(x => x.n)
+      .flatMap(x => [x.n, ...(x.ing || [])])
       .join(' ')
       .toLowerCase(),
     o = [];
@@ -289,6 +321,17 @@ const DK = 'passo-prato-fotos',
     return Guardado.lerJson<string[]>(DK, []);
   },
   setDoa = (v: string[]) => Guardado.gravarJson(DK, v);
+/* de um prato meu vão só os ingredientes, com os gramas divididos; o nome nunca sai */
+function paraDoar(x: ItemDoPrato) {
+  const gramas = (x.gr || 0) * x.q;
+  if (!x.ing) return [{ nome: x.n, gramas: Math.round(gramas) }];
+  const pesos = window.MeusPratos.achar(x.n)?.ing;
+  const total = pesos?.reduce((s, i) => s + i.g, 0);
+  return x.ing.map((nome, k) => ({
+    nome,
+    gramas: Math.round(total ? (gramas * pesos![k].g) / total : gramas / x.ing!.length),
+  }));
+}
 async function donate(blob: Blob, it: ItemDoPrato[], orig?: { n: string; gr?: number }[]) {
   if (!setDoa(doadas())) {
     toast('A foto não foi doada, porque este navegador não guarda o código para apagá-la.');
@@ -304,7 +347,7 @@ async function donate(blob: Blob, it: ItemDoPrato[], orig?: { n: string; gr?: nu
         id,
         permissao: true,
         imagem: await b64(blob),
-        itens: it.map(x => ({ nome: x.n, gramas: Math.round((x.gr || 0) * x.q) })),
+        itens: it.flatMap(paraDoar),
         sugestao: (orig || []).map(x => ({ nome: x.n, gramas: Math.round(x.gr || 0) })),
       }),
     });
