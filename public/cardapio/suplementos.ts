@@ -5,10 +5,8 @@
   const NOMES: Record<string, string> = { whey: 'Whey', creatina: 'Creatina' };
 
   /* menor de 19, doença renal, gravidez, transtorno alimentar ou saúde não respondida: nada */
-  const liberado = (p: Perfil) => !p.pend && +p.idade >= 19 && !['renal', 'gest', 'ta'].some(temD);
-  function temD(d: string) {
-    return !!pf().care.d[d];
-  }
+  const liberado = (p: Perfil) =>
+    !p.pend && +p.idade >= 19 && !['renal', 'gest', 'ta'].some(d => p.care!.d[d]);
 
   const semWhey = (p: Perfil) =>
     p.dieta.includes('e') || !!window.Alergia?.chaves(p).includes('whey');
@@ -24,7 +22,7 @@
     p.nivel != 'ini' &&
     (p.local == 'academia' ||
       p.eqcasa.includes('halteres') ||
-      (p.local == 'ambos' && !!(p.acad.length || p.eqacad.length)));
+      (p.local == 'ambos' && !!p.acad.length));
 
   /* ganho alto nos estudos: homem ou vegetariano, buscando músculo ou força */
   const ganhoAlto = (p: Perfil) =>
@@ -38,7 +36,7 @@
 
   /* '' não pergunta; 'nova' primeira vez; 'rever' quem toma, depois de 3 meses */
   function pergunta(p: Perfil) {
-    if (!pode(p).length || !p.temAlergia) return '';
+    if (!oferta(p).length || !p.temAlergia) return '';
     if (!p.suplVisto) return 'nova';
     return ativos(p).length && dias(p.suplVisto) >= REVER ? 'rever' : '';
   }
@@ -57,8 +55,8 @@
         t.push('Sem lactose: o whey concentrado tem lactose; o isolado tem bem menos.');
     }
     t.push(
-      'Creatina: os estudos usam de 3 a 5 g por dia, junto de musculação pesada. O ganho é ' +
-        'pequeno em muita gente e o peso pode subir um pouco, em parte água.',
+      'Creatina: os estudos usam de 3 a 5 g por dia, junto de musculação pesada.',
+      'O ganho a mais é de cerca de 1 kg de massa magra, em parte água; em mulheres, bem menos.',
       'Ela pode subir um pouco a creatinina no exame de sangue: avise o médico antes do exame.',
       'Tem alguma doença ou usa remédio todo dia? Fale com um médico antes.',
     );

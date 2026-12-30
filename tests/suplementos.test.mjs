@@ -70,3 +70,11 @@ test('"não" nunca volta; "sim" volta depois de 3 meses', () => {
   assert.equal(pergunta({ suplVisto: '2025-12-01', supl: ['whey'] }), '');
   assert.equal(pergunta({ suplVisto: '2025-09-01', supl: ['whey'] }), 'rever');
 });
+
+test('sem opção para mostrar, não pergunta', () => {
+  assert.equal(pergunta({ dieta: ['e'], gasto: 'eco' }), '');
+});
+
+test('"alterno os dois" sem dia de academia nem halteres não conta como pesado', () => {
+  assert.ok(!indica({ local: 'ambos', acad: [], eqcasa: [], gasto: 'livre' }));
+});
