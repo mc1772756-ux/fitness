@@ -134,6 +134,9 @@ const Proteina = (() => {
       `<p>Sua meta é ${R(meta.p!)} g por dia, perto de ${refeicao} g no almoço e no ` +
       `jantar.</p>` +
       exemplos(opcoes) +
+      (window.Suplementos?.ativos(p).includes('whey')
+        ? `<p class="small">Se faltar, 1 medida de whey tem cerca de 24 g.</p>`
+        : '') +
       (curtas ? `<p class="dim small">Para fechar o dia, inclua um lanche com proteína.</p>` : '') +
       acima(p);
   }

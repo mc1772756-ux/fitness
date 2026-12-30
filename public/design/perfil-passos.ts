@@ -108,7 +108,7 @@
       'compras',
       'Compras',
       d => oi(d, 'o cardápio precisa caber no seu bolso e na sua região.'),
-      ['dieta', 'estilo', 'gasto', 'orc', 'regiao'],
+      ['dieta', 'estilo', 'gasto', 'orc', '#suplBox', 'regiao'],
     ],
     [
       'metas',

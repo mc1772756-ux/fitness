@@ -226,6 +226,14 @@ $('f').innerHTML =
         ]),
       ) +
       num('orc', 'Orçamento de comida por semana em R$ (opcional)', 'decimal') +
+      `<div id="suplBox" hidden>${fs(
+        'Suplementos (opcional)',
+        chips('supl', 'checkbox', [
+          ['whey', 'Whey'],
+          ['creatina', 'Creatina'],
+        ]),
+      )}<p class="small dim" id="suplDica" hidden>Pelo seu treino, a creatina pode ajudar.</p>` +
+      `<div id="suplInfoP"></div></div>` +
       fs(
         'Que tipo de comida prefere?',
         chips('estilo', 'radio', [
@@ -309,6 +317,7 @@ const F = $('f') as HTMLFormElement,
     'semrem',
     'refeicoes',
     'alergias',
+    'supl',
   ];
 function readF() {
   const d = new FormData(F),
@@ -328,6 +337,7 @@ function readF() {
   o.fora = base().fora;
   o.gosta = base().gosta;
   o.depois = base().depois;
+  o.suplVisto = String(o.supl) == String(base().supl) ? base().suplVisto : today();
   if (base().prioridade) o.prioridade = base().prioridade;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};
   for (const k of [
@@ -368,6 +378,7 @@ function vis(q: Perfil) {
     c = care(p);
   $('nadaBox').hidden = !prof?.pendente;
   $('alBox').hidden = p.temAlergia != 'sim';
+  window.Suplementos?.perfil({ ...p, care: c, pend: !p.idade || !!q.pendente });
   const dica = $('focoDica');
   if (dica) dica.textContent = window.Foco.dica({ ...p, pend: !p.idade, care: c });
   $('doe-gest').closest('label')!.hidden = p.sexo == 'm';
