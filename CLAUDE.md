@@ -61,7 +61,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Ajustes (engrenagem) | `app/preferencias.ts`, `design/engrenagem.ts`, `design/em-dia.ts` |
 | Perfil e relatório | `app/perfil/`, `relatorio/`, `evolucao/` |
 | Dados no aparelho | `aparelho/` (backup, fotos, lembretes, versão) |
-| "Exagerei hoje" e retrospectiva | `retro/` (frases em `retro/frases.ts`) |
+| "Exagerei hoje" e retrospectiva | `retro/` |
+| Frases e rodízio sem repetição | `frases/` (um arquivo por assunto; 7 ou mais por situação) |
 | Sono | `sono/` |
 | Meus padrões (Início) | `padroes/` |
 | Recado do dia, perguntas na lupa e o que o app aprendeu | `memoria/` |

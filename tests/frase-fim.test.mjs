@@ -82,3 +82,19 @@ test('toda frase que pode sair tem gravação em voz-fim.json', () => {
       for (let i = 0; i < 60; i++) casos.push(escolher(com({ data: dia, ...e }), sempre(i / 60)));
   for (const id of new Set(casos)) assert.ok(tabela[id], `sem gravação para ${id}`);
 });
+
+test('fala do fim: a mesma situação todo dia não repete gravação em 7 dias', () => {
+  const tabela = JSON.parse(ler('vozes/voz-fim.json'));
+  const casos = [{}, { seguidos: true }, { curto: true }, { dormiuMal: true }, { recorde: true }];
+  for (const extra of casos) {
+    const saiu = [];
+    for (let n = 0; n < 40; n++) {
+      const data = new Date(Date.UTC(2026, 0, 5) + n * 864e5).toISOString().slice(0, 10);
+      const d = com({ data, anteriores: [data], ...extra });
+      const id = escolher(d, Math.random, saiu.slice(-6));
+      assert.ok(!saiu.slice(-6).includes(id), `${id} repetiu`);
+      assert.ok(tabela[id], id);
+      saiu.push(id);
+    }
+  }
+});

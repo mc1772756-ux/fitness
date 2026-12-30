@@ -27,7 +27,7 @@ rodar({
       A.match(await p.locator('#retroS .retro-nums').textContent(), /2treinos60minutos/);
       const tam = await p.evaluate(async () => {
         const r = RetroDados.mes(docs, '2026-12', id => id, false);
-        return (await RetroImagem.desenhar('Dezembro de 2026', r, Frases.retro.normal)).size;
+        return (await RetroImagem.desenhar('Dezembro de 2026', r, Frases.lista['retro.normal'][0])).size;
       });
       A.ok(tam > 10000);
     }),

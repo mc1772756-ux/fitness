@@ -15,8 +15,8 @@ function fraseDeHoje({ p, dt, d, done, isT, M }: DiaEx) {
   el.hidden = !F || !isT || !!done || d.k != 'forca' || !!p.care.block || doeu;
   if (el.hidden) return;
   el.textContent = window.Pausa?.volta(dt)
-    ? F!.volta
-    : F!.comecar.replace('{n}', $('go')?.dataset.min || String(M));
+    ? F!.dizer('treino.volta', {}, { hoje: dt })
+    : F!.dizer('treino.comecar', { n: $('go')?.dataset.min || M }, { hoje: dt });
 }
 
 /* compromisso chegando: o treino já abre menor, com cerca de 5 minutos por exercício */

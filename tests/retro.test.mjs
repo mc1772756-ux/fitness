@@ -5,9 +5,11 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 const ctx = { window: {} };
+ctx.window = ctx;
 ctx.globalThis = ctx;
+ctx.Guardado = { lerJson: (_, p) => p, gravarJson: () => true };
 vm.createContext(ctx);
-for (const f of ['evolucao/dados', 'retro/frases', 'retro/dados']) {
+for (const f of ['evolucao/dados', 'frases/rodizio', 'frases/retro', 'retro/dados']) {
   vm.runInContext(readFileSync(new URL(`../gerado/${f}.js`, import.meta.url), 'utf8'), ctx);
 }
 const R = ctx.RetroDados;
@@ -49,6 +51,6 @@ test('o mês em andamento nunca é chamado de fraco', () => {
   assert.equal(R.humor(r, false)[0], 'normal');
   assert.equal(R.humor(r, true)[0], 'menos');
   for (const k of ['nenhum', 'recorde', 'mais', 'umAMais', 'menos', 'muitos', 'normal']) {
-    assert.ok(ctx.window.Frases.retro[k]);
+    assert.ok(ctx.Frases.lista['retro.' + k]);
   }
 });

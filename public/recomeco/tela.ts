@@ -48,7 +48,7 @@
     return {
       sub: 'Uma meta pequena para 7 dias',
       corpo:
-        `<p>${Frases.recomeco.convite}</p>` +
+        `<p>${Frases.dizer('recomeco.convite')}</p>` +
         `<div class="pd-c"><p class="small dim">Para você</p><p><b>${meta.nome}</b><br>` +
         `<span class="small">${sug.porque} ${meta.como}</span></p>` +
         botao('meta:' + sug.id, 'Topo', 'btn') +
@@ -61,8 +61,8 @@
   function semana(a: AndamentoRecomeco) {
     const meta = Recomeco.METAS[a.id],
       placar = `${Math.min(a.feitos, meta.alvo)} de ${meta.alvo}`;
-    const F = Frases.recomeco;
-    const fala = a.feitos >= meta.alvo ? F.cumpriu : a.fim ? (a.feitos ? F.quase : F.nada) : '';
+    const qual = a.feitos >= meta.alvo ? 'cumpriu' : a.fim ? (a.feitos ? 'quase' : 'nada') : '';
+    const fala = qual && Frases.dizer('recomeco.' + qual);
     const depois = a.fim
       ? `<div class="row">${botao('meta:' + a.id, 'Mais 7 dias', 'btn')}` +
         `${botao('trocar', 'Outra meta')}</div>` +

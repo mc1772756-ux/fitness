@@ -189,7 +189,7 @@
       t: 'Por hoje é só',
       s: sem.length
         ? `Sem anotação: ${sem.join(' e ').toLowerCase()}. Se comeu, ainda dá para anotar.`
-        : 'Tudo anotado. Bom descanso.',
+        : Frases.dizer('inicio.tudo'),
       b: '',
     };
   }
