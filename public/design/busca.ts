@@ -36,6 +36,15 @@
     ['Água', 'copo beber refrigerante suco bebida', 'dieta', 'wPlus'],
     ['Sono', 'dormir noite', 'dormir', 'dormir'],
   ];
+  /* a receita da busca segue as mesmas travas do cardápio: alergia e aparelho */
+  function liberada(nome: string, ing: string, preparo: string) {
+    const chaves = ing
+      .split(' ')
+      .map(i => i.split(':')[0])
+      .join(' ');
+    const x = [nome, 0, 0, '', chaves, '', preparo] as unknown as Prato;
+    return !window.Alergia?.prato(pf(), x) && !window.Equipamentos?.falta(x).length;
+  }
   function indice() {
     const l = [];
     for (const [id, e] of Object.entries<Exercicio>(EX)) {
@@ -44,8 +53,8 @@
     const vistas = new Set();
     const blocos = (window.RECEITAS?.menu || []).flat(2);
     for (const item of blocos.flatMap((b: string) => String(b).split('\n'))) {
-      const [nome, , preparo] = String(item).split('|');
-      if (preparo && !vistas.has(nome))
+      const [nome, ing, preparo] = String(item).split('|');
+      if (preparo && !vistas.has(nome) && liberada(nome, ing, preparo))
         vistas.add(nome) && l.push({ t: 'Receita', n: nome, p: '', preparo });
     }
     for (const [id, lista] of Object.entries<Musica[]>(window.Banda?.ACERVO || {})) {

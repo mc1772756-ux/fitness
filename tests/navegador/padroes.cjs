@@ -55,7 +55,7 @@ rodar({
     await p.ir('ajustes');
     assert(!(await p.isChecked('#padroesOn')));
     await p.check('#padroesOn');
-    await p.click('nav a[href="#inicio"]');
+    await p.ir('inicio');
     assert(await p.isVisible('#padroes'));
     sem(p);
   },
