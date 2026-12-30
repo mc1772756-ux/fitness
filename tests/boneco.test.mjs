@@ -1,6 +1,7 @@
 // Desenha o boneco com músculos em todos os exercícios, sexos, vistas e momentos.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { doIndex } from './fonte.mjs';
 import { readFileSync, existsSync } from 'node:fs';
 
 const ler = nome => readFileSync(new URL(`../gerado/app/${nome}.js`, import.meta.url), 'utf8');
@@ -8,7 +9,9 @@ const nomes = ['forma', 'musculos', 'roupa', 'cabeca', 'corpo'].map(n => `boneco
 const extras = ['novos/registro', 'novos/pernas', 'novos/tronco', 'novos/bracos'].filter(n =>
   existsSync(new URL(`../gerado/app/${n}.js`, import.meta.url)),
 );
-const codigo = [...nomes, 'figuras', ...extras].map(ler).join('\n;\n');
+const codigo = [...nomes, 'figuras', ...extras]
+  .map(n => (n === 'figuras' ? doIndex('app/figuras') : ler(n)))
+  .join('\n;\n');
 
 const { EX, desenhar } = new Function(`
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));

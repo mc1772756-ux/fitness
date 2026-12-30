@@ -10,6 +10,13 @@ const PUBLIC = fileURLToPath(new URL('../gerado/', import.meta.url));
 export const nucleo = () =>
   ['erros', 'guardado'].map(f => readFileSync(join(PUBLIC, `nucleo/${f}.js`), 'utf8')).join('\n');
 
+// os scripts da página cujo endereço começa com o prefixo, na ordem (um assunto em pedaços)
+export const doIndex = prefixo =>
+  [...readFileSync(join(PUBLIC, 'index.html'), 'utf8').matchAll(/<script src="([^"]+)"/g)]
+    .filter(m => m[1].startsWith(prefixo))
+    .map(m => readFileSync(join(PUBLIC, m[1]), 'utf8'))
+    .join('\n;\n');
+
 export function codigoDoApp(index = join(PUBLIC, 'index.html')) {
   const html = readFileSync(index, 'utf8');
   return [
