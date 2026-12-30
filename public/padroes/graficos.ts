@@ -16,7 +16,7 @@
   // o que a semana atual diz, ou que não há registro nela
   function agora(v: (number | null)[], um: string, varios: string, tam: string) {
     const x = v.at(-1);
-    if (x === null || x === undefined) return '<span class="pd-u">sem registro na semana</span>';
+    if (x === null || x === undefined) return '<span class="pd-u">sem registro em 7 dias</span>';
     return (
       `<b class="${tam}">${num(x)}</b> ` +
       `<span class="pd-u">${Math.round(x * 10) == 10 ? um : varios}</span>`
@@ -98,7 +98,7 @@
       (s[id].every(n => n === null)
         ? '<p>Sem registro ainda.</p>'
         : svg(s[id], 340, 190, true) +
-          `<p class="pd-eixo"><span>${dia}</span><span>esta semana</span></p>`) +
+          `<p class="pd-eixo"><span>${dia}</span><span>últimos 7 dias</span></p>`) +
       (id == 'dieta' ? '<p class="small dim">Refeições marcadas com "Comi isso".</p>' : '') +
       '<button type="button" class="ghost">Fechar</button>';
     if (!caixa.open) caixa.showModal();
@@ -114,7 +114,8 @@
     el.addEventListener('pointerdown', (e: PointerEvent) => {
       const c = cartao(e);
       soltar();
-      if (!c) return;
+      // só o toque ou o botão principal
+      if (!c || e.button !== 0) return;
       x0 = e.clientX;
       y0 = e.clientY;
       espera = setTimeout(() => abrir(series(), c.dataset.g as Assunto), ESPERA);

@@ -38,7 +38,7 @@ rodar({
     await p.clock.runFor(600);
     await p.mouse.up();
     assert(await p.isVisible('#pdGrande'));
-    assert.match(await p.textContent('#pdGrande'), /Sono.*esta semana/);
+    assert.match(await p.textContent('#pdGrande'), /Sono.*últimos 7 dias/);
     await p.click('#pdGrande button');
     assert(!(await p.isVisible('#pdGrande')));
     await cartao.press('Enter');

@@ -4,7 +4,6 @@
   const dias = (de: string, n: number) => Array.from({ length: n }, (_, i) => soma(de, i));
   const pesado = (t: Registro) => t.fb === 'dificil' || t.fb === 'dor';
   const avaliado = (t?: Registro) => !!t && ['facil', 'bom', 'dificil', 'dor'].includes(t.fb);
-  const media = (l: number[]) => (l.length ? l.reduce((s, x) => s + x, 0) / l.length : null);
 
   const refeicoes = (docs: Record<string, Registro>) => {
     const m: Record<string, Registro[]> = {};
