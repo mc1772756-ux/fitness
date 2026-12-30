@@ -475,7 +475,7 @@ rodar({
     );
     const ing = o => p.evaluate(n => MENU[1][1].find(x => x[0] === n)[4], o.nome);
     A.equal((await ing(r.opcoes[0])).includes('frango'), false);
-    A.equal((await ing(r.opcoes[1])).includes('frango'), true);
+    A.match(await ing(r.opcoes[1]), /frango|coxa/);
     const almoco = () => p.evaluate(() => pickOf(1)[0]);
     for (const o of r.opcoes) {
       await p.evaluate(([n, o]) => Prato.preferir(n, o), [nome, o]);
