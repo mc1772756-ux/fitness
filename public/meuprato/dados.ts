@@ -20,7 +20,11 @@
 
   function ler(): MeuPrato[] {
     const l = Guardado.lerJson<MeuPrato[]>(CHAVE, []);
-    return Array.isArray(l) ? l.filter(x => x?.n && Array.isArray(x.ing)) : [];
+    if (!Array.isArray(l)) return [];
+    /* um arquivo restaurado pode trazer lixo: ingrediente sem nome não entra */
+    return l
+      .filter(x => x && typeof x.n === 'string' && Array.isArray(x.ing))
+      .map(x => ({ ...x, ing: x.ing.filter(i => i && typeof i.n === 'string') }));
   }
   const achar = (nome: string) => ler().find(x => normal(x.n) === normal(nome));
   const daTabela = (nome: string) => window.TABELA.find(a => normal(a[0]) === normal(nome));
@@ -59,6 +63,8 @@
     const falha = problema(x.n, x.id);
     if (falha) return falha;
     if (!x.ing.length) return 'Ponha pelo menos um ingrediente.';
+    /* nunca cortar em silêncio: o que sobra podia ser o alérgeno */
+    if (x.ing.length > INGREDIENTES) return `O limite é de ${INGREDIENTES} ingredientes.`;
     const lista = ler();
     const i = lista.findIndex(y => y.id === x.id);
     if (i < 0 && lista.length >= MAXIMO) return `O limite é de ${MAXIMO} pratos.`;
@@ -66,7 +72,7 @@
       id: x.id,
       n: limpo(x.n),
       porcoes: Math.min(50, Math.max(1, Math.round(x.porcoes) || 1)),
-      ing: x.ing.slice(0, INGREDIENTES).map(y => ({ ...y, n: limpo(y.n) })),
+      ing: x.ing.map(y => ({ ...y, n: limpo(y.n) })),
     };
     if (i < 0) lista.push(novo);
     else lista[i] = novo;

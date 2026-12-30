@@ -103,9 +103,9 @@ function htmlDaDoacao(s: AnalisePrato) {
 function avisoAlergia(s: PratoMontado) {
   const p = pf();
   if (!window.Alergia?.tem(p)) return '';
-  /* com sugestão ainda não aceita, confere os dois nomes: o da IA e o sugerido */
+  /* sem troca aceita, confere os dois nomes: o da IA e o escolhido da outra vez */
   const sugeridos = s.items.flatMap(x => {
-    const n = window.Trocar.sugestao(x);
+    const n = window.Trocar.lembrado(x);
     return n ? [{ n, ing: window.MeusPratos.ingredientes(n) }] : [];
   });
   return (

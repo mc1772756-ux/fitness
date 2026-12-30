@@ -1,14 +1,18 @@
 /* "Não é isso?": o nome do item da foto vira botão, com busca e a escolha da outra vez. */
 (() => {
-  /* a sugestão da outra vez, se ainda vale para este item */
-  function sugestao(x: ItemDoPrato) {
+  /* o que foi escolhido da outra vez, se ainda existe e é diferente */
+  function lembrado(x: ItemDoPrato) {
     if (!x.lido || x.trocado) return null;
     const nome = window.NomesFoto.sugerir(x.lido);
-    if (!nome || nome === x.n || !window.MeusPratos.opcao(nome)) return null;
-    /* prato meu com alérgeno não é sugerido */
-    const ing = window.MeusPratos.ingredientes(nome);
-    if (ing && window.Alergia?.itens(pf(), [{ n: nome, ing }]).length) return null;
-    return nome;
+    return nome && nome !== x.n && window.MeusPratos.opcao(nome) ? nome : null;
+  }
+
+  /* com alérgeno não é oferecido; o aviso da foto ainda conta o nome lembrado */
+  function sugestao(x: ItemDoPrato) {
+    const n = lembrado(x);
+    if (!n) return null;
+    const ing = window.MeusPratos.ingredientes(n);
+    return window.Alergia?.itens(pf(), [{ n, ing }]).length ? null : n;
   }
 
   /* o item com outro alimento: mesmos gramas, valores e unidades refeitos */
@@ -16,7 +20,8 @@
     const a = window.MeusPratos.opcao(nome);
     if (!a) return x;
     const g = Math.round((x.gr || 0) * x.q) || a[3][0]?.[1] || 100;
-    const contado = window.Unidades.achar(a[0]);
+    /* prato meu vale pelos próprios valores, nunca por um item contado de nome parecido */
+    const contado = window.MeusPratos.achar(a[0]) ? null : window.Unidades.achar(a[0]);
     const un = contado ? Math.round((2 * g) / contado.peso) / 2 || 1 : 0;
     const base = contado ? contado.alimento : a;
     const { un: _un, por: _por, ing: _ing, ...resto } = x;
@@ -102,7 +107,8 @@
       renderScan();
       $('tq')?.focus();
     } else if (d.sug !== undefined) {
-      usar(s, +d.sug, sugestao(s.items[+d.sug])!);
+      const outra = sugestao(s.items[+d.sug]);
+      if (outra) usar(s, +d.sug, outra);
     } else if (d.novo !== undefined && s.trocando !== undefined) {
       usar(s, s.trocando, d.novo);
     } else if (d.cad !== undefined && s.trocando !== undefined) {
@@ -133,5 +139,5 @@
     );
   }
 
-  window.Trocar = { sugestao, trocar, nome, abaixo, ligar, clique, aprender };
+  window.Trocar = { lembrado, sugestao, trocar, nome, abaixo, ligar, clique, aprender };
 })();

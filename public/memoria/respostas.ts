@@ -302,7 +302,9 @@
     if (e.trava == 'mal') return nada('Pare agora', Conversa.FALAS.alerta);
     if (e.trava == 'remedio') return nada('Isso é com seu médico ou farmacêutico');
     /* prato meu com esse nome: confere também os ingredientes dele */
-    const meus = (e.comida && window.MeusPratos?.buscar(e.comida)) || [];
+    /* basta uma palavra em comum: na dúvida, avisa */
+    const ditas = (e.comida || '').split(/\s+/).filter(p => p.length >= 4);
+    const meus = [...new Set(ditas.flatMap(p => window.MeusPratos?.buscar(p) || []))];
     const itens = meus.map(x => ({ n: x.n, ing: x.ing.map(i => i.n) }));
     const alergia = [
       ...new Set([

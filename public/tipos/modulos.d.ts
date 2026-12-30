@@ -1278,6 +1278,7 @@ interface ModMeusPratos {
 }
 /** Troca de nome na foto (foto/trocar.ts). */
 interface ModTrocar {
+  lembrado: (x: ItemDoPrato) => string | null;
   sugestao: (x: ItemDoPrato) => string | null;
   trocar: (x: ItemDoPrato, nome: string) => ItemDoPrato;
   nome: (x: ItemDoPrato, i: number, s: AnalisePrato) => string;

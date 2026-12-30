@@ -16,6 +16,7 @@
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
         'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
         'molho branco|gratinad',
+        'provolone|gorgonzola|catupiry',
       ),
     ],
     [
@@ -36,7 +37,7 @@
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
         'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco',
+        'molho branco|farinha de rosca',
       ),
     ],
     [
@@ -46,6 +47,7 @@
         'peixe|atum|sardinha|pintado|tilapia|salmao|bacalhau|pescad|merluza|anchova',
         'tambaqui|pirarucu|tucunare|\\bcacao\\b|corvina|lambari|abadejo|\\bpacu\\b|robalo|truta',
         'sushi|sashimi|niguiri|temaki|uramaki|hot roll|ceviche|caldeirada',
+        'tainha|linguado|\\bdourado\\b(?! no)',
       ),
     ],
     [
@@ -54,7 +56,7 @@
       re(
         'camarao|camaroes|lagost|caranguejo|\\bsiri\\b|marisco|mexilh|\\bostra|\\blulas?\\b',
         '\\bpolvo\\b|\\bvieiras?\\b|sururu|frutos do mar|vatapa|acaraje|sushi|temaki|uramaki',
-        'hot roll',
+        'hot roll|berbigao|vongole|lambreta|\\bsepia\\b|\\bpitu\\b',
       ),
     ],
     ['amendoim', 'Amendoim', re('amendoim|pacoca|pe de moleque|vatapa|barra de proteina')],

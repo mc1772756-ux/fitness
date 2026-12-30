@@ -101,3 +101,17 @@ test('o backup leva os pratos e os ingredientes do diário', () => {
   assert.deepEqual(r.docs.r, refeicao);
   assert.deepEqual(r.local, local);
 });
+
+test('passa de 20 ingredientes: recusa, sem cortar nenhum', () => {
+  const { MeusPratos } = montar();
+  const ing = Array.from({ length: 21 }, (_, i) => ({ n: 'item ' + i, g: 1, kcal: 1, p: 0 }));
+  assert.match(MeusPratos.salvar({ ...moqueca, ing }), /20 ingredientes/);
+  assert.equal(MeusPratos.ler().length, 0);
+});
+
+test('ingredientes de nome comum fora da tabela também contam', () => {
+  const { Alergia } = montar();
+  const com = (a, n) => Alergia.itens(alergico([a]), [{ n: 'x', ing: [n] }]).length;
+  assert.ok(com('peixe', 'Tainha') && com('frutos', 'vôngole') && com('leite', 'provolone'));
+  assert.ok(com('gluten', 'farinha de rosca') && !com('peixe', 'frango dourado no azeite'));
+});

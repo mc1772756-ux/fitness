@@ -101,8 +101,8 @@ const Tabela = {
     return (
       `<div class="meuItem">${nome}<span class="marca">meu prato</span>` +
       `<span class="dim small">${falta}</span>` +
-      `<button class="link" data-edita="${meu.id}">Editar</button>` +
-      `<button class="link" data-apaga="${meu.id}">Apagar</button></div>`
+      `<button class="link" data-edita="${esc(meu.id)}">Editar</button>` +
+      `<button class="link" data-apaga="${esc(meu.id)}">Apagar</button></div>`
     );
   },
 
@@ -128,7 +128,7 @@ const Tabela = {
   lido() {
     const qtd = +$('tabQtd').value.replace(',', '.');
     const ok = qtd > 0 && qtd <= 3000;
-    return ok ? this.item(this.escolhido!, $('tabMedida').value, qtd) : null;
+    return ok && this.escolhido ? this.item(this.escolhido!, $('tabMedida').value, qtd) : null;
   },
 
   resumo(itens: ItemRefeicao[]) {
@@ -188,6 +188,9 @@ const Tabela = {
     if (botao.dataset.edita) window.PratoTela.abrir({ id: botao.dataset.edita, depois: denovo });
     if (botao.dataset.apaga) {
       const desfaz = window.MeusPratos.apagar(botao.dataset.apaga);
+      /* o prato apagado não pode ser adicionado sem os ingredientes */
+      this.escolhido = null;
+      $('tabEscolha').hidden = true;
       denovo();
       toast('Prato apagado.', 'Desfazer', () => {
         desfaz();

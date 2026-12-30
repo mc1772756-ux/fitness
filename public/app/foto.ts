@@ -326,7 +326,9 @@ function paraDoar(x: ItemDoPrato) {
   const gramas = (x.gr || 0) * x.q;
   if (!x.ing) return [{ nome: x.n, gramas: Math.round(gramas) }];
   const pesos = window.MeusPratos.achar(x.n)?.ing;
-  const total = pesos?.reduce((s, i) => s + i.g, 0);
+  /* o prato pode ter sido editado depois: aí divide por igual */
+  const igual = pesos?.length === x.ing.length && x.ing.every((n, k) => pesos[k].n === n);
+  const total = igual && pesos!.reduce((s, i) => s + i.g, 0);
   return x.ing.map((nome, k) => ({
     nome,
     gramas: Math.round(total ? (gramas * pesos![k].g) / total : gramas / x.ing!.length),

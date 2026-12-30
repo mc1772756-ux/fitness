@@ -120,7 +120,9 @@ rodar({
       await trocarPor(p, 'sururu', 'Sururu, cozido');
       await salvar(p);
       await ler(p);
-      A.match(await p.innerText('#scan'), /pode conter camarão e frutos do mar/);
+      const t = await p.innerText('#scan');
+      A.match(t, /pode conter camarão e frutos do mar/);
+      A.doesNotMatch(t, /Da outra vez/);
     }),
   'foto doada leva os ingredientes, nunca o nome do prato': () =>
     com({}, async p => {
