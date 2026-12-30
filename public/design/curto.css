@@ -151,19 +151,6 @@ details.grupo h2 {
   font-size: 22px;
 }
 
-/* Perfil */
-#f > details > summary[data-resumo]::after {
-  content: attr(data-resumo);
-  flex: 1 1 100%;
-  font:
-    500 14px/1.3 system-ui,
-    sans-serif;
-  color: var(--dim);
-}
-#medidasOp > summary {
-  font-size: 20px;
-}
-
 /* o prato fica sem as legendas (elas estão no "?") */
 html.curto #plate text {
   display: none;

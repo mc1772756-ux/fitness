@@ -82,14 +82,6 @@ $('f').innerHTML =
         ]),
       ) +
       fs(
-        'Como é seu dia?',
-        chips('rotina', 'radio', [
-          ['sentado', 'Quase sempre sentado'],
-          ['pe', 'Muito tempo em pé'],
-          ['pesado', 'Trabalho pesado'],
-        ]),
-      ) +
-      fs(
         'Onde você treina?',
         chips('local', 'radio', [
           ['casa', 'Em casa'],
@@ -452,6 +444,7 @@ F.onsubmit = e => {
       if (id) {
         for (let d = $(id as string).closest('details'); d; d = d.parentElement!.closest('details'))
           d.open = true;
+        window.PerfilPassos?.mostrar($(id as string));
         $(id as string).focus();
       }
     };

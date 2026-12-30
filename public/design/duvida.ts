@@ -32,7 +32,7 @@
     ['#rotD > p.dim.small, #rotD > div > p.dim.small', '#rotD > summary h2'],
     ['#ajudaCintura', 'label:has(> #cintura)'],
     ['#ajudaMusculos', 'label:has(> #panturrilha)'],
-    ['#saudeIntro', () => $('saudeIntro')?.closest('details')?.querySelector('summary')],
+    ['#saudeIntro', () => $('saudeIntro')?.closest('section')?.querySelector('h2')],
   ];
 
   const titulo = (alvo: string | (() => Element | null | undefined)) =>
