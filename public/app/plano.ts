@@ -132,6 +132,12 @@ const ENCHER = [
 ];
 
 function session(v: string, d = sel) {
+  /* o que a pessoa não tem tido tempo de fazer vai para o fim */
+  const r = montarSessao(v, d),
+    fim = (docs.memoria as MemoriaApp | undefined)?.fim || [];
+  return [...r.filter(x => !fim.includes(x)), ...r.filter(x => fim.includes(x))];
+}
+function montarSessao(v: string, d: number) {
   const p = pf(),
     l = L[p.nivel],
     J = p.lim.includes('joelho'),

@@ -45,6 +45,16 @@ function trocarExercicio(g: Guiado) {
     .querySelectorAll('[data-x]')
     .forEach(b => (b.onclick = () => aplicarTroca(g, de, b.dataset.x!)));
   $('pula').onclick = () => {
+    /* guarda o pulo, para perguntar o motivo se virar costume */
+    const m = $('play').querySelector<HTMLInputElement>('[name="mot"]:checked')?.value;
+    if (ready())
+      save('pulo-' + today() + '-' + de, {
+        type: 'pulo',
+        date: today(),
+        id: de,
+        at: Date.now(),
+        ...(m ? { m } : {}),
+      });
     const resto = g.steps
       .slice(g.i)
       .filter(t => t.id != de)

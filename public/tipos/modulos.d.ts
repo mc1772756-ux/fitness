@@ -1113,6 +1113,64 @@ interface ModPerguntas {
 interface ModRespostas {
   responder: (id: string, texto: string) => RespostaLupa;
   trava: (e: Entendido) => RespostaLupa;
+  conversa: (e: Entendido, texto: string) => RespostaLupa[];
+}
+interface ModDatas {
+  achar: (t: string, hoje: string) => { de: string; ate: string } | null;
+  extenso: (d: string) => string;
+  soma: (d: string, n: number) => string;
+  semana: (d: string) => number;
+  NOME: string[];
+}
+interface ModAssunto {
+  guardar: (a: Assunto) => void;
+  ler: () => Assunto | null;
+  fechar: () => void;
+  continuar: (t: string, hoje: string) => Continuacao | null;
+}
+interface ModImprevistos {
+  TIPOS: Record<TipoEvento, { nome: string; re: RegExp }>;
+  achar: (t: string, hoje: string) => Imprevisto | null;
+  destinos: (p: PedidoDestino) => string[];
+  no: (docs: Record<string, Registro>, dia: string) => Registro | undefined;
+  emCasa: (dia: string) => boolean;
+}
+interface ModImprevistoTela {
+  cartao: (x: Imprevisto, texto: string) => RespostaLupa;
+}
+interface ModContos {
+  achar: (t: string, original: string, hoje: string) => Conto | null;
+  lista: () => ContoSalvo[];
+  frase: (c: Conto) => string;
+  guardar: (c: Conto) => boolean;
+  apagar: (chave: string) => void;
+  mudar: (chave: string, campos: Partial<ContoSalvo>) => void;
+  cartao: (c: Conto) => RespostaLupa;
+}
+interface ModCarta {
+  janela: (hoje: string, hora: number) => string;
+  montar: (c: PedidoCarta, seg: string) => string[] | null;
+}
+interface ModCartaTela {
+  atual: (hoje: string) => string[] | null;
+}
+interface ModAvisos {
+  pode: (id: string, hoje: string) => boolean;
+  apareceu: (id: string, hoje: string) => void;
+  respondeu: (id: string) => void;
+}
+interface ModAntes {
+  recado: (hoje: string) => Recado | null;
+}
+interface ModVoltaPergunta {
+  pulados: (
+    d: Record<string, Registro>,
+    hoje: string,
+  ) => { id: string; n: number; motivo: string } | null;
+  faltas: (d: Record<string, Registro>, hoje: string, plano: number[]) => number;
+  pulo: (hoje: string) => Recado | null;
+  ficaram: (hoje: string) => Recado | null;
+  conto: (hoje: string) => Recado | null;
 }
 interface ModRecomeco {
   METAS: Record<IdMeta, MetaRecomeco>;

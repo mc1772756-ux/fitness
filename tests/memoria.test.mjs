@@ -108,7 +108,7 @@ test('recado: sono na frente do horário, e sem dado não há frase', () => {
   const r = abrir({}, docs).M.RecadoDia.escolher(HOJE);
   assert.equal(r.id, 'sono');
   assert.match(r.t, /5 horas/);
-  docs.memoria = { visto: { sono: HOJE } };
+  docs.memoria = { visto: { sono: HOJE, carta: HOJE }, nunca: ['ficaram'] };
   assert.equal(abrir({}, docs).M.RecadoDia.escolher(HOJE).id, 'hora');
   docs.memoria.nao = { hora: soma(HOJE, 1) };
   assert.notEqual(abrir({}, docs).M.RecadoDia.escolher(HOJE)?.id, 'hora');
@@ -124,10 +124,10 @@ test('recado: dor por 14 dias, sem piada', () => {
 
 test('saúde: sem liberação só dor e sono; hipoglicemia não muda horário', () => {
   const docs = { ...varios(8), ...sono(5) };
-  const bloq = abrir({ doe: ['cardio'], lib: '' }, { ...docs, memoria: { visto: { sono: HOJE } } });
+  const bloq = abrir({ doe: ['cardio'], lib: '' }, { ...docs, memoria: { visto: { sono: HOJE, carta: HOJE } } });
   if (bloq.pf().care.block) assert.equal(bloq.M.RecadoDia.escolher(HOJE), null);
   else assert.fail('o perfil de teste deveria pedir liberação');
-  const hipo = abrir({ doe: ['dm1'] }, varios(8));
+  const hipo = abrir({ doe: ['dm1'] }, { ...varios(8), memoria: { visto: { carta: HOJE } } });
   assert.notEqual(hipo.M.RecadoDia.escolher(HOJE)?.id, 'hora');
 });
 

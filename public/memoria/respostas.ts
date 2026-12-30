@@ -36,28 +36,67 @@
       : { t: 'Hoje o treino está normal', linhas: ['Não cortei nem aumentei nada.'], b };
   }
 
-  function comer(): RespostaLupa {
+  const HORAS = () => {
+    const p = pf();
+    return [p.hcafe || '07:00', p.halm || '12:30', p.hlan || '16:00', p.hjan || '19:30'];
+  };
+  /* a próxima refeição de hoje que ainda não foi anotada */
+  function refeicaoAgora() {
+    const d = new Date(),
+      agora = d.getHours() * 60 + d.getMinutes(),
+      horas = HORAS(),
+      comidas = mealsOf(today()).map(x => x[1].name as string);
+    return horas.findIndex(
+      (h, n) => emMin(h) + 90 > agora && !comidas.includes(MENU[n][0]) && !!pickOf(n)[0],
+    );
+  }
+  const diaNome = (d: string) => (d == today() ? 'hoje' : Datas.extenso(d));
+
+  function comer(_t?: string, dia = today(), qual?: number): RespostaLupa {
     const p = pf();
     if (p.care.d.renal)
       return nada('Comida com cuidado nos rins', 'Combine o prato com sua nutricionista.');
-    const d = new Date(),
-      agora = d.getHours() * 60 + d.getMinutes(),
-      horas = [p.hcafe || '07:00', p.halm || '12:30', p.hlan || '16:00', p.hjan || '19:30'],
-      comidas = mealsOf(today()).map(x => x[1].name as string);
-    const i = horas.findIndex(
-      (h, n) => emMin(h) + 90 > agora && !comidas.includes(MENU[n][0]) && !!pickOf(n)[0],
-    );
+    const horas = HORAS(),
+      i = qual ?? (dia == today() ? refeicaoAgora() : 1);
     const b = [botao('Ver na dieta', () => Memoria.ir('dieta'))];
     if (i < 0) return { t: 'As refeições de hoje já passaram', linhas: [], b };
-    const x = pickOf(i)[0]!;
-    const linhas = [`Para ${REFEICAO[i]}, às ${horas[i]}.`];
+    const n = diasEntre(today(), dia);
+    const o = n ? semana().dias[n]?.[i] : pickOf(i)[2];
+    if (!o) return nada('Ainda não montei a comida desse dia');
+    const x = n ? o.x : pickOf(i)[0]!;
+    const linhas = [`Para ${REFEICAO[i]} de ${diaNome(dia)}, às ${horas[i]}.`];
     const meta = goals().p;
     if (p.nums != 'nao' && meta) {
-      const comeu = sum(mealsOf(today()).flatMap(m => m[1].items as ItemRefeicao[])).p;
       linhas.push(`Tem cerca de ${R(x[2])} g de proteína.`);
-      linhas.push(`Hoje você anotou ${R(comeu)} de ${R(meta)} g.`);
+      if (!n) {
+        const comeu = sum(mealsOf(today()).flatMap(m => m[1].items as ItemRefeicao[])).p;
+        linhas.push(`Hoje você anotou ${R(comeu)} de ${R(meta)} g.`);
+      }
     }
-    return { t: x[0], linhas, b };
+    Assunto.guardar({ id: 'comer', dia, refeicao: i, porque: linhas });
+    return { t: x[0], linhas, b, fichas: ['E amanhã?', ...(n ? [] : ['Trocar'])] };
+  }
+
+  /* outro prato permitido para a mesma refeição, com "Usar este" */
+  function trocarPrato(a: Assunto): RespostaLupa {
+    const i = a.refeicao!;
+    if (a.dia != today()) return nada('Troco quando o dia chegar', 'Peça de novo no dia.');
+    const atual = pickOf(i);
+    const lista = atual[1] > 1 ? opts(i) : [];
+    const o = lista[(menuPick[i] + 1) % (lista.length || 1)];
+    if (!o || o.x[0] == atual[0]?.[0]) return nada('Não há outra opção para essa refeição');
+    return {
+      t: o.x[0],
+      linhas: [`Outra opção para ${REFEICAO[i]}.`],
+      b: [
+        botao('Usar este', () => {
+          menuPick[i]++;
+          renderMenu();
+          Memoria.ir('dieta');
+        }),
+      ],
+      fichas: ['E amanhã?'],
+    };
   }
 
   function falta(): RespostaLupa {
@@ -131,19 +170,27 @@
     );
   }
 
-  function proximo(): RespostaLupa {
+  function proximo(_t?: string, dia?: string): RespostaLupa {
     if (semTreino()) return liberar();
     for (let i = 0; i < 7; i++) {
-      const dt = somaD(today(), i),
+      const dt = dia || somaD(today(), i),
         d = planOf(dt),
         wd = new Date(dt + 'T12:00Z').getUTCDay();
-      if (d.k != 'forca' || docs['treino-' + dt]) continue;
+      if (dia && d.k != 'forca') {
+        Assunto.guardar({ id: 'proximo', dia: dt, porque: ['É o que está no plano.'] });
+        return nada(diaNome(dt) + ': sem treino de força');
+      }
+      if (!dia && (d.k != 'forca' || docs['treino-' + dt])) continue;
       const h = horaTreino(wd, mins(d.v!, wd, dt), dt);
-      const dia = i == 0 ? 'Hoje' : i == 1 ? 'Amanhã' : DIA[wd][0].toUpperCase() + DIA[wd].slice(1);
+      const nome = dt == today() ? 'Hoje' : dt == somaD(today(), 1) ? 'Amanhã' : DIA[wd];
+      const linhas = [`Cerca de ${mins(d.v!, wd, dt)} minutos de força.`];
+      Assunto.guardar({ id: 'proximo', dia: dt, porque: linhas });
+      const titulo = nome[0].toUpperCase() + nome.slice(1);
       return {
-        t: h ? `${dia}, às ${h.h}` : dia,
-        linhas: [`Cerca de ${mins(d.v!, wd, dt)} minutos de força.`],
+        t: h ? `${titulo}, às ${h.h}` : titulo,
+        linhas,
         b: [botao('Ver agenda', () => Memoria.ir('agenda'))],
+        fichas: ['E amanhã?'],
       };
     }
     return nada('Sem treino de força nos próximos 7 dias');
@@ -207,8 +254,18 @@
     }),
     sabe: () => ({
       t: 'O que você anotou, só neste aparelho',
-      linhas: ['Em "Meus padrões" mostro o que aprendi, e dá para corrigir.'],
-      b: [botao('Ver', () => Memoria.ir('inicio', 'padroes'))],
+      linhas: [
+        'Em "Meus padrões" mostro o que aprendi, e dá para corrigir.',
+        ...Contos.lista().map(c => Contos.frase(c)),
+      ],
+      b: [
+        botao('Ver', () => Memoria.ir('inicio', 'padroes')),
+        ...Contos.lista().map(c => ({
+          r: 'Apagar: ' + Contos.frase(c).slice(0, 30),
+          faz: () => Contos.apagar(c.chave),
+          fica: true,
+        })),
+      ],
     }),
     ia: () => nada('Não.', 'Sigo regras e uso o que você anotou, só neste celular.'),
   };
@@ -232,7 +289,50 @@
   }
 
   function responder(id: string, texto: string) {
-    return RESPOSTAS[id](Perguntas.limpo(texto));
+    const limpo = Perguntas.limpo(texto);
+    const r = RESPOSTAS[id](limpo);
+    const serve = ['mudou', 'falta', 'quando', 'peso'];
+    if (serve.includes(id)) Assunto.guardar({ id, dia: today(), porque: r.linhas });
+    return r;
   }
-  window.Respostas = { responder, trava };
+
+  const SEM_ASSUNTO = (): RespostaLupa => ({
+    t: 'Sobre o quê? Escolha uma:',
+    linhas: [],
+    b: [],
+    fichas: ['O que eu como agora?', 'Qual é o próximo treino?'],
+  });
+
+  function continuar(c: Continuacao): RespostaLupa {
+    const a = Assunto.ler();
+    if (!a) return SEM_ASSUNTO();
+    if (c.tipo == 'porque')
+      return nada('Por quê?', ...(a.porque?.length ? a.porque : ['É o que está anotado no app.']));
+    if (c.tipo == 'troca') return a.id == 'comer' ? trocarPrato(a) : SEM_ASSUNTO();
+    if (c.tipo == 'alvo') {
+      if (a.id != 'quando' && a.id != 'peso') return SEM_ASSUNTO();
+      return responder(a.id, c.texto!);
+    }
+    const dia = c.dia || a.dia!;
+    if (a.id == 'comer') return comer('', dia, c.refeicao ?? a.refeicao);
+    if (a.id == 'proximo' && c.tipo == 'dia') return proximo('', dia);
+    return SEM_ASSUNTO();
+  }
+
+  /* o que mostrar na lupa: pergunta completa ganha da continuação */
+  function conversa(e: Entendido, texto: string): RespostaLupa[] {
+    const t = e.t || '';
+    if (!t) return [];
+    const hoje = today();
+    const imp = Imprevistos.achar(t, hoje);
+    const conto = Contos.achar(t, texto, hoje);
+    /* data distante com "meu/minha" é lembrança, não imprevisto */
+    if (conto?.a == 'data') return [Contos.cartao(conto)];
+    if (imp && (imp.de || !e.ids.length)) return [ImprevistoTela.cartao(imp, texto.trim())];
+    if (e.ids.length) return e.ids.map(id => responder(id, texto));
+    const c = Assunto.continuar(t, hoje);
+    if (c) return [continuar(c)];
+    return conto ? [Contos.cartao(conto)] : [];
+  }
+  window.Respostas = { responder, trava, conversa };
 })();

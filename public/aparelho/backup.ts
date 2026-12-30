@@ -103,6 +103,24 @@
     if (v.type === 'humor')
       return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
     if (v.type === 'deslize') return dia(v.date);
+    if (v.type === 'pulo')
+      return dia(v.date) && typeof v.id === 'string' && (!ex.length || ex.includes(v.id));
+    if (v.type === 'evento')
+      return (
+        dia(v.date) &&
+        dia(v.ate) &&
+        typeof v.palavra === 'string' &&
+        v.palavra.length <= 30 &&
+        ['festa', 'semtempo', 'viagem', 'doente', 'chuva', 'semacademia'].includes(String(v.tipo))
+      );
+    if (v.type === 'conto')
+      return (
+        dia(v.date) &&
+        ['incomodo', 'data', 'meta'].includes(String(v.a)) &&
+        typeof v.txt === 'string' &&
+        v.txt.length <= 80 &&
+        (v.quando === undefined || dia(v.quando))
+      );
     if (v.type === 'dia')
       return (
         dia(v.date) &&

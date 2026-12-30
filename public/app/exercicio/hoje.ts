@@ -36,7 +36,7 @@ function cabeNoTempo({ p, dt, d, done, isT, ids, M }: DiaEx) {
 
 /* troca o conteúdo de dois dias desta semana; um treino feito não se mexe */
 const podeMudar = (dt: string) => dt >= today() && !docs['treino-' + dt];
-function trocarDias(de: string, para: string) {
+function trocarDias(de: string, para: string, aoDesfazer?: () => void) {
   if (de == para || !podeMudar(de) || !podeMudar(para) || !ready()) return;
   const W = weekPlan(),
     a = planOf(de, W),
@@ -53,14 +53,17 @@ function trocarDias(de: string, para: string) {
     });
   gravar(de, b);
   gravar(para, a);
-  const forca = [0, 1, 2, 3, 4, 5, 6].map(i => planOf(somaD(segD(para), i), W).k == 'forca');
-  const colados = forca.some((f, i) => f && forca[i + 1] && forca[i + 2]);
+  /* olha os vizinhos, mesmo de outra semana */
+  const colados = [de, para].some(d =>
+    [-2, -1, 0].some(i => [0, 1, 2].every(j => planOf(somaD(d, i + j)).k == 'forca')),
+  );
   toast(
     colados ? 'Dia trocado. Ficaram 3 dias de força seguidos.' : 'Dia trocado.',
     'Desfazer',
     () => {
       save('dia-' + de, antes[0] || null);
       save('dia-' + para, antes[1] || null);
+      aoDesfazer?.();
     },
   );
 }

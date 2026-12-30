@@ -24,7 +24,7 @@
     el.hidden = !atual;
     if (!atual) return;
     const x =
-      `<summary><span>${esc(atual.t)}</span><u>Por quê?</u></summary><div class="rc">` +
+      `<summary><span>${esc(atual.t)}</span><u>${atual.rot || 'Por quê?'}</u></summary><div class="rc">` +
       li(atual.q) +
       '<div class="row">' +
       atual.b
@@ -35,6 +35,10 @@
       desenhado = x;
       el.open = false;
       el.innerHTML = x;
+    }
+    if (atual.pergunta) {
+      const { id } = atual;
+      setTimeout(() => Avisos.apareceu(id, today()), 0);
     }
     /* anota quando ofereceu o horário, para não insistir na mesma semana */
     if (
@@ -47,6 +51,7 @@
 
   function agir(b: BotaoMemoria) {
     const id = atual!.id;
+    if (b.a == 'faz') return b.faz!();
     if (b.a == 'treino') return Memoria.ir('exercicio');
     if (b.a == 'nao') return Memoria.adiar(id, 30);
     if (b.a == 'hora') return Memoria.mudarHora(b.v!);
@@ -73,11 +78,13 @@
     const fichas = document.createElement('div');
     fichas.id = 'pergF';
     contagem.before(caixa, fichas);
-    let botoes: (() => void)[] = [];
+    let botoes: NonNullable<RespostaLupa['b'][number]>[] = [];
 
+    const ficha = (texto: string) =>
+      `<button type="button" class="ghost" data-t="${esc(texto)}">${esc(texto)}</button>`;
     const cartao = (r: RespostaLupa) => {
       const inicio = botoes.length;
-      botoes.push(...r.b.map(b => b.faz));
+      botoes.push(...r.b);
       return (
         `<div class="perg-c"><h3>${esc(r.t)}</h3>${li(r.linhas)}` +
         (r.b.length
@@ -85,11 +92,13 @@
             r.b
               .map(
                 (b, i) =>
-                  `<button type="button" class="btn" data-p="${inicio + i}">${b.r}</button>`,
+                  `<button type="button" class="${i ? 'ghost' : 'btn'}" ` +
+                  `data-p="${inicio + i}">${esc(b.r)}</button>`,
               )
               .join('') +
             '</div>'
           : '') +
+        (r.fichas?.length ? `<div class="row">${r.fichas.map(ficha).join('')}</div>` : '') +
         '</div>'
       );
     };
@@ -98,12 +107,12 @@
       const texto = q.value,
         e = Perguntas.entender(texto);
       botoes = [];
-      caixa.innerHTML = e.trava
-        ? cartao(Respostas.trava(e))
-        : e.ids.map(id => cartao(Respostas.responder(id, texto))).join('');
+      const cartoes = e.trava ? [Respostas.trava(e)] : Respostas.conversa(e, texto);
+      caixa.innerHTML = cartoes.map(cartao).join('');
       /* numa trava, nada mais na tela */
       contagem.hidden = achados.hidden = !!e.trava;
-      const semNada = !!texto.trim() && !e.ids.length && contagem.textContent == 'Nada encontrado.';
+      const semNada =
+        !!texto.trim() && !cartoes.length && contagem.textContent == 'Nada encontrado.';
       const sugerir = !e.trava && (!texto.trim() || semNada);
       fichas.innerHTML = sugerir
         ? (semNada ? '<p>Isso eu ainda não sei responder. Sei estas:</p>' : '') +
@@ -116,28 +125,34 @@
             .join('')
         : '';
       /* com resposta no alto, a busca vazia não precisa dizer nada */
-      if (semNada || (e.ids.length && contagem.textContent == 'Nada encontrado.'))
+      if (semNada || (cartoes.length && contagem.textContent == 'Nada encontrado.'))
         contagem.hidden = true;
     };
 
+    const perguntar = (texto: string) => {
+      q.value = texto;
+      q.dispatchEvent(new Event('input'));
+    };
     const clicar = (ev: Event) => {
-      const b = (ev.target as Element).closest<HTMLElement>('[data-q],[data-p]');
+      const b = (ev.target as Element).closest<HTMLElement>('[data-q],[data-p],[data-t]');
       if (!b) return;
-      if (b.dataset.q) {
-        q.value = Perguntas.titulo(b.dataset.q);
-        q.dispatchEvent(new Event('input'));
+      if (b.dataset.q) return perguntar(Perguntas.titulo(b.dataset.q));
+      if (b.dataset.t) return perguntar(b.dataset.t);
+      const x = botoes[+b.dataset.p!];
+      const novo = x.faz();
+      if (novo) {
+        botoes = [];
+        caixa.innerHTML = cartao(novo);
         return;
       }
-      const faz = botoes[+b.dataset.p!];
-      faz();
       /* quem sai da lupa a fecha; quem grava atualiza a resposta */
-      const abre = !/Anotar/.test(b.textContent!);
-      if (abre) document.querySelector<HTMLDialogElement>('#busca')!.close();
-      else responder();
+      if (x.fica) caixa.innerHTML = '';
+      else document.querySelector<HTMLDialogElement>('#busca')!.close();
     };
     caixa.onclick = fichas.onclick = clicar;
     q.addEventListener('input', responder);
     document.getElementById('lupa')!.addEventListener('click', responder);
+    document.getElementById('busca')!.addEventListener('close', () => Assunto.fechar());
   }
 
   // ---- ajustes ----

@@ -1575,17 +1575,31 @@ interface MemoriaApp {
   /** refeições que vêm primeiro em Repetir */
   primeiro?: string[];
   horaVista?: string;
+  /** perguntas: id → dia em que apareceu sem resposta */
+  perg?: Record<string, string>;
+  /** "dia|id" das perguntas mostradas nos últimos 7 dias */
+  pdias?: string[];
+  /** vezes que recusou mudar o dia que mais falha */
+  recusas?: number;
+  /** exercícios que vão para o fim do treino */
+  fim?: string[];
 }
 interface BotaoMemoria {
   r: string;
-  a: 'treino' | 'fechar' | 'normal' | 'hora' | 'nao';
+  a: 'treino' | 'fechar' | 'normal' | 'hora' | 'nao' | 'faz';
   v?: string;
+  faz?: () => void;
 }
 interface Recado {
   id: string;
   t: string;
   q: string[];
   b: BotaoMemoria[];
+  /** texto do botão que abre (padrão: Por quê?) */
+  rot?: string;
+  /** conta no limite de perguntas */
+  pergunta?: boolean;
+  incomodo?: boolean;
 }
 interface MotivosHoje {
   forca: boolean;
@@ -1596,11 +1610,64 @@ interface Entendido {
   trava?: 'crise' | 'mal' | 'remedio' | 'posso';
   comida?: string;
   ids: string[];
+  /** o texto sem acento */
+  t?: string;
 }
 interface RespostaLupa {
   t: string;
   linhas: string[];
-  b: { r: string; faz: () => void }[];
+  b: { r: string; faz: () => void | RespostaLupa; fica?: boolean }[];
+  /** perguntas prontas para continuar */
+  fichas?: string[];
+}
+
+interface Assunto {
+  id: string;
+  dia?: string;
+  refeicao?: number;
+  porque?: string[];
+}
+interface Continuacao {
+  tipo: 'porque' | 'troca' | 'dia' | 'refeicao' | 'alvo';
+  dia?: string;
+  refeicao?: number;
+  texto?: string;
+}
+
+type TipoEvento = 'festa' | 'semtempo' | 'viagem' | 'doente' | 'chuva' | 'semacademia';
+interface Imprevisto {
+  tipo: TipoEvento;
+  palavra: string;
+  de: string;
+  ate: string;
+  febre?: boolean;
+}
+interface PedidoDestino {
+  de: string;
+  hoje: string;
+  fora: (d: string) => boolean;
+  forca: (d: string) => boolean;
+  livre: (d: string) => boolean;
+}
+
+interface Conto {
+  a: 'incomodo' | 'data' | 'meta' | 'privado';
+  parte?: string;
+  txt: string;
+  quando?: string;
+}
+interface ContoSalvo extends Conto {
+  chave: string;
+  date: string;
+  ult?: string;
+  fim?: number;
+  igual?: number;
+}
+
+interface PedidoCarta {
+  docs: Record<string, Registro>;
+  meta: number;
+  nome: (id: string) => string;
 }
 
 /** Recomeço de ano (recomeco/): as metas de 7 dias. */

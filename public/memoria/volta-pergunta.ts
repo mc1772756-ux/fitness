@@ -1,0 +1,209 @@
+// Perguntar de volta: exercício pulado, treinos que ficaram e o que a pessoa contou.
+(() => {
+  const dias = (de: string, ate: string) => diasEntre(de, ate);
+  const botao = (r: string, faz: () => void): BotaoMemoria => ({ r, a: 'faz', faz });
+
+  /* 3 pulos nos últimos 6 treinos com o exercício; pulo só vale com o treino salvo */
+  function pulados(d: Record<string, Registro>, hoje: string) {
+    const pulos = Object.values(d).filter(v => v.type == 'pulo' && d['treino-' + v.date]);
+    for (const id of new Set(pulos.map(v => v.id as string))) {
+      const com = Object.values(d)
+        .filter(
+          v =>
+            v.type == 'treino' &&
+            v.date! <= hoje &&
+            ((v.ids as string[] | undefined)?.includes(id) ||
+              pulos.some(p => p.id == id && p.date == v.date)),
+        )
+        .map(v => v.date!)
+        .sort()
+        .slice(-6);
+      const meus = pulos.filter(p => p.id == id && com.includes(p.date!));
+      if (meus.length < 3) continue;
+      const motivos = new Set(meus.map(p => (p.m as string) || ''));
+      return { id, n: meus.length, motivo: motivos.size == 1 ? [...motivos][0] : '' };
+    }
+    return null;
+  }
+
+  /* troca o exercício no perfil, com Desfazer */
+  function trocarPor(de: string, para: string) {
+    if (!para || !ready()) return toast('Não achei outro para o mesmo músculo.');
+    const antes = { ...pf().troca };
+    save('perfil', { ...(prof || {}), troca: { ...antes, [de]: para } });
+    toast('Trocado por ' + EX[para].n.toLowerCase() + '.', 'Desfazer', () =>
+      save('perfil', { ...(prof || {}), troca: antes }),
+    );
+  }
+
+  function doer(id: string) {
+    const chave = 'dor-' + today() + '-' + id;
+    if (!ready()) return;
+    save(chave, { type: 'dor', date: today(), at: Date.now(), id });
+    toast('Alivio por 2 semanas. Se continuar, procure um profissional.', 'Desfazer', () =>
+      save(chave, null),
+    );
+  }
+
+  function paraOFim(id: string) {
+    const antes = ((docs.memoria || {}) as MemoriaApp).fim || [];
+    Memoria.gravar({ fim: [...new Set([...antes, id])] });
+    toast('Vai para o fim do treino.', 'Desfazer', () => Memoria.gravar({ fim: antes }));
+  }
+
+  function efeito(id: string, m: string) {
+    if (m == 'dor') return doer(id);
+    if (m == 'ocupado' || m == 'tempo') return paraOFim(id);
+    const usados = session(planOf(today()).v || 'A');
+    if (m == 'gosto') return trocarPor(id, substituto(id, usados, onde(sel) == 'academia'));
+    trocarPor(id, viz(id, -1, usados));
+  }
+
+  const responder = (chave: string, faz: () => void) => () => {
+    Avisos.respondeu(chave);
+    Memoria.adiar(chave, 30);
+    faz();
+  };
+
+  function pulo(hoje: string): Recado | null {
+    const x = pulados(docs, hoje);
+    if (!x || !EX[x.id] || pf().troca[x.id]) return null;
+    const chave = 'pulo:' + x.id;
+    if (!Avisos.pode(chave, hoje)) return null;
+    const ex = EX[x.id].n.toLowerCase();
+    const opcoes: [string, string][] = [
+      ['Difícil', 'dificil'],
+      ['Dói', 'dor'],
+      ['É chato', 'gosto'],
+      ['Falta tempo', 'tempo'],
+    ];
+    const escolhas = x.motivo ? opcoes.filter(o => o[1] == x.motivo) : opcoes;
+    return {
+      id: chave,
+      pergunta: true,
+      t: x.motivo
+        ? `Você pulou ${ex} ${x.n} vezes pelo mesmo motivo. Quer que eu resolva?`
+        : `Você pulou ${ex} ${x.n} vezes. O que houve?`,
+      q: [`Pulado em ${x.n} dos últimos treinos com esse exercício.`],
+      b: [
+        ...(x.motivo
+          ? [
+              botao(
+                'Pode ser',
+                responder(chave, () => efeito(x.id, x.motivo)),
+              ),
+            ]
+          : escolhas.map(([r, m]) =>
+              botao(
+                r,
+                responder(chave, () => efeito(x.id, m)),
+              ),
+            )),
+        botao(
+          'Prefiro não dizer',
+          responder(chave, () => {}),
+        ),
+      ],
+    };
+  }
+
+  /* 3 treinos do plano sem fazer em 14 dias, sem doença nem viagem */
+  function faltas(d: Record<string, Registro>, hoje: string, plano: number[]) {
+    const datas = Object.values(d)
+      .filter(v => v.type == 'treino')
+      .map(v => v.date!)
+      .sort();
+    if (!datas.length) return 0;
+    let n = 0;
+    for (let i = 1; i <= 14; i++) {
+      const dia = Datas.soma(hoje, -i);
+      if (dia <= datas[0]) break;
+      const e = Imprevistos.no(d, dia);
+      if (e?.tipo == 'doente' || e?.tipo == 'viagem') return 0;
+      if (plano.includes(Datas.semana(dia)) && !d['treino-' + dia]) n++;
+    }
+    return n;
+  }
+
+  function ficaram(hoje: string): Recado | null {
+    const chave = 'ficaram';
+    const n = faltas(docs, hoje, pf().dias.map(Number));
+    if (n < 3 || !Avisos.pode(chave, hoje)) return null;
+    const ir = (aba: string, alvo?: string) => responder(chave, () => Memoria.ir(aba, alvo));
+    return {
+      id: chave,
+      pergunta: true,
+      t: 'Os treinos andaram ficando. O que mais atrapalha?',
+      q: [`${n} treinos do plano sem registro em 14 dias.`],
+      b: [
+        botao('Tempo', ir('exercicio', 'pouco')),
+        botao('Horário', ir('perfil')),
+        botao('Cansaço', ir('perfil')),
+        botao('Vontade', ir('exercicio', 'gostos')),
+        botao(
+          'Prefiro não dizer',
+          responder(chave, () => {}),
+        ),
+      ],
+    };
+  }
+
+  /* volta ao que a pessoa contou */
+  function conto(hoje: string): Recado | null {
+    for (const c of Contos.lista()) {
+      const chave = 'conto:' + c.chave;
+      if (!Avisos.pode(chave, hoje)) continue;
+      const passou = dias(c.ult || c.date, hoje);
+      const feito = (campos: Partial<ContoSalvo>) =>
+        responder(chave, () => Contos.mudar(c.chave, { ult: hoje, ...campos }));
+      const base = { id: chave, pergunta: true, q: [`Você me contou: ${Contos.frase(c)}.`] };
+      if (c.a == 'incomodo' && !c.fim && passou >= 7) {
+        const profissional = () => toast('Procure um profissional.');
+        return {
+          ...base,
+          incomodo: true,
+          t: `E ${c.parte == 'costas' ? 'as costas' : 'o ' + c.parte}?`,
+          b: [
+            botao('Melhorou', feito({ fim: 1 })),
+            botao('Igual', () => {
+              if (c.igual) profissional();
+              feito({ igual: 1 })();
+            }),
+            botao('Piorou', () => {
+              profissional();
+              feito({ igual: 1 })();
+            }),
+            botao('Marcar no Perfil', () => Memoria.ir('perfil')),
+          ],
+        };
+      }
+      if (c.a == 'data' && c.quando! >= hoje) {
+        const falta = dias(hoje, c.quando!);
+        if (falta > 1 && (falta > 30 || c.ult)) continue;
+        const quando =
+          falta == 0 ? 'é hoje' : falta == 1 ? 'é amanhã' : `é ${Datas.extenso(c.quando!)}`;
+        return {
+          ...base,
+          t: `Lembrei: ${c.txt} ${quando}. Que seja bom!`,
+          b: [botao('Obrigado', feito({}))],
+        };
+      }
+      if (c.a == 'meta' && passou >= 30)
+        return {
+          ...base,
+          t: `Como está indo: "${c.txt}"?`,
+          b: [
+            botao('Indo bem', feito({})),
+            botao('Devagar', feito({})),
+            botao(
+              'Apagar',
+              responder(chave, () => Contos.apagar(c.chave)),
+            ),
+          ],
+        };
+    }
+    return null;
+  }
+
+  window.VoltaPergunta = { pulados, faltas, pulo, ficaram, conto };
+})();

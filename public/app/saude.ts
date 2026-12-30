@@ -208,6 +208,7 @@ const ON: Record<string, string> = {
 let lugar: string | null = null;
 const onde = (d = sel): string => {
   const l = pf().local;
+  if (window.Imprevistos?.emCasa(dateOf(+d))) return 'casa';
   return l == 'ambos'
     ? (d == sel && lugar) || (pf().acad.map(Number).includes(+d) ? 'academia' : 'casa')
     : l;

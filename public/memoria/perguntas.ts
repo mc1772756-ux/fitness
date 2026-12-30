@@ -155,7 +155,7 @@
     const ids = INTENCOES.filter(([, , jeitos]) => jeitos.some(j => j.every(g => tem(w, g))))
       .map(x => x[0])
       .slice(0, 2);
-    return { ids };
+    return { ids, t };
   }
   const titulo = (id: string) => INTENCOES.find(x => x[0] == id)![1];
   window.Perguntas = { entender, titulo, limpo, IDS: INTENCOES.map(x => x[0]) };

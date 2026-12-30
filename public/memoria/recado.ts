@@ -125,18 +125,77 @@
     return null;
   }
 
+  /* o que foi combinado para hoje */
+  function imprevisto(hoje: string): Recado | null {
+    const e = Imprevistos.no(docs, hoje);
+    if (e) {
+      const botoes: Record<string, BotaoMemoria[]> = {
+        festa: [{ r: 'Comer fora', a: 'faz', faz: () => Memoria.ir('dieta', 'foraSec') }],
+        viagem: [{ r: 'Treino de 10 min', a: 'faz', faz: () => Memoria.ir('exercicio', 'pouco') }],
+      };
+      return {
+        id: 'imprevisto',
+        t: `Hoje tem ${e.palavra}, como combinado.`,
+        q: ['Você me contou, e ajustei o que era preciso.'],
+        b: [...(botoes[e.tipo as string] || []), entendi],
+      };
+    }
+    const ontem = Imprevistos.no(docs, Datas.soma(hoje, -1));
+    if (ontem?.tipo != 'doente') return null;
+    return {
+      id: 'melhorou',
+      t: 'Ontem você não estava bem. Melhorou?',
+      q: ['Antes de voltar a treinar, quero saber.'],
+      b: [
+        { r: 'Melhorei', a: 'fechar' },
+        {
+          r: 'Ainda não',
+          a: 'faz',
+          faz: () => {
+            if (!ready()) return;
+            save('dia-' + hoje, { type: 'dia', date: hoje, k: 'descanso' });
+            save('evento-' + hoje, {
+              type: 'evento',
+              date: hoje,
+              ate: hoje,
+              tipo: 'doente',
+              palavra: 'doente',
+            });
+          },
+        },
+      ],
+    };
+  }
+
+  function carta(hoje: string): Recado | null {
+    const l = CartaTela.atual(hoje);
+    return l
+      ? { id: 'carta', rot: 'Ler', t: 'Sua semana em poucas frases', q: l, b: [entendi] }
+      : null;
+  }
+
   /* o recado de hoje, ou nada */
   function escolher(hoje: string): Recado | null {
     const p = pf();
     if (memoria().off) return null;
     const travado = !!p.care.block || p.pend;
     const m = Motivos.hoje(hoje);
+    const incomodo = () => {
+      const c = VoltaPergunta.conto(hoje);
+      return c?.incomodo ? c : null;
+    };
     const fontes = travado
-      ? [() => dor(hoje), () => sono(hoje, m)]
+      ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
       : [
           () => dor(hoje),
           () => sono(hoje, m),
+          () => imprevisto(hoje),
           () => volta(hoje, m),
+          () => carta(hoje),
+          () => Antes.recado(hoje),
+          () => VoltaPergunta.pulo(hoje),
+          () => VoltaPergunta.ficaram(hoje),
+          () => VoltaPergunta.conto(hoje),
           () => ajuste(hoje, m),
           () => horario(hoje),
           () => carga(hoje, m),
