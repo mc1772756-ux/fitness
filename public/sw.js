@@ -230,6 +230,7 @@ const FILES = [
   'design/sono-suave.css',
   'design/telas.js',
   'design/icones.js',
+  'design/vazio.js',
   'design/topo.js',
   'design/cartaz.css',
   'design/dieta-cartaz.js',

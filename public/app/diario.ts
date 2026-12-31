@@ -53,8 +53,10 @@ function renderCargas() {
   const validos = ids.filter(id => EX[id] && cargas(id).every(c => c.kg > 0 && c.reps > 0));
   if (!validos.length) {
     b.innerHTML =
-      '<p style="margin-top:10px">Anote o peso dentro de um exercício do treino ' +
-      'para ver aqui o histórico e os recordes.</p>';
+      window.Vazio?.html('barras', 'Anote o peso de um exercício e veja a carga subir.', {
+        nome: 'Ir para o treino',
+        ir: 'exercicio',
+      }) || '';
     return;
   }
   const abertos = [...b.querySelectorAll('details[open]')].map(x => x.dataset.diario);

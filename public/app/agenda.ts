@@ -201,8 +201,11 @@ function renderAg() {
   renderTeste();
   $('evo').innerHTML =
     li.join('') ||
-    '<p style="margin-top:10px">Depois do primeiro treino, você verá ' +
-      'aqui como cada exercício evolui.</p>';
+    window.Vazio?.html('barras', 'Depois do primeiro treino, você vê aqui o que melhorou.', {
+      nome: 'Ir para o treino',
+      ir: 'exercicio',
+    }) ||
+    '';
 }
 function renderPlano() {
   const p = pf(),

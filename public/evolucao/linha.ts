@@ -142,16 +142,15 @@
     s.innerHTML = `
       <h2>Linha do tempo</h2>
       <p class="dim" style="margin:6px 0 12px">
-        ${
-          ev.length
-            ? `Do seu primeiro dia, ${dia(ev[0].date!)}, até hoje.`
-            : 'Treine ou anote seu peso para começar sua linha.'
-        }
+        ${ev.length ? `Do seu primeiro dia, ${dia(ev[0].date!)}, até hoje.` : ''}
       </p>
       ${
         ev.length
           ? '<button type="button" class="btn" id="ltAbrir">Ver minha ' + 'evolução</button>'
-          : ''
+          : window.Vazio?.html('linha', 'Seu primeiro ponto nasce hoje.', {
+              nome: 'Anotar meu peso',
+              ir: 'perfil',
+            })
       }`;
     const b = $('ltAbrir');
     if (b)

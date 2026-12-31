@@ -232,6 +232,15 @@ interface Window {
   Troca: typeof Troca;
   Safra: typeof Safra;
 }
+declare var Vazio:
+  | undefined
+  | {
+      html: (
+        tipo: 'linha' | 'barras',
+        frase: string,
+        botao?: { nome: string; ir: string },
+      ) => string;
+    };
 declare var Icones: { svg: (nome: string) => string };
 declare var Proximo: { escolher: (e: EstadoInicio) => ProximoInicio };
 declare var Datas: ModDatas;

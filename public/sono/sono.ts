@@ -428,7 +428,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `<p class="sn-rot">Hora de deitar</p><b class="sn-grande" id="snGrande"></b>` +
       `<div id="snToque"></div></div></div>
 <div class="wrap" style="max-width:720px;` +
-      `padding-bottom:30px"><section class="b" id="snSete"></section><section class="b"><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
+      `padding-bottom:30px"><section class="b" id="snSete"></section>` +
+      `<section class="b"><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
       `<div class="two" style="margin-top:14px"><label>Deitei às<input type="time" id="snDeitou">` +
       `</label><label>Levantei às<input type="time" id="snLevantou"></label></div>` +
       `<p class="small dim" style="margin-top:6px">Opcional. Com os dois, as horas são ` +

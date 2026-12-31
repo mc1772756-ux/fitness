@@ -140,3 +140,61 @@ main:not(:has(> .field:first-child)):not(.em-cartao) > :is(.wrap, section):first
   flex: 1;
   text-align: center;
 }
+
+/* sem dados: o título grande, o desenho do que vem e um botão */
+section:has(.vazio) > h2 {
+  font-size: 64px;
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.86;
+}
+.vazio {
+  display: grid;
+  gap: var(--e4);
+  margin-top: var(--e4);
+}
+.vazio svg {
+  width: 100%;
+  max-width: 420px;
+}
+.vazio p {
+  margin: 0;
+  font-size: var(--t-linha);
+}
+.vazio .btn {
+  min-height: var(--botao);
+}
+.vazio .cor {
+  fill: var(--field);
+}
+.vazio .fundo {
+  fill: var(--soft);
+}
+.vazio .guia {
+  fill: none;
+  stroke: var(--dim);
+  stroke-width: 4;
+  stroke-dasharray: 1 10;
+  stroke-linecap: round;
+}
+.vazio .pontos {
+  fill: var(--bg);
+  stroke: var(--dim);
+  stroke-width: 4;
+}
+
+/* movimento: os números grandes chegam em 0,6 s; nada com "reduzir movimento" */
+@media (prefers-reduced-motion: no-preference) {
+  #inicio h1,
+  #cabem,
+  .sn-grande,
+  #scan .alto .grande {
+    animation: chega 0.6s ease-out;
+  }
+}
+@keyframes chega {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
