@@ -32,6 +32,43 @@
   /* cada pergunta: jeitos de reconhecer; num jeito, todos os grupos precisam aparecer */
   const INTENCOES: [string, string, string[][]][] = [
     [
+      'porque',
+      'Por que estou cansado?',
+      [
+        [
+          'porque|pq|por que|motivo|razao|qual o motivo',
+          'cansado|cansada|cansaco|exausto|exausta|esgotado|esgotada|sem energia|sem pique|' +
+            'moido|moida|sonolento|sonolenta|fraco|fraca',
+        ],
+      ],
+    ],
+    [
+      'treinar',
+      'Posso treinar hoje?',
+      [
+        ['posso|devo|da pra|sera que|vale a pena', 'treinar|malhar|treino', 'hoje|agora'],
+        ['posso|devo|da pra', 'treinar|malhar'],
+        ['hoje', 'tem', 'treino'],
+      ],
+    ],
+    [
+      'semana',
+      'Como foi minha semana?',
+      [
+        ['como', 'semana'],
+        ['resumo|balanco|retrospectiva', 'semana'],
+        ['como', 'estou|to|tou|vou', 'indo'],
+      ],
+    ],
+    [
+      'dormir',
+      'Que horas devo dormir?',
+      [
+        ['que horas|hora|horario', 'dormir|deitar|durmo|deito|cama'],
+        ['quando', 'dormir|deitar|durmo|deito'],
+      ],
+    ],
+    [
       'mudou',
       'Por que o treino mudou?',
       [
@@ -88,7 +125,7 @@
       'Só tenho 15 minutos',
       [
         ['tenho|to com|so|apenas', 'min|mins|minuto|minutos|minutinhos|tempo'],
-        ['sem tempo|pouco tempo|correria|corrido|pressa'],
+        ['sem tempo|pouco tempo|correri*|pressa'],
         ['treino|treinos', 'rapido|curto|rapidinho'],
       ],
     ],
@@ -122,6 +159,19 @@
     ],
   ];
 
+  const PRECEDE: [string, string[]][] = [
+    ['porque', ['cansado', 'mudou', 'comer', 'dormi', 'treinar']],
+    ['mudou', ['quinze', 'porque']],
+    ['quinze', ['treinar', 'proximo']],
+    ['proximo', ['treinar', 'sabe']],
+    ['peso', ['dormir', 'sabe', 'quinze']],
+    ['quando', ['dormir', 'proximo', 'treinar']],
+    ['falta', ['comer']],
+    ['semana', ['treinar', 'quando', 'falta']],
+    ['dormir', ['comer', 'mudou', 'dormi', 'treinar']],
+    ['dormi', ['cansado', 'comer']],
+  ];
+
   const CRISE = new RegExp(
     '\\b(' +
       [
@@ -152,12 +202,22 @@
     if (CRISE.test(t)) return { trava: 'crise', ids: [] };
     if (window.Conversa?.mal(texto)) return { trava: 'mal', ids: [] };
     if (REMEDIO.test(t)) return { trava: 'remedio', ids: [] };
-    const posso = POSSO.exec(t);
+    /* "o que posso comer" e "quanto ainda posso comer" não são sobre um alimento */
+    const posso = /\b(o que|oq|quant\w*|qto)\b.*\bposso\b|^q (eu )?posso\b/.test(t)
+      ? null
+      : POSSO.exec(t);
     if (posso) return { trava: 'posso', comida: posso[1], ids: [] };
     const w = t.split(' ');
-    const ids = INTENCOES.filter(([, , jeitos]) => jeitos.some(j => j.every(g => tem(w, g))))
-      .map(x => x[0])
-      .slice(0, 2);
+    const { TAMBEM, MENOS, NAO_SEI } = window.Jeitos;
+    if (NAO_SEI.test(t)) return { ids: [], t };
+    const casa = ([id, , jeitos]: (typeof INTENCOES)[number]) =>
+      !MENOS[id]?.test(t) &&
+      (jeitos.some(j => j.every(g => tem(w, g))) || !!TAMBEM[id]?.some(r => r.test(t)));
+    let ids = INTENCOES.filter(casa).map(x => x[0]);
+    /* a pergunta mais precisa ganha das que só dividem palavras com ela */
+    for (const [quem, tira] of PRECEDE)
+      if (ids.includes(quem)) ids = ids.filter(x => !tira.includes(x));
+    ids = ids.slice(0, 2);
     return { ids, t };
   }
   const titulo = (id: string) => INTENCOES.find(x => x[0] == id)![1];

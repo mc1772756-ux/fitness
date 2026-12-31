@@ -277,7 +277,7 @@
     falta,
     quando: quandoTreinei,
     peso,
-    proximo,
+    proximo: texto => proximo('', Datas.achar(texto, today())?.de),
     quinze,
     cansado,
     dormi: () => ({
@@ -300,6 +300,10 @@
         })),
       ],
     }),
+    porque: () => window.Dialogo!.porque(),
+    treinar: texto => window.Dialogo!.treinar(texto),
+    semana: () => window.Dialogo!.semana(),
+    dormir: () => window.Dialogo!.dormir(),
     ia: () =>
       nada(
         'Não.',
@@ -333,10 +337,11 @@
       return nada('Não sei se tem o seu alérgeno', `Confira: ${nao.join(', ')}.`);
     return alergia.length
       ? nada('Atenção: alergia', `Você marcou alergia a: ${alergia.join(', ')}.`)
-      : nada(
-          'Não digo se pode ou não',
-          'Confira os ingredientes e, na dúvida, pergunte ao médico.',
-        );
+      : window.Posso?.responder(e.comida || '') ||
+          nada(
+            'Não digo se pode ou não',
+            'Confira os ingredientes e, na dúvida, pergunte ao médico.',
+          );
   }
 
   function responder(id: string, texto: string) {
@@ -351,7 +356,7 @@
     t: 'Sobre o quê? Escolha uma:',
     linhas: [],
     b: [],
-    fichas: ['O que eu como agora?', 'Qual é o próximo treino?'],
+    fichas: ['O que eu como agora?', 'Posso treinar hoje?'],
   });
 
   function continuar(c: Continuacao): RespostaLupa {
@@ -383,6 +388,10 @@
     dormi: 'anotar',
     sabe: 'o_que_sabe',
     ia: 'o_que_sabe',
+    porque: 'anotar',
+    treinar: 'proximo_treino',
+    semana: 'ver_evolucao',
+    dormir: 'anotar',
   };
   const de = (f: string, r: RespostaLupa): RespostaLupa => ({ ...r, f });
 
@@ -397,6 +406,7 @@
     /* "to com tontua": o alerta só aparece depois de desfazer o erro */
     if (livre?.trava == 'crise' || livre?.trava == 'mal')
       return [trava({ trava: livre.trava, ids: [] })];
+    if (window.Jeitos.NAO_SEI.test(t)) return [];
     if (livre && livre.fatos.length >= 2) return [de('anotar', window.FraseLivre!.cartao(livre))];
     const hoje = today();
     const imp = Imprevistos.achar(t, hoje);

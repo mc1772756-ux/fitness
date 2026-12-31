@@ -1475,3 +1475,21 @@ interface ModTrocar {
   clique: (b: HTMLElement, s: PratoMontado) => boolean;
   aprender: (itens: ItemDoPrato[]) => void;
 }
+
+interface ModPosso {
+  responder: (comida: string) => RespostaLupa | null;
+  procurar: (comida: string) => { nome: string; alimento: string; kcal: number; p: number }[];
+}
+
+interface ModDialogo {
+  porque: () => RespostaLupa;
+  treinar: (texto?: string) => RespostaLupa;
+  semana: () => RespostaLupa;
+  dormir: () => RespostaLupa;
+}
+
+interface ModJeitos {
+  TAMBEM: Record<string, RegExp[]>;
+  MENOS: Record<string, RegExp>;
+  NAO_SEI: RegExp;
+}
