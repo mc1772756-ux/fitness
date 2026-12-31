@@ -60,7 +60,7 @@ function fatosDoPlano({ p, W, dt, D }: DiaEx) {
               : 'A meta da OMS é de 150 a 300.'))
         : 'Encaixe caminhadas curtas ao longo do dia.',
     ],
-    ['Séries', `Começam em ${D.sets} por exercício, com ${D.rest} segundos de descanso.`],
+    ['Séries', `Começam em ${D.sets} por exercício. O descanso muda conforme o exercício.`],
     ['Carga certa', 'As duas últimas repetições devem ser difíceis, mas com boa técnica.'],
     [
       'Evolução',

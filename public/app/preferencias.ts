@@ -25,10 +25,17 @@ const podeEncurtar = (p: ReturnType<typeof pf>) =>
 function descansoEscolhido(normal: number, p: ReturnType<typeof pf>) {
   const v = escolhaDescanso();
   if (v == 'curto' && !podeEncurtar(p)) return normal;
-  return Math.max(45, normal + DESCANSO[v]);
+  /* o piso de 45 s não aumenta o descanso curto de alongamento */
+  return Math.max(Math.min(45, normal), normal + DESCANSO[v]);
 }
 
-/* Marca as opções e diz quanto vale o descanso de agora */
+/* "Hoje: de 45 a 90 segundos", entre todos os exercícios */
+function faixaDescanso() {
+  const t = Object.keys(EX).map(descansoDe);
+  return `Hoje: de ${Math.min(...t)} a ${Math.max(...t)} segundos, conforme o exercício.`;
+}
+
+/* Marca as opções e explica o descanso */
 function pintarPreferencias() {
   const vibra = 'vibrate' in navigator;
   $('vibraBox').hidden = !vibra;
@@ -43,7 +50,7 @@ function pintarPreferencias() {
     `[value="${pode || v != 'curto' ? v : 'normal'}"]`,
   )!.checked = true;
   $('descansoT').textContent =
-    `Hoje: ${dose().rest} segundos.` +
+    faixaDescanso() +
     (pode ? '' : ' O descanso curto não aparece para o seu perfil, por segurança.');
 }
 $('vibraOn').onchange = (e: Event) => {

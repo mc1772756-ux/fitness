@@ -136,7 +136,7 @@ const poupar = (dt?: string) =>
       /* pressão e coração: a diretriz de hipertensão para em 15 repetições */
       reps: Math.min(tetoReps(id), c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
       sec: d.sec + 5 * k + aj.sec,
-      rest: d.rest + Math.max(pausa, aj.rest),
+      rest: descansoDe(id) + Math.max(pausa, aj.rest),
       st,
     };
   };

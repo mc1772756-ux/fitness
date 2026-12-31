@@ -399,6 +399,7 @@ const FILES = [
   'app/plano/evoluir.js',
   'app/plano/cores.js',
   'app/plano/ciclo.js',
+  'app/plano/descanso.js',
   'app/plano/contas.js',
   'app/exercicio/dia.js',
   'app/exercicio/botoes.js',
