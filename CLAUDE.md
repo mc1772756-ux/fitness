@@ -68,6 +68,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Frases e rodízio sem repetição | `frases/` (um arquivo por assunto; 7 ou mais por situação) |
 | Sono | `sono/` |
 | Meu dia, replanejar e o que funciona com a pessoa | `cerebro/` (lê quem decide; não refaz conta) |
+| IA opcional da lupa (só sugere; roda no aparelho) | `entende/` (modelo BERTimbau de 6 camadas, licença MIT) |
 | Frases livres na lupa | `frase-livre/` (lista em `tests/frases-livres.json`) |
 | "E se...?" na lupa | `futuro/` |
 | Meus padrões (Início) | `padroes/` |

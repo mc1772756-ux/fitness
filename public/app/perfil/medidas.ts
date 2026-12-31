@@ -197,6 +197,8 @@ $('wipe').onclick = () => {
           'conexão e toque em Apagar minhas fotos doadas.',
       ),
     );
+  /* a IA opcional da lupa também sai do aparelho */
+  window.EntendeGuardar?.apagar().catch(e => Erros.anotar('perfil.medidas.entende', e));
   dirty = false;
   // Preferências que contam algo da pessoa (horários, músicas, conquistas) saem também.
   // Ficam os códigos das fotos doadas (servem para apagá-las) e os avisos já vistos.

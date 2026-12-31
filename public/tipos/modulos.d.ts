@@ -1203,6 +1203,31 @@ interface ModPerguntas {
   limpo: (s: string) => string;
   IDS: string[];
 }
+interface ModEntende {
+  sugerir: (
+    texto: string,
+    doCodigo: RespostaLupa[],
+    atual: () => boolean,
+    juntar: (r: RespostaLupa, antes: boolean) => void,
+  ) => void;
+  botoes: (s: SugestaoEntende, texto: string) => RespostaLupa['b'];
+}
+interface ModEntendeGuardar {
+  ler: () => Promise<CfgEntende>;
+  pronto: () => Promise<boolean>;
+  baixar: (andou: (feito: number, total: number) => void) => Promise<void>;
+  apagar: () => Promise<void>;
+}
+interface ModEntendeEscolher {
+  escolher: (
+    saida: { f: number[]; t: number[] },
+    cfg: CfgEntende,
+    doCodigo: string[],
+    recusas?: Record<string, number>,
+  ) => SugestaoEntende | null;
+  pedacos: (frase: string) => string[];
+  reservada: (frase: string) => boolean;
+}
 interface ModRespostas {
   responder: (id: string, texto: string) => RespostaLupa;
   trava: (e: Entendido) => RespostaLupa;

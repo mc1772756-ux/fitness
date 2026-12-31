@@ -82,6 +82,10 @@ const Fala = (() => {
     ['salada', 'Alface, crespa, crua', 80, {}],
     ['tomate', 'Tomate, com semente, cru', 60, { fatia: 20 }],
     ['chocolate', 'Chocolate, ao leite', 25, {}],
+    ['achocolatado', 'Achocolatado, pó', 16, { colher: 16 }],
+    ['nescau', 'Achocolatado, pó', 16, { colher: 16 }],
+    ['toddy', 'Achocolatado, pó', 16, { colher: 16 }],
+    ['leite achocolatado', 'Leite, de vaca, achocolatado', 200, { copo: 200, xicara: 200 }],
     /* gíria e apelido */
     ['cacetinho', 'Pão, trigo, francês', 50, {}],
     ['pao de sal', 'Pão, trigo, francês', 50, {}],
