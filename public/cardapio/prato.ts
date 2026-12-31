@@ -178,7 +178,8 @@
     const o = lista.find(o => o.x[0] === nome);
     if (o) return o;
     const x = SEM.test(nome) && versao(nome, i);
-    if (!x) return null;
+    /* a versão não passou por opts(): a alergia é conferida aqui */
+    if (!x || window.Alergia?.prato(pf(), x)) return null;
     return { x, f: x[4].split(' '), pr: faixaPreco(x, i), co: 1, sc: 0 };
   }
 

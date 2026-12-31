@@ -2325,7 +2325,7 @@
       'leite',
     ],
     ['Couve flor', 23, 1.8, [['colher de sopa', 25], ['unidade pequena', 30], ['porção', 69]], ''],
-    ['Couve flor (empanada)', 137, 4.2, [['porção', 69]], 'leite ovo gluten'],
+    ['Couve flor (empanada)', 137, 4.2, [['porção', 69]], 'leite ovo gluten soja'],
     ['Couve flor (frita ou refogada)', 55, 1.8, [['colher de sopa', 25], ['porção', 69]], ''],
     [
       'Coxinha',
@@ -4242,7 +4242,7 @@
       101,
       14.3,
       [['colher de sopa', 25], ['colher de servir', 76], ['concha', 141]],
-      'peixe frutos',
+      'peixe frutos soja',
     ],
     ['Moranga', 20, 0.7, [['colher de sopa', 36], ['pedaço', 50], ['porção', 70]], ''],
     ['Moranga (refogada ou ensopada)', 36, 0.7, [['colher de sopa', 36], ['porção', 70]], ''],

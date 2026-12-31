@@ -137,3 +137,29 @@ test('molho branco avisa leite e trigo mesmo sem o nome do prato', () => {
   for (const a of ['leite', 'gluten'])
     assert.ok(app.Alergia.texto(alergico([a]), 'Peixe com molho branco').length, a);
 });
+
+test('prato "sem X" escolhido hoje sai se o resto dele tem o alérgeno', () => {
+  const a = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
+    ponte: `Object.assign(globalThis.__app, { hoje: () => today(), menu: () => MENU });`,
+  });
+  const eu = extra => ({ ...perfil(extra), sexo: 'f' });
+  a.estado(eu({}), {});
+  let achou;
+  for (const [i, [, lista]] of a.menu().entries())
+    for (const x of lista) {
+      const f = x[4].split(' ');
+      if (achou || f.length < 3 || !f.some(k => k.startsWith('ovo'))) continue;
+      for (const sem of f.filter(k => !k.startsWith('ovo'))) {
+        const recusa = { type: 'recusa', date: a.hoje(), slot: i, n: x[0], sem, at: 1 };
+        a.estado(eu({}), { r: recusa });
+        if (a.escolha(i)?.x[0].includes('(sem ')) {
+          achou = { i, recusa };
+          break;
+        }
+      }
+    }
+  assert.ok(achou, 'nenhum prato de ovo com versão "sem"');
+  a.estado(alergico(['ovo']), { r: achou.recusa });
+  const depois = a.escolha(achou.i);
+  assert.ok(!depois?.f.some(k => k.startsWith('ovo')), depois?.x[0]);
+});

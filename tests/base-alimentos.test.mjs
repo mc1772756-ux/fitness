@@ -76,3 +76,7 @@ test('alimento da TACO com ingrediente escondido também avisa', () => {
   assert.deepEqual(de('Farinha, de rosca', 'gluten'), ['Trigo e glúten']);
   assert.deepEqual(de('Manjuba, frita (100 g)', 'peixe'), ['Peixe']);
 });
+
+test('"soybean oil" na referência do IBGE também marca soja', () => {
+  assert.deepEqual(de('Couve flor (empanada)', 'soja'), ['Soja']);
+});

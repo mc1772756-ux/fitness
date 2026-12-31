@@ -83,7 +83,7 @@ REF = {
     'frutos': r'\b(shrimp|crab|lobster|clams?|oysters?|squid|shellfish)\b|camarao|caranguejo',
     'amendoim': r'peanut|amendoim',
     'castanha': r'\b(walnuts?|almonds?|cashews?|hazelnuts?|pecans?|nuts)\b|castanha|\bnozes\b',
-    'soja': r'\bsoy(?!bean, *(un)?hydrogenated)\b|\btofu\b|\bsoja\b(?! *, *oleo)',
+    'soja': r'\bsoy(?!bean, *(un)?hydrogenated)(bean)?s?\b|\btofu\b|\bsoja\b(?! *, *oleo)',
     'gergelim': r'sesame|gergelim',
 }
 # alimentos puros que a regra pelo nome pegaria sem motivo
