@@ -42,12 +42,12 @@ rodar({
     console.log(todas.length + ' músicas; faltam: ' + ids.filter(i => !acervo[i]).join(', '));
     A.deepEqual(p.erros, []);
   },
-  'rock anos 80: os quatro arranjos tocam, sem estourar': async () => {
+  'rock anos 80: os dez estilos tocam, sem estourar': async () => {
     const p = await abrir();
     const r = await p.evaluate(async () => {
       const sr = 22050;
       const saidas = [];
-      for (const arranjo of [1, 2, 3, 4]) {
+      for (const arranjo of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
         const id = Object.keys(Banda.ACERVO).find(k =>
           Banda.ACERVO[k].some(m => m.genero === 'anos80' && m.arranjo === arranjo),
         );

@@ -36,5 +36,5 @@ Ignição (aquecimento), Raiz (força A), Contra a Maré (força B), Última Sé
 Fôlego (caminhada), Calmaria (alongamento e descanso). A música pertence ao exercício; a playlist é o conjunto do dia.
 
 ## Rock anos 80
-Estilo próprio (`genero: 'anos80'`): músicas em `anos80.ts`, arranjos em `banda/anos80.ts`,
+Estilo próprio (`genero: 'anos80'`): músicas em `anos80.ts`, estilos em `banda/anos80-*.ts`,
 efeitos em `banda/estudio.ts`. Usa os instrumentos do rock, sem arquivo novo.

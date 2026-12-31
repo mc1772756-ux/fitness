@@ -414,11 +414,29 @@ interface Momento80 {
   tom: number;
   raiz: number;
   base: number;
-  notas: number[];
+  fase: number;
   riff: Nota[];
   refrao: boolean;
   enche: boolean;
   comGuitarra: boolean;
+}
+/** As ferramentas de um compasso de rock anos 80. */
+interface Pecas80 {
+  acorde(tempo: number, nota: number, dur: number, abafado?: number, v?: number): void;
+  limpa(tempo: number, midi: number, dur: number, v: number, pan?: number): void;
+  solo(tempo: number, midi: number, dur: number, v: number, pan: number): void;
+  estouro(tempo: number, v: number): void;
+  teclado(tempo: number, o: NotaSintetizada): void;
+}
+/** Um estilo do rock anos 80 (banda/anos80-classicos.ts e anos80-mais.ts). */
+interface Estilo80 {
+  /** quem faz a melodia */
+  voz: 'guitarra' | 'gemeas' | 'teclado' | 'limpa';
+  maior?: boolean;
+  abreNoRefrao?: boolean;
+  semPrato?: boolean;
+  tocar(p: PartesCompasso, f: Pecas80, s: Momento80): void;
+  virada?(p: PartesCompasso, f: Pecas80): void;
 }
 /** Uma nota do sintetizador (banda/estudio.ts). */
 interface NotaSintetizada {

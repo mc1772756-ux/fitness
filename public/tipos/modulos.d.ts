@@ -369,6 +369,7 @@ interface ModFraseFim {
 
 interface ModAnos80 {
   compasso(p: PartesCompasso): void;
+  estilos: Record<number, Estilo80>;
 }
 interface ModEstudio {
   mesa(c: BaseAudioContext, saida: AudioNode): AudioNode;

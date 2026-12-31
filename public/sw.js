@@ -188,6 +188,8 @@ const FILES = [
   'banda/banda.js',
   'banda/generos.js',
   'banda/anos80.js',
+  'banda/anos80-classicos.js',
+  'banda/anos80-mais.js',
   'banda/musica-extra.js',
   'musicas/pernas.js',
   'musicas/bracos.js',
