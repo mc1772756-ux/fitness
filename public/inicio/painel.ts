@@ -179,7 +179,10 @@
           '<button class="btn" id="inFoto">Tirar foto</button>' +
           (p.care.d.renal
             ? '<a class="ghost" href="#dieta">Anotar</a>'
-            : `<button class="ghost" data-comi="${i}">Comi isso</button>`),
+            : `<button class="ghost" data-comi="${i}">Comi isso</button>`) +
+          (window.Repetir?.ontem(MENU[i][0]).length
+            ? `<button class="link" data-ontem="${i}">Igual a ontem</button>`
+            : ''),
         prato: !p.care.d.renal,
       };
     }
@@ -237,6 +240,7 @@
     if (b.id == 'inGo') comecar();
     else if (b.id == 'inFoto') $('cam').click();
     else if (b.dataset.comi) comi(b.dataset.comi);
+    else if (b.dataset.ontem) window.Repetir?.igualOntem(MENU[+b.dataset.ontem][0]);
     else if (b.dataset.dormi && ready()) {
       const antes = docs['sono-' + today()];
       save('sono-' + today(), {

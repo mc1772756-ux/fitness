@@ -1,4 +1,4 @@
-/* Segurar o dedo numa refeição abre as opções: copiar a de ontem, metade ou o dobro. */
+/* Segurar o dedo numa refeição abre as opções: metade, o dobro ou a porção inteira. */
 (() => {
   const ESPERA = 550;
   /* tocar nestes não conta como segurar */

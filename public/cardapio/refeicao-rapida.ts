@@ -11,18 +11,6 @@
       .filter(v => v.type === 'meal' && v.date === dia && v.name === nome)
       .flatMap(v => v.items as ItemRefeicao[]);
 
-  function copiar(nome: string) {
-    if (!ready()) return;
-    const itens = deOntem(docs, Compra.mais(today(), -1), nome);
-    if (!itens.length) return toast(`Não há ${nome.toLowerCase()} anotado ontem.`);
-    if (window.Alergia?.itens(pf(), itens).length)
-      return toast('A de ontem tem algo da sua alergia: não copiei.');
-    addMeal(
-      nome,
-      itens.map(x => ({ ...x })),
-    );
-  }
-
   function mudar(id: string, vez: number) {
     const antes = docs[id];
     if (!antes || !ready()) return;
@@ -48,7 +36,6 @@
     const i = card.querySelector<HTMLElement>('[data-eat]')?.dataset.eat;
     if (i === undefined) return [];
     return [
-      ['Copiar a de ontem', () => copiar(MENU[+i][0])],
       ['Comi metade', () => comer(card, 0.5)],
       ['Comi o dobro', () => comer(card, 2)],
     ];
@@ -63,7 +50,6 @@
     if (vez !== 0.5) lista.push(['Comi metade', () => mudar(id, 0.5)]);
     if (vez !== 2) lista.push(['Comi o dobro', () => mudar(id, 2)]);
     if (vez !== 1) lista.push(['Porção inteira', () => mudar(id, 1)]);
-    lista.push(['Copiar a de ontem', () => copiar(m.name)]);
     return lista;
   });
 

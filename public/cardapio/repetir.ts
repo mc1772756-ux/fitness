@@ -1,6 +1,36 @@
-/* Repetir refeição: mostra as que a pessoa mais registra e grava de novo com um toque. */
+/* Repetir refeição com um toque: a de ontem (Início e Dieta) ou as que a pessoa mais registra. */
 window.Repetir = {
   ultimo: 0,
+  /* a mesma refeição de ontem, se hoje ainda não foi anotada e não tem alérgeno */
+  ontem(nome: string): ItemRefeicao[] {
+    if (mealsOf(today()).some(([, m]) => !m.bebida && m.name === nome)) return [];
+    const itens = window.RefeicaoRapida?.deOntem(docs, Compra.mais(today(), -1), nome) ?? [];
+    return window.Alergia?.itens(pf(), itens).length ? [] : itens;
+  },
+  igualOntem(nome: string) {
+    const itens = this.ontem(nome);
+    if (!itens.length || !ready()) return;
+    const id = addMeal(
+      nome,
+      itens.map(x => ({ ...x })),
+      true,
+    );
+    const lista = itens.map(x => x.n).join(', ');
+    toast(`${nome} igual a ontem: ${lista}.`, 'Desfazer', () => save(id, null));
+  },
+  renderOntem() {
+    const box = document.getElementById('ontem')!,
+      nomes = MENU.map(([n]) => n).filter(n => this.ontem(n).length);
+    box.hidden = !nomes.length;
+    box.innerHTML = nomes.length
+      ? '<span class="dim small" style="flex-basis:100%">Igual a ontem:</span>' +
+        nomes.map(n => `<button class="ghost" data-ontem="${n}">${n}</button>`).join('')
+      : '';
+    box.onclick = e => {
+      const nome = e.target!.closest('[data-ontem]')?.dataset.ontem;
+      if (nome) this.igualOntem(nome);
+    };
+  },
   /* mesma comida nas mesmas porções = mesma refeição, qualquer que seja o horário */
   frequentes(docs: Record<string, Registro>, max = 4) {
     const M = new Map<string, RefeicaoFrequente>();
@@ -23,6 +53,7 @@ window.Repetir = {
   },
   /* o index.html chama a cada desenho da aba Dieta e passa o que o módulo usa */
   render({ docs, hide, esc, R, sum, ready, addMeal }: PedidoRepetir) {
+    this.renderOntem();
     const primeiro = (m: RefeicaoFrequente) =>
       !!(docs.memoria as MemoriaApp | undefined)?.primeiro?.includes(
         window.Habitos!.chavePrato(m.items),

@@ -35,10 +35,9 @@ rodar({
       );
       A.ok(Math.abs(a.y - b.y) < 5 && b.x > a.x, 'lado a lado');
     }),
-  'segurar o cardápio copia a refeição de ontem, e metade vale para a anotada': () =>
+  '"Igual a ontem" anota em um toque, e metade vale para a anotada': () =>
     com({ docs: ontem }, async p => {
-      await segurar(p, '#menu article:nth-child(2)');
-      await p.click('.segurado button:has-text("Copiar a de ontem")');
+      await p.click('#ontem [data-ontem="Almoço"]');
       A.match(await p.innerText('#meals'), /Lasanha de ontem[\s\S]*500 kcal/);
       A.match(await p.innerText('#falta'), /^Faltam .* de proteína/);
       await segurar(p, '#meals .item');
