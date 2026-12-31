@@ -21,15 +21,16 @@
     chao: 'tirar do chão',
   };
 
-  /* a saúde vale acima do perfil: sem meta de peso, "Perder peso" vira "Saúde" */
+  /* transtorno alimentar, gravidez, menor ou sem meta: sem cobrança, em qualquer perfil */
+  const cuidado = (p: Perfil) =>
+    !!(p.care.d.ta || p.care.d.gest || p.care.noGoal) || (+p.idade > 0 && +p.idade < 18);
+
+  /* a saúde vale acima do perfil: quem pede cuidado vira "Saúde" */
   function id(p: Perfil) {
     const e = p.perfilEntrada || '';
-    if (e != 'peso') return e;
+    if (!e || cuidado(p)) return e && 'saude';
     const imc = +p.peso && +p.altura ? p.peso / (p.altura / 100) ** 2 : 0;
-    const d = p.care.d;
-    const semMeta =
-      !!(d.ta || d.gest || p.care.noGoal) || (+p.idade > 0 && +p.idade < 18) || (imc && imc < 18.5);
-    return semMeta ? 'saude' : e;
+    return e == 'peso' && imc && imc < 18.5 ? 'saude' : e;
   }
 
   /* com doença, remédio ou dor, as frases ficam calmas */
@@ -84,9 +85,10 @@
   function meta(p: Perfil, c: CtxMeta): MetaPerfil | null {
     const e = id(p);
     if (!ORDEM[e] || p.pend) return null;
-    const dias = p.dias.length || 3,
-      comida = e == 'peso' || (e == 'saude' && p.cuidar == 'comida');
-    if (comida) return p.care.d.ta ? noites(c) : dosDias(c);
+    /* quem pede cuidado não recebe meta de treino, carga ou comida */
+    if (cuidado(p)) return noites(c);
+    const dias = p.dias.length || 3;
+    if (e == 'peso' || (e == 'saude' && p.cuidar == 'comida')) return dosDias(c);
     /* treino bloqueado: a meta não cobra exercício */
     if (p.care.block || (e == 'saude' && p.cuidar == 'sono')) return noites(c);
     if (e == 'iniciante') return treinos(c, dias, `${dias} treinos, de qualquer tamanho`);
@@ -99,7 +101,6 @@
       return barra('Meta da semana', s, l.length, 3, 'saídas');
     }
     const normal = () => treinos(c, dias, `${dias} treinos na semana`);
-    if (p.care.d.gest) return normal();
     if (e == 'musculo') {
       const l = cargas(c);
       if (!l.length) return { t: 'Meta da semana', s: 'Anote a carga para ver o que subiu' };

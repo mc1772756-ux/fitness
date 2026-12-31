@@ -70,7 +70,6 @@ test('músculo conta quem subiu a carga nesta semana', () => {
   };
   assert.equal(R.meta(pessoa('musculo'), olhar(docs)).feito, 1);
   assert.equal(R.meta(pessoa('musculo'), olhar()).total, undefined);
-  assert.equal(R.meta(pessoa('musculo', {}, { d: { gest: 1 } }), olhar(docs)).un, 'treinos');
 });
 
 test('força mostra o recorde do movimento escolhido', () => {
@@ -93,4 +92,21 @@ test('com doença, remédio ou dor, o tom é calmo', () => {
   assert.equal(R.calmo(pessoa('forca')), false);
   for (const m of [{ doe: ['has'] }, { rem: ['betab'] }, { lim: ['joelho'] }])
     assert.equal(R.calmo(pessoa('forca', m)), true);
+});
+
+test('quem pede cuidado não recebe meta de treino ou carga, em nenhum perfil', () => {
+  const docs = { a: carga('agachamento', '2027-01-04', 40) };
+  const casos = [
+    [{}, { d: { ta: 1 } }],
+    [{}, { d: { gest: 1 } }],
+    [{ idade: '16' }, {}],
+    [{}, { noGoal: 'sem meta' }],
+  ];
+  for (const id of IDS)
+    for (const [mais, care] of casos) {
+      const p = pessoa(id, { cuidar: 'comida', mov: 'agachar', ...mais }, care);
+      assert.equal(R.id(p), 'saude', id);
+      assert.equal(R.meta(p, olhar(docs, { movimento: /agacha/ })).un, 'noites', id);
+    }
+  assert.equal(R.id(pessoa('', {}, { d: { ta: 1 } })), '');
 });
