@@ -251,7 +251,8 @@ function judge(S: number, D: number, G: number) {
         'pessoa não conseguir engolir ou estiver desmaiada, não dê comida ' +
         'nem bebida e ligue 192. Não treine agora.')
     );
-  if (S >= 180 || D >= 120)
+  /* 180 por 110: elevação importante, Diretriz Brasileira de Hipertensão 2025 */
+  if (S >= 180 || D >= 110)
     return (
       'Pressão muito alta. Descanse 5 minutos e meça de novo. Se continuar ' +
       'assim, procure atendimento hoje. Com dor no peito, falta de ar, ' +

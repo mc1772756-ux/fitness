@@ -1,5 +1,6 @@
 /* Fontes científicas do app. Na tela, aparecem só no Perfil.
-   Conferidas no PubMed em 2026-12-24. */
+   Conferidas no PubMed em 2026-12-24.
+   Regras comparadas com as diretrizes em 2026-12-31: docs/REGRAS-SAUDE.md. */
 const SRC = {
   dm: ['Diabetes: ADA, Standards of Care 2026', 'https://doi.org/10.2337/dc26-S005'],
   ex: ['Exercício no diabetes: ADA, 2016', 'https://doi.org/10.2337/dc16-1728'],
