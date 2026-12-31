@@ -1,0 +1,23 @@
+/* pesquisa em cima das listas de exercícios */
+.pesquisa {
+  width: 100%;
+}
+.pesquisa input {
+  width: 100%;
+}
+.pesquisa ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.pesquisa li {
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+}
+.pesquisa button {
+  width: 100%;
+  text-align: left;
+  padding: 10px 2px;
+}

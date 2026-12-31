@@ -123,6 +123,7 @@ function diaEditor(v: string) {
   return (
     `<h3 style="margin-top:14px">Treino ${v}</h3>` +
     rascunho[v].map((item, i) => linhaEditor(v, item, i)).join('') +
+    pesquisaHTML() +
     `<label>Incluir no treino ${v}<select data-inclui="${v}"><option value="">Escolher…</option>` +
     livres.map(id => `<option value="${id}">${EX[id].n}</option>`).join('') +
     '</select></label>'
