@@ -1,7 +1,8 @@
 // Porções do dia, bebidas e desconto.
-/* Aproxima o dia da meta: porção maior (até 1,5; até 1,25 com semaglutida) e até 3 reforços tirados
-   das opções de lanche. Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce:
-   entram só lanches pequenos, para comer ao longo do dia. */
+/* Aproxima o dia da meta: porção maior (até 1,5; sem doença, 1,75 ou 2 com gasto muito alto; até 1,25 com
+   semaglutida) e reforços tirados das opções de lanche (até 3; até 5 se o dia ficar muito abaixo).
+   Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce: entram só lanches
+   pequenos, para comer ao longo do dia. */
 function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia {
   const p = pf(),
     G = goals(),
@@ -12,6 +13,17 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   /* sem meta na tela, as porções seguem uma referência que não é mostrada */
   const meta = (p.nums != 'nao' && G.kcal) || referenciaKcal(p);
   if (!meta) return o;
+  /* gasto muito alto: a meta de proteína vira uma fatia pequena da energia, e o teto dela travava as
+     porções. O teto acompanha as calorias: 18% sem doença dos 18 aos 59 anos, 15% nos outros, nunca
+     acima de 2 g por quilo (faixa aceita: 10 a 35%, DRI, IOM 2005,
+     https://doi.org/10.17226/10490) */
+  const fatia = !p.doe.length && +p.idade >= 18 && +p.idade < 60 ? 0.18 : 0.15;
+  const pelaEnergia = p.pend || p.care.d.renal ? 0 : Math.min((meta * fatia) / 4, 2 * +p.peso);
+  const tetoP = G.p ? Math.max(G.p * folga, pelaEnergia) : 0;
+  /* com doença marcada ou saúde por responder, nada passa do de sempre: 1,5 e três reforços */
+  const doente = !!p.doe.length || !!p.pend;
+  const alto = doente ? 1.5 : meta >= 3500 ? 2 : meta >= 3000 ? 1.75 : 1.5;
+  const maior = p.care.m.glp1 ? 1.25 : alto;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
     dia.reduce(
@@ -32,9 +44,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
       !p.care.noDef && !!G.kcal && base + fixoK > meta * 1.1 && base * 0.75 + fixoK > meta * 0.8
         ? 0.75
         : 1;
-    o.f = clamp(Math.round((resto / base) * 4) / 4, menor, p.care.m.glp1 ? 1.25 : 1.5);
+    o.f = clamp(Math.round((resto / base) * 4) / 4, menor, maior);
     if (protBase && G.p) {
-      const cabem = G.p * folga - fixoP;
+      const cabem = tetoP - fixoP;
       o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
     }
     if (window.Compra?.ativa()) o.f = Compra.porcao(dia, o.f);
@@ -44,14 +56,19 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   /* sem meta de proteína, os reforços só completam a energia */
   const prot = G.p || 0;
   const usados = new Set(dia.map(x => x?.x[0]));
-  /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
+  /* passado o teto de proteína, lanche quase sem proteína, como fruta, ainda cabe com pouca folga:
+     5%, ou 15% enquanto o dia está abaixo de 80% das calorias */
   const cabe = (x: PratoPontuado) =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= meta * 1.1 &&
-    (!G.p || pr + x.x[2] <= G.p * (folga + (x.x[2] <= 5 ? 0.05 : 0))) &&
+    (!G.p || pr + x.x[2] <= tetoP + (x.x[2] <= 5 ? G.p * (k < meta * 0.8 ? 0.15 : 0.05) : 0)) &&
     (!sintomas || x.x[1] <= 250);
   /* as bebidas já dão parte da energia: reforço só por caloria fica de fora */
-  while (o.extras.length < 3 && (k + bebido < meta * (magro ? 0.95 : 0.85) || pr < prot * 0.85)) {
+  /* meta alta com pouca proteína: três lanches não bastam. Vão até cinco, só enquanto o dia está
+     abaixo de 80% das calorias; o teto de proteína continua valendo (cabe) */
+  const falta3 = () => k + bebido < meta * (magro ? 0.95 : 0.85) || pr < prot * 0.85;
+  const falta5 = () => !doente && !p.care.m.glp1 && k + bebido < meta * 0.8;
+  while ((o.extras.length < 3 && falta3()) || (o.extras.length < 5 && falta5())) {
     const falta = pr < prot * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
     if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);

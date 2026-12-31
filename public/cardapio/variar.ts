@@ -96,7 +96,7 @@ window.Variar = {
       const maior = Math.max(...L.map(o => o.x[n]));
       return L.filter(o => o.x[n] >= Math.min(falta, maior * 0.9));
     };
-    const servem = cobre(cobre(lista, 2, proteina), 1, kcal / (3 - extras.length));
+    const servem = cobre(cobre(lista, 2, proteina), 1, kcal / Math.max(1, 3 - extras.length));
     const comidos = new Set([...dia, ...extras].filter(Boolean).map(o => this.tipo(o!.f, 1)));
     const novos = servem.filter(o => !comidos.has(this.tipo(o.f, 1)));
     const faltam = (o: PratoPontuado) =>

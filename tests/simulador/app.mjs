@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|passo|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|receitas-cafe|receitas-almoco|receitas-lanche|receitas-jantar|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/[a-z-]+|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas|posso|dialogo|jeitos)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(design\/pesquisa-lista|frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|passo|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|receitas-cafe|receitas-almoco|receitas-lanche|receitas-jantar|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/[a-z-]+|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas|posso|dialogo|jeitos)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 // `mais`: outros módulos e outra ponte, para simulações que precisam de mais coisas do app.
@@ -98,6 +98,7 @@ export function carregar(caminho, mais = {}) {
         doses: ((E) => ids.map((i) => ({ id: i, ...doseDe(i, E) })))(evo()), min: d.k == 'forca' ? mins(d.v) : d.min || 0 }; },
     tela(dia) { sel = dia; render(); },
     metas: () => goals(),
+    travado: () => !!window.Remedios?.travado(pf()),
     // alternativas que os botões de troca oferecem, e o treino curto sem aparelho
     trocas(dia, ids) { sel = dia; lugar = null; return ids.map((id) => ({ id, opcoes: [...new Set([viz(id, -1, ids), viz(id, 1, ids), ...outras(id, ids)].filter(Boolean))] })); },
     curto(dia, min) { sel = dia; lugar = null; const p = pf(); return Viagem.montar(min, { nivel: L[p.nivel], cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70), pode: (x) => podeEx(x) && !doeu(x), dose: (x) => doseDe(x), EX }).ids; },

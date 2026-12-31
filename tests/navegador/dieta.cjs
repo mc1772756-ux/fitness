@@ -171,7 +171,7 @@ rodar({
     }),
   'marcar: busca sem acento acha Pão e Feijão': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       await p.fill('#fq', 'pao');
       A.ok(await p.isVisible('#fl [data-f="paof"]'), 'Pão francês');
       A.ok(await p.isVisible('#fl [data-f="pao"]'), 'Pão integral');
@@ -190,7 +190,7 @@ rodar({
     }),
   'marcar: ajusta porcao, remove, salva com totais corretos': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       await p.fill('#fq', 'arroz');
       await p.click('#fl [data-f="arroz"]');
       A.ok((await p.textContent('#scan')).includes('128 kcal'), 'arroz 100 g = 128 kcal');
@@ -217,7 +217,7 @@ rodar({
     }),
   'marcar: tipo de refeicao escolhido vai para a refeicao salva': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       await p.fill('#fq', 'ovo');
       await p.click('#fl [data-f="ovo"]');
       await p.selectOption('#scanMeal', '3');
@@ -226,7 +226,7 @@ rodar({
     }),
   'marcar: Salvar desabilitado sem alimentos': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       A.ok(await p.isDisabled('#scanSave'), 'salvar habilitado com lista vazia');
     }),
   'apagar refeicao e desfazer': () =>
@@ -422,7 +422,7 @@ rodar({
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
         );
       A.ok((await over()) <= 0, 'rolagem horizontal inicial: ' + (await over()));
-      await p.click('#pick');
+      await p.abrirLista();
       await p.waitForTimeout(100);
       A.ok((await over()) <= 0, 'rolagem horizontal com painel: ' + (await over()));
     }),

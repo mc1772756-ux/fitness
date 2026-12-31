@@ -519,9 +519,11 @@ const T = {
         await p.context().close();
       }
     };
+    /* a segunda muda mesmo (o descanso depende do exercício): confere só a quarta, que é hoje */
+    const quarta = async e => (await ics(e)).split(' ')[0];
     A.equal(
-      await ics(true),
-      await ics(false),
+      await quarta(true),
+      await quarta(false),
       'o lugar escolhido para segunda mudou a duração do treino de quarta',
     );
   },

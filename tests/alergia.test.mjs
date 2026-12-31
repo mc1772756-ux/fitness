@@ -169,3 +169,8 @@ test('homus conta como gergelim', () => {
   const p = { ...app.DEF, temAlergia: 'sim', alergias: ['gergelim'] };
   assert.ok(app.Alergia.texto(p, 'Homus com palitos de cenoura').length);
 });
+
+test('rocambole de carne moída avisa leite, ovo, trigo e soja', () => {
+  for (const a of ['leite', 'ovo', 'gluten', 'soja'])
+    assert.ok(app.Alergia.texto(alergico([a]), 'Rocambole de carne moída').length, a);
+});

@@ -5,15 +5,18 @@ process.env.TZ = 'America/Sao_Paulo';
 import { writeFileSync } from 'node:fs';
 import { carregar } from './app.mjs';
 import * as CARLA from './um-ano-pessoa.mjs';
-import { PESSOAS } from './pessoas.mjs';
+import { PESSOAS as VINTE } from './pessoas.mjs';
+import { PESSOAS as DUZENTAS } from './pessoas200.mjs';
 import { auditar } from './auditoria.mjs';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.replace(/^--/, '').split('=')));
 const SEMENTE = +(args.semente ?? 1);
-/* --pessoa=0..19 troca a Carla por uma das 20 de pessoas.mjs */
+/* --pessoa=N troca a Carla por uma de pessoas.mjs, ou de pessoas200.mjs com --lista=200 */
+const PESSOAS = args.lista == '200' ? DUZENTAS : VINTE;
 const { PERFIL, VERDADE, PERIODOS, CONTA, INSISTE, rotulo } =
   args.pessoa === undefined ? CARLA : PESSOAS[+args.pessoa];
-const { INICIO, DIAS } = CARLA;
+const { INICIO } = CARLA;
+const DIAS = +(args.dias ?? CARLA.DIAS);
 
 const app = carregar(undefined, {
   /* guarda quem desenha na tela, para pintar a barra "quanto eu te conheço" */

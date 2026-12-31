@@ -15,7 +15,7 @@
         'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
         'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco|gratinad',
+        'molho branco|gratinad|rocambole',
         'provolone|gorgonzola|catupiry',
       ),
     ],
@@ -24,7 +24,7 @@
       'Ovo',
       re(
         '\\bovos?\\b|omelete|crepioca|maionese|\\bgemas?\\b|gemada|\\bclaras?\\b|albumina',
-        'quindim|pao de lo|empada|\\bbolos?\\b|bolinho|empanad|croissant|cookie|waffle',
+        'quindim|pao de lo|rocambole|empada|\\bbolos?\\b|bolinho|empanad|croissant|cookie|waffle',
       ),
     ],
     [
@@ -37,7 +37,7 @@
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
         'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco|farinha de rosca',
+        'molho branco|farinha de rosca|rocambole',
       ),
     ],
     [
@@ -74,6 +74,7 @@
       re(
         '\\bsoja\\b|tofu|shoyu|misso\\b|edamame|teriyaki|proteina (vegetal|texturizada)',
         'barra de proteina|linguica|salsicha|nutella|miojo|yakisoba',
+        'rocambole( de batata| recheado| salgado)* (de |com )?(carne|batata)',
       ),
     ],
     ['gergelim', 'Gergelim', re('gergelim|tahine|h[ou]m+us|pasta de grao')],
@@ -125,11 +126,24 @@
       .map(s => s.trim())
       .filter(s => /\p{L}{2}/u.test(s));
 
+  /* A dieta pergunta a mesma coisa milhares de vezes, e procurar nas listas é lento no celular.
+     Guarda o que já foi lido: só depende do texto e do que a pessoa marcou ou escreveu. */
+  const lido = new Map<string, unknown>();
+  function guardar<T>(chave: string, conta: () => T): T {
+    if (lido.has(chave)) return lido.get(chave) as T;
+    if (lido.size > 5000) lido.clear();
+    const v = conta();
+    lido.set(chave, v);
+    return v;
+  }
+  const quem = (p: Perfil) => JSON.stringify([p.alergias, p.alergiaOutra || '']);
+
   /* as marcadas e as que o texto de "Outra" cita: "trigo" escrito vale como a caixa */
-  const marcadas = (p: Perfil) => {
-    const ditas = escritas(p).map(nz);
-    return TIPOS.filter(([id, , re]) => p.alergias?.includes(id) || ditas.some(d => re.test(d)));
-  };
+  const marcadas = (p: Perfil) =>
+    guardar(quem(p), () => {
+      const ditas = escritas(p).map(nz);
+      return TIPOS.filter(([id, , re]) => p.alergias?.includes(id) || ditas.some(d => re.test(d)));
+    });
 
   const tem = (p: Perfil) => p.temAlergia === 'sim' && !!(p.alergias?.length || escritas(p).length);
 
@@ -142,16 +156,24 @@
   /* nomes das alergias da pessoa que aparecem no texto */
   function texto(p: Perfil, ...partes: (string | undefined)[]): string[] {
     if (!tem(p)) return [];
-    const t = nz(partes.filter(Boolean).join(' . '));
+    const junto = partes.filter(Boolean).join(' . ');
+    const { achadas, outras } = guardar(`${quem(p)}|${junto}`, () => {
+      const t = nz(junto);
+      const s = ` ${singular(t).replace(/[^a-z0-9]+/g, ' ')} `;
+      return {
+        achadas: marcadas(p)
+          .filter(([, , re]) => re.test(t))
+          .map(([id]) => id),
+        outras: escritas(p).filter(o =>
+          s.includes(` ${singular(nz(o)).replace(/[^a-z0-9]+/g, ' ')} `),
+        ),
+      };
+    });
     /* alimento da tabela do IBGE: vale também o que ele pode conter além do nome */
     const marcas = partes.flatMap(n => daTabela(n || ''));
     const lista = marcadas(p)
-      .filter(([id, , re]) => marcas.includes(id) || re.test(t))
+      .filter(([id]) => marcas.includes(id) || achadas.includes(id))
       .map(x => x[1]);
-    const s = ` ${singular(t).replace(/[^a-z0-9]+/g, ' ')} `;
-    const outras = escritas(p).filter(o =>
-      s.includes(` ${singular(nz(o)).replace(/[^a-z0-9]+/g, ' ')} `),
-    );
     return [...lista, ...outras];
   }
 

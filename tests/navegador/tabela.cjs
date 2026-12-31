@@ -4,7 +4,7 @@ const { abrir, rodar } = require('./lib.cjs'),
 const com = async (opts, fn) => {
   const p = await abrir({ aba: 'dieta', ...opts });
   try {
-    await p.click('#abreTabela');
+    await p.abrirTabela();
     await fn(p);
     A.deepEqual(p.erros, []);
   } finally {

@@ -24,17 +24,20 @@
 }
 /* Treino em tela cheia */
 #dlg.cheio .play {
-  grid-template-rows: auto minmax(260px, 1fr) auto;
+  grid-template-rows: auto auto auto;
+  align-content: space-between;
 }
 #dlg.cheio .play > .stage {
-  min-height: 42vh;
-  max-height: 56vh;
+  /* a altura vem de design/boneco-tamanho.ts */
+  height: var(--quadro, 36vh);
+  min-height: 0;
+  max-height: none;
   --k: #0d0f14;
   --pele: var(--tom, #fff);
   --longe: color-mix(in srgb, var(--pele), var(--k) 26%);
 }
 #dlg.cheio .clock {
-  font-size: min(42vw, 210px);
+  font-size: min(42vw, 17vh, 210px);
 }
 /* no alongamento o relógio encolhe: a explicação e ele cabem acima do botão */
 #dlg .play.calma .clock {
@@ -77,20 +80,15 @@
   grid-template-rows: auto auto auto auto;
   align-content: start;
 }
-#dlg.descanso .play > .stage {
-  min-height: 0;
-  height: 18vh;
-}
 .respira {
-  display: grid;
-  place-items: center;
-  gap: 10px;
-  height: 200px;
-  align-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
 }
 .respira i {
-  width: 150px;
-  height: 150px;
+  width: min(120px, 11vh);
+  height: min(120px, 11vh);
   border-radius: 50%;
   background: color-mix(in srgb, var(--fon) 22%, transparent);
   border: 4px solid var(--fon);
@@ -102,6 +100,7 @@
   transition-duration: 4s;
 }
 .respira b {
+  min-width: 8em;
   font-size: 24px;
   font-stretch: 66%;
 }
@@ -315,12 +314,7 @@ html[data-epoca='verao'] main > .field:first-child {
   padding-inline: 8px;
 }
 
-/* com o registro da série na tela, o boneco encolhe para os campos caberem acima do botão */
-#dlg .play:has(#serieBox) > .stage {
-  height: 22vh;
-  min-height: 0;
-  max-height: 22vh;
-}
+/* com o registro da série na tela, o número grande sai para os campos caberem */
 #dlg .play:has(#serieBox) .clock.reps {
   display: none;
 }

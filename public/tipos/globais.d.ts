@@ -173,6 +173,8 @@ interface Window {
   PerfilPassos?: { mostrar: (el: Element) => void };
   Ajuste: typeof Ajuste;
   Vibrar?: (padrao: number | number[]) => void;
+  Perfis?: ModPerfis;
+  PerfisRegras: ModPerfisRegras;
   B3D: ModB3D;
   Casar: typeof Casar;
   MeusPratos: ModMeusPratos;
@@ -254,3 +256,5 @@ declare var Memoria: ModMemoria;
 declare var RecadoDia: ModRecadoDia;
 declare var Perguntas: ModPerguntas;
 declare var Respostas: ModRespostas;
+declare var PerfisRegras: ModPerfisRegras;
+declare var Perfis: ModPerfis;

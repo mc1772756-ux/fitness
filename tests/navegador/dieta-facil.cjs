@@ -66,7 +66,7 @@ rodar({
     }),
   'tocar nos gramas mostra a medida caseira': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       await p.click('[data-f="arroz"]');
       const b = p.locator('#scan button.medida').first();
       A.equal(await b.innerText(), '100 g');
@@ -75,7 +75,7 @@ rodar({
     }),
   'cheddar, whey e empadão estão na lista': () =>
     com({}, async p => {
-      await p.click('#pick');
+      await p.abrirLista();
       for (const [busca, nome] of [
         ['chedd', 'cheddar'],
         ['empad', 'empadaoc'],

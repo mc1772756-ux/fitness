@@ -27,7 +27,7 @@
       'Dieta',
       [
         '<b>Tirar foto</b> estima calorias e proteínas. Confira e corrija as porções.',
-        'Sem foto, marque na lista ou descreva em texto.',
+        'Sem foto, descreva em texto ou fale o que comeu.',
         'Há água, cardápio, lista de compras e <b>Repetir com um toque</b>.',
       ],
     ],
