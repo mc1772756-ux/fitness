@@ -213,3 +213,8 @@
 #scan .item .nomeItem {
   min-height: 32px;
 }
+#scan .item .info .medida {
+  min-height: 0;
+  height: auto;
+  line-height: inherit;
+}

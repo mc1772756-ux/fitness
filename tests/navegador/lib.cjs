@@ -123,6 +123,24 @@ async function abrir({
     { timeout: 30000 },
   );
   await p.waitForTimeout(250);
+  /* treino guiado: o que é secundário fica na gaveta; o toque abre antes (e fecha para o resto) */
+  for (const acao of ['click', 'fill', 'check']) {
+    const original = p[acao].bind(p);
+    p[acao] = async (seletor, ...resto) => {
+      await p.evaluate(s => {
+        const g = document.querySelector('.gaveta');
+        if (!g) return;
+        let alvo = null;
+        try {
+          alvo = document.querySelector(s);
+        } catch {
+          return; // seletor próprio do Playwright: deixa como está
+        }
+        g.open = !!alvo && g.contains(alvo) && alvo.tagName != 'SUMMARY';
+      }, seletor);
+      return original(seletor, ...resto);
+    };
+  }
   p.ir = async a => {
     // a engrenagem some ao rolar a página (tem teste próprio, ajustes.cjs)
     if (a == 'ajustes') await p.evaluate(() => (location.hash = 'ajustes'));

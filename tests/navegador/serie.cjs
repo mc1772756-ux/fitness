@@ -26,8 +26,9 @@ rodar({
     await ateSerieComPeso(p);
     await p.fill('#sKg', '20');
     await p.fill('#sRp', '10');
-    await p.click('#sRir label:has-text("2")');
     await p.click('#nx');
+    /* a pergunta vem no descanso, depois da série */
+    await p.click('#sRir label:has-text("2")');
     const docs = (await p.dados()).docs;
     const c = Object.values(docs).find(d => d.type == 'carga');
     A.deepEqual([c.kg, c.reps, c.rir], [20, 10, 2]);

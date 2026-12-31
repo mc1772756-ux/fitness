@@ -10,7 +10,12 @@ const com = async (opts, fn) => {
     await p.context().close();
   }
 };
+/* o padrão é cor lisa; aqui o cenário vem no automático, sem apagar o que o teste escolheu */
 const treino = async p => {
+  await p.evaluate(() => {
+    if (!localStorage.getItem('passo-prato-cenario'))
+      localStorage.setItem('passo-prato-cenario', 'auto');
+  });
   await p.click('#go');
   await p.waitForTimeout(150);
 };

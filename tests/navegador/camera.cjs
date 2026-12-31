@@ -225,6 +225,12 @@ const falso = (p, ritmo = 1000, amp = 1.25) => p.evaluate(falsoNoNavegador, [rit
 
 // Passos
 const dataCam = p => p.locator('details.ex:has([data-cam])');
+/* no treino guiado a câmera fica na gaveta */
+const abrirGaveta = p =>
+  p.evaluate(() => {
+    const g = document.querySelector('.gaveta');
+    if (g) g.open = true;
+  });
 async function abrirLista(p) {
   const det = dataCam(p).first();
   await det.locator('summary').click();
@@ -334,6 +340,7 @@ pronto
         async p => {
           await falso(p);
           await guiado(p);
+          await abrirGaveta(p);
           A.equal(await p.locator('#cm').isVisible(), true);
         },
       ),
@@ -343,6 +350,7 @@ pronto
           await falso(p);
           await guiado(p);
           const antes = await p.textContent('#play h2');
+          await abrirGaveta(p);
           await p.click('#cm');
           await p.waitForSelector('#treino-camera[open]');
           await p.waitForFunction(() =>
@@ -379,6 +387,7 @@ pronto
               await p.click('#nx');
             }
             if (!ok) continue;
+            await abrirGaveta(p);
             await p.click('#cm');
             await p.waitForSelector('#treino-camera[open]');
             A.equal(await p.textContent('#ps'), 'Continuar', 'o cronômetro deveria pausar');
@@ -408,6 +417,7 @@ pronto
       '06 fechar o treino fecha a câmera': t({ init: [GRAVA] }, async p => {
         await falso(p);
         await guiado(p);
+        await abrirGaveta(p);
         await p.click('#cm');
         await p.waitForSelector('#treino-camera[open]');
         await p.waitForFunction(() => document.querySelector('#treino-camera video')?.srcObject);

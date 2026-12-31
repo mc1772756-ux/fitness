@@ -98,7 +98,8 @@ function mostrarPasso(g: Guiado) {
   $('play').classList.toggle('calma', !!s.cool);
   ligarMusica(g, v, pausa);
   setFig($('pf'), n.id!);
-  if (!s.par) painelSerie(s, q, $('play').querySelector('.in > p.small'));
+  if (!s.par) painelSerie(s, q, $('play').querySelector('.in > p.small'), !g.steps[g.i + 1]);
+  painelEsforco(g, $('play').querySelector('.in > p'));
   ligarBotoes(g);
   falarPasso(v);
   if (cam) $('cm').onclick = () => contarComCamera(g, v);

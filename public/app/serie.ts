@@ -13,7 +13,37 @@ const RIR = [
   ['3', '3 ou mais'],
 ];
 const ultimaCarga = (id: string): SerieFeita | undefined => sessao!.peso[id] || cargas(id).at(-1);
-function painelSerie(s: Passo, q: Dose, depoisDe: Element | null) {
+/* quantas sobravam: perguntado no descanso, para a série não ficar cheia de campos */
+function htmlDoEsforco() {
+  const cuidado = pf().care.d.has || pf().care.d.cardio || pf().care.d.gest;
+  return (
+    `<fieldset id="sRir"><legend>Quantas repetições ainda dava para fazer?</legend>` +
+    `<div class="chips">${RIR.map(
+      ([v, t]) => `<label><input type="radio" name="rir" value="${v}"><span>${t}</span></label>`,
+    ).join('')}</div>` +
+    (cuidado ? '<p class="small">Deixe pelo menos 2 sobrando e não prenda o ar.</p>' : '') +
+    '</fieldset>'
+  );
+}
+/* logo depois de uma série (descanso ou alongamento): o esforço dela */
+function painelEsforco(g: Guiado, depoisDe: Element | null) {
+  const s = g.steps[g.i],
+    ant = g.steps[g.i - 1];
+  if (s.s || !ant?.s || ant.par || enxuto() || CARDIO.includes(ant.id!) || !depoisDe) return;
+  depoisDe.insertAdjacentHTML('afterend', htmlDoEsforco());
+  const caixa = $('play').querySelector('#sRir')!;
+  const antes = sessao!.rir[ant.id!];
+  if (antes !== undefined)
+    caixa.querySelector<HTMLInputElement>(`input[value="${antes}"]`)!.checked = true;
+  caixa.addEventListener('change', e => {
+    const rir = +(e.target as HTMLInputElement).value;
+    sessao!.rir[ant.id!] = rir;
+    const peso = sessao!.peso[ant.id!];
+    if (ant.pos !== undefined && peso)
+      ant.pos = gravarCarga(ant.id!, peso.kg, peso.reps, rir, ant.pos);
+  });
+}
+function painelSerie(s: Passo, q: Dose, depoisDe: Element | null, ultimo = false) {
   if (!s.s || !depoisDe || CARDIO.includes(s.id!)) return;
   const u = comPeso(s.id!) ? ultimaCarga(s.id!) : null;
   const campos = comPeso(s.id!)
@@ -25,15 +55,8 @@ function painelSerie(s: Passo, q: Dose, depoisDe: Element | null) {
   const passada = u
     ? `<p class="small">Última vez: ${virgula(u.kg)} kg, ${u.reps} repetições. ${sug || ''}</p>`
     : '';
-  const cuidado = pf().care.d.has || pf().care.d.cardio || pf().care.d.gest;
-  const esforco = enxuto()
-    ? ''
-    : `<fieldset id="sRir"><legend>Quantas repetições ainda dava para fazer?</legend>` +
-      `<div class="chips">${RIR.map(
-        ([v, t]) => `<label><input type="radio" name="rir" value="${v}"><span>${t}</span></label>`,
-      ).join('')}</div>` +
-      (cuidado ? '<p class="small">Deixe pelo menos 2 sobrando e não prenda o ar.</p>' : '') +
-      '</fieldset>';
+  /* sem descanso depois, a pergunta fica na própria série */
+  const esforco = ultimo && !enxuto() ? htmlDoEsforco() : '';
   if (!campos && !esforco) return;
   const caixa = document.createElement('div');
   caixa.id = 'serieBox';

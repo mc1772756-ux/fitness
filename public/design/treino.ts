@@ -99,7 +99,7 @@
         .querySelector('.in p')!
         .insertAdjacentHTML(
           'afterend',
-          `<div class="clock reps" aria-hidden="true">${reps[1]}<small>reps</small></div>`,
+          `<div class="clock reps" aria-hidden="true">${reps[1]}<small>repetições</small></div>`,
         );
     }
     parar();

@@ -176,8 +176,9 @@
   };
 
   const escolha = () => {
-    const v = Design.ler('cenario', 'auto');
-    return NOMES[v] ? v : 'auto';
+    /* sem escolha, o treino fica em cor lisa */
+    const v = Design.ler('cenario', 'nenhum');
+    return NOMES[v] ? v : 'nenhum';
   };
   function qual(hora: number) {
     const v = escolha();

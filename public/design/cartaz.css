@@ -370,3 +370,12 @@ body:has(main.em-cartao) :is(#eu, #lupa, #engrenagem) {
   color: #fff;
   --field: #0d0f14;
 }
+/* a palavra mede a coluna, não a tela: com "Letras grandes" também cabe */
+#inicio .hero .oque,
+#inicio .hero.com .oque {
+  align-self: stretch;
+  container-type: inline-size;
+}
+#inicio h1 {
+  font-size: clamp(48px, calc(100cqw / (var(--n, 8) * 0.45)), 148px);
+}

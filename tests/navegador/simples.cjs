@@ -97,7 +97,7 @@ for (const largura of [320, 390, 1100])
       await p.check('#letraOn');
       for (const aba of ['exercicio', 'dieta', 'agenda', 'perfil']) {
         await p.ir(aba);
-        A.deepEqual(await fora(p), [], aba);
+        A.deepEqual(await fora(p), [], aba + ' ' + JSON.stringify(await fora(p)));
       }
       await p.ir('exercicio');
       await p.screenshot({ path: `/tmp/shot/g${largura}.png` });

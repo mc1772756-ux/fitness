@@ -73,7 +73,7 @@ rodar({
     await p.fill('#sRp', '12');
     await p.click('#nx');
     await p.click('#nx');
-    A.match(await p.innerText('#serieBox'), /Última vez: 10 kg, 12 repetições\./);
+    A.match(await p.textContent('#serieBox'), /Última vez: 10 kg, 12 repetições\./);
   }),
   'fechar o app no meio e voltar na mesma série': t(async p => {
     await p.click('#go');

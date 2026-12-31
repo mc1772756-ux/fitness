@@ -1,0 +1,274 @@
+/* Treino guiado: cartaz. A barra e o sair no alto, o boneco cortado à direita,
+   o número enorme embaixo à esquerda e um botão. O resto sobe na gaveta. */
+#dlg.cheio .play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  gap: 0;
+  isolation: isolate;
+}
+#dlg.cheio .play > .row:first-child {
+  justify-content: flex-end !important;
+}
+#dlg.cheio .play > .row:first-child .bar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  margin: 0;
+}
+#dlg.cheio #quit {
+  font-size: 0;
+  min-width: 48px;
+  min-height: 48px;
+  text-decoration: none;
+}
+#dlg.cheio #quit::after {
+  content: '✕';
+  font-size: 28px;
+  font-weight: 800;
+}
+#dlg.cheio #quit:not([aria-label='Sair']) {
+  font-size: var(--t-texto);
+}
+#dlg.cheio #quit:not([aria-label='Sair'])::after {
+  content: none;
+}
+#dlg.cheio .play > .stage {
+  position: absolute;
+  z-index: -1;
+  right: -28px;
+  top: 36px;
+  width: 70%;
+  height: calc(100% - 200px);
+}
+/* exercício deitado ocupa a largura, e o número vai para baixo dele */
+#dlg.cheio .play.chao > .stage {
+  right: 0;
+  left: 0;
+  width: 100%;
+  top: 100px;
+  height: 28vh;
+}
+#dlg.cheio .in {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e2);
+}
+#dlg.cheio .in > * {
+  margin: 0;
+}
+#dlg.cheio .in h2 {
+  max-width: 55%;
+  font-size: clamp(26px, 8vw, 40px);
+  line-height: 1;
+}
+#dlg.cheio .play.chao .in h2 {
+  max-width: 100%;
+}
+#dlg.cheio .in > p {
+  max-width: 45%;
+  font-weight: 700;
+}
+#dlg.cheio .lista {
+  display: none;
+}
+/* número enorme, sempre no pé, junto do botão */
+#dlg.cheio .in > .clock {
+  margin-top: auto;
+  font-size: min(46vw, 22vh, 206px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.85;
+}
+#dlg.cheio .in > .clock.reps small {
+  font-size: var(--t-linha);
+  font-weight: 700;
+  align-self: flex-start;
+}
+#dlg.cheio .in > .clock.reps {
+  flex-direction: column-reverse;
+  gap: var(--e1);
+}
+#dlg.cheio .pontos {
+  display: flex;
+  gap: 6px;
+}
+#dlg.cheio .pontos i {
+  width: 28px;
+  height: 6px;
+  background: currentColor;
+  opacity: 0.35;
+}
+#dlg.cheio .pontos i.f {
+  opacity: 1;
+}
+#dlg.cheio .in > p:not(.small) {
+  order: 2;
+}
+#dlg.cheio .in > .pontos {
+  order: 1;
+}
+#dlg.cheio .in > #sRir,
+#dlg.cheio .in > .row,
+#dlg.cheio .in > .acao,
+#dlg.cheio .in > p.small:not(#faixa) {
+  order: 3;
+}
+#dlg.cheio .in > .row {
+  gap: var(--e3);
+  align-self: stretch;
+  justify-content: center;
+}
+#dlg.cheio .in > .acao {
+  align-self: stretch;
+}
+#dlg.cheio #nx {
+  min-height: var(--botao);
+  border-radius: var(--canto);
+  font-size: var(--t-linha);
+}
+/* gaveta: um puxador; aberta, sobe uma folha branca */
+#dlg.cheio .gaveta > summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  cursor: pointer;
+}
+#dlg.cheio .gaveta > summary::-webkit-details-marker {
+  display: none;
+}
+html #dlg.cheio details.gaveta:not(.ex) > summary::before {
+  content: '';
+  width: 44px;
+  height: 5px;
+  border: 0;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.7;
+  margin: 0;
+  transform: none;
+}
+#dlg.cheio .gaveta[open] {
+  position: fixed;
+  z-index: 6;
+  inset: auto 0 0;
+  max-height: 72vh;
+  overflow: auto;
+  padding: 0 var(--e4) var(--e4);
+  border-radius: var(--gaveta) var(--gaveta) 0 0;
+  background: var(--pbg);
+  color: var(--pink);
+  --bg: var(--pbg);
+  --ink: var(--pink);
+  --dim: var(--pdim);
+  --accent: var(--pac);
+  --line: var(--pline);
+  --act: var(--pink);
+  --on: var(--pbg);
+  animation: sobe 0.25s ease-out;
+}
+#dlg.cheio .gaveta > div {
+  display: grid;
+  gap: var(--e1);
+}
+#dlg.cheio .gaveta > div > .link,
+#dlg.cheio .gaveta > div > .ghost {
+  min-height: var(--linha);
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 800;
+  text-decoration: none;
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+@keyframes sobe {
+  from {
+    transform: translateY(40%);
+  }
+}
+/* descanso: o círculo que respira e o relógio no meio; sem boneco */
+#dlg.cheio.descanso .play > .stage {
+  display: none;
+}
+#dlg.cheio.descanso .respira {
+  flex-direction: column;
+  margin-top: var(--e4);
+}
+#dlg.cheio.descanso .in {
+  align-items: center;
+  text-align: center;
+}
+#dlg.cheio.descanso .in h2 {
+  display: none;
+}
+#dlg.cheio.descanso .in > .clock {
+  margin-top: 0;
+  font-size: min(52vw, 26vh, 220px);
+}
+#dlg.cheio.descanso .in > p {
+  max-width: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dlg.cheio .gaveta[open] {
+    animation: none;
+  }
+}
+@media (min-width: 820px) {
+  #dlg.cheio .play {
+    max-width: 620px;
+    margin-inline: auto;
+  }
+}
+#dlg.cheio.descanso .play > .stage {
+  display: none !important;
+}
+#dlg.cheio .play.chao .in > h2 {
+  margin-bottom: 28vh;
+}
+#dlg.cheio.descanso .play.chao .in > h2 {
+  margin-bottom: 0;
+}
+#dlg.cheio.descanso .play > .boneco3d {
+  display: none !important;
+}
+#dlg.cheio .pontos {
+  align-items: center;
+  align-self: stretch;
+}
+#dlg.cheio .pontos .peso {
+  margin-left: auto;
+  min-height: 44px;
+  font-weight: 800;
+}
+/* o boneco gira ao toque; o texto e os botões continuam por cima dele */
+#dlg.cheio .play > .stage {
+  z-index: 0;
+}
+#dlg.cheio .in {
+  pointer-events: none;
+}
+#dlg.cheio .in > * {
+  position: relative;
+  z-index: 1;
+  pointer-events: auto;
+}
+#dlg.cheio .play > .row:first-child {
+  position: relative;
+  z-index: 3;
+}
+/* no descanso o título some só da vista: o leitor de tela continua ouvindo */
+#dlg.cheio.descanso .in h2 {
+  display: block;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
