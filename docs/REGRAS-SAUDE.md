@@ -42,6 +42,15 @@ Conferido em 31/12/2026. "Texto lido" = trecho aberto e comparado nessa data.
 
 "Resumo" e "nada contrário": só o resumo do estudo foi lido, que nem sempre traz o número.
 
+## Cardápio de quem não vê meta de calorias (corrigido em 31/12)
+
+Grávida ou amamentando, menor de 18, "sem números" e outras condições recebiam porção 1 e
+nenhum reforço: cerca de 1.250 a 1.290 kcal por dia. Agora as porções seguem uma referência
+que não aparece na tela ([IOM, DRI de energia, 2005][dri]; acréscimo de 340 kcal na gravidez
+e amamentação). As equações foram conferidas por trechos de busca, não no relatório.
+Doença renal continua em porção 1, porque porção maior aumentaria a proteína.
+O app não pergunta o trimestre: 340 é menos que o 3º (452) e sobra no 1º (0).
+
 ## Escolhas do app (sem estudo que fixe o número)
 
 Água 35 ml/kg, prazos de 10 e 21 dias, tirar exercício que doeu 2 vezes,
@@ -61,6 +70,7 @@ cochilo já chama de tarde (depois das 15h).
 [med]: https://medlineplus.gov/druginformation.html
 [coc]: https://doi.org/10.1093/sleep/29.6.831
 [issn]: https://doi.org/10.1186/s12970-017-0177-8
+[dri]: https://doi.org/10.17226/10490
 [has]: https://doi.org/10.36660/abc.20250624
 [dis]: https://doi.org/10.36660/abc.20250640
 [ada]: https://doi.org/10.2337/dc16-1728

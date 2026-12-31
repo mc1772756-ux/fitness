@@ -71,6 +71,7 @@ const OUTRAS: [string, string[][]][] = [
   [
     'Comida',
     [
+      ['Energia na gravidez, amamentação e antes dos 18: IOM, 2005', doi('10.17226/10490')],
       ['Proteína: ISSN, 2017', doi('10.1186/s12970-017-0177-8')],
       ['Creatina, dose e segurança: ISSN, 2017', doi('10.1186/s12970-017-0173-z')],
       ['Creatina e massa magra, 2022', doi('10.1016/j.nut.2022.111791')],

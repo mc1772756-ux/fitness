@@ -146,7 +146,7 @@ function renderSemana() {
           .join('')}` +
         `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
         bebidasDoDia(d) +
-        `${planos[n].f != 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
+        `${planos[n].f != 1 && pf().nums != 'nao' ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
         `</details>`
       );
     })

@@ -429,6 +429,7 @@ const FILES = [
   'app/dieta/alimentos.js',
   'app/dieta/pratos.js',
   'app/dieta/escolha.js',
+  'app/dieta/referencia.js',
   'app/dieta/dia.js',
   'app/dieta/menu.js',
   'app/dieta/semana.js',
