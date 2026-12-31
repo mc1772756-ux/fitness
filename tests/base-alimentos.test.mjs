@@ -80,3 +80,17 @@ test('alimento da TACO com ingrediente escondido também avisa', () => {
 test('"soybean oil" na referência do IBGE também marca soja', () => {
   assert.deepEqual(de('Couve flor (empanada)', 'soja'), ['Soja']);
 });
+
+test('achocolatado em pó: na fala, na foto e pela marca', () => {
+  const app = { FOOD: { leite: ['Leite', 61, 3.2] } };
+  const arquivos = ['tabela/dados.js', 'foto/casar.js', 'fala/interpretar.js', 'tabela/tela.js'];
+  const fim = '\nwindow.Tabela = Tabela;';
+  new Function('window', '$', arquivos.map(ler).join('\n') + fim)(app, () => ({}));
+  const nomes = f => app.Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  assert.deepEqual(nomes('2 colheres de achocolatado em pó'), [['Achocolatado, pó', 32]]);
+  assert.deepEqual(nomes('nescau'), [['Achocolatado, pó', 16]]);
+  assert.equal(nomes('um copo de leite com toddy')[1][0], 'Achocolatado, pó');
+  assert.equal(nomes('leite achocolatado')[0][0], 'Leite, de vaca, achocolatado');
+  assert.equal(app.Casar.achar('Achocolatado em pó')?.[0], 'Achocolatado, pó');
+  assert.ok(app.Tabela.buscar('nescau').some(a => a[0] == 'Achocolatado, pó'));
+});

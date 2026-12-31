@@ -4,6 +4,7 @@
 const Casar = (() => {
   /* [alimento em tabela/dados.js, nomes separados por |] */
   const NOMES = [
+    ['Achocolatado, pó', 'achocolatado|achocolatado po|achocolatado em po|nescau|toddy'],
     ['Arroz, tipo 1, cozido', 'arroz|arroz branco|arroz agulhinha'],
     ['Arroz, integral, cozido', 'arroz integral'],
     ['Arroz carreteiro', 'arroz carreteiro'],
