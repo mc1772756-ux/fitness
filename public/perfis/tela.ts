@@ -76,10 +76,9 @@
         .filter(([, c]) => c)
         .slice(0, 3)
         .map(([i, c]) => `${EX[i].n} ${txtCarga(c!)}`);
-      const t = p.care.d.gest ? 'Última carga' : 'Carga da última vez';
-      return l.length ? `${t}: ${l.join('; ')}.` : '';
+      return l.length ? `Carga da última vez: ${l.join('; ')}.` : '';
     }
-    if (e == 'forca' && !p.care.d.gest) {
+    if (e == 'forca') {
       const re = MOVIMENTOS[p.mov];
       const c = re && recorde(ids.filter(i => re.test(i)).flatMap(cargas));
       return c ? `Recorde em ${EX[c.id].n}: ${txtCarga(c)}.` : '';
