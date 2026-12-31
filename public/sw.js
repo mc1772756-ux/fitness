@@ -309,6 +309,7 @@ const FILES = [
   'cardapio/passo.js',
   'cardapio/passo-tela.js',
   'design/treino.js',
+  'design/boneco-tamanho.js',
   'design/mapa.js',
   'design/festa.js',
   'design/aparencia.js',

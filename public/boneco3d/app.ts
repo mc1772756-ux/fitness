@@ -1,7 +1,16 @@
 /* Boneco 3D no app: assume os desenhos quando o aparelho aguenta; senão fica o desenho. */
 window.Boneco3D = (() => {
   const CHAVE = 'passo-prato-3d';
-  const ARQUIVOS = ['base', 'natural', 'movimento', 'cenario', 'contato', 'enfeites', 'sombras', 'visor'];
+  const ARQUIVOS = [
+    'base',
+    'natural',
+    'movimento',
+    'cenario',
+    'contato',
+    'enfeites',
+    'sombras',
+    'visor',
+  ];
   const PELE = '#d99e74',
     CABELO = '#1f1a17';
   let visor: InstanceType<ModB3D['Visor']> | null = null,
@@ -177,17 +186,21 @@ window.Boneco3D = (() => {
     });
   }
 
+  /* a tela de cada desenho: outros elementos podem entrar entre os dois */
+  const telas = new WeakMap<Element, HTMLCanvasElement>();
+
   /* desenho que se mexe: uma tela por cima do quadro */
   function aoVivo(el: Element, id: string, t: number, giro: number, caixa: Caixa) {
     const pai = el.parentNode as HTMLElement;
-    let tela = el.nextElementSibling as HTMLCanvasElement | null;
-    if (!tela?.classList.contains('boneco3d')) {
+    let tela = telas.get(el);
+    if (tela?.parentNode != pai) {
       tela = document.createElement('canvas');
       tela.className = 'boneco3d';
       tela.setAttribute('aria-hidden', 'true');
       tela.style.cssText = 'position:absolute;pointer-events:none;margin:0';
       if (getComputedStyle(pai).position == 'static') pai!.style.position = 'relative';
       el.after(tela);
+      telas.set(el, tela);
     }
     tamanhos.observe(el);
     /* aparelho apertado: mantém o quadro anterior um pouco mais */
