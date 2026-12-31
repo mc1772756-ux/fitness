@@ -139,6 +139,14 @@ async function abrir({
   p.mais = abreTudo('#menu [data-mais][aria-expanded="false"]');
   p.trocar = abreTudo('#exList [data-trocar][aria-expanded="false"]');
   p.dados = () => p.evaluate(() => JSON.parse(localStorage.getItem('passo-prato-v1')));
+  // sem botão na Dieta: a lista aparece após a foto, e a tabela pela voz ("Falar o que comi")
+  p.abrirLista = () =>
+    p.evaluate(() => {
+      clearScan();
+      scan = { txt: '', meal: guess(), items: [], est: false, add: true };
+      renderScan();
+    });
+  p.abrirTabela = () => p.evaluate(() => Tabela.abrir());
   return p;
 }
 // rodar({'nome do teste':async()=>{...assert...}})

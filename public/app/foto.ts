@@ -37,12 +37,6 @@ async function onFile(e: Event) {
   }
 }
 $('cam').onchange = $('gal').onchange = onFile;
-$('pick').onclick = () => {
-  clearScan();
-  scan = { txt: '', meal: guess(), items: [], est: false, add: true };
-  renderScan();
-  $('scan').scrollIntoView({ block: 'start' });
-};
 $('noPhoto').onclick = () => {
   clearScan();
   scan = { txt: '', meal: guess() };

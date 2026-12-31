@@ -43,10 +43,9 @@ rodar({
 
   'Dieta: só Tirar foto à vista; o resto em Outras formas': t({ aba: 'dieta' }, async p => {
     A.equal(await vis(p, '#dieta label.btn'), true);
-    A.equal(await vis(p, '#pick'), false);
+    A.equal(await vis(p, '#noPhoto'), false);
     await p.click('#outrosModos > summary');
-    for (const s of ['#pick', '#noPhoto', '#abreFala', '#abreTabela', '#abreLeitor'])
-      A.equal(await vis(p, s), true, s);
+    for (const s of ['#noPhoto', '#abreFala', '#abreLeitor']) A.equal(await vis(p, s), true, s);
   }),
 
   'garrafa: salva o tamanho, soma e desfaz': t({ aba: 'dieta' }, async p => {

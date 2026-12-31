@@ -218,5 +218,4 @@ const Tabela = {
     this.desenharPrato();
   },
 };
-$('abreTabela').onclick = () => Tabela.abrir();
 $('abreFala').onclick = () => window.FalaTela?.abrir();

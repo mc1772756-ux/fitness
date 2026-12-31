@@ -87,7 +87,7 @@ rodar({
   'cadastra o prato, acha na tabela, apaga e desfaz': () =>
     com({}, async p => {
       await cadastrar(p, 'Moqueca da vó');
-      await p.click('#abreTabela');
+      await p.abrirTabela();
       await p.fill('#tabBusca', 'moqueca');
       A.match(
         await p.innerText('#tabResultados'),
@@ -102,7 +102,7 @@ rodar({
   'alergia: avisa na busca e na foto, e não volta como atalho': () =>
     com({ prof: { temAlergia: 'sim', alergias: ['frutos'] } }, async p => {
       await cadastrar(p, 'Moqueca da vó');
-      await p.click('#abreTabela');
+      await p.abrirTabela();
       await p.fill('#tabBusca', 'moqueca');
       await p.click('[data-al="0"]');
       A.match(await p.innerText('#tabEscolha'), /Não sei se dendê da feira/);
