@@ -2,7 +2,9 @@
 (() => {
   const OUTRO = new RegExp(
     '\\b(meu|minha) (filh\\w+|marido|esposa|mulher|mae|pai|amig\\w+|chefe|irm\\w+|namorad\\w+|' +
-      'av[oa]|vizinh\\w+|cachorro|gato)\\b|\\b(o|a) (cachorro|gato|bebe)\\b|' +
+      'av[oa]|vizinh\\w+|cachorro|gato)\\b|' +
+      '\\b(o|a) (cachorro|gato|bebe|vizinh\\w+|filh\\w+|' +
+      'amig\\w+|chefe|mae|pai|marido|esposa)\\b|' +
       '\\b(ele|ela|eles|elas|alguem)\\b|' +
       '\\b(dormiu|comeu|bebeu|tomou|almocou|jantou|treinou|malhou|pulou|acordou|correu)\\b',
   );
@@ -49,7 +51,7 @@
 
   function sono(t: string): Fato | null {
     const h = new RegExp(
-      `\\bdormi(?: so| umas| apenas| cerca de| tipo)? (${N}) ?(h|hs|horas?)\\b`,
+      `\\bdormi(?: so| umas| apenas| cerca de| tipo)? (${N}) ?(h|hs|hrs|horas?)\\b`,
     ).exec(t);
     if (h && num(h[1]) >= 1 && num(h[1]) <= 14) return { tipo: 'sono', h: num(h[1]) };
     if (/\b(noite (ruim|pessima|horrivel)|insonia|virei a noite|preguei o olho)\b/.test(t))

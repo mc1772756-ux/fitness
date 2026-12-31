@@ -46,6 +46,12 @@ rodar({
     assert.ok(!(await p.dados()).docs[chave]);
     sem(p);
   },
+  'treino marcado perto de deitar ganha um aviso': async () => {
+    const p = await ir({ prof: { ...prof, hora: '23:00' }, agora: HOJE + 'T12:00' });
+    await p.click('#meuDia > summary');
+    assert.match(await p.textContent('#meuDia'), /perto da hora de deitar/);
+    sem(p);
+  },
   'frase livre anota várias coisas e um Desfazer volta tudo': async () => {
     const p = await ir({ docs: {}, agora: HOJE + 'T12:30' });
     await lupa(p, 'comi pão, ovo e café e dormi mal');
@@ -62,7 +68,7 @@ rodar({
   'e se eu treinar 4 vezes': async () => {
     const p = await ir();
     await lupa(p, 'e se eu treinar 4 vezes?');
-    assert.match(await p.textContent('#pergR'), /treinos em 4 semanas/);
+    assert.match(await p.textContent('#pergR'), /treinos de força em 4 semanas/);
     await foto(p, '4-futuro', '#busca');
     sem(p);
   },

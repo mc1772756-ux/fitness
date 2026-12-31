@@ -116,6 +116,10 @@
           d!.motivos.map(m => `<li>${esc(m)}</li>`).join('') +
           '</ul></details>'
         : '') +
+      /* o horário é escolha da pessoa: não muda sozinho, só avisa */
+      (d!.treino.h && !d!.treino.feito && !R.cabe(d!.treino.h, d!.treino.min, e!.acorda, d!.deitar)
+        ? '<p class="small">O treino termina perto da hora de deitar.</p>'
+        : '') +
       cartao() +
       '</div>';
     if (x != desenhado) {
