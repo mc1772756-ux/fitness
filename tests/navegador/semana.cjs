@@ -247,25 +247,17 @@ rodar({
         'texto: ' + (await p.textContent('#semSub')) + ' | esperado: ' + esperado,
       );
     }),
-  'nums:nao esconde kcal e porcoes na semana': () =>
+  'nums:nao esconde kcal e multiplicador de porcao na semana': () =>
     com({ prof: { nums: 'nao' } }, async p => {
       A.ok(await p.isVisible('#semSec'), 'semana deveria aparecer sem numeros');
-      const txt = await p.textContent('#semSec');
+      const txt = (await p.textContent('#semSec')) + (await p.textContent('#reforco'));
       A.ok(
-        !/kcal|g de proteína/.test(txt),
-        'numero na semana: ' + (txt.match(/.{0,20}(kcal|g de proteína).{0,10}/) || [''])[0],
+        !/kcal|g de proteína|\d×/.test(txt),
+        'numero na semana: ' + (txt.match(/.{0,20}(kcal|g de proteína|\d×).{0,10}/) || [''])[0],
       );
-      A.ok(
-        !(await dias(p)).some(d =>
-          d.itens.some(t => t.startsWith('Porções') || t.startsWith('Reforço')),
-        ),
-        'porcao ou reforco com nums:nao',
-      );
-      A.equal(await p.locator('#reforco [data-extra]').count(), 0);
-      const f = await p.evaluate(() =>
-        semana().planos.every(x => x.f === 1 && x.extras.length === 0),
-      );
-      A.ok(f, 'plano ajustou porcao com nums:nao');
+      /* a porcao cresce pela referencia que nao aparece na tela */
+      const f = await p.evaluate(() => semana().planos.some(x => x.f > 1));
+      A.ok(f, 'porcao deveria crescer mesmo sem numeros');
       A.ok((await compras(p)).length > 5);
     }),
   'doenca renal: secao de semana e cardapio escondidos': () =>

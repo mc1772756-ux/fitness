@@ -89,7 +89,9 @@ function renderMenu() {
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
             p.nums == 'nao'
-              ? ''
+              ? fatorDe(o!, hoje.f) > 1 && !o!.marmita
+                ? '<span class="dim">Porção maior</span> '
+                : ''
               : `<span class="dim">${R(porcao!.kcal)} kcal, ${R(porcao!.p)} g de ` +
                 `proteína${fatorDe(o!, hoje.f) != 1 ? `, porção ${vezes(fatorDe(o!, hoje.f))}×` : ''}` +
                 `${menos[i] < 1 && !o!.marmita ? ', menor pelas bebidas' : ''}</span>`
