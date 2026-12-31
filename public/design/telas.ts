@@ -17,43 +17,38 @@
       'Treinos do mês, dia por dia',
       [() => $('cal').closest('.cols')],
     ],
-    ['agenda', 'plano', 'Plano de 12 semanas', 'Fases e semanas leves', [bloco('plano')]],
-    ['agenda', 'lembretes', 'Lembretes', 'Avisos no calendário do celular', [() => $('icsS')]],
-    ['agenda', 'linha', 'Linha do tempo', 'Sua evolução desde o primeiro dia', [() => $('linhaS')]],
-    [
-      'agenda',
-      'retro',
-      'Retrospectiva do mês',
-      'Treinos, recordes e evolução',
-      [() => $('retroS')],
-    ],
     [
       'agenda',
       'evolucao',
-      'Semanas e evolução',
-      'Constância e o que melhorou',
-      [() => $('sem').closest('.cols')],
+      'Evolução',
+      'Linha do tempo, semanas, cargas, testes e padrões',
+      [
+        () => $('linhaS'),
+        () => $('retroS'),
+        () => $('sem').closest('.cols'),
+        bloco('diario'),
+        bloco('volume'),
+        bloco('teste'),
+        () => $('mapa').closest('section') || $('mapa'),
+        () => $('padroes'),
+      ],
     ],
-    ['agenda', 'cargas', 'Diário de cargas', 'Pesos, repetições e recordes', [bloco('diario')]],
-    ['agenda', 'teste', 'Teste do mês', 'Meça sua força e fôlego', [bloco('teste')]],
     [
       'exercicio',
-      'objetivos',
-      'Planos para um objetivo',
-      'Programas de 12 semanas',
-      [() => $('objS')],
+      'planos',
+      'Planos e treinos',
+      '12 semanas, objetivos e treinos prontos',
+      [bloco('plano'), () => $('objS'), () => $('prontos')],
     ],
-    ['exercicio', 'pausa', 'Pausa de 2 minutos', 'Para quem fica sentado', [() => $('pausaS')]],
-    ['exercicio', 'prontos', 'Treinos prontos', 'Catálogo de treinos', [() => $('prontos')]],
-    ['exercicio', 'gostos', 'Meus gostos', 'Exercícios preferidos', [() => $('gostos')]],
     [
       'exercicio',
       'quanto',
-      'Quanto e quando',
-      'Dias, horários e metas',
-      [() => $('facts').closest('aside')],
+      'Como seu treino é montado',
+      'Dias, horários, metas e o porquê',
+      [() => $('facts').closest('aside'), () => $('porque')],
     ],
-    ['exercicio', 'mapa', 'Mapa do corpo', 'Músculos treinados na semana', [() => $('mapa')]],
+    ['exercicio', 'pausa', 'Pausa de 2 minutos', 'Para quem fica sentado', [() => $('pausaS')]],
+    ['exercicio', 'gostos', 'Meus gostos', 'Exercícios preferidos', [() => $('gostos')]],
     [
       'exercicio',
       'musica',
@@ -61,13 +56,7 @@
       'Do app, Spotify ou YouTube',
       [() => $('musAppS'), () => $('musS')],
     ],
-    [
-      'exercicio',
-      'porque',
-      'Por que esse treino?',
-      'As razões de cada escolha',
-      [() => $('porque')],
-    ],
+    ['ajustes', 'lembretes', 'Lembretes', 'Avisos no calendário do celular', [() => $('icsS')]],
     ['dieta', 'fora', 'Comer fora ou pedir', 'Sushi, pizza, árabe e mais', [bloco('foraSec')]],
     ['dieta', 'remedios', 'Meus remédios', 'Horários e avisos', [() => $('remSec')]],
     [
@@ -112,7 +101,7 @@
     ajustes: () => $('treinoS'),
   };
   // título que abre cada grupo de cartões, antes do primeiro dele
-  const GRUPOS: Record<string, string> = { calendario: 'Meu plano', linha: 'Minha evolução' };
+  const GRUPOS: Record<string, string> = { calendario: 'Meu plano', evolucao: 'Minha evolução' };
   const grades: Record<string, HTMLElement> = {};
   function grade(aba: string) {
     if (grades[aba]) return grades[aba];
@@ -128,7 +117,25 @@
     !el || el.hidden || (simples() && el.matches('#musS,#semSec,#modoJogoS'));
 
   let aberto: string | null = null;
+  /* plano de 12 semanas vai para o Exercício; mapa e padrões, para a Evolução; os lembretes,
+     para os Ajustes. São os mesmos blocos, só em outro lugar. */
+  function mudarDeCasa() {
+    const levar = (el: Element | null | undefined, antes: Element | null | undefined) => {
+      if (el && antes && el.parentElement != antes.parentElement) antes.before(el);
+    };
+    levar(bloco('plano')(), $('objS'));
+    const fim = $('diario')?.closest('section');
+    levar($('mapa')?.closest('section') || $('mapa'), fim);
+    levar($('padroes'), fim);
+    levar($('icsS'), $('treinoS'));
+    /* o lembrete da Pausa mora junto dos outros */
+    const ics = $('icsS');
+    if (ics && !ics.contains($('pausaAviso')))
+      ics.append($('pausaAviso').closest('label')!, $('pausaIcs'));
+  }
+
   function montar() {
+    mudarDeCasa();
     for (const [aba, id, titulo, sub, partes] of CARTOES) {
       const els = partes.map(f => f()).filter(Boolean);
       for (const el of els) el!.dataset.cartao = id;

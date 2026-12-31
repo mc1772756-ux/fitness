@@ -289,8 +289,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
   function pintarHorario(aba: HTMLElement) {
     const h = horarios();
     const [min, max] = faixa(+h.p.idade);
-    preencher(aba.querySelector('#snDm'), h.deitar);
-    preencher(aba.querySelector('#snAc'), h.acordar);
+    aba.querySelector('#snUsual')!.textContent =
+      `Costumo deitar às ${h.deitar} e preciso acordar às ${h.acordar}.`;
     const dorme = minutos(h.hojeDeitar);
     trocar(
       aba.querySelector('#snConta'),
@@ -429,7 +429,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `<div id="snToque"></div></div></div>
 <div class="wrap" style="max-width:720px;` +
       `padding-bottom:30px"><section class="b" id="snSete"></section>` +
-      `<section class="b"><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
+      `<section class="b"><section class="b" id="snIdeal" style="margin-bottom:14px"></section>` +
+      `<div id="snHoje"></div>` +
       `<div class="two" style="margin-top:14px"><label>Deitei às<input type="time" id="snDeitou">` +
       `</label><label>Levantei às<input type="time" id="snLevantou"></label></div>` +
       `<p class="small dim" style="margin-top:6px">Opcional. Com os dois, as horas são ` +
@@ -439,9 +440,8 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
       `<section class="b" id="snMeu"></section><section class="b" id="snSemana"></section>` +
       `<section class="b" id="snFalta"></section>` +
       `<section class="b" id="snMes"></section><section class="b" ` +
-      `id="snHora"><h2>Seu horário</h2><div class="two" style="margin-top:12px">` +
-      `<label>Costumo deitar às<input type="time" id="snDm"></label>` +
-      `<label>Preciso acordar às<input type="time" id="snAc"></label></div>` +
+      `id="snHora"><h2>Seu horário</h2><p id="snUsual" style="margin-top:12px"></p>` +
+      `<button type="button" class="link" id="snMudarHoras">Mudar no Perfil</button>` +
       `<div id="snConta"></div></section>` +
       `<section class="b" id="snPlano"></section><section class="b" id="snTeste"></section>` +
       `<section class="b" id="snReg"></section>` +
@@ -490,13 +490,17 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
     };
     aba.querySelector('#snDeitou')!.onchange = noite;
     aba.querySelector('#snLevantou')!.onchange = noite;
-    for (const [id, campo] of [
-      ['#snDm', 'hdorme'],
-      ['#snAc', 'hacorda'],
-    ]) {
-      const el = aba.querySelector(id);
-      el!.onchange = () => el!.value && guardar({ [campo]: el!.value });
-    }
+    /* os horários têm um editor só: o passo "Seus horários" do Perfil */
+    aba.querySelector('#snMudarHoras')!.onclick = () => {
+      location.hash = '#perfil';
+      setTimeout(() => {
+        const campo = $('hdorme');
+        for (let d = campo.closest('details'); d; d = d.parentElement!.closest('details'))
+          d.open = true;
+        window.PerfilPassos?.mostrar(campo);
+        campo.scrollIntoView({ block: 'center' });
+      }, 60);
+    };
   }
 
   const perguntando = (hoje: string) => diaDaPergunta === hoje;

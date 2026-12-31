@@ -39,7 +39,7 @@ const casos = {
   'planos por objetivo ficam num cartão': () =>
     com({}, async p => {
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), false);
-      await p.click('[data-abre=objetivos]');
+      await p.click('[data-abre=planos]');
       await p.click('#objS summary:has-text("Correr e fôlego")');
       A.equal(await ver(p, '#objS button[data-a^="ver:"]'), true);
     }),
@@ -288,7 +288,7 @@ const casos = {
       await p.click('#voltarCartao');
       await p.waitForTimeout(150);
       A.equal(await ver(p, '#cal'), false);
-      await p.click('[data-abre=cargas]');
+      await p.click('[data-abre=evolucao]');
       await p.goBack();
       await p.waitForTimeout(150);
       A.equal(await ver(p, '#agenda .cartoes'), true);
@@ -314,7 +314,7 @@ const casos = {
       A.equal(await ver(p, '#musS'), false);
       await p.click('#voltarCartao');
       await p.waitForTimeout(150);
-      A.equal(await ver(p, '[data-abre=mapa]'), true);
+      A.equal(await ver(p, '[data-abre=planos]'), true);
     }),
   'treino guiado termina na tela de fim': () =>
     com({}, async p => {

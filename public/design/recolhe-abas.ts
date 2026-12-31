@@ -27,6 +27,7 @@
   // na pergunta do dia ficam os três botões; horas e fatores abrem à parte
   function detalhes(hoje: Element) {
     const linha = hoje.querySelector(':scope > .row');
+    respondida(hoje, linha);
     if (!linha || hoje.querySelector('#snMais')) return;
     const b = document.createElement('button');
     b.type = 'button';
@@ -37,6 +38,20 @@
     b.onclick = () => b.setAttribute('aria-expanded', hoje.classList.toggle('aberta'));
     linha.after(b);
     hoje.classList.add('dobravel');
+  }
+
+  /* a pergunta vem no Início; aqui fica a resposta, com um "mudar" */
+  function respondida(hoje: Element, linha: Element | null) {
+    const tem = !!linha?.querySelector('[data-como][aria-pressed="true"]');
+    hoje.classList.toggle('respondido', tem);
+    if (!tem || !linha || linha.querySelector('#snMudar')) return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.id = 'snMudar';
+    b.className = 'link';
+    b.textContent = 'mudar';
+    b.onclick = () => b.setAttribute('aria-expanded', hoje.classList.toggle('mudar'));
+    linha.append(b);
   }
 
   function alternar(e: Event) {

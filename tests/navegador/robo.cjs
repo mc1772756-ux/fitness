@@ -49,7 +49,7 @@ rodar({
     await p.context().close();
   },
   '"Fechar" da ajuda aparece inteiro': async () => {
-    const p = await estreita({ aba: 'perfil' });
+    const p = await estreita({ aba: 'ajustes' });
     await p.click('#ajudaBt');
     await p.waitForSelector('#ajuda[open]');
     A.ok(await dentro(p, '#ajudaX'));

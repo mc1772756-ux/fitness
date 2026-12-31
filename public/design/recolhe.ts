@@ -16,6 +16,15 @@
     const painel = document.createElement('div');
     painel.id = 'outrasOp';
     painel.append(...extras);
+    /* a Pausa de 2 minutos é um botão aqui; o bloco dela abre em tela própria */
+    const pausa = document.createElement('button');
+    pausa.type = 'button';
+    pausa.id = 'pausaAbre';
+    pausa.className = 'ghost';
+    pausa.textContent = 'Pausa de 2 minutos';
+    pausa.hidden = !!pf().care.block;
+    pausa.onclick = () => Design.mostrar?.($('pausaS'));
+    painel.append(pausa);
     const abrir = (v: boolean) => {
       abertos.outras = v;
       painel.hidden = !v;

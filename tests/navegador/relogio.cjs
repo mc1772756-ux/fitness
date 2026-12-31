@@ -37,17 +37,17 @@ async function cabe(p) {
 rodar({
   'escolhe hora e minutos e o app guarda': () =>
     com(390, async p => {
-      await p.click('#snDm');
+      await p.click('#snDeitou');
       A.equal(await aberto(p), true);
       await p.click('#relogio [data-h="21"]');
       await p.click('#relogio [data-m="45"]');
       await p.click('#relogio [data-soma="1"]');
       await p.click('#relogio [data-fim="ok"]');
       A.equal(await aberto(p), false);
-      A.equal(await p.inputValue('#snDm'), '21:46');
-      A.equal(await p.getAttribute('#snDm', 'readonly'), null);
-      const perfil = await p.evaluate(() => JSON.parse(localStorage['passo-prato-v1']).prof);
-      A.equal(perfil.hdorme, '21:46');
+      A.equal(await p.inputValue('#snDeitou'), '21:46');
+      A.equal(await p.getAttribute('#snDeitou', 'readonly'), null);
+      const docs = await p.evaluate(() => JSON.parse(localStorage['passo-prato-v1']).docs);
+      A.equal(Object.values(docs).find(d => d.type === 'sono').deitou, '21:46');
     }),
   'cancelar não muda e limpar esvazia': () =>
     com(390, async p => {
@@ -73,7 +73,7 @@ rodar({
     }),
   'mostra uma grade de cada vez e a margem não fecha': () =>
     com(390, async p => {
-      await p.click('#snDm');
+      await p.click('#snDeitou');
       A.equal(await p.isVisible('#relogio [data-m="45"]'), false);
       await p.click('#relogio', { position: { x: 5, y: 5 } });
       A.equal(await aberto(p), true);
@@ -82,19 +82,19 @@ rodar({
     }),
   'arrastar para fora não prende o campo': () =>
     com(390, async p => {
-      await p.locator('#snDm').scrollIntoViewIfNeeded();
-      const c = await p.locator('#snDm').boundingBox();
+      await p.locator('#snDeitou').scrollIntoViewIfNeeded();
+      const c = await p.locator('#snDeitou').boundingBox();
       await p.mouse.move(c.x + 10, c.y + 10);
       await p.mouse.down();
       await p.mouse.move(c.x + 10, c.y - 120);
       await p.mouse.up();
       await p.clock.runFor(100);
-      A.equal(await p.getAttribute('#snDm', 'readonly'), null);
+      A.equal(await p.getAttribute('#snDeitou', 'readonly'), null);
     }),
   'cabe em tela estreita com letra grande': () =>
     com(320, async p => {
       await letraGrande(p);
-      await p.click('#snDm');
+      await p.click('#snDeitou');
       await cabe(p);
       await p.click('#relogio [data-h="08"]');
       await cabe(p);

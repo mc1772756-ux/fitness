@@ -104,12 +104,16 @@ $('week').onclick = e => {
     renderEx();
   }
 };
-function careBox(id: string, list: string[], title: string) {
+function careBox(id: string, list: string[], title: string, dobra = false) {
   const b = $(id);
   b.hidden = !list.length;
-  b.innerHTML =
-    `<h3>${title}</h3><ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` +
+  const corpo =
+    `<ul>${list.map(x => `<li>${x}</li>`).join('')}</ul>` +
     `<p class="small dim">Não mude dose nem horário de remédio por causa do app.</p>`;
+  const aberta = !!b.querySelector('details')?.open;
+  b.innerHTML = dobra
+    ? `<details${aberta ? ' open' : ''}><summary><h3>${title}</h3></summary>${corpo}</details>`
+    : `<h3>${title}</h3>${corpo}`;
 }
 /* Checagem antes do treino para quem tem pressão alta, doença do coração ou risco de hipoglicemia */
 function precheck(

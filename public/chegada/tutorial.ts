@@ -114,19 +114,5 @@ nav a.tut-aqui,#eu.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     q('#tutOk').focus();
   }
 
-  // Botão no fim dos Ajustes para rever quando quiser.
-  function botaoRever() {
-    const perfil = document.querySelector('#ajustes > .wrap');
-    if (!perfil || document.getElementById('tutRever')) return;
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.id = 'tutRever';
-    b.className = 'link';
-    b.textContent = 'Ver o tutorial de novo';
-    b.onclick = abrir;
-    perfil.append(b);
-  }
-
-  botaoRever();
   window.Tutorial = { abrir };
 })();

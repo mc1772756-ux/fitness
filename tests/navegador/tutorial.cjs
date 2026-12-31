@@ -5,6 +5,7 @@ const assert = require('assert');
 const aberto = p => p.evaluate(() => !!document.querySelector('#tut[open]'));
 const rever = async (extra = {}) => {
   const p = await abrir({ aba: 'ajustes', ...extra });
+  await p.click('#ajudaBt');
   await p.click('#tutRever');
   return p;
 };

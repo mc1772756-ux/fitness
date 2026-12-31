@@ -119,7 +119,7 @@ function avisosDoDia({ p, d }: DiaEx) {
   if (d.k == 'forca' && poupados.length) {
     avisos.push(`Doeu há pouco, então poupamos por 2 semanas: ${nomes(poupados)}.`);
   }
-  careBox('careT', avisos, 'Cuidados no seu treino');
+  careBox('careT', avisos, 'Cuidados no seu treino', true);
 }
 function marcarDia({ dt, d, ids, M }: DiaEx) {
   $('caminhar') && ($('caminhar').onclick = () => caminhadaGuiada(dt, M));

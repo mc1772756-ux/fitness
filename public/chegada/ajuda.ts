@@ -104,22 +104,27 @@
     janela.innerHTML =
       '<header><h2 id="ajudaT">Como usar o app</h2>' +
       '<button type="button" class="link" id="ajudaX">Fechar</button></header>' +
-      TEMAS.map(tema).join('');
+      TEMAS.map(tema).join('') +
+      '<button type="button" class="ghost" id="tutRever">Ver o tutorial de novo</button>';
     document.head.append(css);
     document.body.append(janela);
     janela.querySelector('#ajudaX')!.onclick = () => janela.close();
+    janela.querySelector('#tutRever')!.onclick = () => {
+      janela.close();
+      window.Tutorial?.abrir();
+    };
     return janela;
   }
 
-  const perfil = document.querySelector('#perfSub');
-  if (!perfil) return;
+  const ajustes = document.querySelector('#ajustes > .wrap');
+  if (!ajustes) return;
   const botao = document.createElement('button');
   botao.type = 'button';
   botao.id = 'ajudaBt';
   botao.className = 'ghost';
   botao.textContent = 'Como usar o app';
-  botao.style.marginBottom = '24px';
-  perfil.after(botao);
+  botao.style.marginTop = '24px';
+  ajustes.append(botao);
 
   let janela;
   botao.onclick = () => {

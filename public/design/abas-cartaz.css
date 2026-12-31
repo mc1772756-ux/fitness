@@ -198,3 +198,22 @@ section:has(.vazio) > h2 {
     transform: translateY(14px);
   }
 }
+
+/* a Pausa abre por "Outras formas de treinar", sem cartão próprio */
+.cartoes [data-abre='pausa'] {
+  display: none;
+}
+
+/* uma meta de 7 dias por vez: primeira semana, depois recomeço, depois o Passo da semana */
+body:has(#semana:not([hidden])) :is(#recomeco, #passo),
+body:has(#recomeco:not([hidden])) #passo {
+  display: none;
+}
+#careT summary h3 {
+  display: inline;
+}
+
+/* Sono: respondida a pergunta, fica a resposta e o "mudar" */
+#snHoje.respondido:not(.mudar) button[data-como][aria-pressed='false'] {
+  display: none;
+}

@@ -48,12 +48,10 @@ rodar({
     assert.deepEqual(await series(b), await series(a));
   },
   'aba Sono grava horas, mostra a semana e calcula a hora de deitar': async () => {
-    const p = await abrir({ aba: 'dormir' });
+    const p = await abrir({ aba: 'dormir', prof: { hacorda: '06:00' } });
     await p.selectOption('#snH', '8');
     assert.equal((await p.dados()).docs['sono-' + HOJE].h, 8);
     assert.match(await p.locator('#snSemana').innerText(), /Média de 8,0 horas/);
-    await p.fill('#snAc', '06:00');
-    await p.locator('#snAc').blur();
     assert.match(await p.locator('#snHora').innerText(), /deite até 22:45/i);
     await p.click('#snHoje [data-como="mal"]');
     assert.equal((await p.dados()).docs['sono-' + HOJE].h, 8);
@@ -140,17 +138,15 @@ rodar({
     await p.click('[data-fator="cafe"]');
     assert.deepEqual((await p.dados()).docs['sono-' + HOJE].fatores, ['tela']);
   },
-  'horário de acordar fica salvo no perfil e muda o café': async () => {
-    const p = await abrir({ aba: 'dormir' });
-    await p.fill('#snDm', '22:00');
-    await p.fill('#snAc', '05:30');
-    await p.reload();
-    await p.waitForTimeout(250);
-    assert.equal(await p.locator('#snAc').inputValue(), '05:30');
-    assert.equal((await p.dados()).prof.hdorme, '22:00');
+  'horários do Sono têm um editor só, o do Perfil': async () => {
+    const p = await abrir({ aba: 'dormir', prof: { hdorme: '22:00', hacorda: '05:30' } });
+    assert.match(await p.locator('#snUsual').innerText(), /22:00[\s\S]*05:30/);
     assert.match(await p.locator('#snConta').innerText(), /Último café: 13:12/);
-    await p.ir('perfil');
+    await p.click('#snMudarHoras');
+    await p.waitForTimeout(200);
+    assert.equal(await p.locator('#hacorda').isVisible(), true);
     assert.equal(await p.locator('#hacorda').inputValue(), '05:30');
+    assert.deepEqual(p.erros, []);
   },
   'plano de 2 semanas liga, mostra o dia e para': async () => {
     const p = await abrir({ aba: 'dormir', prof: { hdorme: '01:00', hacorda: '09:00' } });
