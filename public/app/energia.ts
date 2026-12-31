@@ -10,7 +10,9 @@ const gastoTreino = (p: Perfil, k: string, min: number | undefined) =>
    quanto mais histórico). A soma fica guardada até algo mudar: registro, perfil, dia ou local. */
 let gastoGuardado: { chave: unknown[]; soma: number } | null = null;
 function gastoSemana(p: Perfil): number {
-  const chave = [docs, prof, versaoDados, today(), lugar, p.peso, p.nivel, p.nums];
+  /* o descanso escolhido nos Ajustes muda a duração do treino e não passa por save */
+  const descanso = Guardado.ler('passo-prato-descanso');
+  const chave = [docs, prof, versaoDados, descanso, today(), lugar, p.peso, p.nivel, p.nums];
   if (gastoGuardado?.chave.every((v, i) => v === chave[i])) return gastoGuardado.soma;
   const soma = Object.entries(weekPlan().o).reduce(
     (s, [wd, x]) => s + gastoTreino(p, x.k, minPlano(x, +wd)),

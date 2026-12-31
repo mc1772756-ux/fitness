@@ -135,7 +135,7 @@
     lido.set(chave, v);
     return v;
   }
-  const quem = (p: Perfil) => `${p.alergias?.join()}|${p.alergiaOutra || ''}`;
+  const quem = (p: Perfil) => JSON.stringify([p.alergias, p.alergiaOutra || '']);
 
   /* as marcadas e as que o texto de "Outra" cita: "trigo" escrito vale como a caixa */
   const marcadas = (p: Perfil) =>

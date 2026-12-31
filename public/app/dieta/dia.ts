@@ -1,5 +1,5 @@
 // Porções do dia, bebidas e desconto.
-/* Aproxima o dia da meta: porção maior (até 1,5; 1,75 ou 2 com gasto muito alto; até 1,25 com
+/* Aproxima o dia da meta: porção maior (até 1,5; sem doença, 1,75 ou 2 com gasto muito alto; até 1,25 com
    semaglutida) e reforços tirados das opções de lanche (até 3; até 5 se o dia ficar muito abaixo).
    Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce: entram só lanches
    pequenos, para comer ao longo do dia. */
@@ -20,7 +20,10 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const fatia = !p.doe.length && +p.idade >= 18 && +p.idade < 60 ? 0.18 : 0.15;
   const pelaEnergia = p.pend || p.care.d.renal ? 0 : Math.min((meta * fatia) / 4, 2 * +p.peso);
   const tetoP = G.p ? Math.max(G.p * folga, pelaEnergia) : 0;
-  const maior = p.care.m.glp1 ? 1.25 : meta >= 3500 ? 2 : meta >= 3000 ? 1.75 : 1.5;
+  /* com doença marcada ou saúde por responder, nada passa do de sempre: 1,5 e três reforços */
+  const doente = !!p.doe.length || !!p.pend;
+  const alto = doente ? 1.5 : meta >= 3500 ? 2 : meta >= 3000 ? 1.75 : 1.5;
+  const maior = p.care.m.glp1 ? 1.25 : alto;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
     dia.reduce(
@@ -64,7 +67,7 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   /* meta alta com pouca proteína: três lanches não bastam. Vão até cinco, só enquanto o dia está
      abaixo de 80% das calorias; o teto de proteína continua valendo (cabe) */
   const falta3 = () => k + bebido < meta * (magro ? 0.95 : 0.85) || pr < prot * 0.85;
-  const falta5 = () => !p.care.m.glp1 && k + bebido < meta * 0.8;
+  const falta5 = () => !doente && !p.care.m.glp1 && k + bebido < meta * 0.8;
   while ((o.extras.length < 3 && falta3()) || (o.extras.length < 5 && falta5())) {
     const falta = pr < prot * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
