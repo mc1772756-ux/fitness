@@ -52,7 +52,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
-| Dieta | `app/dieta/`, `cardapio/` (receitas, regiões, despensa, proteína, compra da semana…), `tabela/` |
+| Dieta | `app/dieta/`, `cardapio/` (receitas em `receitas*.ts`, regiões, despensa, proteína, compra da semana…), `tabela/` |
 | Passo da semana (progressão da dieta) | `cardapio/passo.ts` (regras), `cardapio/passo-tela.ts` |
 | Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |

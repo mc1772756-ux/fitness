@@ -244,7 +244,10 @@
   r('Fluoxetina', 'a689006', { txt: tanto + alcool });
   r('Escitalopram', 'a603005', { txt: alcool });
   r('Clonazepam|rivotril', 'a682279', { risco: 1, txt: pomelo + ' ' + alcool });
-  r('Carbamazepina', 'a682237', { risco: 1, txt: pomelo });
+  r('Carbamazepina', 'a682237', {
+    risco: 1,
+    txt: 'Os comprimidos costumam ser com a refeição: siga a sua receita. ' + pomelo,
+  });
   r('Ácido valproico|valproato|depakene', 'a682412', {
     risco: 1,
     q: 'com',

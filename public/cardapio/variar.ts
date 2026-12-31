@@ -38,7 +38,10 @@ window.Variar = {
      A folga de 5 fica abaixo da marca de saúde, que vale 6. */
   melhores(lista: PratoPontuado[], refeicao: number, max = 14) {
     const perto = (n: number) => lista.filter(o => o.sc >= lista[0].sc - n);
-    const base = perto(1).length < max ? perto(5) : perto(1);
+    /* com muitas receitas, o topo pode ser todo de poucos tipos: aí abre mais */
+    const juntos = perto(1);
+    const poucos = new Set(juntos.map(o => this.tipo(o.f, refeicao))).size < 7;
+    const base = juntos.length < max || poucos ? perto(5) : juntos;
     const filas = new Map<string, PratoPontuado[]>();
     for (const o of base) {
       const t = this.tipo(o.f, refeicao);

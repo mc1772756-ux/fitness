@@ -406,12 +406,13 @@ rodar({
       await p.click('#wPlus');
       await p.click('#wPlus');
       await p.click('#menu [data-eat="0"]');
+      await p.waitForTimeout(300);
+      /* prato com leite também soma água: vale o que a tela mostrava antes de recarregar */
+      const antes = await p.textContent('#waterTxt');
+      A.ok(parseFloat(antes.replace(',', '.')) >= 2, antes);
       await p.reload();
       await p.waitForTimeout(300);
-      A.ok(
-        (await p.textContent('#waterTxt')).startsWith('2 copos'),
-        await p.textContent('#waterTxt'),
-      );
+      A.equal(await p.textContent('#waterTxt'), antes);
       A.equal(await p.locator('#meals h3').count(), 1);
     }),
   'largura 320: sem rolagem horizontal (com menu e com painel de foto)': () =>

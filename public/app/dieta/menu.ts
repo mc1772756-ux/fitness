@@ -89,7 +89,9 @@ function renderMenu() {
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
             p.nums == 'nao'
-              ? ''
+              ? fatorDe(o!, hoje.f) > 1 && !o!.marmita
+                ? '<span class="dim">Porção maior</span> '
+                : ''
               : `<span class="dim">${R(porcao!.kcal)} kcal, ${R(porcao!.p)} g de ` +
                 `proteína${fatorDe(o!, hoje.f) != 1 ? `, porção ${vezes(fatorDe(o!, hoje.f))}×` : ''}` +
                 `${menos[i] < 1 && !o!.marmita ? ', menor pelas bebidas' : ''}</span>`
@@ -130,12 +132,15 @@ function renderMenu() {
       '<p class="tip">Como há risco de hipoglicemia, as outras porções não aumentaram.</p>',
     );
   $('reforco').innerHTML = hoje.extras.length
-    ? `<h3>Reforço para chegar à meta</h3>` +
+    ? `<h3>${p.nums == 'nao' ? 'Reforço do dia' : 'Reforço para chegar à meta'}</h3>` +
       `${hoje.extras
         .map(
           (e, n) =>
-            `<div class="item"><div><p>${e.x[0]}</p><span class="dim">${e.x[1]} kcal, ` +
-            `${e.x[2]} g de proteína</span></div><button class="ghost" ` +
+            `<div class="item"><div><p>${e.x[0]}</p>` +
+            (p.nums == 'nao'
+              ? ''
+              : `<span class="dim">${e.x[1]} kcal, ${e.x[2]} g de proteína</span>`) +
+            `</div><button class="ghost" ` +
             `data-extra="${n}">Comi isso</button></div>`,
         )
         .join('')}`

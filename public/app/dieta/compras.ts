@@ -38,6 +38,13 @@ const FORA: [RegExp, string][] = [
   [/cebolad/i, 'Cebola'],
 ];
 /* gramas prontas de cada ingrediente e o que entra "a gosto" */
+/* sem números, diz só que as porções são maiores */
+const linhaPorcoes = (f: number) =>
+  f == 1
+    ? ''
+    : pf().nums == 'nao'
+      ? '<li>Porções maiores que a média</li>'
+      : `<li>Porções ${vezes(f)}× a média</li>`;
 function quantidades(dias: DiaCardapio[], planos: PlanoDoDia[]) {
   const gramas: Record<string, number> = {},
     fora = new Set<string>();
@@ -146,7 +153,7 @@ function renderSemana() {
           .join('')}` +
         `${planos[n].extras.map(e => `<li><b>Reforço:</b> ${esc(e.x[0])}</li>`).join('')}` +
         bebidasDoDia(d) +
-        `${planos[n].f != 1 ? `<li>Porções ${vezes(planos[n].f)}× a média</li>` : ''}</ul>` +
+        `${linhaPorcoes(planos[n].f)}</ul>` +
         `</details>`
       );
     })

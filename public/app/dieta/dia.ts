@@ -9,7 +9,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   /* abaixo do peso: o dia mira a meta inteira; sem doença e antes dos 60, a proteína pode passar mais */
   const magro = imc(p) > 0 && imc(p) < 18.5,
     folga = magro && !p.doe.length && !p.pend && +p.idade < 60 ? 1.6 : teto();
-  if (p.nums == 'nao' || !G.kcal) return o;
+  /* sem meta na tela, as porções seguem uma referência que não é mostrada */
+  const meta = (p.nums != 'nao' && G.kcal) || referenciaKcal(p);
+  if (!meta) return o;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
     dia.reduce(
@@ -24,10 +26,12 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = soma(2, false);
   if (!sintomas && base) {
-    const resto = G.kcal * (magro ? 1 : 0.9) - fixoK;
+    const resto = meta * (magro ? 1 : 0.9) - fixoK;
     /* a porção só encolhe quando os pratos passam 10% da meta */
     const menor =
-      !p.care.noDef && base + fixoK > G.kcal * 1.1 && base * 0.75 + fixoK > G.kcal * 0.8 ? 0.75 : 1;
+      !p.care.noDef && !!G.kcal && base + fixoK > meta * 1.1 && base * 0.75 + fixoK > meta * 0.8
+        ? 0.75
+        : 1;
     o.f = clamp(Math.round((resto / base) * 4) / 4, menor, p.care.m.glp1 ? 1.25 : 1.5);
     if (protBase && G.p) {
       const cabem = G.p * folga - fixoP;
@@ -37,27 +41,22 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   }
   let k = fixoK + base * o.f,
     pr = fixoP + protBase * o.f;
+  /* sem meta de proteína, os reforços só completam a energia */
+  const prot = G.p || 0;
   const usados = new Set(dia.map(x => x?.x[0]));
   /* passado o teto de proteína, lanche quase sem proteína, como fruta, tem só 5% de folga */
   const cabe = (x: PratoPontuado) =>
     !usados.has(x.x[0]) &&
-    k + x.x[1] <= G.kcal * 1.1 &&
+    k + x.x[1] <= meta * 1.1 &&
     (!G.p || pr + x.x[2] <= G.p * (folga + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   /* as bebidas já dão parte da energia: reforço só por caloria fica de fora */
-  while (o.extras.length < 3 && (k + bebido < G.kcal * (magro ? 0.95 : 0.85) || pr < G.p * 0.85)) {
-    const falta = pr < G.p * 0.85;
+  while (o.extras.length < 3 && (k + bebido < meta * (magro ? 0.95 : 0.85) || pr < prot * 0.85)) {
+    const falta = pr < prot * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
     if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);
     if (!c.length) break;
-    const e = Variar.reforco(
-      c,
-      falta ? G.p * 0.85 - pr : 0,
-      G.kcal * 0.85 - k,
-      dia,
-      o.extras,
-      casa,
-    );
+    const e = Variar.reforco(c, falta ? prot * 0.85 - pr : 0, meta * 0.85 - k, dia, o.extras, casa);
     usados.add(e.x[0]);
     o.extras.push(e);
     k += e.x[1];

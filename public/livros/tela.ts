@@ -42,10 +42,14 @@ function telaLivros(dt: string, min: number) {
         botaoLivro('Abrir', `data-livro="${atual[0]}"`, true),
       );
   }
+  corpo +=
+    '<input type="search" id="livroQ" placeholder="Pesquisar livro ou autor" ' +
+    'aria-label="Pesquisar livro ou autor" autocomplete="off">' +
+    '<p class="small dim" id="livroNada" hidden>Nenhum livro com esse nome.</p>';
   ACERVO.categorias.forEach((nome, i) => {
     const daqui = ACERVO.livros.filter(l => l[3] === i);
     corpo +=
-      `<details><summary><b>${nome}</b> · ${daqui.length}</summary>` +
+      `<details data-cat><summary><b>${nome}</b> · ${daqui.length}</summary>` +
       daqui
         .map(l => {
           const total = l[5].reduce((n, x) => n + x[2], 0);
@@ -62,6 +66,25 @@ function telaLivros(dt: string, min: number) {
   quadroLivros('Caminhar com um livro', corpo, () => $('dlg').close(), 'Fechar');
   for (const b of $('play').querySelectorAll<HTMLElement>('[data-livro]'))
     b.onclick = () => telaLivro(dt, min, b.dataset.livro!);
+  $('livroQ').oninput = filtrarLivros;
+}
+
+/* mostra só os livros cujo título ou autor batem, já abertos */
+function filtrarLivros() {
+  const termos = limpoBusca($('livroQ').value).split(/\s+/).filter(Boolean);
+  let total = 0;
+  for (const cat of $('play').querySelectorAll<HTMLDetailsElement>('[data-cat]')) {
+    let daqui = 0;
+    for (const linha of cat.querySelectorAll<HTMLElement>('.livro-linha')) {
+      const texto = limpoBusca(linha.querySelector('div')!.textContent!);
+      linha.hidden = !termos.every(t => texto.includes(t));
+      if (!linha.hidden) daqui++;
+    }
+    cat.hidden = !daqui;
+    cat.open = !!termos.length && daqui > 0;
+    total += daqui;
+  }
+  $('livroNada').hidden = total > 0;
 }
 
 async function telaLivro(dt: string, min: number, id: string) {

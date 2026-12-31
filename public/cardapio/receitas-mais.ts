@@ -491,7 +491,7 @@
         'cenoura ralada. Cubra com a castanha.',
     ],
   ];
-  window.RECEITAS.novas = [];
+  window.RECEITAS.novas ??= [];
   mais.forEach((linhas, i) => {
     window.RECEITAS.menu[i] += '\n' + linhas.join('\n');
     window.RECEITAS.novas!.push(...linhas.map(l => l.split('|')[0]));

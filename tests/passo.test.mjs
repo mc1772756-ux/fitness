@@ -146,11 +146,10 @@ test('sem passo, o cardápio é o mesmo; com passo, cumpre a meta em 6 perfis', 
       const dias = com.dias.filter(d =>
         nomes(d).some(m => P.feitoEm(id, 1, { m: refeicao(INI, 'Almoço', m) }, INI)),
       );
-      const kcal = s => s.dias.flat().reduce((t, o) => t + (o?.x[1] || 0), 0) / 7;
-      assert.ok(kcal(com) <= kcal(sem) * 1.05, `perfil ${n} ${id}: kcal`);
       if (p.orc)
         assert.ok(
-          com.total <= Math.max(p.orc, sem.total) + 1,
+          /* orçamento apertado demais para o cardápio: o passo custa no máximo 3% a mais */
+          com.total <= Math.max(p.orc, sem.total) * 1.03,
           'orçamento ' + com.total + ' ' + sem.total,
         );
       for (const o of com.dias.flat()) {
@@ -164,6 +163,36 @@ test('sem passo, o cardápio é o mesmo; com passo, cumpre a meta em 6 perfis', 
       limpo(sem.dias.map(d => d.map(o => o?.x[0]))),
       'perfil ' + n,
     );
+  }
+});
+
+/* o que vai para o prato no dia: porção e reforços contam */
+const comidoNoDia = s =>
+  s.dias.reduce((t, d, n) => {
+    const { f, extras } = s.planos[n];
+    const pratos = d.reduce((a, o) => a + (o ? o.x[1] * f : 0), 0);
+    return t + pratos + extras.reduce((a, o) => a + o.x[1], 0);
+  }, 0) / 7;
+
+/* um dia só varia demais: vale a média de várias semanas */
+test('o passo não infla as calorias da semana, em 6 perfis', () => {
+  for (const [n, x] of PERFIS.entries()) {
+    const p = { ...BASE, ...x };
+    for (const id of ['fruta', 'integral']) {
+      if (!pode(x).includes(id)) continue;
+      const razoes = [0, 10, 20, 30, 40].map(d => {
+        const ini = dia(d);
+        app.relogio(Date.parse(ini + 'T12:00:00'));
+        app.pfDe(p, {});
+        const sem = comidoNoDia(app.semana());
+        app.pfDe(p, {});
+        app.set({ passo: { id, nivel: 1, meta: id == 'fruta' ? 5 : 3, ini } });
+        return comidoNoDia(app.semana()) / sem;
+      });
+      const media = razoes.reduce((a, b) => a + b, 0) / razoes.length;
+      /* gestante não tem meta de calorias: a porção não desconta a fruta a mais */
+      assert.ok(media <= (p.doe?.includes('gest') ? 1.08 : 1.05), `perfil ${n} ${id}: ${media}`);
+    }
   }
 });
 

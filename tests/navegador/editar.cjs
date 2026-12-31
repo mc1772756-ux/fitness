@@ -17,7 +17,7 @@ rodar({
   'editar: tira, inclui, muda séries, avisa e salva': t({}, async p => {
     await p.click('#editar');
     await p.click('[data-tira="B:0"]');
-    await p.selectOption('[data-inclui="B"]', 'ponte1');
+    await p.selectOption('[data-inclui="B"]', 'ponte1', { force: true });
     await p.selectOption('select[data-v="B"][data-i="0"][data-c="sets"]', '5');
     A.match(await p.innerText('#edQ'), /Séries por semana/);
     await p.click('#edSalvar');

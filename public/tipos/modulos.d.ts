@@ -654,6 +654,7 @@ interface ModRECEITAS {
   /** pratos que só entram na semana temática, por tema */
   temas?: Record<string, string[]>;
   juntar?: (FOOD: TabelaAlimentos, CP: Record<string, number[]>, MENU: Cardapio) => void;
+  acrescentar?: (refeicao: number, linhas: string[]) => void;
 }
 
 interface ModREGIOES {
@@ -1473,4 +1474,22 @@ interface ModTrocar {
   ligar: (s: PratoMontado) => void;
   clique: (b: HTMLElement, s: PratoMontado) => boolean;
   aprender: (itens: ItemDoPrato[]) => void;
+}
+
+interface ModPosso {
+  responder: (comida: string) => RespostaLupa | null;
+  procurar: (comida: string) => { nome: string; alimento: string; kcal: number; p: number }[];
+}
+
+interface ModDialogo {
+  porque: () => RespostaLupa;
+  treinar: (texto?: string) => RespostaLupa;
+  semana: () => RespostaLupa;
+  dormir: () => RespostaLupa;
+}
+
+interface ModJeitos {
+  TAMBEM: Record<string, RegExp[]>;
+  MENOS: Record<string, RegExp>;
+  NAO_SEI: RegExp;
 }
