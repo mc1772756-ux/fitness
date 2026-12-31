@@ -14,7 +14,7 @@
     svg.innerHTML = draw(EX[p.figura] ? p.figura : 'marcha', 0, p.giro);
   }
   function boneco(tela: HTMLCanvasElement, p: PerfilEntrada, o: Omit<PedidoPalco, 'perfil'>) {
-    window.EntradaPalco.mostrar(tela, { ...o, perfil: p }).then(ok => {
+    return window.EntradaPalco.mostrar(tela, { ...o, perfil: p }).then(ok => {
       if (!ok && tela.isConnected) simples(tela, p);
       else {
         tela.hidden = false;
@@ -51,7 +51,15 @@
       `</div><h3 class="en-nome" aria-live="polite"></h3><p class="en-linha"></p>` +
       `<details><summary>O que muda no app</summary><dl></dl></details>`;
     const palco = onde.querySelector<HTMLCanvasElement>('.en-palco')!;
-    let giro = 62;
+    /* o boneco balança devagar até a pessoa girar; sem movimento, fica parado */
+    let giro = 62,
+      solto = !matchMedia('(prefers-reduced-motion:reduce)').matches;
+    const desde = performance.now();
+    const angulo = () => (solto ? 68 + 24 * Math.sin((performance.now() - desde) / 3000) : giro);
+    const pegar = () => {
+      giro = angulo();
+      solto = false;
+    };
     const sexo = () => (c.d.sexo == 'm' ? 'm' : 'f');
 
     function textos() {
@@ -66,8 +74,16 @@
         `<div><dt>Treino</dt><dd>${p.treino}</dd></div>` +
         `<div><dt>Comida</dt><dd>${p.comida}</dd></div>`;
     }
-    const grande = () =>
-      boneco(palco, atual(), { sexo: sexo(), giro: () => giro, vivo: true, caixa: caixaDe(c.ver) });
+    /* troca suave: some, carrega o outro boneco e volta */
+    let troca = 0;
+    function grande() {
+      const n = ++troca;
+      palco.style.opacity = '0';
+      const o = { sexo: sexo(), giro: angulo, vivo: true, caixa: caixaDe(c.ver) };
+      boneco(palco, atual(), o).then(() => {
+        if (n == troca) palco.style.opacity = '';
+      });
+    }
     const caixaDe = (id: IdPerfil) => (id == 'forca' ? [42, -34, 116, 179] : undefined);
     function fila() {
       window.EntradaPalco.parar();
@@ -90,7 +106,6 @@
       onde
         .querySelectorAll('[data-perfil]')
         .forEach(o => o.setAttribute('aria-pressed', String(o == b)));
-      giro = 62;
       textos();
       grande();
     };
@@ -102,6 +117,7 @@
     };
     let x0: number[] | null = null;
     palco.onpointerdown = e => {
+      pegar();
       x0 = [e.clientX, giro];
       palco.setPointerCapture(e.pointerId);
     };
@@ -112,6 +128,7 @@
     palco.onkeydown = e => {
       const k = { ArrowLeft: -20, ArrowRight: 20 }[e.key];
       if (!k) return;
+      pegar();
       giro += k;
       e.preventDefault();
     };

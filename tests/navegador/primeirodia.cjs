@@ -125,16 +125,20 @@ rodar({
   'sem espaço: avisa com clareza': async () => {
     await navegador.close();
     navegador = null;
-    const p = await abrir('wifi');
-    const cdp = await p.context().newCDPSession(p);
-    await cdp.send('Storage.overrideQuotaForOrigin', {
-      origin: `http://localhost:${servidor.address().port}`,
-      quotaSize: 6 * 1024 * 1024,
-    });
-    await p.waitForSelector('#baixarAviso', { timeout: 60000 });
-    assert.match(await p.textContent('#baixarAviso'), /Falta espaço/);
-    await fim(p);
-    await navegador.close();
-    servidor.close();
+    // fecha mesmo se falhar: servidor aberto prende a bateria inteira
+    try {
+      const p = await abrir('wifi');
+      const cdp = await p.context().newCDPSession(p);
+      await cdp.send('Storage.overrideQuotaForOrigin', {
+        origin: `http://localhost:${servidor.address().port}`,
+        quotaSize: 6 * 1024 * 1024,
+      });
+      await p.waitForSelector('#baixarAviso', { timeout: 60000 });
+      assert.match(await p.textContent('#baixarAviso'), /Falta espaço/);
+      await fim(p);
+    } finally {
+      await navegador.close();
+      servidor.close();
+    }
   },
 });

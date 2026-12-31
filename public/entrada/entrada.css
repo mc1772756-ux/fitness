@@ -109,6 +109,12 @@
   touch-action: pan-y;
   cursor: grab;
   display: block;
+  transition: opacity 0.25s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  #bv .en-palco {
+    transition: none;
+  }
 }
 #bv .en-fila {
   display: grid;

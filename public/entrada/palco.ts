@@ -20,6 +20,7 @@
   let cenas: Cena[] = [];
   let quadro = 0,
     ultimo = 0,
+    custo = 0,
     vez = 0;
 
   const script = (src: string) =>
@@ -184,11 +185,14 @@
   function laco(m: Motor) {
     const volta = (t: number) => {
       quadro = requestAnimationFrame(volta);
-      if (document.hidden || t - ultimo < 32) return;
+      /* 60 quadros por segundo; aparelho que demora para desenhar fica em 30 */
+      if (document.hidden || t - ultimo < (custo > 11 ? 32 : 14)) return;
       ultimo = t;
       cenas = cenas.filter(c => c.tela.isConnected);
       if (!cenas.length) return parar();
+      const antes = performance.now();
       for (const c of cenas) m.pintar(c, quieto.matches ? (c.o.t ?? 1500) : t);
+      custo = custo * 0.9 + (performance.now() - antes) * 0.1;
     };
     if (!quadro) quadro = requestAnimationFrame(volta);
   }

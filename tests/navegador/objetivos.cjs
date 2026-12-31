@@ -55,9 +55,20 @@ rodar({
   'boas-vindas: escolher Masculino esconde a gestação': async () => {
     const p = await abrir({ boasVindas: true, prof: null });
     const gest = p.locator('#bv label:has(input[value=gest])');
+    // o sexo é marcado na escolha do perfil; a gestação fica na etapa de saúde
     await p.click('#bv label:has(input[name=sexo][value=m])');
+    await p.click('#bv [data-perfil=saude]');
+    await p.click('#bvOk');
+    await p.fill('#bv [name=idade]', '34');
+    await p.fill('#bv [name=peso]', '70');
+    await p.fill('#bv [name=altura]', '170');
+    await p.click('#bvOk');
     assert.equal(await gest.getAttribute('hidden'), '');
+    await p.click('#bvVolta');
+    await p.click('#bvVolta');
     await p.click('#bv label:has(input[name=sexo][value=f])');
+    await p.click('#bvOk');
+    await p.click('#bvOk');
     assert.equal(await gest.getAttribute('hidden'), null);
     semErros(p);
   },

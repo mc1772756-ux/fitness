@@ -66,7 +66,7 @@
   };
   const onda = (t: number, periodo: number, fase = 0) =>
     Math.sin((t / periodo) * 2 * Math.PI + fase);
-  const suave = (x: number) => x * x * (3 - 2 * x);
+  const suave = (x: number) => x * x * x * (x * (6 * x - 15) + 10);
 
   /* cada perfil: afastamento dos braços, cotovelo (rad) e dos pés */
   const JEITO: Record<IdPerfil, Jeito> = {
@@ -102,6 +102,51 @@
       (u3 - 2 * u2 + u) * m1 +
       (3 * u2 - 2 * u3) * d[1] +
       (u3 - u2) * m2
+    );
+  };
+  const liso = (pts: Curva, f: number) =>
+    (ciclo(pts, f - 0.05) +
+      2 * ciclo(pts, f - 0.025) +
+      3 * ciclo(pts, f) +
+      2 * ciclo(pts, f + 0.025) +
+      ciclo(pts, f + 0.05)) /
+    9;
+  /* altura do corpo num ciclo inteiro, medida uma vez por corpo e amaciada: o quadril não dá soco */
+  const alturas = new WeakMap<CorpoCarregado, Record<string, number[]>>();
+  const altura = (p: CorpoCarregado, chave: string, f: number, pose: (x: number) => number) => {
+    let m = alturas.get(p);
+    if (!m) alturas.set(p, (m = {}));
+    if (!m[chave]) {
+      const N = 72,
+        cru = Array.from({ length: N }, (_, i) => pose(i / N));
+      const media = (v: number[]) =>
+        v.map(
+          (_, i) =>
+            [-4, -3, -2, -1, 0, 1, 2, 3, 4].reduce(
+              (t, k) => t + v[(i + k + N) % N] * (5 - Math.abs(k)),
+              0,
+            ) / 25,
+        );
+      m[chave] = media(media(cru));
+    }
+    const v = m[chave],
+      N = v.length,
+      x = (((f % 1) + 1) % 1) * N,
+      i = Math.floor(x),
+      u = x - i;
+    const em = (k: number) => v[(i + k + N) % N];
+    return (
+      em(0) +
+      0.5 *
+        u *
+        (em(1) -
+          em(-1) +
+          u *
+            (2 * em(-1) -
+              5 * em(0) +
+              4 * em(1) -
+              em(2) +
+              u * (3 * (em(0) - em(1)) + em(2) - em(-1))))
     );
   };
   const QUADRIL: Curva = [
@@ -164,41 +209,53 @@
 
   /* corrida no lugar: perna de apoio para trás, a outra recolhe o calcanhar e avança o joelho,
      braço contrário à perna, dois saltinhos por ciclo */
-  function correr(c: C, tempo: number, p: CorpoCarregado) {
-    const f = tempo / PASSADA;
+  function passadas(c: C, f: number) {
     c.comeco();
     const gr = 2 * Math.PI * f;
-    c.girar('pelvis', M.vezes(M.eixo([0, 1, 0], 0.09 * Math.cos(gr)), M.x(rad(5))));
-    gira(c, 'spine_01', [1, 0, 0], rad(3));
-    gira(c, 'spine_02', [0, 1, 0], -0.09 * Math.cos(gr));
-    gira(c, 'spine_03', [0, 1, 0], -0.09 * Math.cos(gr));
-    gira(c, 'neck_01', [1, 0, 0], rad(-6));
-    gira(c, 'neck_01', [0, 1, 0], 0.09 * Math.cos(gr));
+    c.girar(
+      'pelvis',
+      M.vezes(
+        M.eixo([0, 0, 1], 0.035 * Math.sin(gr)),
+        M.vezes(M.eixo([0, 1, 0], 0.09 * Math.cos(gr)), M.x(rad(5))),
+      ),
+    );
     ['l', 'r'].forEach((s, i) => {
       const lado = s == 'l' ? 1 : -1,
         fase = f + i * 0.5;
-      const quadril = rad(ciclo(QUADRIL, fase)),
-        joelho = rad(ciclo(JOELHO, fase));
-      aponta(c, `thigh_${s}`, `calf_${s}`, [lado * 0.03, -Math.cos(quadril), Math.sin(quadril)]);
-      aponta(c, `calf_${s}`, `foot_${s}`, [
-        0,
-        -Math.cos(quadril - joelho),
-        Math.sin(quadril - joelho),
-      ]);
-      c.girar(`foot_${s}`, M.x(rad(ciclo(PE, fase))));
-      /* o braço vai à frente junto com a perna do outro lado */
-      const vai = Math.cos(2 * Math.PI * (f + (1 - i) * 0.5));
-      const ombro = rad(2 + 34 * vai),
-        cotovelo = rad(88 + 14 * vai);
+      const q = rad(liso(QUADRIL, fase)),
+        j = rad(liso(JOELHO, fase));
+      aponta(c, `thigh_${s}`, `calf_${s}`, [lado * 0.03, -Math.cos(q), Math.sin(q)]);
+      aponta(c, `calf_${s}`, `foot_${s}`, [0, -Math.cos(q - j), Math.sin(q - j)]);
+      c.girar(`foot_${s}`, M.x(rad(liso(PE, fase))));
+    });
+  }
+  function correr(c: C, tempo: number, p: CorpoCarregado) {
+    const f = tempo / PASSADA,
+      gr = 2 * Math.PI * f;
+    const alto = altura(p, 'corre', f, x => {
+      passadas(c, x);
+      const meio = x % 0.5;
+      return -solas(c, p) + (meio > 0.3 ? 0.3 * Math.sin((Math.PI * (meio - 0.3)) / 0.2) ** 2 : 0);
+    });
+    passadas(c, f);
+    gira(c, 'spine_01', [1, 0, 0], rad(3) + rad(1.2) * Math.cos(2 * gr - 0.6));
+    gira(c, 'spine_02', [0, 1, 0], -0.09 * Math.cos(gr - 0.2));
+    gira(c, 'spine_03', [0, 1, 0], -0.09 * Math.cos(gr - 0.35));
+    gira(c, 'neck_01', [1, 0, 0], rad(-6) - rad(1) * Math.cos(2 * gr - 1));
+    gira(c, 'neck_01', [0, 1, 0], 0.09 * Math.cos(gr - 0.2));
+    ['l', 'r'].forEach((s, i) => {
+      const lado = s == 'l' ? 1 : -1;
+      /* o braço vai à frente com a perna do outro lado; o antebraço chega um pouco depois */
+      const fase = 2 * Math.PI * (f + (1 - i) * 0.5);
+      const ombro = rad(2 + 34 * Math.cos(fase - 0.15)),
+        cotovelo = rad(88 + 16 * Math.cos(fase - 0.6));
       aponta(c, `upperarm_${s}`, `lowerarm_${s}`, [lado * 0.2, -Math.cos(ombro), Math.sin(ombro)]);
       const ante = V.uni([-lado * 0.1, -Math.cos(ombro + cotovelo), Math.sin(ombro + cotovelo)]);
       aponta(c, `lowerarm_${s}`, `hand_${s}`, ante);
       virarPalma(c, s, ante, [-lado, 0, 0], [0, 0.5, 1]);
       dedos(c, s, [0.7, 1.4, 2.0]);
     });
-    const meio = ((f % 0.5) + 0.5) % 0.5;
-    const voo = meio > 0.3 ? 0.3 * Math.sin((Math.PI * (meio - 0.3)) / 0.2) : 0;
-    c.mudou = [0, -solas(c, p) + voo, 0];
+    c.mudou = [0.05 * Math.sin(gr), alto, 0];
     return pegadas(c);
   }
 
@@ -340,7 +397,9 @@
     sh = c.onde('upperarm_l');
     const x = u * (m.z.length - 1),
       i = Math.min(m.z.length - 2, Math.floor(x));
-    const zb = m.z[i] + (m.z[i + 1] - m.z[i]) * (x - i);
+    const [a, b, d, e] = [-1, 0, 1, 2].map(k => m.z[Math.max(0, Math.min(m.z.length - 1, i + k))]);
+    const w = x - i;
+    const zb = b + 0.5 * w * (d - a + w * (2 * a - 5 * b + 4 * d - e + w * (3 * (b - d) + e - a)));
     let y = sh[1] - queda(m.L, m.dx, zb - sh[2]);
     /* as anilhas nunca passam do chão: o quadril sobe o que faltar */
     if (y < RAIO) {
@@ -419,27 +478,44 @@
     [0.87, -8],
   ];
   const CAMINHA = 1150;
-  function caminhar(c: C, tempo: number, p: CorpoCarregado) {
-    const f = tempo / CAMINHA,
-      gr = 2 * Math.PI * f;
+  function andadas(c: C, f: number) {
     c.comeco();
-    c.girar('pelvis', M.vezes(M.eixo([0, 1, 0], 0.07 * Math.cos(gr)), M.x(rad(2))));
-    gira(c, 'spine_02', [0, 1, 0], -0.07 * Math.cos(gr));
-    gira(c, 'spine_03', [0, 1, 0], -0.05 * Math.cos(gr));
-    gira(c, 'neck_01', [0, 1, 0], 0.05 * Math.cos(gr));
+    const gr = 2 * Math.PI * f;
+    c.girar(
+      'pelvis',
+      M.vezes(
+        M.eixo([0, 0, 1], 0.04 * Math.sin(gr)),
+        M.vezes(M.eixo([0, 1, 0], 0.07 * Math.cos(gr)), M.x(rad(2))),
+      ),
+    );
     ['l', 'r'].forEach((s, i) => {
       const lado = s == 'l' ? 1 : -1,
         fase = f + i * 0.5;
-      const q = rad(ciclo(PASSO_Q, fase)),
-        j = rad(ciclo(PASSO_J, fase));
+      const q = rad(liso(PASSO_Q, fase)),
+        j = rad(liso(PASSO_J, fase));
       aponta(c, `thigh_${s}`, `calf_${s}`, [lado * 0.035, -Math.cos(q), Math.sin(q)]);
       aponta(c, `calf_${s}`, `foot_${s}`, [lado * 0.02, -Math.cos(q - j), Math.sin(q - j)]);
-      c.girar(`foot_${s}`, M.x(rad(ciclo(PASSO_P, fase))));
-      const vai = Math.cos(2 * Math.PI * (f + (1 - i) * 0.5));
-      braco3(c, s, 0.29, rad(2 + 20 * vai), rad(20 + 10 * vai));
-      dedos(c, s, [0.25, 0.6, 0.85]);
+      c.girar(`foot_${s}`, M.x(rad(liso(PASSO_P, fase))));
     });
-    c.mudou = [0.09 * Math.sin(gr), -solas(c, p), 0];
+  }
+  function caminhar(c: C, tempo: number, p: CorpoCarregado) {
+    const f = tempo / CAMINHA,
+      gr = 2 * Math.PI * f;
+    const alto = altura(p, 'anda', f, x => (andadas(c, x), -solas(c, p)));
+    andadas(c, f);
+    gira(c, 'spine_01', [0, 0, 1], -0.03 * Math.sin(gr - 0.2));
+    gira(c, 'spine_02', [0, 1, 0], -0.07 * Math.cos(gr - 0.25));
+    gira(c, 'spine_03', [0, 1, 0], -0.05 * Math.cos(gr - 0.45));
+    gira(c, 'neck_01', [0, 1, 0], 0.05 * Math.cos(gr - 0.35) + 0.07 * Math.sin(tempo / 1900));
+    gira(c, 'head', [1, 0, 0], 0.015 * Math.cos(2 * gr - 1.2));
+    ['l', 'r'].forEach((s, i) => {
+      /* o braço balança solto: o ombro puxa, o cotovelo e a mão vêm atrás */
+      const fase = 2 * Math.PI * (f + (1 - i) * 0.5);
+      braco3(c, s, 0.29, rad(2 + 20 * Math.cos(fase - 0.25)), rad(20 + 11 * Math.cos(fase - 0.85)));
+      const punho = 0.14 * Math.cos(fase - 1.4);
+      dedos(c, s, [0.25 + punho * 0.4, 0.6 + punho * 0.5, 0.85 + punho * 0.5]);
+    });
+    c.mudou = [0.12 * Math.sin(gr), alto, 0];
     return pegadas(c);
   }
 
@@ -447,12 +523,17 @@
   const AGACHA = 4200;
   function agachar(c: C, tempo: number) {
     const t = tempo;
-    const u = vaivem(resto(t / AGACHA), 0.12, 0.46, 0.56, 0.9);
+    const em = (atraso: number) => vaivem(resto(t / AGACHA - atraso), 0.1, 0.48, 0.54, 0.94);
+    const u = em(0),
+      tr = em(0.012),
+      br = em(0.035),
+      folego = onda(t, AGACHA / 2);
     c.comeco();
-    c.mudou = [0, -0.07 - 1.9 * u, -1.25 * u];
-    c.girar('pelvis', M.x(rad(30) * u));
-    gira(c, 'neck_01', [1, 0, 0], -rad(18) * u);
-    gira(c, 'head', [1, 0, 0], -rad(8) * u);
+    c.mudou = [0.05 * onda(t, AGACHA * 2), -0.07 - 1.9 * u, -1.25 * em(-0.012)];
+    c.girar('pelvis', M.x(rad(30) * tr));
+    gira(c, 'spine_03', [1, 0, 0], -rad(3) * tr - 0.008 * folego);
+    gira(c, 'neck_01', [1, 0, 0], -rad(18) * tr);
+    gira(c, 'head', [1, 0, 0], -rad(8) * br);
     ['l', 'r'].forEach(s => {
       const lado = s == 'l' ? 1 : -1,
         pe = c.por[`foot_${s}`].a;
@@ -465,8 +546,9 @@
         1,
       );
       c.girar(`foot_${s}`, M.um);
-      braco3(c, s, 0.2 - 0.04 * u, rad(82) * u, rad(14) + rad(6) * u);
-      dedos(c, s, [0.18, 0.4, 0.6]);
+      braco3(c, s, 0.2 - 0.04 * br, rad(82) * br, rad(14) + rad(6) * em(0.07));
+      const solta = em(0.08);
+      dedos(c, s, [0.3 - 0.14 * solta, 0.6 - 0.25 * solta, 0.8 - 0.3 * solta]);
     });
     return pegadas(c);
   }
@@ -482,13 +564,16 @@
     /* o pé só sai do chão enquanto anda */
     const noAr =
       meio > 0.04 && meio < 0.42
-        ? Math.sin((Math.PI * (meio - 0.04)) / 0.38)
+        ? Math.sin((Math.PI * (meio - 0.04)) / 0.38) ** 2
         : meio > 0.56 && meio < 0.94
-          ? Math.sin((Math.PI * (meio - 0.56)) / 0.38)
+          ? Math.sin((Math.PI * (meio - 0.56)) / 0.38) ** 2
           : 0;
+    const bracos = vaivem(resto(meio - 0.045), 0.04, 0.44, 0.54, 0.94);
+    const depois = vaivem(resto(meio - 0.09), 0.04, 0.44, 0.54, 0.94);
     c.comeco();
-    c.mudou = [k0 * 0.85 * sai, -0.1 - 0.3 * sai, 0];
-    gira(c, 'spine_02', [0, 0, 1], -k0 * 0.04 * sai);
+    c.mudou = [k0 * (0.85 * sai - 0.22 * noAr), -0.1 - 0.3 * sai - 0.05 * noAr, 0];
+    gira(c, 'spine_02', [0, 0, 1], -k0 * 0.04 * bracos);
+    gira(c, 'neck_01', [0, 1, 0], k0 * 0.08 * depois);
     ['l', 'r'].forEach(s => {
       const lado = s == 'l' ? 1 : -1,
         pe = c.por[`foot_${s}`].a;
@@ -507,8 +592,8 @@
         1,
       );
       c.girar(`foot_${s}`, M.um);
-      braco3(c, s, 0.3 + 0.9 * sai, 0.18 * sai, rad(20), 0);
-      dedos(c, s, [0.15, 0.35, 0.55]);
+      braco3(c, s, 0.3 + 0.9 * bracos, 0.18 * depois, rad(20) + rad(14) * (bracos - depois), 0);
+      dedos(c, s, [0.3 - 0.18 * depois, 0.6 - 0.3 * depois, 0.85 - 0.35 * depois]);
     });
     return pegadas(c);
   }
@@ -523,14 +608,21 @@
     c.comeco();
     const pes = ['l', 'r'].map(s => c.por[`foot_${s}`].a);
     const folego = onda(t, 4200),
-      troca = onda(t, 7600);
-    c.mudou = [0.1 * troca, -0.07 - 0.015 * folego, 0];
+      troca = onda(t, 5600);
+    /* quanto cada braço está dobrado: esquerdo na primeira metade, direito na segunda */
+    const rosca = (i: number, atraso = 0) =>
+      vaivem(resto(t / 5600 - i * 0.5 - atraso), 0.02, 0.2, 0.25, 0.49);
+    c.mudou = [-0.13 * troca, -0.07 - 0.015 * folego, 0];
     gira(c, 'spine_02', [1, 0, 0], -0.012 * folego);
     gira(c, 'spine_03', [0, 0, 1], 0.014 * troca);
-    gira(c, 'neck_01', [0, 1, 0], 0.09 * onda(t, 9300, 1));
+    gira(c, 'neck_01', [0, 1, 0], 0.05 * onda(t, 11200, 1));
+    gira(c, 'spine_01', [1, 0, 0], -0.028 * (rosca(0, 0.02) + rosca(1, 0.02)));
     gira(c, 'head', [1, 0, 0], 0.02 * onda(t, 5200));
     /* na rosca, o olhar acompanha de leve o braço que trabalha */
-    if (j.peso) gira(c, 'head', [0, 1, 0], 0.16 * onda(t, 5600));
+    if (j.peso) {
+      gira(c, 'head', [0, 1, 0], 0.17 * (rosca(0, 0.03) - rosca(1, 0.03)));
+      gira(c, 'head', [1, 0, 0], 0.07 * (rosca(0, 0.03) + rosca(1, 0.03)));
+    }
     ['l', 'r'].forEach((s, i) => {
       const lado = s == 'l' ? 1 : -1;
       const alvo = V.sub([pes[i][0] + lado * j.pes!, pes[i][1], pes[i][2]], c.mudou);
@@ -538,17 +630,17 @@
       c.girar(`foot_${s}`, M.um);
       const balanco = 0.02 * onda(t, 4200, i);
       const sobe = j.abre! + 0.012 * folego;
+      const frente = balanco + 0.16 * rosca(i, 0.035);
       const braco = [
         lado * Math.sin(sobe),
-        -Math.cos(sobe) * Math.cos(balanco),
-        Math.cos(sobe) * Math.sin(balanco),
+        -Math.cos(sobe) * Math.cos(frente),
+        Math.cos(sobe) * Math.sin(frente),
       ];
       aponta(c, `upperarm_${s}`, `lowerarm_${s}`, braco);
       let dobra = j.cotovelo! + balanco;
       /* rosca devagar, um braço por vez: o cotovelo fica junto do corpo */
       if (j.peso) {
-        const k = onda(t, 5600, i * Math.PI);
-        dobra += 2.05 * suave(Math.max(0, k));
+        dobra += 2.05 * rosca(i);
       }
       const ante = [lado * 0.07, -Math.cos(dobra), Math.sin(dobra)];
       aponta(c, `lowerarm_${s}`, `hand_${s}`, ante);
