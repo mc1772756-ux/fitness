@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { carregar } from './simulador/app.mjs';
+import { readFileSync } from 'node:fs';
 
 const app = carregar();
 const cuidado = extra => {
@@ -22,4 +23,9 @@ test('antes dos 18 anos aparece a meta de movimento da OMS', () => {
 
 test('fibra é o mínimo, não o total', () => {
   assert.match(cuidado({ doe: ['dislip'] }).F.join(' '), /pelo menos 25 g de fibras/);
+});
+
+test('carbamazepina avisa que o comprimido costuma ser com a refeição', () => {
+  const lista = readFileSync(new URL('../gerado/remedios/lista.js', import.meta.url), 'utf8');
+  assert.match(lista, /comprimidos costumam ser com a refeição/);
 });

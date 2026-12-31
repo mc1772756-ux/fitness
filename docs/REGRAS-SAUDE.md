@@ -17,13 +17,19 @@ Conferido em 31/12/2026. "Texto lido" = trecho aberto e comparado nessa data.
 | Proteína 80 a 120 g, força 3x, piso de 1.200 / 1.800 kcal com semaglutida | [Consenso GLP-1 2025][glp] | confere |
 | Adultos 150 a 300 min; 65+ equilíbrio 3x; gestante 150 min e não deitar de costas | [OMS 2020][oms] | confere |
 | Menores de 18: 60 min por dia, força 3 dias | [OMS 2020][oms] | **faltava; incluído** |
+| Remédios e comida (55 páginas MedlinePlus, 5 do NHS, 2 bulas DailyMed) | [MedlinePlus][med] | confere |
+| Carbamazepina: comprimido costuma ser com a refeição | [MedlinePlus][med] | **faltava; incluído** |
+| Cafeína 8,8 h e 13,2 h antes de deitar; álcool; comer perto de deitar; insônia | resumos dos estudos | confere |
+| Cochilo de 20 min (o estudo achou 10 min o melhor; 20 também ajuda) | [Brooks e Lack 2006][coc] | confere |
+| Proteína até 2,0 g/kg para quem treina | [ISSN 2017][issn] | confere |
+| Marmita: até 3 a 4 dias na geladeira (app usa 3) | USDA FSIS, resumo de busca | confere |
 | Cozimento: frango 74 °C, moída 71 °C, porco e peixe 63 °C | [USDA FSIS][usda] | confere |
 
 ## Sem reabrir
 
-Horas de sono por idade, cafeína, cochilo, sinais para procurar médico; calorias
-(Mifflin-St Jeor, pisos 1.200 / 1.500), proteína 1,2 a 1,6 g/kg; volta após pausa;
-marmita (3 dias na geladeira); suplementos; remédios e refeições.
+Horas de sono por idade (os consensos só publicam o número no texto completo); calorias
+(Mifflin-St Jeor, pisos 1.200 / 1.500); volta após pausa (CSCCa/NSCA); suplementos;
+rivaroxabana.
 Os links estão no Perfil, em "Fontes científicas".
 
 ## Escolhas do app (sem estudo que fixe o número)
@@ -36,6 +42,14 @@ aviso de pressão abaixo de 90 por 60, versões fáceis aos 70+ ou IMC 40+.
 As diretrizes de hipertensão e colesterol pedem limitar álcool. O app só fala de álcool
 no sono e nos remédios.
 
+## Achado à parte (não é de fonte)
+
+Na aba Sono, o cartão "Deite às" pode sugerir cochilo num horário que o cronômetro de
+cochilo já chama de tarde (depois das 15h).
+
+[med]: https://medlineplus.gov/druginformation.html
+[coc]: https://doi.org/10.1093/sleep/29.6.831
+[issn]: https://doi.org/10.1186/s12970-017-0177-8
 [has]: https://doi.org/10.36660/abc.20250624
 [dis]: https://doi.org/10.36660/abc.20250640
 [ada]: https://doi.org/10.2337/dc16-1728
