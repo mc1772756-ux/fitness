@@ -7,7 +7,9 @@ import { carregar } from './simulador/app.mjs';
 const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
   ponte: `Object.assign(globalThis.__app, {
     alergiaNo: (p, texto) => window.Alergia.texto(p, texto),
-    porcao: () => planoHoje() });`,
+    porcao: () => planoHoje(),
+    descanso: v => Guardado.gravar('passo-prato-descanso', v),
+    gasto: () => gastoSemana(pf()) });`,
 });
 const perfil = extra => ({ ...app.DEF, sexo: 'm', idade: '30', altura: '185', ...extra });
 
@@ -29,4 +31,22 @@ test('gasto muito alto recebe porção maior que 1,5 e até cinco lanches', () =
   const h = app.porcao();
   assert.ok(h.f > 1.5 && h.f <= 2, String(h.f));
   assert.ok(h.extras.length <= 5);
+});
+
+test('com doença marcada a porção para em 1,5 e os reforços em três', () => {
+  for (const d of ['has', 'cardio', 'ta']) {
+    const doe = { doe: [d], lib: 'sim' };
+    app.estado(perfil({ peso: '125', obj: 'saude', nivel: 'adv', trab: 'pesado', ...doe }), {});
+    const h = app.porcao();
+    assert.ok(h.f <= 1.5, `${d}: ${h.f}`);
+    assert.ok(h.extras.length <= 3, `${d}: ${h.extras.length}`);
+  }
+});
+
+test('mudar o descanso refaz o gasto guardado', () => {
+  app.estado(perfil({ peso: '80', trab: 'sentado', nivel: 'int', dias: [1, 2, 3, 4, 5] }), {});
+  app.descanso('curto');
+  const curto = app.gasto();
+  app.descanso('longo');
+  assert.ok(app.gasto() > curto, `${curto} ${app.gasto()}`);
 });
