@@ -15,7 +15,7 @@
         'pudim|sorvete|hipercalorico|estrogonofe|strogonoff|lasanha|pizza|cream cheese',
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
         'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco|gratinad',
+        'molho branco|gratinad|rocambole',
         'provolone|gorgonzola|catupiry',
       ),
     ],
@@ -24,7 +24,7 @@
       'Ovo',
       re(
         '\\bovos?\\b|omelete|crepioca|maionese|\\bgemas?\\b|gemada|\\bclaras?\\b|albumina',
-        'quindim|pao de lo|empada|\\bbolos?\\b|bolinho|empanad|croissant|cookie|waffle',
+        'quindim|pao de lo|rocambole|empada|\\bbolos?\\b|bolinho|empanad|croissant|cookie|waffle',
       ),
     ],
     [
@@ -37,7 +37,7 @@
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
         'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco|farinha de rosca',
+        'molho branco|farinha de rosca|rocambole',
       ),
     ],
     [
@@ -74,6 +74,7 @@
       re(
         '\\bsoja\\b|tofu|shoyu|misso\\b|edamame|teriyaki|proteina (vegetal|texturizada)',
         'barra de proteina|linguica|salsicha|nutella|miojo|yakisoba',
+        'rocambole( de batata| recheado| salgado)* (de |com )?(carne|batata)',
       ),
     ],
     ['gergelim', 'Gergelim', re('gergelim|tahine|h[ou]m+us|pasta de grao')],

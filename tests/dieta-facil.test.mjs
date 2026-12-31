@@ -117,3 +117,41 @@ test('fala: fatia do peixe à delícia e leite de coco', () => {
     assert.deepEqual(ver(f), [['Sururu com leite de coco', 120]], f);
   assert.equal(ver('arroz com leite de coco')[1][0], 'Leite, de coco');
 });
+
+test('rocambole de carne moída: tabela, foto, fala e pedido à IA', () => {
+  const R = 'Rocambole de carne moída';
+  const [, kcal, p, medidas] = TABELA.find(a => a[0] == R);
+  assert.ok(kcal > 130 && kcal < 230 && p > 8 && p < 16, `${kcal} kcal, ${p} g`);
+  assert.deepEqual(medidas, [['fatia', 100]]);
+  for (const n of [R, 'Rocambole de carne', 'Rocambole de batata com carne moída'])
+    assert.equal(achar(n), R, n);
+  assert.equal(achar('Rocambole'), undefined);
+  const ver = f => Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  for (const f of [
+    'rocambole de carne moída',
+    'rocambole com carne',
+    'uma fatia de rocambole de carne',
+  ])
+    assert.deepEqual(ver(f), [[R, 100]], f);
+  assert.ok(!ver('rocambole').some(x => x[0] == R));
+  assert.match(
+    buildPrompt({ temFoto: true }),
+    /Rolo recheado de carne é "Rocambole de carne moída"/,
+  );
+});
+
+test('tiras e iscas de frango são reconhecidas', () => {
+  for (const n of ['Tiras de frango', 'Iscas de frango', 'Frango em tiras'])
+    assert.equal(achar(n), 'Frango, peito, sem pele, grelhado', n);
+  assert.equal(achar('Iscas de frango empanadas'), 'Frango, filé, à milanesa');
+});
+
+test('fala: empanado, rolo de carne e outros recheios', () => {
+  const ver = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  for (const f of ['iscas de frango empanadas', 'tiras de frango empanadas'])
+    assert.deepEqual(ver(f), ['Frango, filé, à milanesa'], f);
+  for (const f of ['rolo de carne moída', 'rocambole recheado de carne'])
+    assert.deepEqual(ver(f), ['Rocambole de carne moída'], f);
+  for (const f of ['rocambole de batata doce', 'rocambole de frango'])
+    assert.deepEqual(ver(f), [], f);
+});
