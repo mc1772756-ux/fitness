@@ -29,7 +29,7 @@
       });
     for (const [nome] of p.care.d.renal ? [] : MENU) {
       const c = Habitos.prato(docs, today(), nome);
-      if (!c || window.Alergia?.texto(p, ...c.itens).length) continue;
+      if (!c || window.Alergia?.itens(p, c.comida).length) continue;
       const usado = Memoria.ler().primeiro?.includes(c.chave);
       l.push({
         id: 'prato:' + nome,

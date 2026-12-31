@@ -170,6 +170,16 @@ interface Window {
   Vibrar?: (padrao: number | number[]) => void;
   B3D: ModB3D;
   Casar: typeof Casar;
+  MeusPratos: ModMeusPratos;
+  PratoTela: {
+    abrir: (o?: { nome?: string; id?: string; depois?: (nome: string) => void }) => void;
+    fechar: () => void;
+  };
+  NomesFoto: {
+    sugerir: (lido: string) => string | null;
+    registrar: (itens: { lido: string; escolhido?: string; ignorou?: boolean }[]) => void;
+  };
+  Trocar: ModTrocar;
   Corpo: ModCorpo;
   Correcoes: typeof Correcoes;
   Unidades: {

@@ -35,7 +35,11 @@
       return false;
     }
   };
+  /* listas maiores que o limite comum: até 100 pratos e 200 nomes */
+  const grande = (v: string) => v.length < 5e5 && !/[<>`\\]/.test(v);
   const VALORES: Record<string, (v: string) => boolean> = {
+    'passo-prato-meus-pratos': grande,
+    'passo-prato-nomes': grande,
     'passo-prato-cor': v => ['hora', 'viva', 'fria'].includes(v),
     'passo-prato-som': v => v === '0' || v === '1',
     'passo-prato-vibra': v => v === '0' || v === '1',
@@ -103,7 +107,9 @@
             typeof x.n === 'string' &&
             num(x.kcal) &&
             num(x.p) &&
-            (x.agua === undefined || num(x.agua)),
+            (x.agua === undefined || num(x.agua)) &&
+            (x.ing === undefined ||
+              (Array.isArray(x.ing) && x.ing.every((i: unknown) => typeof i === 'string'))),
         )
       );
     if (v.type === 'treino') {

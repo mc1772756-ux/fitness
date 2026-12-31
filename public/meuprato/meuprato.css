@@ -1,0 +1,28 @@
+/* meu prato e a troca de nome na foto */
+.nomeItem {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.nomeItem::after {
+  content: ' ✎' / '';
+  opacity: 0.6;
+}
+.marca {
+  font-size: 12px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 0 6px;
+  opacity: 0.8;
+}
+.meuItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}

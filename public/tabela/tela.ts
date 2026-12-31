@@ -11,8 +11,14 @@ const Tabela = {
       .replace(/[\u0300-\u036f]/g, '');
   },
 
-  /* todas as palavras digitadas; primeiro o que começa pela primeira delas e não é cru */
+  /* os pratos da pessoa vêm antes dos alimentos da tabela */
   buscar(texto: string, max = 20): AlimentoTaco[] {
+    const meus = window.MeusPratos?.buscar(texto).map(x => window.MeusPratos.alimento(x)) || [];
+    return [...meus, ...this.daTabela(texto, max)].slice(0, max);
+  },
+
+  /* todas as palavras digitadas; primeiro o que começa pela primeira delas e não é cru */
+  daTabela(texto: string, max = 20): AlimentoTaco[] {
     const palavras = this.normal(texto)
       .split(/[\s,]+/)
       .filter(Boolean);
@@ -35,7 +41,9 @@ const Tabela = {
     const gramas = medida == 'gramas' ? 100 : medidas.find(m => m[0] == medida)![1];
     const q = medida == 'gramas' ? quantidade / 100 : quantidade;
     const rotulo = medida == 'gramas' ? `${quantidade} g` : `${quantidade} × ${medida}`;
+    const ing = window.MeusPratos?.ingredientes(nome);
     return {
+      ...(ing && { ing }),
       n: `${nome} (${rotulo})`,
       kcal: Math.round(kcal * gramas) / 100,
       p: Math.round(prot * gramas * 10) / 1000,
@@ -77,15 +85,25 @@ const Tabela = {
   mostrar(texto: string) {
     this.achados = this.buscar(texto);
     $('tabResultados').innerHTML = this.achados.length
-      ? this.achados
-          .map(
-            (a, i) =>
-              `<button class="link" data-al="${i}" style="display:block">${esc(a[0])}</button>`,
-          )
-          .join('')
+      ? this.achados.map((a, i) => this.resultado(a, i)).join('')
       : texto.trim()
-        ? '<p>Nada encontrado. Tente uma palavra só, como "frango".</p>'
+        ? '<p>Nada encontrado. Tente uma palavra só, como "frango".</p>' +
+          '<button class="ghost" data-cad>Cadastrar meu prato</button>'
         : '';
+  },
+
+  /* meu prato leva a marca, e editar e apagar no próprio item */
+  resultado(a: AlimentoTaco, i: number) {
+    const nome = `<button class="link" data-al="${i}">${esc(a[0])}</button>`;
+    const meu = window.MeusPratos?.achar(a[0]);
+    if (!meu) return `<div>${nome}</div>`;
+    const falta = window.MeusPratos.porcao(meu).incompleto ? ' calorias incompletas' : '';
+    return (
+      `<div class="meuItem">${nome}<span class="marca">meu prato</span>` +
+      `<span class="dim small">${falta}</span>` +
+      `<button class="link" data-edita="${esc(meu.id)}">Editar</button>` +
+      `<button class="link" data-apaga="${esc(meu.id)}">Apagar</button></div>`
+    );
   },
 
   escolher(alimento: AlimentoTaco) {
@@ -95,7 +113,9 @@ const Tabela = {
     box.hidden = false;
     box.innerHTML =
       `<h3>${esc(alimento[0])}</h3>` +
-      this.alergia([{ n: alimento[0] } as ItemRefeicao]) +
+      this.alergia([
+        { n: alimento[0], ing: window.MeusPratos?.ingredientes(alimento[0]) } as ItemRefeicao,
+      ]) +
       `<label>Medida<select id="tabMedida">` +
       medidas.map(m => `<option>${esc(m)}</option>`).join('') +
       `</select></label>` +
@@ -108,7 +128,7 @@ const Tabela = {
   lido() {
     const qtd = +$('tabQtd').value.replace(',', '.');
     const ok = qtd > 0 && qtd <= 3000;
-    return ok ? this.item(this.escolhido!, $('tabMedida').value, qtd) : null;
+    return ok && this.escolhido ? this.item(this.escolhido!, $('tabMedida').value, qtd) : null;
   },
 
   resumo(itens: ItemRefeicao[]) {
@@ -120,7 +140,7 @@ const Tabela = {
   alergia(itens: ItemRefeicao[]) {
     const p = pf();
     if (!window.Alergia) return '';
-    return Alergia.aviso(p, Alergia.texto(p, ...itens.map(x => x.n)));
+    return Alergia.avisoItens(p, itens);
   },
 
   previa() {
@@ -162,6 +182,21 @@ const Tabela = {
   clique(e: Event) {
     const botao = e.target!.closest('button');
     if (!botao) return;
+    const denovo = () => this.mostrar($('tabBusca').value);
+    if (botao.dataset.cad !== undefined)
+      window.PratoTela.abrir({ nome: $('tabBusca').value, depois: denovo });
+    if (botao.dataset.edita) window.PratoTela.abrir({ id: botao.dataset.edita, depois: denovo });
+    if (botao.dataset.apaga) {
+      const desfaz = window.MeusPratos.apagar(botao.dataset.apaga);
+      /* o prato apagado não pode ser adicionado sem os ingredientes */
+      this.escolhido = null;
+      $('tabEscolha').hidden = true;
+      denovo();
+      toast('Prato apagado.', 'Desfazer', () => {
+        desfaz();
+        denovo();
+      });
+    }
     if (botao.dataset.al) this.escolher(this.achados[+botao.dataset.al]);
     if (botao.dataset.tira) this.lista.splice(+botao.dataset.tira, 1);
     if (botao.id == 'tabMais') {

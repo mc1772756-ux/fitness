@@ -16,6 +16,7 @@
         'coalhada|kefir|bechamel|brigadeiro|canjica|pamonha|nutella|barra de proteina',
         'linguica|salsicha|croissant|cookie|waffle|peixe a delicia|peixe delicia',
         'molho branco|gratinad',
+        'provolone|gorgonzola|catupiry',
       ),
     ],
     [
@@ -36,7 +37,7 @@
         'shoyu|quibe|kibe|coxinha|pastel|tabule|\\bwrap\\b|panqueca|cuscuz marroquino',
         'barra de proteina|linguica|salsicha|teriyaki|granola|empanad|macarronada|miojo',
         'yakisoba|croissant|cookie|waffle|peixe a delicia|peixe delicia',
-        'molho branco',
+        'molho branco|farinha de rosca',
       ),
     ],
     [
@@ -46,6 +47,7 @@
         'peixe|atum|sardinha|pintado|tilapia|salmao|bacalhau|pescad|merluza|anchova',
         'tambaqui|pirarucu|tucunare|\\bcacao\\b|corvina|lambari|abadejo|\\bpacu\\b|robalo|truta',
         'sushi|sashimi|niguiri|temaki|uramaki|hot roll|ceviche|caldeirada',
+        'tainha|linguado|\\bdourado\\b(?! no)',
       ),
     ],
     [
@@ -54,7 +56,7 @@
       re(
         'camarao|camaroes|lagost|caranguejo|\\bsiri\\b|marisco|mexilh|\\bostra|\\blulas?\\b',
         '\\bpolvo\\b|\\bvieiras?\\b|sururu|frutos do mar|vatapa|acaraje|sushi|temaki|uramaki',
-        'hot roll',
+        'hot roll|berbigao|vongole|lambreta|\\bsepia\\b|\\bpitu\\b',
       ),
     ],
     ['amendoim', 'Amendoim', re('amendoim|pacoca|pe de moleque|vatapa|barra de proteina')],
@@ -163,6 +165,39 @@
     return [...new Set([...lista, ...texto(p, window.FOOD?.[k]?.[0])])];
   }
 
+  /* um nome anotado: o texto e o que o alimento do cardápio de mesmo nome costuma conter */
+  function nomeado(p: Perfil, n: string): string[] {
+    const chaves = Object.entries(window.FOOD || {})
+      .filter(([, f]) => f[0] === n || window.Casar?.achar(f[0])?.[0] === n)
+      .map(([k]) => k);
+    return [...texto(p, n), ...chaves.flatMap(k => chave(p, k))];
+  }
+
+  /* refeição anotada: o nome de cada item e os ingredientes dele ("meu prato") */
+  function itens(p: Perfil, lista: { n: string; ing?: string[] }[]): string[] {
+    if (!tem(p)) return [];
+    return [...new Set(lista.flatMap(x => [x.n, ...(x.ing || [])].flatMap(n => nomeado(p, n))))];
+  }
+
+  /* ingredientes digitados fora da tabela em que nada foi reconhecido: não é "liberado" */
+  function duvidas(p: Perfil, lista: { ing?: string[] }[]): string[] {
+    if (!tem(p)) return [];
+    const fora = lista
+      .flatMap(x => x.ing || [])
+      .filter(n => !window.TABELA?.some(a => a[0] === n) && !nomeado(p, n).length);
+    return [...new Set(fora)];
+  }
+
+  /* aviso de uma refeição: o que foi achado e o que não deu para conferir */
+  function avisoItens(p: Perfil, lista: { n: string; ing?: string[] }[]): string {
+    const nao = duvidas(p, lista);
+    const duvida = nao.length
+      ? `<p class="tip" role="alert">Não sei se ${esc(nao.join(', '))} tem algo da sua ` +
+        'alergia. Confira antes de comer.</p>'
+      : '';
+    return aviso(p, itens(p, lista)) + duvida;
+  }
+
   /* prato do cardápio: ingredientes, nome e modo de fazer */
   const prato = (p: Perfil, x: Prato): boolean =>
     tem(p) &&
@@ -188,5 +223,17 @@
 
   const OPCOES = TIPOS.map(([id, nome]): [string, string] => [id, nome]);
 
-  window.Alergia = { OPCOES, tem, texto, chave, chaves, prato, nomes, aviso };
+  window.Alergia = {
+    OPCOES,
+    tem,
+    texto,
+    itens,
+    chave,
+    chaves,
+    prato,
+    nomes,
+    aviso,
+    duvidas,
+    avisoItens,
+  };
 })();

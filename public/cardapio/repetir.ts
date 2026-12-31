@@ -31,7 +31,7 @@ window.Repetir = {
       el = document.getElementById('repLista'),
       /* refeição antiga com alérgeno não volta como atalho */
       lista = this.frequentes(docs, 40)
-        .filter(m => !window.Alergia?.texto(pf(), ...m.items.map((x: ItemRefeicao) => x.n)).length)
+        .filter(m => !window.Alergia?.itens(pf(), m.items).length)
         /* o que a pessoa pôs em 1º em "O que o app aprendeu" */
         .sort((a, b) => +primeiro(b) - +primeiro(a))
         .slice(0, 4);

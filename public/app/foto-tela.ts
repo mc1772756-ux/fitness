@@ -42,7 +42,7 @@ function htmlDoPedido(s: AnalisePrato) {
       : '')
   );
 }
-function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
+function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean, s: AnalisePrato) {
   const nome = esc(x.n);
   // contado em unidades: mostra quantas, e os botões andam de uma em uma
   const un = x.un ? Math.round(x.un * x.q * 10) / 10 : 0;
@@ -54,9 +54,10 @@ function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean) {
     ? ''
     : `${x.gr ? ', ' : ''}${R(x.kcal * x.q)} kcal, ${R(x.p * x.q)} g de proteína`;
   return (
-    `<div class="item"><div><b>${nome}</b><br><span class="dim">` +
+    `<div class="item"><div>${window.Trocar.nome(x, i, s)}<br><span class="dim">` +
     `${quantas}${x.por && !peso.startsWith('<') ? esc(x.por) + ', ' : ''}${peso}${valores}</span>` +
     (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia!)} g)</span>` : '') +
+    window.Trocar.abaixo(x, i, s) +
     (x.gr
       ? '<label class="gramas">Gramas<input type="number" inputmode="numeric" ' +
         `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
@@ -102,8 +103,13 @@ function htmlDaDoacao(s: AnalisePrato) {
 function avisoAlergia(s: PratoMontado) {
   const p = pf();
   if (!window.Alergia?.tem(p)) return '';
+  /* sem troca aceita, confere os dois nomes: o da IA e o escolhido da outra vez */
+  const sugeridos = s.items.flatMap(x => {
+    const n = window.Trocar.lembrado(x);
+    return n ? [{ n, ing: window.MeusPratos.ingredientes(n) }] : [];
+  });
   return (
-    Alergia.aviso(p, Alergia.texto(p, ...s.items.map((x: ItemDoPrato) => x.n))) ||
+    Alergia.avisoItens(p, [...s.items, ...sugeridos]) ||
     (s.blob ? '<p class="tip small">A foto não serve para descartar alergia.</p>' : '')
   );
 }
@@ -117,7 +123,7 @@ function htmlDaLista(s: PratoMontado) {
   return (
     tituloDaLista(s) +
     avisoAlergia(s) +
-    `<div>${s.items.map((x: ItemDoPrato, i: number) => htmlDoItem(x, i, hide)).join('')}</div>` +
+    `<div>${s.items.map((x: ItemDoPrato, i: number) => htmlDoItem(x, i, hide, s)).join('')}</div>` +
     (hide
       ? ''
       : `<p><b style="font:700 26px Archivo">${R(T.kcal)} kcal</b><br>` +
@@ -163,6 +169,7 @@ function ligarLista(s: PratoMontado) {
       $('fq').focus();
     };
   if (s.add) ligarBusca(s);
+  window.Trocar.ligar(s);
   $('scanSave').onclick = () => salvarPrato(s);
 }
 function ligarBusca(s: AnalisePrato) {
@@ -174,17 +181,26 @@ function ligarBusca(s: AnalisePrato) {
     lf = () => {
       const q = nz(s.fq || ''),
         pr = pf().food;
+      const chip = (atributo: string, nome: string, marca = '') =>
+        `<button type="button" class="fchip" ${atributo}>${esc(nome)}${marca}</button>`;
+      const comuns = Object.entries(FOOD)
+        .filter(([, f]) => nz(f[0]).includes(q))
+        .sort(
+          (a, b) =>
+            (pr[b[0]] || 0) - (pr[a[0]] || 0) || (CP[a[0]]?.[1] || 2) - (CP[b[0]]?.[1] || 2),
+        )
+        .slice(0, q ? 20 : 14);
+      const meus = window.MeusPratos.buscar(q).map(x => x.n);
+      const jaTem = new Set(comuns.map(([, f]) => nz(f[0])));
+      const tabela = Tabela.daTabela(q, 8).filter(a => !jaTem.has(nz(a[0])));
       $('fl').innerHTML =
-        Object.entries(FOOD)
-          .filter(([, f]) => nz(f[0]).includes(q))
-          .sort(
-            (a, b) =>
-              (pr[b[0]] || 0) - (pr[a[0]] || 0) || (CP[a[0]]?.[1] || 2) - (CP[b[0]]?.[1] || 2),
-          )
-          .slice(0, q ? 20 : 14)
-          .map(([k, f]) => `<button type="button" class="fchip" data-f="${k}">${f[0]}</button>`)
-          .join('') ||
-        '<span class="dim">Nada encontrado. Tente outro nome ou descreva em texto.</span>';
+        meus
+          .map(n => chip(`data-al="${esc(n)}"`, n, ' <span class="marca">meu prato</span>'))
+          .join('') +
+          comuns.map(([k, f]) => chip(`data-f="${k}"`, f[0])).join('') +
+          tabela.map(a => chip(`data-al="${esc(a[0])}"`, a[0])).join('') ||
+        '<span class="dim">Nada encontrado. Tente outro nome ou descreva em texto.</span>' +
+          '<button type="button" class="ghost" data-cadb>Cadastrar meu prato</button>';
     };
   $('fq').value = s.fq || '';
   $('fq').oninput = (e: Event) => {
@@ -195,9 +211,19 @@ function ligarBusca(s: AnalisePrato) {
 }
 function salvarPrato(s: PratoMontado) {
   if (!ready()) return;
-  const it = s.items.map(({ n, gr, kcal, p, q }) => ({ n, gr: gr || 0, kcal, p, q })),
+  const it = s.items.map(({ n, gr, kcal, p, q, ing }) => ({
+      n,
+      gr: gr || 0,
+      kcal,
+      p,
+      q,
+      ...(ing && { ing }),
+    })),
     m = MENU[s.meal][0];
-  if (s.blob && s.est !== false) Leitura.aprender(s.items as ItemDaFoto[]);
+  if (s.blob && s.est !== false) {
+    Leitura.aprender(s.items as ItemDaFoto[]);
+    window.Trocar.aprender(s.items);
+  }
   if (s.doa && s.blob) donate(s.blob, it, s.orig);
   clearScan();
   renderScan();
