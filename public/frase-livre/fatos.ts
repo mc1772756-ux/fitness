@@ -1,24 +1,34 @@
 // Frase livre: transforma cada pedaço num fato. Na dúvida, não é fato. Puro.
 (() => {
+  const GENTE =
+    'filh\\w+|marido|esposa|mulher|mae|pai|amig\\w+|chefe|irm\\w+|namorad\\w+|av[oa]|vizinh\\w+|' +
+    'cachorro|gato|tia|tio|prim\\w+|sogr\\w+|net[oa]s?|colega|bebe|crianca\\w*|menin[oa]s?';
   const OUTRO = new RegExp(
-    '\\b(meu|minha) (filh\\w+|marido|esposa|mulher|mae|pai|amig\\w+|chefe|irm\\w+|namorad\\w+|' +
-      'av[oa]|vizinh\\w+|cachorro|gato)\\b|' +
-      '\\b(o|a) (cachorro|gato|bebe|vizinh\\w+|filh\\w+|' +
-      'amig\\w+|chefe|mae|pai|marido|esposa)\\b|' +
-      '\\b(ele|ela|eles|elas|alguem)\\b|' +
-      '\\b(dormiu|comeu|bebeu|tomou|almocou|jantou|treinou|malhou|pulou|acordou|correu)\\b',
+    `\\b(meu|minha|meus|minhas) (${GENTE})\\b|` +
+      `\\b(o|a|os|as) (${GENTE}|pessoal|galera|povo)\\b|` +
+      '\\b(ele|ela|eles|elas|alguem)\\b|^((hoje|oi|entao|nossa|ai) )?(o|a) (?!gente|academia|sono|corpo|ombro|joelho)' +
+      '\\w+ (esta|estava) (muito |bem )?(cansad|exaust|doente|com |gripad|mal\\b)|' +
+      '\\b(dormiu|comeu|bebeu|tomou|almocou|jantou|lanchou|treinou|malhou|pulou|acordou|correu|' +
+      'caminhou|dormiram|comeram|beberam|almocaram|jantaram|treinaram|acordaram)\\b',
+  );
+  const EU = new RegExp(
+    '\\b(eu|comi|almocei|jantei|tomei|bebi|dormi|treinei|malhei|caminhei|corri|estou|acordei|' +
+      'fiz|fui|pulei|esqueci|fiquei|devorei|treino (pago|feito))\\b',
   );
   /* notícia, conselho, dúvida ou vontade: nada disso aconteceu */
   const NAO_FOI = new RegExp(
-    '\\bse (eu )?\\w+r\\b|^se |\\b(vou|vamos|irei|quero|queria|preciso|devia|deveria|posso|pretendo|' +
-      'acho que|li que|diz que|dizem|noticia|amanha)\\b|' +
-      '^(quanto|quantos|quantas|qual|como|quando|onde|por ?que|o que|oq)\\b|' +
+    '\\bse (eu )?\\w+r\\b|^se |\\b(vou|vamos|irei|quero|queria|preciso|devia|deveria|posso|' +
+      'pretendo|acho que|li que|diz que|dizem|noticia|amanha|semana que vem|pensando em|' +
+      'gostaria|quem me dera|se pudesse|talvez|sera que|nao sei se)\\b|' +
+      '^(quanto|quantos|quantas|qual|como|quando|onde|por ?que|o que|oq|pode|devo|da pra|vale|' +
+      'e bom|e ruim)\\b|' +
       '\\b(engorda|emagrece|faz mal|faz bem)\\b',
   );
   const NEGA = /\b(nao|nem|nunca|sem|parei de)\b/;
   const VERBO = new RegExp(
-    '\\b(comi|comemos|almocei|jantei|lanchei|merendei|tomei|bebi|belisquei|rangamos|rangar|' +
-      'rango|mandei ver|lanche)\\b',
+    '\\b(comi|comemos|almocei|almocamos|jantei|jantamos|lanchei|merendei|tomei|tomamos|bebi|' +
+      'belisquei|rangamos|rangar|rango|mandei|devorei|tracei|papei|detonei|bati um|comendo|' +
+      'tomando|lanche)\\b',
   );
   const REFEICAO: [RegExp, number][] = [
     [/\b(cafe da manha|no cafe|desjejum)\b/, 0],
@@ -26,104 +36,20 @@
     [/\b(lanche|lanchei|merendei|lanchar)\b/, 2],
     [/\b(jantar|jantei|janta)\b/, 3],
   ];
-  const NUM: Record<string, number> = {
-    um: 1,
-    uma: 1,
-    dois: 2,
-    duas: 2,
-    tres: 3,
-    quatro: 4,
-    cinco: 5,
-    seis: 6,
-    sete: 7,
-    oito: 8,
-    nove: 9,
-    dez: 10,
-  };
   const N = '\\d+(?:\\.\\d+)?|um|uma|dois|duas|tres|quatro|cinco|seis|sete|oito|nove|dez';
-  const num = (s: string) => NUM[s] ?? +s;
+  const NUM = 'um uma dois duas tres quatro cinco seis sete oito nove dez'.split(' ');
+  const VALOR = [1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const num = (s: string) => (NUM.includes(s) ? VALOR[NUM.indexOf(s)] : +s);
   const SO_COPOS = new RegExp(`^(uns |umas )?(${N}) copos?( de agua)?$`);
-  const PARTE = new RegExp(
-    '\\b(joelho|ombro|costas|lombar|quadril|tornozelo|punho|cotovelo|pescoco|canela|panturrilha|pe)s?\\b',
-  );
 
   const refeicaoDe = (t: string) => REFEICAO.find(([re]) => re.test(t))?.[1];
 
-  function sono(t: string): Fato | null {
-    const h = new RegExp(
-      `\\bdormi(?: so| umas| apenas| cerca de| tipo)? (${N}) ?(h|hs|hrs|horas?)\\b`,
-    ).exec(t);
-    if (h && num(h[1]) >= 1 && num(h[1]) <= 14) return { tipo: 'sono', h: num(h[1]) };
-    if (/\b(noite (ruim|pessima|horrivel)|insonia|virei a noite|preguei o olho)\b/.test(t))
-      return { tipo: 'sono', como: 'mal' };
-    if (/\b(nao|nem) dormi (direito|bem|nada)\b|\bdormi (mal|pouco|muito mal|pessimo)\b/.test(t))
-      return { tipo: 'sono', como: 'mal' };
-    if (/\b(dormi mais ou menos)\b/.test(t)) return { tipo: 'sono', como: 'medio' };
-    if (/\b(dormi (muito )?bem|noite (boa|otima)|dormi que nem pedra)\b/.test(t))
-      return { tipo: 'sono', como: 'bem' };
-    return null;
-  }
-
-  function agua(t: string): Fato | null {
-    if (!/\bagua\b/.test(t) || !/\b(bebi|tomei|bebendo)\b|\b(copo|litro|garrafa)/.test(t))
-      return null;
-    if (NEGA.test(t)) return null;
-    const m = new RegExp(`\\b(${N}|meio|meia) (copos?|litros?|garrafas?|garrafinhas?)\\b`).exec(t);
-    if (!m) return { tipo: 'agua', n: 1 };
-    const q = /mei[oa]/.test(m[1]) ? 0.5 : num(m[1]);
-    const um = m[2].startsWith('litro') ? 4 : m[2].startsWith('garraf') ? 2 : 1;
-    const n = Math.round(q * um);
-    return n > 0 && n <= 20 ? { tipo: 'agua', n } : null;
-  }
-
-  const CANSADO = new RegExp(
-    '\\b(cansad[oa]|cansaco|exaust[oa]|quebrad[oa]|sem energia|acabad[oa]|(?<!carne )moid[oa]|' +
-      'so o po|morto de)\\b',
-  );
-  const TREINEI = new RegExp(
-    '\\b(treinei|malhei|fiz (o |meu )?treino|fiz (a )?(academia|caminhada|musculacao)|' +
-      'fui (na|a|pra) academia|caminhei|corri|dei uma corrida|puxei ferro|pedalei|nadei|' +
-      'fiz (\\d+ min(utos)? de )?(bike|pilates|yoga|esteira))\\b',
-  );
-
-  const PULOU = new RegExp(
-    '\\b(nao (almocei|jantei|lanchei|tomei cafe)|' +
-      'pulei (o |a )?(almoco|jantar|janta|cafe|lanche)|fiquei sem (almocar|jantar|lanchar)|' +
-      'sem (janta|jantar|almoco))',
-  );
   const CONVERSA = new RegExp(
     '\\b(belisquei|lanchei|merendei|bati um rango de|bati um|rango de|mandei ver no|' +
-      'mandei ver na|fiz um lanche|rangamos|hoje|ontem|um pouco de)\\b',
+      'mandei ver na|mandei|devorei|tracei|papei|detonei|fiz um lanche|rangamos|hoje|ontem|' +
+      'um pouco de)\\b',
     'g',
   );
-
-  /* os fatos de um pedaço que não é comida */
-  function outros(t: string): Fato[] {
-    const l: Fato[] = [];
-    const pulou = PULOU.exec(t);
-    if (pulou) {
-      const x = pulou[0];
-      const i = /almoc/.test(x) ? 1 : /jant/.test(x) ? 3 : /lanch/.test(x) ? 2 : 0;
-      l.push({ tipo: 'pulou', i });
-      return l;
-    }
-    const s = sono(t);
-    if (s) l.push(s);
-    const a = agua(t);
-    if (a) l.push(a);
-    if (CANSADO.test(t) && !/\b(nao|nem) \w+ (cansad|exaust)|\b(nao|nem) (cansad|exaust)/.test(t))
-      l.push({ tipo: 'cansaco' });
-    if (TREINEI.test(t) && !NEGA.test(t)) l.push({ tipo: 'treino' });
-    const p = PARTE.exec(t);
-    if (p && /\b(dor|doi|doendo|doeu|dolorid[oa]|machuquei)\b/.test(t) && !NEGA.test(t))
-      l.push({ tipo: 'dor', parte: p[1] });
-    if (
-      /\b(me atrasei|atrasei|cheguei tarde|cheguei atrasad[oa]|estou atrasad[oa])\b/.test(t) &&
-      !NEGA.test(t)
-    )
-      l.push({ tipo: 'atraso' });
-    return l;
-  }
 
   /* "arroz feijao e bife" sem vírgula: corta antes de cada alimento conhecido seguinte */
   function alimentos(t: string) {
@@ -167,8 +93,11 @@
 
   function ler(texto: string, agora: Date): Leitura {
     const S = window.FraseSeparar;
+    /* o alerta vale também para o texto já sem abreviação e erro */
     const e = window.Perguntas?.entender(texto);
-    const trava = e?.trava;
+    const e2 = window.Perguntas?.entender(S.limpo(texto));
+    const grave = [e, e2].find(x => x?.trava == 'crise' || x?.trava == 'mal');
+    const trava = grave?.trava || e?.trava || e2?.trava;
     const l: Leitura = { fatos: [], sobrou: [], ...(trava ? { trava } : {}) };
     if (trava == 'crise' || trava == 'mal') return l;
     let ontem = false,
@@ -179,6 +108,13 @@
       if (f.pergunta) continue;
       comendo = outro = nao = false;
       for (const t of f.partes) {
+        if (OUTRO.test(t)) outro = true;
+        else if (EU.test(t)) outro = false;
+        const imp = evento(t, agora, outro);
+        if (imp) {
+          l.fatos.push({ tipo: 'evento', evento: imp });
+          if (!VERBO.test(t)) continue;
+        }
         /* depois de "se eu", "quero", "vou": o resto da frase é o mesmo assunto */
         if (NAO_FOI.test(t)) {
           if (!/\bme atrasei\b/.test(t)) break;
@@ -191,11 +127,6 @@
           l.antigo = true;
           continue;
         }
-        if (OUTRO.test(t)) outro = true;
-        else if (
-          /\b(eu|comi|almocei|jantei|tomei|bebi|dormi|treinei|estou|acordei|fiz|fui)\b/.test(t)
-        )
-          outro = false;
         if (outro) continue;
         /* "tomei água de manhã e de tarde, uns 3 copos" */
         const depois = SO_COPOS.exec(t);
@@ -205,7 +136,7 @@
           continue;
         }
         if (/\bontem\b/.test(t)) ontem = true;
-        if (/\bhoje\b/.test(t)) ontem = false;
+        if (/\b(hoje|acordei|estou)\b/.test(t)) ontem = false;
         /* remédio não é anotado nem comentado */
         if (
           /\b(remedio|comprimido|capsula|dose|insulina|metformina|losartana|dipirona|paracetamol|ibuprofeno)\b/.test(
@@ -213,7 +144,7 @@
           )
         )
           continue;
-        const fora = outros(t);
+        const fora = window.FraseSinais.sinais(t);
         if (fora.length) {
           /* de ontem só dá para anotar comida, água e treino; "dormi mal" é a noite de agora */
           const vale = fora.filter(x => !ontem || !['cansaco', 'pulou'].includes(x.tipo));
@@ -258,10 +189,38 @@
     /* o mesmo fato dito duas vezes vale uma; comida pode repetir */
     const vistos = new Set<string>();
     l.fatos = l.fatos.filter(x => {
-      const k = x.tipo == 'comida' ? '' : JSON.stringify(x);
+      /* um evento por tipo: "churrasco, festa" é um só */
+      const k = x.tipo == 'comida' ? '' : x.tipo == 'evento' ? x.evento!.tipo : JSON.stringify(x);
       return !k || (!vistos.has(k) && !!vistos.add(k));
     });
     return l;
+  }
+
+  /* "sábado tem churrasco": só o que é de hoje em diante e da própria pessoa */
+  function evento(t: string, agora: Date, outro: boolean) {
+    const d2 = (n: number) => String(n).padStart(2, '0');
+    const hoje = `${agora.getFullYear()}-${d2(agora.getMonth() + 1)}-${d2(agora.getDate())}`;
+    /* "gripado desde ontem" é de agora; o que "foi" já passou */
+    const u = t.replace(/\bdesde \w+/g, '').trim();
+    if (
+      /\b(ontem|anteontem|dera|pudesse|passad[oa]|foi|teve|era|atras\w*|ele|ela|eles|elas)\b/.test(
+        u,
+      )
+    )
+      return null;
+    /* "amanhã é churrasco", "dia corrido": dizem o dia, mas não "vou" nem "tem" */
+    const marca = /\b(corrid[oa]|correria|marcado|amanha|hoje|sabado|domingo|sexta)\b/.test(u);
+    const imp =
+      window.Imprevistos?.achar(u, hoje) ||
+      (marca ? window.Imprevistos?.achar(`tem ${u}`, hoje) : null);
+    if (!imp || (imp.de && imp.de < hoje)) return null;
+    /* caminhada na praia não é viagem */
+    if (imp.palavra == 'praia' && !/\b(vou|indo|vamos)\b/.test(u)) return null;
+    /* "não vou ao churrasco" não é imprevisto; festa de outra pessoa é */
+    const semDia = imp.tipo == 'semtempo' || imp.tipo == 'semacademia';
+    if (!semDia && NEGA.test(u)) return null;
+    if (outro && imp.tipo != 'festa') return null;
+    return imp;
   }
 
   function maisPerto(agora: Date) {

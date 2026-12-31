@@ -1840,7 +1840,8 @@ interface MemoriaConselhos {
 
 // ---- frase livre ----
 type Fato = {
-  tipo: 'comida' | 'agua' | 'sono' | 'cansaco' | 'treino' | 'dor' | 'pulou' | 'atraso';
+  tipo: 'comida' | 'agua' | 'sono' | 'cansaco' | 'treino' | 'dor' | 'pulou' | 'atraso' | 'evento';
+  evento?: Imprevisto;
   item?: { alimento: AlimentoTaco; gramas: number };
   i?: number;
   n?: number;

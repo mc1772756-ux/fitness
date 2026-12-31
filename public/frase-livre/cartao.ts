@@ -1,9 +1,21 @@
 // Frase livre: o cartão "Entendi isto". Nada é anotado antes do toque; o texto não é guardado.
 (() => {
   const REF = ['café', 'almoço', 'lanche', 'jantar'];
-  const DOR = (p: string) => (p == 'pe' ? 'pé' : p == 'pescoco' ? 'pescoço' : p);
+  const ACENTO: Record<string, string> = {
+    pe: 'pé',
+    pescoco: 'pescoço',
+    braco: 'braço',
+    cabeca: 'cabeça',
+    mao: 'mão',
+  };
+  const DOR = (p: string) => ACENTO[p] || p;
 
   const nomeComida = (f: Fato) => f.item!.alimento[0].split(',')[0].toLowerCase();
+  const nomeEvento = (f: Fato) => {
+    const e = f.evento!;
+    const nome = window.Imprevistos.TIPOS[e.tipo].nome;
+    return e.de ? `${nome}, ${Datas.extenso(e.de)}` : nome;
+  };
   const quando = (f: Fato) => (f.ontem ? ' (ontem)' : '');
 
   function linha(f: Fato): string {
@@ -15,12 +27,13 @@
     if (f.tipo == 'agua') return `${f.n} ${f.n == 1 ? 'copo' : 'copos'} de água${quando(f)}`;
     if (f.tipo == 'sono')
       return f.h
-        ? `Sono: ${f.h} horas`
+        ? `Sono: ${String(f.h).replace('.', ',')} horas`
         : `Sono: ${{ bem: 'bem', medio: 'mais ou menos', mal: 'mal' }[f.como!]}`;
     if (f.tipo == 'cansaco') return 'Cansaço hoje';
     if (f.tipo == 'treino') return `Treino feito${quando(f)}`;
     if (f.tipo == 'pulou') return `Pulou o ${REF[f.i!]}`;
     if (f.tipo == 'dor') return `Dor: ${DOR(f.parte!)} (pergunto à parte)`;
+    if (f.tipo == 'evento') return `${nomeEvento(f)} (vejo o treino à parte)`;
     return 'Atraso: vejo o resto do dia';
   }
 
@@ -112,7 +125,7 @@
     const avisos = l.fatos
       .filter(f => f.tipo == 'pulou')
       .flatMap(f => window.Remedios?.riscos(pf(), f.i!) || []);
-    const anotaveis = l.fatos.filter(f => f.tipo != 'dor' && f.tipo != 'atraso');
+    const anotaveis = l.fatos.filter(f => !['dor', 'atraso', 'evento'].includes(f.tipo));
     const linhas = [
       ...(l.trava == 'remedio' ? ['Remédio eu não anoto: isso é com o médico.'] : []),
       ...l.fatos.map(linha),
@@ -141,6 +154,12 @@
         r: 'Falar da dor',
         faz: () =>
           window.Contos.cartao({ a: 'incomodo', parte: DOR(dor.parte!), txt: DOR(dor.parte!) }),
+        fica: true,
+      });
+    for (const f of l.fatos.filter(x => x.tipo == 'evento'))
+      b.push({
+        r: `Ajustar: ${window.Imprevistos.TIPOS[f.evento!.tipo].nome.toLowerCase()}`,
+        faz: () => ImprevistoTela.cartao(f.evento!, f.evento!.palavra),
         fica: true,
       });
     if (l.fatos.some(f => f.tipo == 'atraso'))

@@ -8,19 +8,22 @@
     viagem: { nome: 'Viagem', re: /\b(viajar|viajo|viagem|viajando|hotel|praia)\b/ },
     semacademia: {
       nome: 'Sem academia',
-      re: /\b(sem academia|academia (vai estar |esta |estara )?fechada|academia fecha)\b/,
+      re: /\b(sem academia|academia (vai estar |esta |estara )?fechada|academia fecha|academia (\w+ ){0,4}fech\w+)\b/,
     },
-    chuva: { nome: 'Chuva', re: /\b(chuva|chovendo|chover|temporal)\b/ },
+    chuva: { nome: 'Chuva', re: /\b(chuva|chove|chovendo|chover|temporal)\b/ },
     festa: {
       nome: 'Festa ou comer fora',
-      re: /\b(churrasco|aniversario|casamento|rodizio|festa|confraternizacao|jantar fora)\b/,
+      re: /\b(churrasco|aniversario|casamento|rodizio|festa|confraternizacao|jantar fora|sair pra jantar)\b/,
     },
     semtempo: {
       nome: 'Dia sem tempo',
-      re: /\b(nao vou poder|nao vou conseguir|nao posso|reuniao|plantao|prova)\b/,
+      re: new RegExp(
+        '\\b(nao vou poder|nao vou conseguir|nao posso|reuniao|reunioes|plantao|prova|consulta|' +
+          'hora extra|correria|dia (muito |bem )?(corrido|cheio))\\b',
+      ),
     },
   };
-  const INTENCAO = /\b(vou|tem|tenho|estou|to|vai ter|peguei|fiquei|estarei)\b/;
+  const INTENCAO = /\b(vou|tem|tenho|estou|to|esta|vai ter|peguei|fiquei|estarei)\b/;
 
   /* `t` já vem sem acento; sem dia só vale com "vou", "tem", "estou"... */
   function achar(t: string, hoje: string): Imprevisto | null {

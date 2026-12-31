@@ -15,6 +15,8 @@ declare var MeuDia: ModMeuDia;
 declare var Futuro: ModFuturo;
 declare var FuturoRespostas: { responder: (t: string) => RespostaLupa | null };
 declare var FraseSeparar: ModFraseSeparar;
+declare var FraseSono: ModFraseSono;
+declare var FraseSinais: ModFraseSinais;
 declare var FraseLivre: ModFraseLivre;
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;

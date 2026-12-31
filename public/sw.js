@@ -238,6 +238,8 @@ const FILES = [
   'cerebro/replano.js',
   'cerebro/tela.js',
   'frase-livre/separar.js',
+  'frase-livre/sono.js',
+  'frase-livre/sinais.js',
   'frase-livre/fatos.js',
   'frase-livre/cartao.js',
   'futuro/simular.js',

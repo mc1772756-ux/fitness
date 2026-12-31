@@ -1351,6 +1351,12 @@ interface ModFraseSeparar {
   semAcento: (s: string) => string;
   frases: (t: string) => { pergunta: boolean; partes: string[] }[];
 }
+interface ModFraseSono {
+  sono: (t: string) => Fato | null;
+}
+interface ModFraseSinais {
+  sinais: (t: string) => Fato[];
+}
 interface ModFraseLivre {
   ler: (texto: string, agora: Date) => Leitura;
   cartao: (l: Leitura) => RespostaLupa;

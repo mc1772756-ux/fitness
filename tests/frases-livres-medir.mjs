@@ -3,11 +3,16 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { carregar } from './simulador/app.mjs';
 
-const chave = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const chave = s =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 export function medir(lista) {
   const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
-    extras: /^(tabela\/(dados|extras)|fala\/interpretar)\.js$/,
+    extras:
+      /^(tabela\/(dados|extras)|fala\/interpretar|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
     ponte: `Object.assign(globalThis.__app, { ler: (t, d) => window.FraseLivre.ler(t, d),
       nome: t => window.Fala.interpretar(t).itens[0]?.alimento[0] || t });`,
   });

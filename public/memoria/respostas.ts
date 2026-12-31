@@ -349,6 +349,9 @@
     if (futuro) return [futuro];
     /* "comi pão e dormi mal": vários fatos de uma vez, confirmados num cartão */
     const livre = window.Fala && window.FraseLivre?.ler(texto, new Date());
+    /* "to com tontua": o alerta só aparece depois de desfazer o erro */
+    if (livre?.trava == 'crise' || livre?.trava == 'mal')
+      return [trava({ trava: livre.trava, ids: [] })];
     if (livre && livre.fatos.length >= 2) return [window.FraseLivre!.cartao(livre)];
     const hoje = today();
     const imp = Imprevistos.achar(t, hoje);
