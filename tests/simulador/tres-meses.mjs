@@ -280,7 +280,7 @@ function rodar(pessoa, semente, cerebro) {
   }
   const docs = app.docs();
   const aconteceu = Object.values(docs).filter(
-    v => v.type == 'treino' && v.date >= soma(INICIO, 45) && v.date < soma(INICIO, 73),
+    v => v.type == 'treino' && v.kind == 'forca' && v.date >= soma(INICIO, 45) && v.date < soma(INICIO, 73),
   ).length;
   const bytes = Object.entries(docs)
     .filter(([, v]) => v.type == 'replano' || v.type == 'conselhos')

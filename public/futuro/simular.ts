@@ -20,7 +20,7 @@
 
   const treinos = (docs: Record<string, Registro>, hoje: string) =>
     Object.values(docs)
-      .filter(v => v.type == 'treino' && v.date! < hoje)
+      .filter(v => v.type == 'treino' && v.kind != 'caminhada' && v.date! < hoje)
       .sort((a, b) => a.date!.localeCompare(b.date!));
 
   /* o que falta para a conta valer: 4 semanas de uso e 8 treinos avaliados */
@@ -45,7 +45,7 @@
       const d = soma(hoje, -i),
         w = semana(d);
       if (d < primeiro || fora(d)) continue;
-      const fez = !!docs['treino-' + d];
+      const fez = !!docs['treino-' + d] && docs['treino-' + d]!.kind != 'caminhada';
       if (plano.includes(w) || fez) previstos[w]++;
       if (fez) feitos[w]++;
     }

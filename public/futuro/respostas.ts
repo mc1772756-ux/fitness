@@ -75,7 +75,7 @@
     if ('falta' in x) return nada('Ainda não dá para estimar', x.falta);
     const [a, b] = x.sobem;
     const linhas = [
-      `${faixa(x.feitos)} treinos em 4 semanas` +
+      `${faixa(x.feitos)} treinos de força em 4 semanas` +
         (vezes ? `; como está hoje seriam ${faixa(x.hoje)}.` : '.'),
       b ? `De ${a} a ${b} exercícios subiriam de nível no app.` : 'Os níveis ficariam como estão.',
       ...(vezes ? [] : peso()),
