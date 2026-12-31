@@ -235,6 +235,8 @@ declare var Dia: ModDia;
 declare var Especiais: ModEspeciais;
 declare var Conhece: ModConhece;
 declare var Assunto: ModAssunto;
+declare var Posso: ModPosso;
+declare var Dialogo: ModDialogo;
 declare var Imprevistos: ModImprevistos;
 declare var ImprevistoTela: ModImprevistoTela;
 declare var Contos: ModContos;

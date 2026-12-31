@@ -32,6 +32,43 @@
   /* cada pergunta: jeitos de reconhecer; num jeito, todos os grupos precisam aparecer */
   const INTENCOES: [string, string, string[][]][] = [
     [
+      'porque',
+      'Por que estou cansado?',
+      [
+        [
+          'porque|pq|por que|motivo|razao|qual o motivo',
+          'cansado|cansada|cansaco|exausto|exausta|esgotado|esgotada|sem energia|sem pique|' +
+            'moido|moida|sonolento|sonolenta|fraco|fraca',
+        ],
+      ],
+    ],
+    [
+      'treinar',
+      'Posso treinar hoje?',
+      [
+        ['posso|devo|da pra|sera que|vale a pena', 'treinar|malhar|treino', 'hoje|agora'],
+        ['posso|devo|da pra', 'treinar|malhar'],
+        ['hoje', 'tem', 'treino'],
+      ],
+    ],
+    [
+      'semana',
+      'Como foi minha semana?',
+      [
+        ['como', 'semana'],
+        ['resumo|balanco|retrospectiva', 'semana'],
+        ['como', 'estou|to|tou|vou', 'indo'],
+      ],
+    ],
+    [
+      'dormir',
+      'Que horas devo dormir?',
+      [
+        ['que horas|hora|horario', 'dormir|deitar|durmo|deito|cama'],
+        ['quando', 'dormir|deitar|durmo|deito'],
+      ],
+    ],
+    [
       'mudou',
       'Por que o treino mudou?',
       [
@@ -155,9 +192,13 @@
     const posso = POSSO.exec(t);
     if (posso) return { trava: 'posso', comida: posso[1], ids: [] };
     const w = t.split(' ');
-    const ids = INTENCOES.filter(([, , jeitos]) => jeitos.some(j => j.every(g => tem(w, g))))
-      .map(x => x[0])
-      .slice(0, 2);
+    const todos = INTENCOES.filter(([, , jeitos]) => jeitos.some(j => j.every(g => tem(w, g)))).map(
+      x => x[0],
+    );
+    /* quem pergunta o motivo do cansaço não quer o "pegar leve" nem a mudança do treino */
+    const ids = (
+      todos.includes('porque') ? todos.filter(x => x != 'cansado' && x != 'mudou') : todos
+    ).slice(0, 2);
     return { ids, t };
   }
   const titulo = (id: string) => INTENCOES.find(x => x[0] == id)![1];

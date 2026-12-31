@@ -143,7 +143,7 @@
       const sugerir = !e.trava && (!texto.trim() || semNada);
       fichas.innerHTML = sugerir
         ? (semNada ? '<p>Isso eu ainda não sei responder. Sei estas:</p>' : '') +
-          ['mudou', 'comer', 'falta', 'proximo', 'peso']
+          ['comer', 'falta', 'porque', 'treinar', 'semana']
             .slice(0, semNada ? 4 : 5)
             .map(
               id =>

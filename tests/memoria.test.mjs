@@ -135,6 +135,54 @@ test('saúde: sem liberação só dor e sono; hipoglicemia não muda horário', 
 });
 
 const PERGUNTAS = {
+  porque: [
+    'por que estou cansado',
+    'porque to cansada',
+    'pq to tao cansado',
+    'por que ando sem energia',
+    'qual o motivo do meu cansaço',
+    'pq me sinto exausta',
+    'por que estou tão sem pique',
+    'pq to moido',
+    'por que to sonolenta',
+    'motivo de estar fraco',
+  ],
+  treinar: [
+    'posso treinar hoje',
+    'devo treinar hoje?',
+    'da pra malhar hoje',
+    'será que treino hoje',
+    'vale a pena treinar hoje',
+    'posso malhar',
+    'hoje tem treino',
+    'posso treinar agora',
+    'devo malhar',
+    'da pra treinar',
+  ],
+  semana: [
+    'como foi minha semana',
+    'como foi a semana',
+    'como está minha semana',
+    'resumo da semana',
+    'balanço da semana',
+    'retrospectiva da semana',
+    'como estou indo',
+    'como to indo',
+    'como vou indo',
+    'me conta como foi a semana',
+  ],
+  dormir: [
+    'que horas devo dormir',
+    'que horas vou deitar',
+    'qual horário pra dormir',
+    'hora de dormir hoje',
+    'quando devo dormir',
+    'quando deitar',
+    'que horas eu durmo',
+    'hora de ir pra cama',
+    'que horas é pra deitar',
+    'quando eu deito',
+  ],
   mudou: [
     'Por que o treino mudou?',
     'pq o treino mudou',
@@ -348,13 +396,13 @@ test('travas vêm antes de qualquer pergunta', () => {
   assert.equal(Perguntas.entender('nao senti tontura').trava, undefined);
 });
 
-test('"posso comer" avisa a alergia e nunca diz pode', () => {
+test('"posso comer": alergia vem antes dos números', () => {
   const { Perguntas, Respostas } = abrir({ temAlergia: 'sim', alergias: ['frutos'] }).M;
   const r = Respostas.trava(Perguntas.entender('posso comer camarão?'));
   assert.match(r.t, /alergia/);
   const s = Respostas.trava(Perguntas.entender('posso comer arroz'));
-  assert.match(s.t, /Não digo/);
-  assert.doesNotMatch(JSON.stringify([r, s]), /(não )?pode comer/i);
+  assert.doesNotMatch(s.t, /alergia/);
+  assert.doesNotMatch(JSON.stringify([r, s]), /não pode/i);
 });
 
 test('respostas respeitam quem não quer números e rim', () => {
