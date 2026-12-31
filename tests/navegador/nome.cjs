@@ -15,15 +15,15 @@ const T = {
     const p = await abrir({ boasVindas: true, prof: null });
     try {
       A.equal(await p.evaluate(() => document.querySelectorAll('#nomes option').length), 302);
+      await p.click('#bvOk');
       await p.fill('#bv input[name=nome]', '  ana  maria da silva ');
       await p.fill('#bv input[name=idade]', '35');
       await p.fill('#bv input[name=peso]', '80');
       await p.fill('#bv input[name=altura]', '175');
       await p.click('#bvOk');
-      await p.click('#bvOk');
       await p.click('#bv label:has(input[name=tem][value=nao])');
       await p.click('#bv label:has(input[name=temAlergia][value=nao])');
-      await p.click('#bvOk');
+      for (let i = 0; i < 6 && !(await p.$('#bvFim[open]')); i++) await p.click('#bvOk');
       A.equal(await p.textContent('#bvFim h2'), 'Plano pronto, Ana Maria da Silva');
       await p.click('#bvFimOk');
       A.equal(await oi(p), 'Oi, Ana Maria da Silva!');

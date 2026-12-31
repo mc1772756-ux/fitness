@@ -109,6 +109,17 @@ B3D.cenario = (() => {
       m3: meio,
       PR: 'metal',
     });
+    /* barra do levantamento terra (entrada), passando pelo meio das duas mãos */
+    if (e.terra && maos.length > 1) {
+      const c = V.vezes(V.soma(maos[0].centro, maos[1].centro), 0.5);
+      const em = (x: number): Ponto3D => [x, c[1], c[2]];
+      m.tubo(em(-6.6), em(6.6), 0.14, METAL);
+      for (const s of [-1, 1]) {
+        m.tubo(em(s * 4.7), em(s * 5.1), 2.2, ESCURO, 28);
+        m.tubo(em(s * 5.15), em(s * 5.5), 1.6, ESCURO, 24);
+        m.tubo(em(s * 5.55), em(s * 5.7), 0.28, METAL);
+      }
+    }
     if (e.cable) m.tubo(ponto(e.cable, -3), ponto(e.cable, 3), 4 * S, ESCURO);
     if (e.w)
       for (const { centro, eixo, presa } of pesos(maos, e.um)) {

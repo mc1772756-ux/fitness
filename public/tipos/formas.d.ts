@@ -1322,6 +1322,17 @@ interface Visor3D {
   corpos: Record<string, CorpoCarregado>;
   soltar: () => void;
   carregar: (sexo: string) => Promise<void>;
+  gl: WebGL2RenderingContext;
+  programa(): WebGLProgram;
+  textura(url: string, filtro: number): Promise<WebGLTexture>;
+  posar(p: CorpoCarregado, o: Pick<PedidoQuadro, 'art' | 'id' | 'sexo'>): Pegada3D[];
+  montar(chave: string, info: any, bin: ArrayBuffer, pasta: string): Promise<void>;
+  atributo(
+    nome: string,
+    dados: Float32Array<ArrayBuffer> | null,
+    n: number,
+    tipo: number,
+  ): WebGLBuffer;
   desenhar: (o: PedidoQuadro) => boolean;
   justa: (o: PedidoJusta, instantes: ArtDesenho[]) => Enquadre;
 }

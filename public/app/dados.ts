@@ -1,6 +1,14 @@
 /* ---------- Dados ---------- */
 const DEF = {
   nome: '',
+  /* a entrada com seis perfis (entrada/) */
+  perfilEntrada: '',
+  perfilEm: '',
+  tempo: '',
+  proximo: '',
+  dificil: '',
+  cuidar: '',
+  mov: '',
   cintura: '',
   magra: '',
   braco: '',

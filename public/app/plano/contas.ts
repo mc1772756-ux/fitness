@@ -107,7 +107,15 @@ const poupar = (dt?: string) =>
     const pausa = window.Resposta?.folego(dia!) ? 30 : 0;
     /* disposto: 1 série a mais, dentro dos mesmos tetos e só sem nenhum outro corte */
     const mais = humor == 'disposto' && !corte && !poupar(dt) && podeSubir() ? 1 : 0;
-    const sets = Math.max(1, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0));
+    /* iniciante da entrada: as séries cabem no tempo que a pessoa disse ter */
+    const cabe =
+      pf().perfilEntrada == 'iniciante'
+        ? (({ '10': 1, '15': 2, '20': 3 }) as Record<string, number>)[pf().tempo] || 9
+        : 9;
+    const sets = Math.max(
+      1,
+      Math.min(cabe, Math.min(teto, max, cheio + mais) - corte - (poupar(dt) ? 1 : 0)),
+    );
     /* o que de fato tirou série, para o recado e as perguntas (memoria/motivos.ts) */
     const cortes: string[] = [];
     if (sets < cheio && corte > 1) cortes.push('pausa', ...(poupar(dt) ? ['sono'] : []));
@@ -126,12 +134,19 @@ const poupar = (dt?: string) =>
       sets,
       cortes,
       /* pressão e coração: a diretriz de hipertensão para em 15 repetições */
-      reps: Math.min(c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
+      reps: Math.min(tetoReps(id), c.d.has || c.d.cardio ? 15 : 99, d.reps + 2 * k + aj.reps),
       sec: d.sec + 5 * k + aj.sec,
       rest: d.rest + Math.max(pausa, aj.rest),
       st,
     };
   };
+/* força com peso: menos repetições, só para quem já treina e não marcou problema de saúde
+   (Currier e outros, 2023; fonte no Perfil) */
+const tetoReps = (id: string) => {
+  const p = pf();
+  const vale = p.obj2 == 'forca' && !!EX[id].w && !EX[id].time && p.nivel != 'ini';
+  return vale && window.Foco?.podePuxar(p) ? 8 : 99;
+};
 const extraRitmo = () => window.Foco?.series(pf()) || 0;
 /* Músculo atrasado nas medidas (prof.prioridade, letras de HL) ganha 1 série */
 const atrasado = (id: string) =>

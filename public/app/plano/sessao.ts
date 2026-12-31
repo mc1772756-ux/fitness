@@ -50,7 +50,20 @@ function session(v: string, d = sel) {
   /* o que a pessoa não tem tido tempo de fazer vai para o fim */
   const r = montarSessao(v, d),
     fim = (docs.memoria as MemoriaApp | undefined)?.fim || [];
-  return [...r.filter(x => !fim.includes(x)), ...r.filter(x => fim.includes(x))];
+  const l = [...r.filter(x => !fim.includes(x)), ...r.filter(x => fim.includes(x))];
+  return abrindo(l);
+}
+/* perfil Força: o movimento que a pessoa quer ver subir abre o treino, com ela descansada */
+const MOVIMENTOS: Record<string, RegExp> = {
+  agachar: /agacha|cadeira|goblet|legpress/,
+  empurrar: /supino|flexao|parede|joelhos|desenvolvimento/,
+  puxar: /remada|puxada/,
+  chao: /terra|ponte/,
+};
+function abrindo(l: string[]) {
+  const p = pf();
+  const re = p.perfilEntrada == 'forca' ? MOVIMENTOS[p.mov] : undefined;
+  return re ? [...l.filter(x => re.test(x)), ...l.filter(x => !re.test(x))] : l;
 }
 function montarSessao(v: string, d: number) {
   const p = pf(),
