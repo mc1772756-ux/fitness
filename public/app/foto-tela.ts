@@ -30,7 +30,7 @@ function htmlDoPedido(s: AnalisePrato) {
     (s.noteBtn ? '<div><button class="ghost" id="scanMao">Anotar à mão</button></div>' : '') +
     (sampleState == 'none'
       ? '<p>A análise automática não está disponível aqui. Abra o app pelo ' +
-        'claude.ai com sua conta, ou marque os alimentos na lista.</p>'
+        'claude.ai com sua conta, ou cadastre o seu prato.</p>'
       : '') +
     `<div class="row"><button class="btn" id="scanGo" ${s.busy || !sample ? 'disabled' : ''}>` +
     `${analisar}</button><button class="link" id="scanX">Cancelar</button></div>` +

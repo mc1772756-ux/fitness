@@ -16,6 +16,8 @@
     aoSalvar = opcoes.depois;
     escolhido = null;
     montar(!!antigo);
+    /* a lista dos já cadastrados só quando a pessoa abre pelo botão */
+    if (!opcoes.id && !opcoes.nome && !opcoes.depois) meus();
     caixa().hidden = false;
     caixa().scrollIntoView({ block: 'start' });
     $(prato.n ? 'mpBusca' : 'mpNome').focus();
@@ -26,12 +28,51 @@
     caixa().innerHTML = '';
   }
 
+  /* pratos já cadastrados, recolhidos, com busca quando a lista é longa */
+  function meus(aberto = false) {
+    $('mpMeus').innerHTML = '';
+    const todos = window.MeusPratos.ler();
+    if (!todos.length) return;
+    $('mpMeus').innerHTML =
+      `<details${aberto ? ' open' : ''}><summary>Meus pratos (${todos.length})</summary>` +
+      (todos.length > 6
+        ? '<label>Buscar prato<input id="mpProcura" type="search" autocomplete="off"></label>'
+        : '') +
+      '<div id="mpPratos"></div></details>';
+    linhas('');
+    if (todos.length > 6) $('mpProcura').oninput = e => linhas(e.target!.value);
+  }
+
+  function linhas(texto: string) {
+    const lista = texto.trim() ? window.MeusPratos.buscar(texto) : window.MeusPratos.ler();
+    $('mpPratos').innerHTML = lista.length
+      ? lista
+          .map(
+            x =>
+              `<div class="meuItem"><span>${esc(x.n)}</span>` +
+              `<button type="button" class="link" data-edita="${esc(x.id)}">Editar</button>` +
+              `<button type="button" class="link" data-apaga="${esc(x.id)}">Apagar</button></div>`,
+          )
+          .join('')
+      : '<p class="dim">Nenhum prato com esse nome.</p>';
+  }
+
+  function apagar(id: string) {
+    const desfaz = window.MeusPratos.apagar(id);
+    meus(true);
+    toast('Prato apagado.', 'Desfazer', () => {
+      desfaz();
+      if ($('mpMeus')) meus(true);
+    });
+  }
+
   function montar(editando: boolean) {
     const aviso = window.Alergia?.tem(pf())
       ? '<p class="tip small">Só confiro os ingredientes que você colocar aqui.</p>'
       : '';
     caixa().innerHTML =
       `<h2>${editando ? 'Editar meu prato' : 'Cadastrar meu prato'}</h2>` +
+      '<div id="mpMeus"></div>' +
       '<label>Nome do prato<input id="mpNome" type="text" maxlength="60" autocomplete="off" ' +
       'placeholder="Ex.: Moqueca da casa"></label>' +
       aviso +
@@ -146,7 +187,9 @@
   caixa().onclick = e => {
     const b = e.target!.closest('button');
     if (!b) return;
-    if (b.dataset.mpal) escolher(achados[+b.dataset.mpal]);
+    if (b.dataset.edita) abrir({ id: b.dataset.edita });
+    else if (b.dataset.apaga) apagar(b.dataset.apaga);
+    else if (b.dataset.mpal) escolher(achados[+b.dataset.mpal]);
     else if (b.dataset.mptira) {
       prato.ing.splice(+b.dataset.mptira, 1);
       desenharLista();
