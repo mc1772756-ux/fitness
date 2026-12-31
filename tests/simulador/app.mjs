@@ -98,6 +98,7 @@ export function carregar(caminho, mais = {}) {
         doses: ((E) => ids.map((i) => ({ id: i, ...doseDe(i, E) })))(evo()), min: d.k == 'forca' ? mins(d.v) : d.min || 0 }; },
     tela(dia) { sel = dia; render(); },
     metas: () => goals(),
+    travado: () => !!window.Remedios?.travado(pf()),
     // alternativas que os botões de troca oferecem, e o treino curto sem aparelho
     trocas(dia, ids) { sel = dia; lugar = null; return ids.map((id) => ({ id, opcoes: [...new Set([viz(id, -1, ids), viz(id, 1, ids), ...outras(id, ids)].filter(Boolean))] })); },
     curto(dia, min) { sel = dia; lugar = null; const p = pf(); return Viagem.montar(min, { nivel: L[p.nivel], cuidado: !!(p.care.d.has || p.care.d.cardio || +p.idade >= 70), pode: (x) => podeEx(x) && !doeu(x), dose: (x) => doseDe(x), EX }).ids; },

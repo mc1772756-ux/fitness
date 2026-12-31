@@ -6,7 +6,7 @@ const TRAB = (de, ate, dias = [1, 2, 3, 4, 5]) => [{ n: 'Trabalho', de, ate, dia
 const manha = [{ ate: 12, hora: '08:00' }];
 const noite = [{ ate: 12, hora: '19:00' }];
 
-function p(rotulo, perfil, verdade = {}, extra = {}) {
+export function p(rotulo, perfil, verdade = {}, extra = {}) {
   const PERFIL = { ...base.PERFIL, nome: rotulo.split(',')[0], ...perfil };
   const temSaude = PERFIL.doe?.length || PERFIL.rem?.length;
   if (temSaude) PERFIL.lib ??= 'sim';
