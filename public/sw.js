@@ -413,6 +413,7 @@ const FILES = [
   'app/humor.js',
   'app/carga.js',
   'app/serie.js',
+  'app/carga-inicial.js',
   'app/volume.js',
   'app/rock.js',
   'app/musicas.js',

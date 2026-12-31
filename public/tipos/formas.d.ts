@@ -898,6 +898,14 @@ interface SessaoSeries {
   series: Record<string, number>;
   rir: Record<string, number>;
   peso: Record<string, SerieFeita>;
+  /* carga da próxima série, de quem ainda não tinha histórico */
+  prox: Record<string, { kg: number; txt: string }>;
+}
+/* Linha "Comece com..." ou "Hoje: ..." antes da série (app/serie.ts) */
+interface DicaCarga {
+  kg: number;
+  linha: string;
+  estimada?: boolean;
 }
 /** Caminhada com cronômetro (app/caminhada.ts). */
 interface CaminhadaEmCurso {

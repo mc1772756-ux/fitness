@@ -5,6 +5,10 @@ const cansou = (id: string) =>
     .sort((a, b) => a.date!.localeCompare(b.date!) || a.at! - b.at!)
     .filter(t => !t.dif || t.dif.includes(id))
     .at(-1)?.fb == 'dificil';
+const comecoDe = (id: string) => {
+  const kg = window.CargaInicial?.inicial(id);
+  return kg ? `Comece com ${window.CargaInicial!.texto(id, kg)}. ` : '';
+};
 /* Guia de carga */
 function cargaHTML(id: string, E: Record<string, Grau>) {
   const h = cargas(id),
@@ -20,7 +24,7 @@ function cargaHTML(id: string, E: Record<string, Grau>) {
     `class="small" role="status">${
       u
         ? `Última vez: ` + virgula(u.kg) + ` kg × ` + u.reps + `. ` + g!.txt
-        : 'Anote o peso e as repetições da última série.'
+        : comecoDe(id) + 'Anote o peso e as repetições da última série.'
     }</p>` +
     `</div>`
   );

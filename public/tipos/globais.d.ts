@@ -198,6 +198,7 @@ interface Window {
   Dupla: typeof Dupla;
   CodigoTreino: typeof CodigoTreino;
   Recebidos?: typeof Recebidos;
+  CargaInicial?: ModCargaInicial;
   Encaixe: typeof Encaixe;
   FOOD: typeof FOOD;
   Fala: typeof Fala;

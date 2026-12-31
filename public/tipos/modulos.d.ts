@@ -746,6 +746,22 @@ interface ModRotina {
   estimar: (porte: string, i: number) => number[];
 }
 
+interface ModCargaInicial {
+  inicial(id: string): number | null;
+  ajustar(
+    id: string,
+    kg: number,
+    reps: number,
+    rir: number,
+    alvo: number,
+  ): {
+    kg: number;
+    txt: string;
+  };
+  texto(id: string, kg: number): string;
+  improvisado(id: string): boolean;
+  lerPesos(texto: string): number[];
+}
 interface ModSerieTempo {
   PREPARO: number;
   anotar: (id: string | number, segundos: number, reps: number, lados: number) => void;
