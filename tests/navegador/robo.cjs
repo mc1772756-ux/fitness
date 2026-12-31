@@ -43,8 +43,8 @@ rodar({
     await p.context().close();
   },
   'tutorial cabe na tela com letras grandes': async () => {
-    const p = await estreita({ tutorial: true, aba: 'inicio' });
-    await p.waitForSelector('#tut[open]');
+    const p = await estreita({ aba: 'inicio' });
+    await p.evaluate(() => window.Tutorial.abrir());
     A.ok(await dentro(p, '#tut'));
     await p.context().close();
   },

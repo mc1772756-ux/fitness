@@ -910,7 +910,6 @@ interface ModTreinador {
 
 interface ModTutorial {
   abrir: () => void;
-  talvez: ({ loaded }: { loaded: boolean }) => number | void;
 }
 
 interface ModVariar {

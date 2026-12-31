@@ -143,6 +143,10 @@ declare var TABELA: AlimentoTaco[];
 declare var ALERGIA_TABELA: Record<string, string>;
 declare var Treinador: ModTreinador;
 declare var Tutorial: ModTutorial;
+declare var Semana: { pendente: () => boolean };
+declare var SemanaRegras: {
+  avancar: (e: EstadoSemana | null, c: CtxSemana) => EstadoSemana | null;
+};
 declare var Variar: ModVariar;
 declare var Viagem: ModViagem;
 declare var CodigoTreino: {

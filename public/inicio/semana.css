@@ -1,0 +1,17 @@
+/* Primeira semana: uma linha acima das quatro; o toque abre a frase e os botões. */
+#semana summary {
+  cursor: pointer;
+  padding: 12px 0;
+}
+#semana p {
+  margin: 0 0 8px;
+}
+#semana .row {
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+/* ainda não apresentado: só o desenho apaga; o texto segue legível */
+#dia4 li.depois .anel {
+  opacity: 0.4;
+}
