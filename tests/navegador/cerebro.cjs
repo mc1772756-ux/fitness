@@ -18,7 +18,12 @@ const docs = () => {
   return d;
 };
 const prof = { hora: '18:30', hacorda: '07:00', hdorme: '23:00' };
-const ir = (o = {}) => abrir({ aba: 'inicio', prof, docs: docs(), ...o });
+/* o "Meu dia" do Início chega fechado */
+const ir = async (o = {}) => {
+  const p = await abrir({ aba: 'inicio', prof, docs: docs(), ...o });
+  await p.evaluate(() => (document.getElementById('diaR').open = true));
+  return p;
+};
 const sem = p => assert.deepStrictEqual(p.erros, []);
 const FOTO = process.env.TELAS;
 const foto = async (p, nome, sel) => {

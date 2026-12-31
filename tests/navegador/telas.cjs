@@ -131,39 +131,14 @@ const casos = {
       );
       A.equal(cor, '#0d0f14');
     }),
-  'à noite há estrelas paradas, fora da área do texto': () =>
-    com(
-      {
-        agora: '2026-12-23T21:11',
-        docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
-      },
-      async p => {
-        const v = await p.evaluate(() => {
-          const campo = document.querySelector('#exercicio .field');
-          const antes = getComputedStyle(campo, '::before');
-          return {
-            momento: document.documentElement.dataset.momento,
-            faixa: parseFloat(antes.height),
-            titulo: document.querySelector('#exTitle').getBoundingClientRect().top,
-            fig: getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
-            animado: antes.animationName,
-          };
-        });
-        A.equal(v.momento, 'noite');
-        A.ok(v.fig.includes('estrelas.svg'));
-        A.ok(v.faixa < v.titulo, `${v.faixa} x ${v.titulo}`);
-        A.equal(v.animado, 'none');
-      },
-    ),
-  'na hora do sono o céu é o azul-noite, com brilhos': () =>
+  'na hora do sono o bloco é azul-noite e liso': () =>
     com({ agora: '2026-12-23T23:30' }, async p => {
       const v = await p.evaluate(() => [
         document.documentElement.dataset.momento,
         document.documentElement.style.getPropertyValue('--field'),
         getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
       ]);
-      A.deepEqual(v.slice(0, 2), ['sono', '#172544']);
-      A.ok(v[2].includes('estrelas-sono.svg'));
+      A.deepEqual(v, ['sono', '#172544', 'none']);
     }),
   'na hora do sono as cores ficam suaves e sem luzes de festa': () =>
     com({ agora: '2026-12-23T23:30', aba: 'agenda' }, async p => {
@@ -202,48 +177,6 @@ const casos = {
         return getComputedStyle(document.querySelector('#exercicio > .wrap')).filter;
       });
       A.equal(f, 'none');
-    }),
-  'nascer e pôr do sol têm o sol atrás do boneco': async () => {
-    for (const [hora, momento, arquivo] of [
-      ['07:00', 'nascer', 'sol-nascer.svg'],
-      ['15:00', 'tarde', 'sol-tarde.svg'],
-      ['18:00', 'por', 'sol-por.svg'],
-    ])
-      // treino de hoje já feito: a cor de treino não passa na frente
-      await com(
-        {
-          agora: `2026-12-23T${hora}`,
-          docs: { 'treino-2026-12-23': { type: 'treino', date: '2026-12-23' } },
-        },
-        async p => {
-          const v = await p.evaluate(() => [
-            document.documentElement.dataset.momento,
-            getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
-          ]);
-          A.equal(v[0], momento);
-          A.ok(v[1].includes(arquivo), v[1]);
-        },
-      );
-  },
-  'no alto contraste não há estrelas': () =>
-    com({ agora: '2026-12-23T23:30' }, async p => {
-      const v = await p.evaluate(() => {
-        document.documentElement.toggleAttribute('data-contraste', true);
-        const campo = document.querySelector('#exercicio .field');
-        return [
-          getComputedStyle(campo, '::before').backgroundImage,
-          getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
-        ];
-      });
-      A.deepEqual(v, ['none', 'none']);
-    }),
-  'de manhã e à tarde há um sol liso, sem estrelas': () =>
-    com({ agora: '2026-12-23T09:00' }, async p => {
-      const fig = await p.evaluate(
-        () => getComputedStyle(document.querySelector('#heroFig')).backgroundImage,
-      );
-      A.ok(fig.includes('sol-manha.svg'), fig);
-      A.ok(!fig.includes('estrelas'), fig);
     }),
   'jeitos extras de treinar ficam recolhidos num botão': () =>
     com({}, async p => {

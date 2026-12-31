@@ -1,4 +1,4 @@
-// A barra do Início, entre o recado e as quatro linhas. Tocar abre o que falta.
+// A barra do Perfil, antes das perguntas. Tocar abre o que falta.
 (() => {
   function pedido(): PedidoConhece {
     const p = pf(),
@@ -62,8 +62,8 @@
 
   let mostrado = '';
   function pintar() {
-    const onde = document.getElementById('dia4');
-    if (!onde || tab != 'inicio') return;
+    const onde = document.getElementById('f');
+    if (!onde || tab != 'perfil') return;
     let el = document.getElementById('conhece') as HTMLDetailsElement | null;
     if (!el) {
       el = document.createElement('details');

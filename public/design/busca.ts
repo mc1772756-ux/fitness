@@ -69,9 +69,7 @@
   botao.type = 'button';
   botao.id = 'lupa';
   botao.setAttribute('aria-label', 'Buscar no app');
-  botao.innerHTML =
-    '<svg viewBox="0 0 24 24" aria-hidden="true">' +
-    '<circle cx="10.500" cy="10.500" r="6.500"/><path d="m15.500 15.500 5 5"/></svg>';
+  botao.innerHTML = Icones.svg('lupa');
   document.body.append(botao);
   let antes = 0;
   addEventListener(

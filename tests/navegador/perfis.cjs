@@ -5,8 +5,17 @@ const { abrir, rodar } = require('./lib.cjs');
 const DORMIU = { 'sono-2026-12-23': { type: 'sono', date: '2026-12-23', como: 'bem' } };
 const sem = p => assert.deepStrictEqual(p.erros, []);
 const ordem = p => p.$$eval('#dia4 li', l => l.map(x => x.dataset.linha));
-const ir = (perfil, mais = {}, o = {}) =>
-  abrir({ aba: 'inicio', docs: DORMIU, prof: { perfilEntrada: perfil, ...mais }, ...o });
+const ir = async (perfil, mais = {}, o = {}) => {
+  const p = await abrir({
+    aba: 'inicio',
+    docs: DORMIU,
+    prof: { perfilEntrada: perfil, ...mais },
+    ...o,
+  });
+  /* o "Meu dia" do Início chega fechado */
+  await p.evaluate(() => (document.getElementById('diaR').open = true));
+  return p;
+};
 const carga = { type: 'carga', id: 'afundo', date: '2026-12-22', at: 1, kg: 40, reps: 8 };
 
 rodar({

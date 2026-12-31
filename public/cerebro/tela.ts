@@ -35,7 +35,8 @@
       : t.h
         ? `${NIVEL[t.nivel].toLowerCase()} às ${t.h}, `
         : '';
-    return `Meu dia: ${treino}deitar às ${d.deitar}`;
+    const s = `${treino}deitar às ${d.deitar}`;
+    return s.charAt(0).toUpperCase() + s.slice(1);
   }
 
   function cartao() {
@@ -79,12 +80,12 @@
 
   function caixa() {
     let el = document.getElementById('meuDia') as HTMLDetailsElement | null;
-    const onde = document.getElementById('recado') || document.getElementById('dia4');
+    const onde = document.getElementById('dia4');
     if (!el && onde) {
       el = document.createElement('details');
       el.id = 'meuDia';
       el.hidden = true;
-      onde.before(el);
+      onde.after(el);
       el.onclick = e => {
         const b = (e.target as Element).closest<HTMLElement>('[data-md]');
         if (b && ready()) agir(b.dataset.md!);

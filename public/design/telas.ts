@@ -2,19 +2,8 @@
 (() => {
   // dia feito é um ✓, não um X (que parece erro)
   IC.ok = '<path d="m4 12.500 5 5L20 6.500"/>';
-  const tracos = (d: string) =>
-    `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" ` +
-    `stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const ICONES: Record<string, string> = {
-    inicio: '<path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/>',
-    exercicio: '<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',
-    dieta: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10"/>',
-    dormir: '<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500Z"/>',
-  };
-  for (const a of document.querySelectorAll('nav a')) {
-    const d = ICONES[a.hash.slice(1)];
-    if (d) a.insertAdjacentHTML('afterbegin', tracos(d));
-  }
+  for (const a of document.querySelectorAll('nav a'))
+    a.insertAdjacentHTML('afterbegin', Icones.svg(a.hash.slice(1)));
 
   if (Design.ler('novastelas') == '0') return;
   // [aba, id, título, o que tem dentro, blocos, onde a lista de cartões entra]

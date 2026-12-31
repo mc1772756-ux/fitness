@@ -1,6 +1,19 @@
 /* Um padrão só: espaços, cantos, setas e botões. Vem por último. */
 :root {
-  --vao: 12px;
+  /* medidas únicas: letra, espaços, cantos e alturas */
+  --t-titulo: 24px;
+  --t-linha: 19px;
+  --t-texto: 16px;
+  --t-apoio: 14px;
+  --e1: 4px;
+  --e2: 8px;
+  --e3: 12px;
+  --e4: 18px;
+  --e5: 24px;
+  --botao: 56px;
+  --linha: 52px;
+  --gaveta: 14px;
+  --vao: var(--e3);
   --canto: 8px;
 }
 

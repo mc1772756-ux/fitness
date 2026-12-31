@@ -6,30 +6,35 @@
     ['hlan', '16:00'],
     ['hjan', '20:00'],
   ] as const;
-  const ICONE = {
-    dieta: '<path d="M6 3v7a2 2 0 0 0 4 0V3M8 12v9M17 3c-2 1-3 4-3 8h3v10"/>',
-    agua: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/>',
-    exercicio: '<path d="M3 9v6M6.5 6v12M17.5 6v12M21 9v6M6.5 12h11"/>',
-    sono: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/>',
-  };
-  type Linha = keyof typeof ICONE;
+  type Linha = 'dieta' | 'agua' | 'exercicio' | 'sono';
+  /* id, aba, ícone, nome, ação no fim da faixa */
   const LINHAS: [Linha, string, string, string, string][] = [
-    ['dieta', 'dieta', 'Alimentação', '#12a878', '<a class="ghost" href="#dieta">Anotar</a>'],
-    ['agua', 'dieta', 'Água', '#1f8fe0', '<button class="ghost" id="inAgua">+ copo</button>'],
-    ['exercicio', 'exercicio', 'Exercício', '#ff4a1c', '<i aria-hidden="true">›</i>'],
-    ['sono', 'dormir', 'Sono', '#6a5cf0', '<i aria-hidden="true">›</i>'],
+    [
+      'dieta',
+      'dieta',
+      'dieta',
+      'Comida',
+      '<a class="mais" href="#dieta" aria-label="Anotar">+</a>',
+    ],
+    [
+      'agua',
+      'dieta',
+      'agua',
+      'Água',
+      '<button class="mais" id="inAgua" aria-label="+ copo">+</button>',
+    ],
+    ['exercicio', 'exercicio', 'exercicio', 'Exercício', '<i aria-hidden="true">›</i>'],
+    ['sono', 'dormir', 'dormir', 'Sono', '<i aria-hidden="true">›</i>'],
   ];
-  const RAIO = 27,
-    VOLTA = 2 * Math.PI * RAIO;
 
   $('dia4').innerHTML = LINHAS.map(
-    ([id, aba, nome, cor, acao]) =>
-      `<li data-linha="${id}"><a href="#${aba}"><svg class="anel" viewBox="0 0 64 64" ` +
-      `aria-hidden="true"><circle class="trilho" cx="32" cy="32" r="${RAIO}"/>` +
-      `<circle class="arco" cx="32" cy="32" r="${RAIO}" stroke="${cor}"/>` +
-      `<g transform="translate(18.5 18.5) scale(1.125)">${ICONE[id]}</g></svg>` +
-      `<span><b>${nome}</b><span class="val"></span><span class="dim"></span></span></a>` +
-      `${acao}</li>`,
+    ([id, aba, icone, nome, acao]) =>
+      `<li data-linha="${id}"><i class="cheio" aria-hidden="true"></i><a href="#${aba}">` +
+      `${Icones.svg(icone)}<b>${nome}</b><span class="nums"><span class="val"></span>` +
+      `<span class="dim"></span></span></a>${acao}</li>`,
+  ).join('');
+  $('diaMini').innerHTML = LINHAS.map(
+    ([id, , icone]) => `<span data-mini="${id}"><i></i>${Icones.svg(icone)}</span>`,
   ).join('');
 
   function linha(id: Linha, valor: string, sub: string, fracao: number) {
@@ -38,10 +43,9 @@
     const s = li.querySelector<HTMLElement>('.dim')!;
     s.textContent = sub;
     s.hidden = !sub;
-    const arco = li.querySelector<SVGElement>('.arco')!,
-      f = clamp(fracao || 0, 0, 1);
-    arco.style.display = f ? '' : 'none';
-    arco.setAttribute('stroke-dasharray', `${f * VOLTA} ${VOLTA}`);
+    const f = `${Math.round(clamp(fracao || 0, 0, 1) * 100)}%`;
+    (li as HTMLElement).style.setProperty('--p', f);
+    $('diaMini').querySelector<HTMLElement>(`[data-mini="${id}"]`)!.style.setProperty('--p', f);
   }
 
   const anotadas = () => mealsOf(today()).filter(([, m]) => !m.bebida);
@@ -123,6 +127,7 @@
   }
 
   interface Destaque {
+    /** a palavra enorme */
     t: string;
     s: string;
     b: string;
@@ -167,33 +172,35 @@
         wd = new Date().getDay(),
         ids = forca ? session(d.v!, wd) : ['caminhada'];
       return {
-        t: forca ? `Treino ${d.v} às ${x.hora}` : `Caminhada às ${x.hora}`,
+        t: forca ? 'Força' : 'Caminhada',
         s:
-          `Cerca de ${forca ? mins(d.v!, wd, hj) : d.min} minutos` +
-          (forca ? `, ${ids.length} exercícios.` : '.') +
+          `às ${x.hora}, ${forca ? mins(d.v!, wd, hj) : d.min} minutos` +
+          (forca ? `, treino ${d.v}.` : '.') +
           fraseDoPerfil(hj),
         b: p.care.block
           ? '<a class="ghost" href="#exercicio">Ver o aviso médico</a>'
           : `<button class="btn" id="inGo">Começar ${forca ? 'treino' : 'caminhada'}</button>` +
-            '<a class="ghost" href="#exercicio">Ver treino</a>',
-        fig: ids[0],
+            '<a class="link" href="#exercicio">Outro treino</a>',
+        /* em pé cabe cortado pela borda; o de chão só se não houver outro */
+        fig: ids.find(i => EX[i].prop != 'mat') || ids[0],
       };
     }
     if (x.tipo == 'refeicao') {
       const i = x.refeicao!,
         prato = pickOf(i)[0]!;
+      const renal = p.care.d.renal,
+        ontem = !!window.Repetir?.ontem(MENU[i][0]).length;
       return {
-        t: `${MENU[i][0]} às ${x.hora}`,
-        s: p.care.d.renal ? '' : `Sugestão: ${prato[0]}.`,
-        b:
-          '<button class="btn" id="inFoto">Tirar foto</button>' +
-          (p.care.d.renal
-            ? '<a class="ghost" href="#dieta">Anotar</a>'
-            : `<button class="ghost" data-comi="${i}">Comi isso</button>`) +
-          (window.Repetir?.ontem(MENU[i][0]).length
-            ? `<button class="link" data-ontem="${i}">Igual a ontem</button>`
-            : ''),
-        prato: !p.care.d.renal,
+        t: MENU[i][0],
+        s: `${renal ? '' : `${prato[0]}, `}${x.hora}`,
+        b: renal
+          ? '<button class="btn" id="inFoto">Tirar foto</button>' +
+            '<a class="link" href="#dieta">Anotar</a>'
+          : `<button class="btn" data-comi="${i}">Comi isso</button>` +
+            (ontem
+              ? `<button class="link" data-ontem="${i}">Igual a ontem</button>`
+              : '<button class="link" id="inFoto">Tirar foto</button>'),
+        prato: !renal,
       };
     }
     const feitas = anotadas().map(([, m]) => m.name),
@@ -215,6 +222,9 @@
     if (chave == mostrado) return;
     mostrado = chave;
     $('inT').textContent = x.t;
+    /* a letra encolhe quanto mais comprida a maior palavra */
+    const maior = Math.max(...x.t.split(' ').map(w => w.length));
+    $('inT').style.setProperty('--n', String(Math.max(5, maior)));
     $('inS').textContent = x.s;
     $('inB').innerHTML = x.b;
     const f = $('inFig') as unknown as SVGElement,

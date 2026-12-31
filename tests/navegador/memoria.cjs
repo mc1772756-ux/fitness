@@ -16,7 +16,12 @@ for (let n = 1; n <= 8; n++) {
     at: Date.parse(d + 'T21:00:00-03:00'),
   };
 }
-const ir = o => abrir({ aba: 'inicio', docs, prof: { hora: '07:00' }, ...o });
+/* o "Meu dia" do Início chega fechado */
+const ir = async o => {
+  const p = await abrir({ aba: 'inicio', docs, prof: { hora: '07:00' }, ...o });
+  await p.evaluate(() => (document.getElementById('diaR').open = true));
+  return p;
+};
 const sem = p => assert.deepStrictEqual(p.erros, []);
 const cabe = async p =>
   assert.strictEqual(await p.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0);

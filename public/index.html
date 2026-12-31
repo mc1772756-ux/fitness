@@ -26,8 +26,6 @@
     <link rel="stylesheet" href="design/busca.css" />
     <link rel="stylesheet" href="design/cozinha.css" />
     <link rel="stylesheet" href="design/compacto.css" />
-    <link rel="stylesheet" href="design/noite.css" />
-    <link rel="stylesheet" href="design/sol.css" />
     <link rel="stylesheet" href="design/sono-suave.css" />
     <link rel="stylesheet" href="evolucao/linha.css" />
     <link rel="stylesheet" href="retro/retro.css" />
@@ -50,6 +48,7 @@
     <link rel="stylesheet" href="recomeco/recomeco.css" />
     <link rel="stylesheet" href="cardapio/passo.css" />
     <link rel="stylesheet" href="livros/livros.css" />
+    <link rel="stylesheet" href="design/cartaz.css" />
   </head>
   <body>
     <nav aria-label="Seções">
@@ -57,11 +56,7 @@
       ><a href="#dieta">Dieta</a><a href="#dormir">Sono</a>
     </nav>
 
-    <a id="eu" href="#perfil" aria-label="Meu perfil"
-      ><svg viewBox="0 0 24 24" aria-hidden="true">
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21c1-5 4-7 8-7s7 2 8 7" /></svg
-    ></a>
+    <a id="eu" href="#perfil" aria-label="Meu perfil"></a>
 
     <main id="inicio" hidden>
       <div class="field">
@@ -77,7 +72,10 @@
         </div>
       </div>
       <div class="wrap">
-        <ul id="dia4"></ul>
+        <details id="diaR">
+          <summary><h2>Meu dia</h2><span id="diaMini" aria-hidden="true"></span></summary>
+          <ul id="dia4"></ul>
+        </details>
         <details id="recomeco" hidden>
           <summary>
             <span>
@@ -672,6 +670,7 @@
     <!-- a tela de baixar o app: vem antes, sem esperar o resto -->
     <script src="nucleo/erros.js"></script>
     <script src="nucleo/guardado.js"></script>
+    <script src="design/icones.js"></script>
     <script src="frases/rodizio.js"></script>
     <script src="frases/treino.js"></script>
     <script src="frases/comida.js"></script>
@@ -965,6 +964,7 @@
     <script src="design/duvida.js"></script>
     <script src="design/relogio.js"></script>
     <script src="design/engrenagem.js"></script>
+    <script src="design/topo.js"></script>
     <script src="design/em-dia.js"></script>
     <script src="perfis/regras.js"></script>
     <script src="perfis/tela.js"></script>

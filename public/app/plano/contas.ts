@@ -56,7 +56,10 @@ function pintar() {
   set('--acD', legivel(c, '#0c1118'));
   set('--corpo', f == P ? '#fff' : 'color-mix(in srgb,' + c + ',#000 35%)');
   e.dataset.momento = m;
-  e.style.colorScheme = m == 'sono' ? 'dark' : '';
+  /* só quem não escolheu tema escurece sozinho à noite */
+  const noite = m == 'sono' || m == 'noite';
+  e.style.colorScheme =
+    noite && (Guardado.ler('passo-prato-tema') || 'auto') == 'auto' ? 'dark' : '';
   document.querySelector('meta[name=theme-color]')!.content = c;
 }
 const lento = (p: Perfil) =>
@@ -110,7 +113,7 @@ const poupar = (dt?: string) =>
     /* iniciante da entrada: as séries cabem no tempo que a pessoa disse ter */
     const cabe =
       pf().perfilEntrada == 'iniciante'
-        ? (({ '10': 1, '15': 2, '20': 3 }) as Record<string, number>)[pf().tempo] || 9
+        ? ({ '10': 1, '15': 2, '20': 3 } as Record<string, number>)[pf().tempo] || 9
         : 9;
     const sets = Math.max(
       1,

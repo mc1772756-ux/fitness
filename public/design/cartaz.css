@@ -1,0 +1,372 @@
+/* Visual "cartaz esportivo": bloco de cor chapada, palavra enorme, uma figura cortada
+   pela borda, um botão e um link. As cores e a hora vêm de app/plano/contas.ts. */
+
+/* luz do dia: o fundo da página acompanha a hora; à noite o escuro é azul */
+html:not([data-contraste]):is([data-momento='manha'], [data-momento='nascer']) {
+  --pbg: light-dark(#fff7e0, #0c1118);
+}
+html:not([data-contraste])[data-momento='tarde'] {
+  --pbg: light-dark(#f4faff, #0c1118);
+}
+html:not([data-contraste])[data-momento='por'] {
+  --pbg: light-dark(#fdf1f5, #0c1118);
+}
+html:not([data-contraste]):is([data-momento='noite'], [data-momento='sono']) {
+  --pbg: light-dark(#fff, #14172e);
+  --pink: light-dark(#0d0f14, #eceef8);
+  --pdim: light-dark(#4e5661, #a9aecb);
+  --pline: light-dark(#c3c9d1, #343a63);
+  --soft: light-dark(#eef0f3, #22274a);
+}
+
+/* alto da tela: ícones sem círculo e o nome da aba */
+#topo {
+  position: fixed;
+  z-index: 4;
+  inset: 0 0 auto;
+  margin: 0;
+  padding: env(safe-area-inset-top) var(--e4) 0;
+  height: calc(56px + env(safe-area-inset-top));
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  font-size: var(--t-texto);
+  color: var(--ink);
+  pointer-events: none;
+}
+body:has(main:not([hidden]) > .field:first-child) :is(#topo, #eu, #lupa, #engrenagem) {
+  color: var(--fon);
+}
+#topo.solido {
+  background: var(--field);
+  color: var(--fon);
+}
+body:has(#topo.solido) :is(#eu, #lupa, #engrenagem) {
+  color: var(--fon);
+}
+body:has(#lupa.sumida) #topo,
+body:has(main.em-cartao) #topo,
+body:has(dialog[open]) #topo {
+  visibility: hidden;
+}
+#eu,
+#lupa,
+#engrenagem {
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+:is(#eu, #engrenagem)[aria-current] {
+  background: none;
+  color: var(--ink);
+  border-bottom: 4px solid currentColor;
+  border-radius: 0;
+}
+.rec,
+#eu svg,
+#lupa svg,
+#engrenagem svg {
+  width: 24px;
+  height: 24px;
+  fill: currentColor;
+  stroke: none;
+  --fu: var(--field);
+}
+.rec .furo {
+  fill: var(--fu);
+}
+.rec .corte {
+  stroke: var(--fu);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+.rec .traco,
+#lupa .rec .traco {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 7;
+}
+nav .rec {
+  --fu: #0d0f14;
+}
+nav a[aria-current] .rec {
+  --fu: var(--field);
+}
+@media (min-width: 820px) {
+  #topo {
+    display: none;
+  }
+}
+
+/* o bloco do alto */
+main > .field:first-child {
+  padding-top: calc(60px + env(safe-area-inset-top));
+}
+
+/* Início: a palavra, a figura e o botão */
+#inicio .field {
+  padding-bottom: 46px;
+}
+#inicio .hero,
+#inicio .hero.com {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--e3);
+  min-height: calc(100svh - 270px);
+  position: relative;
+  isolation: isolate;
+}
+#inicio .hero .txt,
+#inicio .hero.com .txt {
+  display: contents;
+}
+#inicio .hero .oque,
+#inicio .hero.com .oque {
+  display: grid;
+  gap: var(--e4);
+}
+#inicio h1 {
+  margin: 0;
+  font-size: clamp(56px, calc((100vw - 32px) / (var(--n, 8) * 0.43)), 148px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.82;
+  letter-spacing: -0.015em;
+}
+#inicio #inS {
+  max-width: 11em;
+  font-size: var(--t-linha);
+  font-weight: 700;
+  line-height: 1.25;
+}
+#inicio .hero .row,
+#inicio .hero.com .row {
+  order: 2;
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-self: start;
+  gap: var(--e2);
+}
+#inicio .hero .row .btn {
+  flex: none;
+  min-height: var(--botao);
+  padding-inline: var(--e4);
+  font-size: var(--t-linha);
+}
+#inicio .hero .row .ghost {
+  flex: none;
+  min-height: var(--linha);
+}
+#inicio .hero .row .link {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  font-weight: 700;
+  text-decoration: underline;
+}
+#inicio .hero.com .stage,
+#inicio .hero .stage {
+  position: absolute;
+  z-index: -1;
+  right: -70px;
+  bottom: -46px;
+  width: 78%;
+  height: 66%;
+  order: 0;
+}
+
+/* "Meu dia": fechado, quatro colunas que enchem; aberto, quatro faixas */
+#diaR > summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 66px;
+  cursor: pointer;
+}
+#diaR > summary h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--t-linha);
+  font-stretch: 72%;
+}
+#diaR[open] > summary #diaMini {
+  display: none;
+}
+#diaMini {
+  display: flex;
+  gap: 10px;
+}
+#diaMini span {
+  position: relative;
+  width: 46px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  --fu: transparent;
+}
+#diaMini i {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--p, 0);
+  background: var(--c);
+}
+#diaMini svg {
+  position: relative;
+}
+[data-mini='dieta'],
+#dia4 [data-linha='dieta'] {
+  --c: light-dark(#3fcb9b, #0b6b4a);
+}
+[data-mini='agua'],
+#dia4 [data-linha='agua'] {
+  --c: light-dark(#62baf3, #155a93);
+}
+[data-mini='exercicio'],
+#dia4 [data-linha='exercicio'] {
+  --c: light-dark(#ff7f5c, #a8330f);
+}
+[data-mini='sono'],
+#dia4 [data-linha='sono'] {
+  --c: light-dark(#ab9fff, #4a3fb0);
+}
+#dia4 {
+  gap: 3px;
+  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+#dia4 li {
+  position: relative;
+  gap: var(--e3);
+  min-height: var(--botao);
+  border: 0;
+  background: var(--soft);
+  overflow: hidden;
+}
+#dia4 .cheio {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p, 0);
+  background: var(--c);
+  padding: 0;
+  font-size: 0;
+}
+#dia4 li > :not(.cheio) {
+  position: relative;
+}
+#dia4 li > a:first-of-type {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--e3);
+  min-height: var(--botao);
+  padding: var(--e1) 0 var(--e1) var(--e4);
+  text-decoration: none;
+  --fu: var(--c);
+}
+#dia4 b {
+  flex: 1;
+  font-size: var(--t-linha);
+}
+#dia4 .nums {
+  display: grid;
+  justify-items: end;
+}
+#dia4 span span {
+  line-height: 1.2;
+  font-weight: 700;
+}
+#dia4 span.dim {
+  color: var(--ink);
+  font-size: var(--t-apoio);
+}
+#dia4 li > .mais {
+  flex: none;
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-size: 28px;
+  font-weight: 700;
+  text-decoration: none;
+}
+#dia4 li > i:last-child {
+  width: 48px;
+  text-align: center;
+  font-style: normal;
+  font-size: 28px;
+}
+#semana summary {
+  font-size: var(--t-linha);
+  font-stretch: 72%;
+  font-weight: 800;
+}
+@media (min-width: 820px) {
+  #inicio .hero,
+  #inicio .hero.com {
+    min-height: 420px;
+  }
+  #inicio .hero .stage,
+  #inicio .hero.com .stage {
+    right: 0;
+    width: 45%;
+    height: 90%;
+  }
+}
+html details#diaR:not(.ex) > summary::before {
+  content: none;
+}
+#diaR > summary::after {
+  content: '›';
+  font-size: 28px;
+  font-weight: 700;
+}
+#diaR[open] > summary::after {
+  transform: rotate(90deg);
+}
+/* com o "Meu dia" aberto o bloco encolhe e as faixas aparecem */
+#inicio:has(#diaR[open]) .hero {
+  min-height: 300px;
+}
+#inicio:has(#diaR[open]) .hero .stage {
+  height: 70%;
+  width: 55%;
+}
+/* celular pequeno ou letras grandes: colunas menores, sem rolar para o lado */
+@media (max-width: 379px) {
+  #diaR > summary,
+  #diaMini {
+    gap: 6px;
+  }
+  #diaMini span {
+    width: 34px;
+  }
+}
+html[data-grande] #diaMini span {
+  width: 30px;
+}
+html[data-grande] #diaMini {
+  gap: 4px;
+}
+#dia4 li > a:first-of-type {
+  min-width: 0;
+}
+/* a figura sai pela borda sem criar rolagem */
+#inicio .field {
+  overflow: hidden;
+}
+/* na barra preta do Voltar os ícones são brancos */
+body:has(main.em-cartao) :is(#eu, #lupa, #engrenagem) {
+  color: #fff;
+  --field: #0d0f14;
+}

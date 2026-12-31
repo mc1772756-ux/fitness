@@ -39,6 +39,7 @@ rodar({
   },
   '+ copo soma na hora e desfaz': async () => {
     const p = await ir();
+    await p.click('#diaR > summary');
     await p.click('#inAgua');
     assert.match(await texto(p, '[data-linha="agua"] .val'), /^1/);
     await p.click('#toast button');

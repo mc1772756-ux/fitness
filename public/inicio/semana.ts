@@ -104,7 +104,7 @@
 
   let mostrado = '';
   function cartao() {
-    const onde = document.getElementById('dia4');
+    const onde = document.getElementById('diaR');
     if (!onde) return;
     const x = atual();
     apagar(x);
