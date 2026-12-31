@@ -111,6 +111,7 @@ function addMeal(
     ...(doCardapio ? { card: 1 } : {}),
   });
   if (!calado) toast(name + ': refeição salva.', 'Desfazer', () => save(id, null));
+  return id;
 }
 {
   const lf = (x: number, y: number, r: number, c: string) =>

@@ -706,6 +706,9 @@ interface ModRelatorio {
 
 interface ModRepetir {
   ultimo: number;
+  ontem: (nome: string) => ItemRefeicao[];
+  igualOntem: (nome: string) => void;
+  renderOntem: () => void;
   frequentes: (docs: Record<string, Registro>, max?: number) => RefeicaoFrequente[];
   render: ({ docs, hide, esc, R, sum, ready, addMeal }: PedidoRepetir) => void;
 }
