@@ -21,7 +21,8 @@
   margin:auto auto calc(84px + env(safe-area-inset-bottom));
   padding:20px;border:2px solid var(--act);border-radius:12px;
   background:var(--pbg);color:var(--pink)}
-html[data-grande] #tut{zoom:1.2;max-height:calc((100dvh - 110px) / 1.2)}
+html[data-grande] #tut{zoom:1.2;width:min(calc(92vw / 1.2),420px);
+max-height:calc((100dvh - 110px) / 1.2)}
 #tut::backdrop{background:rgb(0 0 0 / .45)}
 #tut h2{margin:4px 0 8px}
 #tut p{margin:0 0 14px}

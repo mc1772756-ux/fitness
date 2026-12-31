@@ -126,6 +126,8 @@ NODE_PATH=$(npm root -g) node tests/navegador/treino.cjs   # um assunto
   (`tests/imagens-ref/`, depois de conferir as telas); sem nada, compara.
 - A bateria de `tests/navegador/` leva uns 9 minutos com 4 em paralelo.
 - `estalos.cjs` (som) roda sozinho.
+- Robô que usa o app inteiro (demora, uns 20 minutos): `node tests/robo/robo.cjs`
+  (`olhar`, `tocar` ou `treino` rodam uma parte). Resultado em `tests/robo/saida/`.
 - No GitHub: commit com `[telas]` na mensagem roda tudo em partes paralelas
   (`.github/workflows/telas.yml`; `estalos.cjs` e `tests/telas.cjs` em máquinas separadas).
   Com `[estalos]`, roda só a medição de som.
