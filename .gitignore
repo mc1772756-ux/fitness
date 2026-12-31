@@ -3,3 +3,4 @@ node_modules
 gerado/
 tests/imagens-saida/
 medicao/saida/
+tests/robo/saida/

@@ -184,6 +184,10 @@ dialog {
   gap: 14px;
   font-weight: 600;
 }
+/* "Desfazer" não encolhe: quem quebra linha é o recado */
+#toast button {
+  flex: none;
+}
 #versaoNova {
   position: fixed;
   z-index: 9;

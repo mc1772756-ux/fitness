@@ -85,6 +85,7 @@
 #ajuda header{position:sticky;top:0;display:flex;justify-content:space-between;
   align-items:center;gap:12px;padding:14px 0 8px;background:var(--pbg)}
 #ajuda h2{margin:0}
+#ajuda header button{flex:none}
 #ajuda details{border-bottom:1px solid var(--pline)}
 #ajuda summary{cursor:pointer;padding:13px 0;font-weight:800}
 #ajuda ul{margin:0 0 14px;padding-left:20px}
