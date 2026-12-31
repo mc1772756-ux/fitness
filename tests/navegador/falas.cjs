@@ -218,6 +218,11 @@ rodar({
       await p.click('#go');
       await espera(p, 50);
       await espera(p, 1000);
+      /* o áudio vem da rede em tempo de verdade: máquina lenta demora mais que o relógio falso */
+      for (let i = 0; i < 100 && !p.gravados; i++) {
+        await p.waitForTimeout(100);
+        await espera(p, 100);
+      }
       A.equal((await fala(p)).length, 0, 'anúncio ainda usou a voz do celular');
       A.ok(p.gravados > 0, 'a gravação não tocou');
     },
