@@ -129,7 +129,8 @@ rodar({
     const cdp = await p.context().newCDPSession(p);
     await cdp.send('Storage.overrideQuotaForOrigin', {
       origin: `http://localhost:${servidor.address().port}`,
-      quotaSize: 6 * 1024 * 1024,
+      /* cabe o app (uns 6 MB guardados); os sons não cabem */
+      quotaSize: 9 * 1024 * 1024,
     });
     await p.waitForSelector('#baixarAviso', { timeout: 60000 });
     assert.match(await p.textContent('#baixarAviso'), /Falta espaço/);

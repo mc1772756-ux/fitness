@@ -94,7 +94,8 @@ rodar({
         /Moqueca da vó\s*meu prato\s*calorias incompletas/,
       );
       await p.click('[data-apaga]');
-      A.match(await p.innerText('#tabResultados'), /Nada encontrado/);
+      /* a base tem outras moquecas: o que some é o prato dela */
+      A.doesNotMatch(await p.innerText('#tabResultados'), /Moqueca da vó/);
       await p.click('button:visible:text-is("Desfazer")');
       A.match(await p.innerText('#tabResultados'), /Moqueca da vó/);
     }),
