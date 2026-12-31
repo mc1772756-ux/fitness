@@ -39,8 +39,8 @@ window.RECEITAS.acrescentar!(2, [
     'com o milho de pipoca. Tampe até estourar. Polvilhe orégano. Sirva com o queijo ' +
     'branco.',
   'Pipoca de micro-ondas no saco de papel|pipoca:30 laranja:140|Ponha o milho de pipoca ' +
-    'em um saco de papel dobrado. Leve ao micro-ondas por 2 minutos, até os estouros ' +
-    'espaçarem. Sirva com a laranja.',
+    'em um saco de papel próprio para micro-ondas. Leve ao micro-ondas por 2 minutos sem ' +
+    'sair de perto, e pare quando os estouros espaçarem. Sirva com a laranja.',
   'Pipoca de panela com amendoim e canela|pipoca:25 amendoim:15|Estoure o milho de ' +
     'pipoca na panela tampada. Misture a pasta de amendoim e canela.',
   'Milho na frigideira com queijo|milho:100 queijo:30 azeite:4|Aqueça o milho na ' +

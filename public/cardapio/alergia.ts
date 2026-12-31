@@ -76,7 +76,7 @@
         'barra de proteina|linguica|salsicha|nutella|miojo|yakisoba',
       ),
     ],
-    ['gergelim', 'Gergelim', re('gergelim|tahine|hum?mus|pasta de grao')],
+    ['gergelim', 'Gergelim', re('gergelim|tahine|h[ou]m+us|pasta de grao')],
   ];
 
   /* o que cada alimento do cardápio tem, ou costuma poder conter, além do que o nome diz */

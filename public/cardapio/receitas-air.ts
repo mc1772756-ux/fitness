@@ -62,9 +62,9 @@
       'Batata recheada na air fryer|batata:200 atum:60 queijo:20 salada:50|Fure a batata com um' +
         ' garfo. Asse na air fryer a 200 °C por 40 minutos, até o garfo entrar fácil. Abra, ' +
         'recheie com o atum escorrido e o queijo. Sirva com a salada.',
-      'Tofu dourado na air fryer com legumes|tofu:150 abobrinha:100 cenoura:60 azeite:8|Corte o' +
-        ' tofu, a abobrinha e a cenoura em cubos. Misture com o azeite. Asse na air fryer a 200 °C por 15 ' +
-        'minutos, mexendo na metade.',
+      'Tofu dourado na air fryer com legumes|tofu:150 abobrinha:100 cenoura:60 azeite:8|' +
+        'Corte o tofu, a abobrinha e a cenoura em cubos. Misture com o azeite. Asse na air ' +
+        'fryer a 200 °C por 15 minutos, mexendo na metade.',
     ],
   ];
   window.RECEITAS.novas ??= [];

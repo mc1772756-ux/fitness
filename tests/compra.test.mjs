@@ -67,9 +67,11 @@ test('a troca de um prato só oferece o que dá com a compra e continua depois',
     app.trocar(1);
     const s = app.virarSemana();
     /* fora da compra, só com o aviso do que falta comprar */
-    const avisados = s.dias.flat().flatMap(o => Array.from(o?.falta || []));
-    const sem = fora(app, s, itens).filter(k => !avisados.includes(k));
-    assert.deepEqual(sem, []);
+    for (const o of s.dias.flat().filter(Boolean)) {
+      const faltam = Object.keys(app.Compra.usa(o.x)).filter(k => !(k in itens) && k != 'azeite');
+      const semAviso = faltam.filter(k => !Array.from(o.falta || []).includes(k));
+      assert.deepEqual(semAviso, [], o.x[0]);
+    }
   }
   const hoje = nomes(app.virarSemana())[0];
   /* reabrir o app perde a memória, não a troca */
@@ -187,7 +189,10 @@ test('quem some por semanas volta com lista nova, a partir de hoje', () => {
     return Object.keys(outro.virarSemana().r.itens).filter(k => !antes[k]).length;
   });
   const media = contas.reduce((s, n) => s + n, 0) / contas.length;
-  assert.ok(Object.keys(a.itens).length && media <= 6, `novos: ${contas}`);
+  assert.ok(
+    Object.keys(a.itens).length && media <= 6 && Math.max(...contas) <= 10,
+    `novos: ${contas}`,
+  );
 });
 
 test('refazer a lista vale a partir de hoje', () => {

@@ -164,9 +164,9 @@ window.RECEITAS.acrescentar!(0, [
     'micro-ondas por 2 minutos, até firmar. Sirva com o pão integral.',
   'Omelete de cebola com pão|ovo:100 cebola:40 pao:50 azeite:4|Refogue a cebola no ' +
     'azeite. Junte os ovos batidos e doure dos dois lados. Sirva com o pão integral.',
-  'Ovo cozido na air fryer com pão|ovo:100 pao:50 tomate:60|Asse os ovos na air fryer a ' +
-    '130 °C por 15 minutos. Deixe na água gelada por 5 minutos. Sirva os ovos com o pão ' +
-    'integral e o tomate.',
+  'Torrada de ovo com tomate na air fryer|pao:50 ovo:50 tomate:60|Bata o ovo com orégano. ' +
+    'Molhe o pão integral no ovo. Asse na air fryer a 180 °C por 8 minutos, até o ovo firmar. ' +
+    'Sirva com o tomate.',
   'Torrada de queijo na air fryer|pao:50 queijo:40 tomate:60 ovo:50|Cubra o pão ' +
     'integral com o queijo branco e o tomate. Asse na air fryer a 180 °C por 6 minutos. ' +
     'Cozinhe o ovo em água por 10 minutos. Sirva junto.',

@@ -163,3 +163,9 @@ test('prato "sem X" escolhido hoje sai se o resto dele tem o alérgeno', () => {
   const depois = a.escolha(achou.i);
   assert.ok(!depois?.f.some(k => k.startsWith('ovo')), depois?.x[0]);
 });
+
+test('homus conta como gergelim', () => {
+  const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)));
+  const p = { ...app.DEF, temAlergia: 'sim', alergias: ['gergelim'] };
+  assert.ok(app.Alergia.texto(p, 'Homus com palitos de cenoura').length);
+});
