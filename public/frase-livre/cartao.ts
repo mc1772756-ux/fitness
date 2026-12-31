@@ -54,16 +54,6 @@
       const k = 'agua-' + dia;
       const n = +((docs[k]?.n as number) || 0) + f.n!;
       save(k, { ...docs[k], type: 'agua', date: dia, n });
-    } else if (f.tipo == 'sono') {
-      const k = 'sono-' + hj;
-      save(k, {
-        ...docs[k],
-        type: 'sono',
-        date: hj,
-        ...(f.h ? { h: f.h } : { como: f.como }),
-        normal: undefined,
-        at: Date.now(),
-      });
     } else if (f.tipo == 'cansaco')
       save('humor-' + hj, { type: 'humor', date: hj, v: 'cansado', at: Date.now() });
     else if (f.tipo == 'treino') {
@@ -72,8 +62,29 @@
       const wd = D8(dia).getDay();
       const ids = d.k == 'forca' ? session(d.v!, wd) : ['caminhada'];
       finish(dia, d.k, d.k == 'forca' ? mins(d.v!, wd, dia) : d.min || 0, ids);
+      /* de ontem, a hora certa é desconhecida: não vale a de agora */
+      const t = docs['treino-' + dia];
+      if (f.ontem && t) save('treino-' + dia, { ...t, at: Date.parse(dia + 'T12:00:00') });
     } else if (f.tipo == 'pulou' && !window.Remedios?.riscos(pf(), f.i!).length)
       window.Remedios?.pular(f.i!, true);
+  }
+
+  /* a noite nova substitui a antiga inteira: horas e "como" não se misturam */
+  function anotarSono(fatos: Fato[]) {
+    if (!fatos.length) return;
+    const hj = today(),
+      k = 'sono-' + hj;
+    const h = fatos.find(f => f.h)?.h,
+      como = fatos.find(f => f.como)?.como;
+    save(k, {
+      ...docs[k],
+      type: 'sono',
+      date: hj,
+      h,
+      como,
+      normal: undefined,
+      at: Date.now(),
+    });
   }
 
   /* um só Desfazer: volta tudo o que mudou */
@@ -81,7 +92,8 @@
     if (!ready()) return;
     const antes = { ...docs };
     anotarComida(fatos.filter(f => f.tipo == 'comida'));
-    fatos.filter(f => f.tipo != 'comida').forEach(anotarUm);
+    anotarSono(fatos.filter(f => f.tipo == 'sono'));
+    fatos.filter(f => f.tipo != 'comida' && f.tipo != 'sono').forEach(anotarUm);
     const mudou = [...new Set([...Object.keys(antes), ...Object.keys(docs)])].filter(
       k => antes[k] !== docs[k],
     );

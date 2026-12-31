@@ -26,6 +26,9 @@ function pratoFixo(r: RefeicaoFixa, i: number): PratoPontuado {
    colar nas refeições */
 function horaTreino(wd: number, duracao: number | undefined, dt?: string) {
   const p = dt ? pfDia(dt) : pf();
+  /* o horário aceito no replano vale como está: já foi conferido contra agenda e sono */
+  const novo = dt ? docs['replano-' + dt] : undefined;
+  if (novo?.hora) return { h: p.hora, curto: !!novo.curto, mudou: true };
   if (!window.Rotina) return { h: p.hora, curto: false, mudou: false };
   /* quem pode ter hipoglicemia treina perto da refeição: aí o app não afasta */
   const refeicoes = p.care.hipo

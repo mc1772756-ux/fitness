@@ -108,8 +108,12 @@
   const descansa = (id: string, hoje = today()) =>
     (memoria().volta?.[id] || '') > hoje || (memoria().menos?.[id] || '') > hoje;
 
+  /* "Voltar a sugerir" também tira o descanso automático */
   const menos = (id: string, sim: boolean) =>
-    gravar({ menos: { ...memoria().menos, [id]: sim ? somaD(today(), 90) : '' } });
+    gravar({
+      menos: { ...memoria().menos, [id]: sim ? somaD(today(), 90) : '' },
+      ...(sim ? {} : { volta: { ...memoria().volta, [id]: today() } }),
+    });
 
   /* só contagem, sem dizer que o conselho causou */
   function lista(hoje = today()) {

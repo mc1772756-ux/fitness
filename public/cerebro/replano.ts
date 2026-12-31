@@ -51,7 +51,8 @@
       deitar = e.deitar;
     const rel = (h: string) => R.desde(h, acorda);
     const jaE = rel(hora(agora));
-    if (jaE >= rel(deitar)) return null;
+    /* depois da meia-noite o calendário já é outro dia: não mexe */
+    if (jaE >= rel(deitar) || agora < min(acorda) - 240) return null;
     const x: Proposta = { m, linhas: [] };
     const hipo = !!p.care.hipo;
 

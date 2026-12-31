@@ -54,7 +54,8 @@
     const id = atual!.id;
     /* o que foi aceito ou recusado, para o app aprender qual conselho serve */
     const nao = /^(Deixar|Hoje não|Vou fazer o normal|Entendi)/.test(b.r);
-    window.Conselhos?.respondeu(id, !nao, today(), atual!.proposta);
+    /* no replano, só o "Aceitar" da proposta conta como sim */
+    if (id != 'replano' || nao) window.Conselhos?.respondeu(id, !nao, today(), atual!.proposta);
     if (b.a == 'faz') return b.faz!();
     if (b.a == 'treino') return Memoria.ir('exercicio');
     if (b.a == 'nao') {

@@ -202,6 +202,8 @@
   function replano(hoje: string): Recado | null {
     const C = window.Cerebro;
     if (!C || docs['replano-' + hoje] || window.Nao?.calado('replano')) return null;
+    /* quem atravessa a meia-noite: o que foi anotado antes está no dia anterior */
+    if (new Date().getHours() < 4) return null;
     const d = C.hoje(),
       p = pf(),
       agora = new Date(),

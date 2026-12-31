@@ -187,7 +187,7 @@ function rodar(pessoa, semente, cerebro) {
           if (d.replanejado && !d.treino.feito) {
             if (c) falha('treino em hora ocupada', `${dt} ${d.treino.h}`);
             if (x + d.treino.min > rel(min(d.deitar)) - 60)
-              falha('treino perto de deitar', `${dt} ${d.treino.h} deita ${d.deitar}`);
+              falha('treino perto de deitar', `${dt} ${d.treino.h} deita ${d.deitar} min ${d.treino.min} nivel ${d.treino.nivel} ${JSON.stringify(docs()['replano-' + hoje])} agora ${hh(agora)}`);
           }
           const aba = app.horaTreino(hoje, d.treino.min || 30)?.h;
           if (aba && aba != d.treino.h && !d.replanejado) falha('hora diferente entre abas', `${dt} ${aba}/${d.treino.h}`);
@@ -330,10 +330,11 @@ for (const p of pessoas)
       propostas += r.propostas;
       aceitas += r.aceitas;
       desfeitas += r.desfeitas;
-      const x = (porPessoa[p.nome] ||= { recados: 0, replanos: 0, replanos60: 0 });
+      const x = (porPessoa[p.nome] ||= { recados: 0, replanos: 0, replanos60: 0, dias: [] });
       x.recados += r.recados;
       x.replanos += r.replanos.length;
       x.replanos60 += r.replanos.filter(v => v.n >= 60).length;
+      x.dias.push(r.replanos.map(v => v.n).join());
     }
 console.log(
   JSON.stringify(
