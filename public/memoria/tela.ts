@@ -90,8 +90,10 @@
     const fichas = document.createElement('div');
     fichas.id = 'pergF';
     contagem.before(caixa, fichas);
-    const PERGUNTA =
-      /^(como|o que|oq|q |qual|quais|quando|quanto|quantas|por que|porque|pq|posso|devo|sera|da pra|onde|quem)\b.* /;
+    const PERGUNTA = new RegExp(
+      '^(como|o que|oq|q |qual|quais|quando|quanto|quantas|por que|porque|pq|posso|devo|' +
+        'sera|da pra|onde|quem)\\b.* ',
+    );
     let botoes: NonNullable<RespostaLupa['b'][number]>[] = [];
 
     const ficha = (texto: string) =>
