@@ -68,7 +68,6 @@ function render() {
       location.hash = 'inicio';
     },
   });
-  window.Tutorial?.talvez({ loaded });
   const pr = base();
   window.Foco?.pintar({
     docs,

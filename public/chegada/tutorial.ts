@@ -1,4 +1,5 @@
-/* Tutorial: um passo por aba, só na primeira abertura, depois das boas-vindas.
+/* Tutorial: um passo por aba, só quando a pessoa pede, nos Ajustes. Quem chega agora tem a
+   primeira semana guiada (inicio/semana.ts).
    Os passos vêm das abas que existem na barra, então abas novas entram sozinhas. */
 (() => {
   const CHAVE = 'passo-prato-tutorial';
@@ -31,12 +32,8 @@ nav a.tut-aqui,#eu.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
   let dlg: HTMLDialogElement,
     passos: { link: Element; texto: string }[] = [],
     n = 0,
-    antes = '',
-    esperando = false;
+    antes = '';
 
-  const lido = () => {
-    return Guardado.ler(CHAVE, '1');
-  };
   const marcar = () => {
     Guardado.gravar(CHAVE, '1');
   };
@@ -130,27 +127,6 @@ nav a.tut-aqui,#eu.tut-aqui{outline:3px solid var(--act);outline-offset:-3px}`;
     perfil.append(b);
   }
 
-  window.Tutorial = {
-    abrir,
-    // O app chama a cada desenho da tela; espera os dados e as boas-vindas.
-    talvez({ loaded }: { loaded: boolean }): ReturnType<typeof setTimeout> | void {
-      botaoRever();
-      if (!loaded || lido() || dlg?.open) return;
-      // No app instalado, espera a tela de abertura sair.
-      if (document.getElementById('abertura'))
-        return setTimeout(() => this.talvez({ loaded }), 300);
-      const outra = document.querySelector('dialog[open]');
-      if (!outra) return abrir();
-      if (esperando) return;
-      esperando = true;
-      outra.addEventListener(
-        'close',
-        () => {
-          esperando = false;
-          setTimeout(() => this.talvez({ loaded }));
-        },
-        { once: true },
-      );
-    },
-  };
+  botaoRever();
+  window.Tutorial = { abrir };
 })();

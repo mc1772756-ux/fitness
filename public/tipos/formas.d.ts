@@ -1506,6 +1506,22 @@ interface EstadoInicio {
   treino: string | null;
   refeicoes: { hora: string; faz: boolean; anotada: boolean }[];
 }
+/* Primeira semana guiada (inicio/semana.ts). */
+interface EstadoSemana {
+  ini?: string;
+  /** dia em que o passo atual foi mostrado */
+  dia?: string;
+  i?: number;
+  feito?: boolean;
+  fim?: boolean;
+}
+interface CtxSemana {
+  hoje: string;
+  jaUsava: boolean;
+  temPerfil: boolean;
+  datas: string[];
+}
+
 interface ProximoInicio {
   tipo: 'perfil' | 'sono' | 'treino' | 'refeicao' | 'fim';
   hora?: string;

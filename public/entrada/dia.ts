@@ -134,7 +134,9 @@
     }
     const p = pf();
     let html = '';
-    if (p.perfilEntrada && !p.pend && !window.Memoria?.ler().off) {
+    /* na primeira semana, um cartão por vez: a pergunta espera o passo do dia */
+    const guia = window.Semana?.pendente();
+    if (p.perfilEntrada && !p.pend && !guia && !window.Memoria?.ler().off) {
       const depois = window.EntradaPerfis.achar(p.proximo);
       const e = ler(),
         x = pergunta(p, e),
