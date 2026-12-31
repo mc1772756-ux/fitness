@@ -37,7 +37,7 @@ function avaliar(rascunho: TreinoManual, dias: number[]) {
         series[g] = (series[g] || 0) + item.sets;
         doDia.add(g);
       }
-      segundos += item.sets * ((EX[item.id].side ? 65 : 42) + dose().rest);
+      segundos += item.sets * ((EX[item.id].side ? 65 : 42) + descansoDe(item.id));
     }
     doDia.forEach(g => (vezes[g] = (vezes[g] || 0) + 1));
     gruposDoDia[d] = doDia;

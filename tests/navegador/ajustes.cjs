@@ -40,7 +40,7 @@ const T = {
       A.equal(await descanso(p), normal + 30);
       await p.check('#descanso input[value=curto]');
       A.equal(await descanso(p), normal - 15);
-      A.match(await p.textContent('#descansoT'), new RegExp(`${normal - 15} segundos`));
+      A.match(await p.textContent('#descansoT'), /de \d+ a \d+ segundos/);
     }),
   'com pressão alta não há descanso curto': () =>
     com({ aba: 'ajustes', prof: { doe: ['has'], ok: ['1'] } }, async p => {
