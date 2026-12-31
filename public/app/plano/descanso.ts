@@ -42,14 +42,16 @@ const POR_TIPO: Record<TipoDescanso, number[]> = {
   folego: [45, 45, 45],
   alonga: [30, 30, 30],
 };
-/* quem tem um cuidado de saúde (ou não respondeu) nunca descansa menos do que antes */
+/* qualquer doença ou remédio marcado, 65+, gravidez ou perfil sem resposta: nunca descansa
+   menos do que antes */
 function descansoDe(id: string) {
   const p = pf(),
     l = L[p.nivel],
     d = p.care.d,
     antes = d.has || d.cardio ? 90 : [60, 60, 75][l],
     doTipo = POR_TIPO[tipoDescanso(id)][l];
-  const poupa = !podeEncurtar(p) || d.dm1 || d.dm2 || d.predm;
+  const marcado = Object.values(d).some(Boolean) || Object.values(p.care.m).some(Boolean);
+  const poupa = marcado || !podeEncurtar(p);
   const normal = poupa ? Math.max(antes, doTipo) : doTipo;
   return descansoEscolhido(normal + (window.Foco?.descanso(p) || 0), p);
 }

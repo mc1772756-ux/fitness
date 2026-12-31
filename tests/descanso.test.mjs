@@ -30,6 +30,14 @@ test('força com peso descansa mais, abdômen e alongamento menos', () => {
   assert.equal(de('alongar'), 30);
 });
 
+test('qualquer doença ou remédio marcado mantém o piso antigo', () => {
+  for (const d of ['renal', 'outra', 'ta', 'dm1', 'predm'])
+    assert.equal(de('alongar', { care: { d: { [d]: 1 }, m: {} } }), 60, d);
+  for (const m of ['glp1', 'insulina', 'sulf', 'outro'])
+    assert.equal(de('prancha', { care: { d: {}, m: { [m]: 1 } } }), 60, m);
+  assert.equal(de('rosca', { nivel: 'adv', care: { d: { renal: 1 }, m: {} } }), 75);
+});
+
 test('com pressão, diabetes ou 65+, nunca menos do que antes', () => {
   assert.equal(de('alongar', { care: { d: { has: 1 }, m: {} } }), 90);
   assert.equal(de('rosca', { care: { d: { dm2: 1 }, m: {} } }), 60);
