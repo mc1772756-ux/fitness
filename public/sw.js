@@ -63,6 +63,7 @@ const FILES = [
   'cardapio/regioes-mais.js',
   'tabela/dados.js',
   'tabela/extras.js',
+  'tabela/ibge.js',
   'tabela/tela.js',
   'foto/casar.js',
   'foto/correcoes.js',
