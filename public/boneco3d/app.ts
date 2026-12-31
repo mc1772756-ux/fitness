@@ -40,6 +40,20 @@ window.Boneco3D = (() => {
       document.head.append(s);
     });
 
+  /* o código do 3D entra uma vez só, também para a entrada (entrada/palco.ts) */
+  let entrando: Promise<void> | null = null;
+  const codigo = () =>
+    (entrando ||= (async () => {
+      for (const nome of ARQUIVOS)
+        if (!carregados.has(nome)) {
+          await script(nome);
+          carregados.add(nome);
+        }
+    })().catch(erro => {
+      entrando = null;
+      throw erro;
+    }));
+
   /* baixa só quando um boneco aparece, e só o do sexo em uso */
   async function preparar(sexo: string) {
     if (estado == 'carregando' || estado == 'falhou') return;
@@ -47,11 +61,7 @@ window.Boneco3D = (() => {
     try {
       if (!visor) {
         /* os arquivos só entram uma vez: ao religar, o código já está na página */
-        for (const nome of ARQUIVOS)
-          if (!carregados.has(nome)) {
-            await script(nome);
-            carregados.add(nome);
-          }
+        await codigo();
         visor = new B3D.Visor();
         visor.tela.addEventListener('webglcontextlost', desistir);
         fotos.clear();
@@ -281,5 +291,5 @@ window.Boneco3D = (() => {
     repintar();
   }
 
-  return { pintar, usar, ligado, repintar, estado: () => estado };
+  return { pintar, usar, ligado, repintar, codigo, estado: () => estado };
 })();

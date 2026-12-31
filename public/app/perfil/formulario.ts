@@ -56,6 +56,9 @@ function readF() {
   o.fora = base().fora;
   o.gosta = base().gosta;
   o.depois = base().depois;
+  /* o que só a entrada pergunta não está no formulário */
+  for (const k of ['perfilEntrada', 'perfilEm', 'tempo', 'proximo', 'dificil', 'cuidar', 'mov'])
+    o[k] = base()[k];
   o.suplVisto = String(o.supl) == String(base().supl) ? base().suplVisto : today();
   if (base().prioridade) o.prioridade = base().prioridade;
   o.troca = o.nivel == base().nivel ? { ...base().troca } : {};

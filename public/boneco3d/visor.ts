@@ -104,7 +104,6 @@ B3D.Visor = class {
 
   /* sexo: 'm' ou 'f' */
   async carregar(sexo: string) {
-    const gl = this.gl;
     const pasta = 'boneco3d/dados/' + sexo;
     const baixar = async (ext: string) => {
       const r = await fetch(pasta + ext);
@@ -112,6 +111,12 @@ B3D.Visor = class {
       return ext == '.json' ? r.json() : r.arrayBuffer();
     };
     const [info, bin] = await Promise.all([baixar('.json'), baixar('.bin')]);
+    await this.montar(sexo, info, bin, pasta);
+  }
+
+  /* monta a malha na memória de vídeo; as imagens saem de `pasta` */
+  async montar(chave: string, info: any, bin: ArrayBuffer, pasta: string) {
+    const gl = this.gl;
     const parte = <T>(nome: string, Tipo: Pedaco3D<T>) => {
       const [ini, tam] = info.mapa[nome];
       return new Tipo(bin, ini, tam / Tipo.BYTES_PER_ELEMENT);
@@ -132,7 +137,7 @@ B3D.Visor = class {
       this.textura(pasta + '-cores.png', gl.NEAREST),
       this.textura(pasta + '-relevo.png', gl.LINEAR),
     ]);
-    this.corpos[sexo] = {
+    this.corpos[chave] = {
       vao,
       n: idx.length,
       olhos: info.olhos,

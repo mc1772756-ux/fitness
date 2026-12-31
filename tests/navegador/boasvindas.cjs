@@ -1,4 +1,4 @@
-// QA: boas-vindas em 3 passos e modo pendente (sem respostas de saúde, só treino leve). Uso: node tests/navegador/boasvindas.cjs
+// QA: entrada com seis perfis e modo pendente (sem respostas de saúde, só treino leve). Uso: node tests/navegador/boasvindas.cjs
 // O script do app é um bloco {} (funções internas não são globais), então tudo é testado pelo DOM e pelo localStorage.
 const { abrir, rodar } = require('./lib.cjs'),
   A = require('assert');
@@ -18,14 +18,20 @@ const passo = p =>
     return s ? +s.dataset.p : -1;
   });
 const marcar = (p, sel) => p.click(`#bv label:has(${sel})`);
+// passa da escolha do perfil para os dados do corpo
+const comecar = async p => {
+  await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+  await p.click('#bvOk');
+};
 const preencher = async (p, idade = '35', peso = '80', altura = '175') => {
   await p.fill('#bv input[name=idade]', idade);
   await p.fill('#bv input[name=peso]', peso);
   await p.fill('#bv input[name=altura]', altura);
 };
-// ao concluir aparece o comentário do plano: fecha para o teste seguir
-const avancar = async p => {
-  await p.click('#bvOk');
+const avancar = p => p.click('#bvOk');
+// depois da saúde: perguntas, rotina e cartas são puláveis; no fim, o comentário do plano
+const concluir = async p => {
+  for (let i = 0; i < 6 && (await aberta(p)); i++) await avancar(p);
   if (await p.$('#bvFim[open]')) await p.click('#bvFimOk');
 };
 // "Sim" mostra as listas; cada uma abre ao toque
@@ -62,13 +68,15 @@ const T = {
       await p.context().close();
     }
   },
-  'primeira visita abre a boas-vindas no passo 1 de 3': async () => {
+  'primeira visita abre a entrada na escolha do perfil': async () => {
     const p = await bv();
     try {
       await p.waitForFunction(() => !!document.getElementById('bv')?.open);
       A.equal(await aberta(p), true);
-      A.match(await txt(p, 'bvN'), /Passo 1 de 3/);
       A.equal(await passo(p), 0);
+      A.equal(await p.locator('#bv [data-perfil]').count(), 6);
+      await avancar(p);
+      A.match(await txt(p, 'bvN'), /Passo 1 de 5/);
       sem(p);
     } finally {
       await p.context().close();
@@ -128,26 +136,25 @@ const T = {
     }
   },
 
-  'idade fora da faixa não avança do passo 1 e mostra o motivo': async () => {
+  'idade fora da faixa não avança e mostra o motivo': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await p.fill('#bv input[name=idade]', '5');
       await avancar(p);
       A.match(await txt(p, 'bvErro'), /Confira sua idade: use um valor entre 12 e 110/);
-      A.equal(await passo(p), 0);
+      A.equal(await passo(p), 1);
       sem(p);
     } finally {
       await p.context().close();
     }
   },
 
-  'passo 3 sem nada marcado mostra erro e não salva': async () => {
+  'saúde sem nada marcado mostra erro e não salva': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       A.equal(await passo(p), 2);
       await avancar(p);
@@ -169,14 +176,14 @@ const T = {
     try {
       await p.waitForFunction(() => !!document.getElementById('bv')?.open);
       await marcar(p, 'input[name=sexo][value=f]');
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       A.match(await txt(p, 'bvPergunta'), /grávida ou amamentando/);
       await marcarSaude(p, 'input[name=doe][value=gest]');
       await marcar(p, 'input[name=tem][value=nao]');
       await marcar(p, 'input[name=temAlergia][value=nao]');
-      await avancar(p);
+      await concluir(p);
       await esperaFechar(p);
       A.deepEqual((await p.dados()).prof.doe, []);
       sem(p);
@@ -188,9 +195,8 @@ const T = {
   'condição marcada sem autorização não salva a saúde': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       await marcarSaude(p, 'input[name=doe][value=has]');
       await avancar(p);
@@ -206,13 +212,12 @@ const T = {
   '"Nada disso" conclui, tira a pendência e fecha': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       await marcar(p, 'input[name=tem][value=nao]');
       await marcar(p, 'input[name=temAlergia][value=nao]');
-      await avancar(p);
+      await concluir(p);
       await esperaFechar(p);
       const d = await p.dados();
       A.equal(d.prof.idade, '35');
@@ -233,13 +238,12 @@ const T = {
   'condições com autorização salvam saúde e consentimento': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       await marcarSaude(p, 'input[name=doe][value=has]');
       await marcar(p, 'input[name=ok]');
-      await avancar(p);
+      await concluir(p);
       await esperaFechar(p);
       const d = await p.dados();
       A.deepEqual(d.prof.doe, ['has']);
@@ -254,7 +258,7 @@ const T = {
   'Responder depois guarda o que foi digitado, deixa pendente e não volta a abrir': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p, '40', '82', '170');
       await p.click('#bvDepois');
       await esperaFechar(p);
@@ -274,7 +278,7 @@ const T = {
   'Esc fecha, guarda os dados válidos como pendentes e não volta a abrir': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p, '41', '70', '165');
       await p.keyboard.press('Escape');
       await esperaFechar(p);
@@ -293,7 +297,7 @@ const T = {
   'Esc com idade inválida não guarda idade errada, mas ainda fecha para sempre': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await p.fill('#bv input[name=idade]', '5');
       await p.keyboard.press('Escape');
       await esperaFechar(p);
@@ -312,9 +316,8 @@ const T = {
   'Esc com condição marcada sem autorização não guarda a saúde': async () => {
     const p = await bv();
     try {
-      await p.waitForFunction(() => !!document.getElementById('bv')?.open);
+      await comecar(p);
       await preencher(p);
-      await avancar(p);
       await avancar(p);
       await marcarSaude(p, 'input[name=doe][value=has]');
       await p.keyboard.press('Escape');

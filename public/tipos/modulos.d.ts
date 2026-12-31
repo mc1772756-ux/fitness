@@ -113,6 +113,8 @@ interface ModBanda {
 
 interface ModBoasVindas {
   talvez: (c: PedidoBv) => void;
+  /** abre pelo Perfil, já no perfil pedido */
+  trocar: (perfil?: string) => void;
 }
 
 interface PassoBaixar {
@@ -150,6 +152,7 @@ interface ModIntro {
 }
 
 interface ModBoneco3D {
+  codigo: () => Promise<void>;
   pintar: (el: Element, id: string, t: number, giro: number) => boolean;
   usar: (sim: boolean) => void;
   ligado: () => boolean;

@@ -141,6 +141,8 @@ interface Exercicio {
   um?: string | number;
   /** afastamento de cotovelo, mão, joelho e pé, por pose */
   abre?: number[][];
+  /** barra do levantamento terra (entrada) */
+  terra?: boolean;
   liso?: number;
   volta?: number;
   toca?: number;
