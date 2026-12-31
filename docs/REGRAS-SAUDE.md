@@ -25,17 +25,28 @@ Conferido em 31/12/2026. "Texto lido" = trecho aberto e comparado nessa data.
 | Marmita: até 3 a 4 dias na geladeira (app usa 3) | USDA FSIS, resumo de busca | confere |
 | Cozimento: frango 74 °C, moída 71 °C, porco e peixe 63 °C | [USDA FSIS][usda] | confere |
 
-## Sem reabrir
+## Segunda leitura (31/12)
 
-Horas de sono por idade (os consensos só publicam o número no texto completo); calorias
-(Mifflin-St Jeor, pisos 1.200 / 1.500); volta após pausa (CSCCa/NSCA); suplementos;
-rivaroxabana.
-Os links estão no Perfil, em "Fontes científicas".
+| Regra do app | O que foi lido | Resultado |
+| --- | --- | --- |
+| Sono: 7 h ou mais; 9 a 12 h até 12 anos; 8 a 10 h de 13 a 17 | AASM, texto | confere |
+| Sono a partir dos 65: 7 a 8 h | NSF 2015, resumo | confere |
+| Calorias pela fórmula de Mifflin-St Jeor | artigo, resumo | confere |
+| Mínimo de 1.200 (mulheres) e 1.500 (homens) | AHA/ACC/TOS 2013, texto | confere |
+| Volta após 2 semanas paradas: 50% e 30%; novatos 50, 30, 20, 10% | CSCCa/NSCA, texto | confere |
+| Creatina até 5 g, a partir de 19 anos | ANVISA IN 373/2025, texto | confere |
+| Sem whey e creatina em menores | SBP, texto | confere |
+| Rivaroxabana 15 e 20 mg com comida | NHS, texto | confere |
+| 8 a 12 repetições para iniciantes; teste da fala; 150 a 250 min para o peso | resumos | confere |
+| Avisos de estatina, SGLT2, sinais de alerta, gravidez, diabetes tipo 1 | resumos | nada contrário |
+
+"Resumo" e "nada contrário": só o resumo do estudo foi lido, que nem sempre traz o número.
 
 ## Escolhas do app (sem estudo que fixe o número)
 
 Água 35 ml/kg, prazos de 10 e 21 dias, tirar exercício que doeu 2 vezes,
-aviso de pressão abaixo de 90 por 60, versões fáceis aos 70+ ou IMC 40+.
+aviso de pressão abaixo de 90 por 60, versões fáceis aos 70+ ou IMC 40+,
+horário-limite do cochilo e a regra de quem recebe a sugestão de creatina.
 
 ## Não incluído
 
