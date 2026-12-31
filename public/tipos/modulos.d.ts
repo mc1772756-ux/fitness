@@ -1449,3 +1449,32 @@ interface ModTrocar {
   clique: (b: HTMLElement, s: PratoMontado) => boolean;
   aprender: (itens: ItemDoPrato[]) => void;
 }
+
+/** A meta da semana do perfil da entrada; sem `total`, só o texto. */
+interface MetaPerfil {
+  t: string;
+  s: string;
+  feito?: number;
+  total?: number;
+  un?: string;
+}
+/** O que a meta da semana olha. */
+interface CtxMeta {
+  /** os 7 dias da semana, de segunda a domingo */
+  semana: string[];
+  docs: Record<string, Registro>;
+  anotou: (dia: string) => boolean;
+  /** exercícios do movimento escolhido no perfil Força */
+  movimento?: RegExp;
+}
+interface ModPerfisRegras {
+  id: (p: Perfil) => string;
+  calmo: (p: Perfil) => boolean;
+  ordem: (p: Perfil) => string[];
+  meta: (p: Perfil, c: CtxMeta) => MetaPerfil | null;
+}
+interface ModPerfis {
+  frase: (quando: 'comecar' | 'fim', onde?: OndeFrase) => string;
+  fixoAte: () => string;
+  id: () => string;
+}

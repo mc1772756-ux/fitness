@@ -183,22 +183,6 @@
     toast(o[2]);
   }
 
-  /* "O que quer melhorar primeiro": a linha do Início sobe */
-  function ordem() {
-    const p = pf();
-    const linha =
-      p.perfilEntrada == 'saude' &&
-      (
-        { sono: 'sono', comida: 'dieta', folego: 'exercicio', forca: 'exercicio' } as Record<
-          string,
-          string
-        >
-      )[p.cuidar];
-    const ul = document.getElementById('dia4');
-    const li = linha && ul?.querySelector(`[data-linha="${linha}"]`);
-    if (li && ul!.firstElementChild != li) ul!.prepend(li);
-  }
-
   function botao() {
     const f = document.getElementById('f');
     if (!f || document.getElementById('enPerfil')) return;
@@ -214,7 +198,6 @@
   function pintar() {
     botao();
     if (tab != 'inicio') return;
-    ordem();
     cartao();
   }
   window.Design?.aoPintar(pintar);
