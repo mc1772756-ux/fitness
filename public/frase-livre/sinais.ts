@@ -30,7 +30,8 @@
   );
 
   function agua(t: string): Fato | null {
-    if (/\bagua de coco\b/.test(t) || NEGA.test(t)) return null;
+    if (/\bagua de coco\b|\b(nao|nem|nunca)\b|\bsem (\w+ )?agua\b/.test(t)) return null;
+    if (/\b(meta|tenho que|tem que|por dia)\b/.test(t)) return null;
     if (!/\baguas?\b/.test(t)) return null;
     if (!/\b(bebi|tomei|bebendo|tomando|virei|mandei|matei)\b|\b(copo|litro|garrafa|ml\b)/.test(t))
       return null;
@@ -54,12 +55,13 @@
     'zero (energia|disposicao)',
     'cansaco',
     'canseira',
-    'cansei',
+    'cansei(?! de )',
     'exaust[oa]',
     'esgotad[oa]',
     'fadiga',
-    'sem (energia|pique|forcas?|gas|disposicao|animo)',
-    'so o po',
+    'sem (energia|pique|forcas?|disposicao|animo)',
+    'so o po(?! de )',
+    '(estou|estava) sem gas',
     'so a capa',
     'um caco',
     'no bagaco',
@@ -79,7 +81,7 @@
   const ESPORTE =
     '(treino|treininho|exercicios?|academia|caminhada|musculacao|corrida|natacao|pilates|yoga|' +
     'crossfit|funcional|aerobico|cardio|abdomina(l|is)|flexo?(ao|es)|agachamentos?|zumba|spinning|' +
-    'perna|peito|bracos?|bike|esteira|eliptico)';
+    '(perna|peito|bracos?)(?! (de|ao|a|no|assad|grelhad|cozid|frit))|bike|esteira|eliptico)';
   const AULA =
     '(danca|pilates|yoga|musculacao|natacao|zumba|hidroginastica|spinning|crossfit|funcional)';
   const TREINEI = juntar([
@@ -112,7 +114,7 @@
     '(joelho|ombro|costas|lombar|quadril|tornozelo|punho|cotovelo|pescoco|canela|panturrilha|' +
     'coxa|perna|braco|virilha|nuca|coluna|cabeca|mao|pe|dente|barriga|garganta|estomago)s?';
   const DOI =
-    '(dor|dores|doi|doem|doendo|doeu|ralei|me matando|dolorid[oa]s?|machuquei|incomodando|' +
+    '(dor|dores|doi|doem|doia|doendo|doeu|ralei|me matando|dolorid[oa]s?|machuquei|incomodando|' +
     'incomoda|incomodo|latejando|' +
     'inchad[oa]s?|torci|lesionei|travad[oa]s?|travou|travando)';
   const TEM_PARTE = new RegExp(`\\b${PARTE}\\b`);
@@ -156,6 +158,9 @@
   function pulou(t: string): Fato | null {
     const x = PULOU.exec(t)?.[0];
     if (!x || !new RegExp(REF).test(x)) return null;
+    /* "não almocei fora", "não jantei ainda": não é refeição pulada */
+    const depois = t.slice(t.indexOf(x) + x.length);
+    if (/^ (fora|ainda|em casa|muito|direito|bem|tanto)\b/.test(depois)) return null;
     const i = /almoc/.test(x) ? 1 : /jant/.test(x) ? 3 : /lanch|merend/.test(x) ? 2 : 0;
     return { tipo: 'pulou', i };
   }

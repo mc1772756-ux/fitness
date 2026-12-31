@@ -18,7 +18,7 @@
   const CERTAS = (
     'mais dormir treinar almocar jantar lanchar copo banana puxei pulou corri coxa feira ' +
     'rango cansei dormi drama doente costa conta canto pescoco viagens acordo chegada ' +
-    'franca franco manga tanga grego frango'
+    'dorme dormem come treina malha franca franco manga tanga grego frango'
   ).split(' ');
   /* terminações de outra pessoa ou outro tempo: "dormiu" e "dormia" não são "dormi" errado */
   const OUTRA_FORMA = /(ou|iu|am|em|ia|va|ar|er|ir|ndo)$/;

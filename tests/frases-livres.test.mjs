@@ -24,6 +24,23 @@ test('alerta mesmo com erro, e outra pessoa nunca vira fato', () => {
   const ler = t => app.ler(t, new Date('2026-01-05T12:00:00'));
   for (const t of ['meu peito ta doendo', 'to com tontua', 'comi pao e quero me matar'])
     assert.ok(['mal', 'crise'].includes(ler(t).trava), t);
+  for (const t of ['to me machucando', 'to sem ar'])
+    assert.ok(['mal', 'crise'].includes(ler(t).trava), t);
+  const tipos = t =>
+    ler(t)
+      .fatos.map(f => f.tipo)
+      .join();
+  for (const t of ['a ana dorme mal', 'meu sobrinho esta cansado', 'hoje nao tem reuniao'])
+    assert.equal(tipos(t), '', t);
+  assert.equal(tipos('sabado tem churrasco mas nao vou'), '');
+  assert.equal(tipos('a meta e 8 copos de agua por dia'), '');
+  assert.equal(tipos('nao jantei ainda, vou jantar'), '');
+  assert.ok(!tipos('fiz o peito de frango').includes('treino'));
+  assert.equal(tipos('cansei de comer arroz'), '');
+  assert.equal(tipos('bebi agua sem gas'), 'agua');
+  assert.equal(tipos('nao dormi 4 horas'), 'sono');
+  assert.equal(tipos('treinei com minha amiga'), 'treino');
+  assert.equal(ler('almocei arroz sem feijao').fatos.length, 1);
   for (const t of ['o joao esta doente', 'minha filha ta com febre', 'quem me dera um churrasco'])
     assert.equal(ler(t).fatos.length, 0, t);
 });

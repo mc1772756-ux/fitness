@@ -2,15 +2,18 @@
 (() => {
   const GENTE =
     'filh\\w+|marido|esposa|mulher|mae|pai|amig\\w+|chefe|irm\\w+|namorad\\w+|av[oa]|vizinh\\w+|' +
-    'cachorro|gato|tia|tio|prim\\w+|sogr\\w+|net[oa]s?|colega|bebe|crianca\\w*|menin[oa]s?';
+    'cachorro|gato|tia|tio|sobrinh\\w+|cunhad[oa]s?|' +
+    'genro|nora|parente\\w*|familia|prim\\w+|sogr\\w+|net[oa]s?|colega|bebe|crianca\\w*|menin[oa]s?';
   const OUTRO = new RegExp(
     `\\b(meu|minha|meus|minhas) (${GENTE})\\b|` +
       `\\b(o|a|os|as) (${GENTE}|pessoal|galera|povo)\\b|` +
-      '\\b(ele|ela|eles|elas|alguem)\\b|^((hoje|oi|entao|nossa|ai) )?(o|a) (?!gente|academia|sono|corpo|ombro|joelho)' +
+      '\\b(ele|ela|eles|elas|alguem)\\b|^((hoje|oi|entao|nossa|ai) )?(o|a) (?!gente|academia|' +
+      'sono|corpo|ombro|joelho)' +
       '\\w+ (esta|estava) (muito |bem )?(cansad|exaust|doente|com |gripad|mal\\b)|' +
       '\\b(dormiu|comeu|bebeu|tomou|almocou|jantou|lanchou|treinou|malhou|pulou|acordou|correu|' +
       'caminhou|dormiram|comeram|beberam|almocaram|jantaram|treinaram|acordaram)\\b',
   );
+  const JUNTO = new RegExp(`\\bcom (o |a |os |as )?((meu|minha|meus|minhas) )?(${GENTE})\\b`, 'g');
   const EU = new RegExp(
     '\\b(eu|comi|almocei|jantei|tomei|bebi|dormi|treinei|malhei|caminhei|corri|estou|acordei|' +
       'fiz|fui|pulei|esqueci|fiquei|devorei|treino (pago|feito))\\b',
@@ -18,7 +21,8 @@
   /* notícia, conselho, dúvida ou vontade: nada disso aconteceu */
   const NAO_FOI = new RegExp(
     '\\bse (eu )?\\w+r\\b|^se |\\b(vou|vamos|irei|quero|queria|preciso|devia|deveria|posso|' +
-      'pretendo|acho que|li que|diz que|dizem|noticia|amanha|semana que vem|pensando em|' +
+      'pretendo|' +
+      'tenho que|tem que|cansei de|enjoei de|acho que|li que|diz que|dizem|noticia|amanha|semana que vem|pensando em|' +
       'gostaria|quem me dera|se pudesse|talvez|sera que|nao sei se)\\b|' +
       '^(quanto|quantos|quantas|qual|como|quando|onde|por ?que|o que|oq|pode|devo|da pra|vale|' +
       'e bom|e ruim)\\b|' +
@@ -79,7 +83,9 @@
     const limpo = t
       .replace(/\b(cafe da manha|no cafe|no almoco|no jantar|no lanche|na janta)\b/g, ' ')
       .replace(CONVERSA, ' ')
-      .replace(/\bpao de sal\b/g, 'pao');
+      .replace(/\bpao de sal\b/g, 'pao')
+      /* "arroz sem feijao": o que vem depois de "sem" não foi comido */
+      .replace(/\bsem \w+/g, ' ');
     return alimentos(limpo.replace(/\s+/g, ' ').trim()).flatMap(x =>
       window.Fala.interpretar(x).itens.map(item => ({ tipo: 'comida' as const, item })),
     );
@@ -108,7 +114,9 @@
       if (f.pergunta) continue;
       comendo = outro = nao = false;
       for (const t of f.partes) {
-        if (OUTRO.test(t)) outro = true;
+        /* "tem churrasco, mas não vou" */
+        if (/^nao (vou|irei|posso ir)$/.test(t) && l.fatos.at(-1)?.tipo == 'evento') l.fatos.pop();
+        if (OUTRO.test(t.replace(JUNTO, ' '))) outro = true;
         else if (EU.test(t)) outro = false;
         const imp = evento(t, agora, outro);
         if (imp) {
@@ -202,12 +210,11 @@
     const hoje = `${agora.getFullYear()}-${d2(agora.getMonth() + 1)}-${d2(agora.getDate())}`;
     /* "gripado desde ontem" é de agora; o que "foi" já passou */
     const u = t.replace(/\bdesde \w+/g, '').trim();
-    if (
-      /\b(ontem|anteontem|dera|pudesse|passad[oa]|foi|teve|era|atras\w*|ele|ela|eles|elas)\b/.test(
-        u,
-      )
-    )
-      return null;
+    const passou = new RegExp(
+      '\\b(ontem|anteontem|fui|comi|jantei|almocei|dancei|dera|pudesse|passad[oa]|foi|teve|era|' +
+        'atras\\w*|ele|ela|eles|elas)\\b',
+    );
+    if (passou.test(u)) return null;
     /* "amanhã é churrasco", "dia corrido": dizem o dia, mas não "vou" nem "tem" */
     const marca = /\b(corrid[oa]|correria|marcado|amanha|hoje|sabado|domingo|sexta)\b/.test(u);
     const imp =
@@ -216,9 +223,9 @@
     if (!imp || (imp.de && imp.de < hoje)) return null;
     /* caminhada na praia não é viagem */
     if (imp.palavra == 'praia' && !/\b(vou|indo|vamos)\b/.test(u)) return null;
-    /* "não vou ao churrasco" não é imprevisto; festa de outra pessoa é */
-    const semDia = imp.tipo == 'semtempo' || imp.tipo == 'semacademia';
-    if (!semDia && NEGA.test(u)) return null;
+    /* "não vou ao churrasco" e "não tem reunião" não são imprevisto */
+    const resto = u.replace(/\bnao (vou poder|vou conseguir|posso)\b|\bsem academia\b/g, ' ');
+    if (NEGA.test(resto)) return null;
     if (outro && imp.tipo != 'festa') return null;
     return imp;
   }

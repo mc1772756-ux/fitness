@@ -28,7 +28,7 @@
     new RegExp(`\\b(${N}) ?${HORA}${MEIA} de sono\\b`),
   ];
   const DAS = new RegExp(
-    `\\bdormi (?:de|das|da) (\\d{1,2}) ?(?:h|horas)? (?:as|ate as?|a) (\\d{1,2})\\b`,
+    `\\bdormi (?:de|das|da) (\\d{1,2}) ?(?:h|horas)? (?:as|ate as?|a) (\\d{1,2}) ?(?:h|horas)?\\b`,
   );
   const MAL = new RegExp(
     '\\b(noite (ruim|pessima|horrivel|terrivel|mal dormida|em claro|em branco)|' +
@@ -62,6 +62,9 @@
   }
 
   function sono(t: string): Fato | null {
+    /* "não dormi 4 horas": dormiu menos, sem dizer quanto */
+    const nega = /\b(nao|nem) (\w+ )?dormi (\w+ )?\d/.test(t);
+    if (nega) return { tipo: 'sono', como: 'mal' };
     const h = horas(t);
     if (h && cabe(h)) return { tipo: 'sono', h };
     if (/\b(nao|nem) dormi mal\b/.test(t)) return { tipo: 'sono', como: 'bem' };
