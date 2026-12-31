@@ -99,6 +99,21 @@ rodar({
       await p.click('button:visible:text-is("Desfazer")');
       A.match(await p.innerText('#tabResultados'), /Moqueca da vó/);
     }),
+  'cadastrar mostra os pratos salvos, com editar, apagar e desfazer': () =>
+    com({}, async p => {
+      await cadastrar(p, 'Moqueca da vó');
+      await p.click('#outrosModos > summary').catch(() => {});
+      await p.click('#abrePrato');
+      await p.click('#mpMeus summary');
+      A.match(await p.innerText('#mpPratos'), /Moqueca da vó/);
+      await p.click('#mpPratos [data-apaga]');
+      A.equal(await p.locator('#mpPratos').count(), 0);
+      await p.click('button:visible:text-is("Desfazer")');
+      A.match(await p.innerText('#mpPratos'), /Moqueca da vó/);
+      await p.click('#mpPratos [data-edita]');
+      A.equal(await p.inputValue('#mpNome'), 'Moqueca da vó');
+      A.equal(await p.locator('#mpMeus summary').count(), 0);
+    }),
   'alergia: avisa na busca e na foto, e não volta como atalho': () =>
     com({ prof: { temAlergia: 'sim', alergias: ['frutos'] } }, async p => {
       await cadastrar(p, 'Moqueca da vó');
