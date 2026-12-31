@@ -64,6 +64,7 @@ const FILES = [
   'tabela/dados.js',
   'tabela/extras.js',
   'tabela/ibge.js',
+  'tabela/alergia-taco.js',
   'tabela/tela.js',
   'foto/casar.js',
   'foto/correcoes.js',

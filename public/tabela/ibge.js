@@ -1485,7 +1485,7 @@
         ['prato fundo', 375],
         ['porção', 126],
       ],
-      '',
+      'leite',
     ],
     ['Cará (em sopa)', 31, 0.9, [['porção', 126]], ''],
     [
@@ -2202,7 +2202,7 @@
       'leite',
     ],
     [
-      'Coca cola light',
+      'Coca-Cola light',
       2,
       0.1,
       [
@@ -2216,7 +2216,7 @@
       '',
     ],
     [
-      'Coca cola tradicional',
+      'Coca-Cola tradicional',
       37,
       0.1,
       [

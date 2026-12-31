@@ -48,6 +48,7 @@ for p in ACENTOS:
 
 # nomes inteiros que ficam estranhos palavra por palavra
 INTEIROS = {
+    'COCA COLA TRADICIONAL': 'Coca-Cola tradicional', 'COCA COLA': 'Coca-Cola',
     'CARURU (QUIABO, AMENDOIM, CASTANHA DE CAJU, CAMARAO SECO, ETC)': 'Caruru (prato baiano)',
     'CASTANHA DO PARA': 'Castanha-do-pará', 'Q-SUCO': 'Q-Suco', 'Q-REFRESKO': 'Q-Refresko',
     'BATIDA (RAPADURA)': 'Batida (rapadura)', 'COCO DA BAHIA (SECO OU VERDE)': 'Coco-da-baía',

@@ -5,7 +5,15 @@ import { readFileSync } from 'node:fs';
 
 const ler = f => readFileSync(new URL('../gerado/' + f, import.meta.url), 'utf8');
 const window = {};
-const codigo = ['tabela/dados.js', 'tabela/extras.js', 'tabela/ibge.js', 'cardapio/alergia.js']
+const antes = {};
+new Function('window', ['tabela/dados.js', 'tabela/extras.js'].map(ler).join('\n'))(antes);
+const codigo = [
+  'tabela/dados.js',
+  'tabela/extras.js',
+  'tabela/ibge.js',
+  'tabela/alergia-taco.js',
+  'cardapio/alergia.js',
+]
   .map(ler)
   .join('\n');
 new Function('window', 'esc', codigo)(window, String);
@@ -23,7 +31,7 @@ test('a base mais que dobrou e nenhum nome se repete', () => {
 test('todo alimento do IBGE tem calorias, proteína e medida caseira', () => {
   const linhas = [...ler('tabela/ibge.js').matchAll(/ALERGIA_TABELA\[nome\]/g)];
   assert.equal(linhas.length, 1);
-  const novos = TABELA.slice(-1100);
+  const novos = TABELA.slice(antes.TABELA.length);
   for (const [nome, kcal, p, medidas] of novos) {
     assert.ok(kcal >= 0 && kcal <= 902 && p >= 0 && p <= 90, nome);
     assert.ok(medidas.length, nome);
@@ -56,10 +64,15 @@ test('comidas com peixe, leite, ovo ou trigo no nome sempre marcadas', () => {
     [/^ovo |omelete/i, 'ovo'],
     [/^pão|^bolo|biscoito|macarrão|pizza/i, 'gluten'],
   ];
-  const faltam = TABELA.slice(-1100).flatMap(([nome]) =>
+  const faltam = TABELA.slice(antes.TABELA.length).flatMap(([nome]) =>
     regras
       .filter(([re, id]) => re.test(nome) && !de(nome, id).length)
       .map(([, id]) => `${nome}: ${id}`),
   );
   assert.deepEqual(faltam, []);
+});
+
+test('alimento da TACO com ingrediente escondido também avisa', () => {
+  assert.deepEqual(de('Farinha, de rosca', 'gluten'), ['Trigo e glúten']);
+  assert.deepEqual(de('Manjuba, frita (100 g)', 'peixe'), ['Peixe']);
 });
