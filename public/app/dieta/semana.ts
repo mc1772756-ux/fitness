@@ -78,6 +78,7 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
     });
     dias.push(dia);
   }
+  window.Passo?.trocarArroz(dias, pools, primeiro);
   /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
   const limite = goals().p! * teto();
   const proteina = (d: DiaCardapio) => {
@@ -129,6 +130,7 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
     g: number;
   }
   /* acima do orçamento: troca o prato mais caro por outro mais barato do mesmo grupo, um de cada vez */
+  const perde = orc ? window.Passo?.guarda() : undefined;
   if (orc)
     for (let n = 0; n < 100 && total() > orc; n++) {
       let m = null as Troca | null;
@@ -139,7 +141,9 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
             .filter(a => custo(a) < custo(o) - 0.01 && (uso[a.x[0]] || 0) < 3)
             .sort((a, b) => (uso[a.x[0]] || 0) - (uso[b.x[0]] || 0) || custo(a) - custo(b))[0];
           if (alt) {
-            const g = (custo(o) - custo(alt)) / (1 + (uso[alt.x[0]] || 0));
+            /* prato do passo da semana sai por último */
+            const peso = perde?.(o, alt, i) ? 0.1 : 1;
+            const g = ((custo(o) - custo(alt)) / (1 + (uso[alt.x[0]] || 0))) * peso;
             if (!m || g > m.g) m = { d, i, o, alt, g };
           }
         });

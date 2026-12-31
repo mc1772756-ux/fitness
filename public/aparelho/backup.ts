@@ -57,6 +57,37 @@
     typeof f.img === 'string' &&
     /^data:image\/jpeg;base64,[A-Za-z0-9+/]+=*$/.test(f.img);
 
+  const PASSOS = ['fruta', 'verdura', 'feijao', 'integral', 'bebida', 'lanche'];
+  const passo = (v: unknown) => PASSOS.includes(String(v));
+  const inteiro = (v: unknown, de: number, ate: number) =>
+    Number.isInteger(v) && (v as number) >= de && (v as number) <= ate;
+  const talvez = (v: unknown, ok: (x: any) => boolean) => v === undefined || ok(v);
+  const sim = (v: unknown) => typeof v === 'boolean';
+
+  const semanaOk = (h: any) =>
+    objeto(h) &&
+    passo(h.id) &&
+    inteiro(h.nivel, 1, 2) &&
+    inteiro(h.meta, 2, 5) &&
+    inteiro(h.feitos, 0, 7);
+
+  const passoOk = (v: any) =>
+    talvez(v.id, passo) &&
+    talvez(v.nivel, x => inteiro(x, 1, 2)) &&
+    talvez(v.meta, x => inteiro(x, 2, 5)) &&
+    talvez(v.ini, dia) &&
+    talvez(v.pausado, dia) &&
+    talvez(v.como, x => ['facil', 'deu', 'dificil'].includes(x)) &&
+    talvez(v.fora, sim) &&
+    talvez(v.guardado, sim) &&
+    talvez(v.ajustes, x => objeto(x) && Object.entries(x).every(([d, m]) => dia(d) && sim(m))) &&
+    talvez(
+      v.firmes,
+      x => objeto(x) && Object.entries(x).every(([id, n]) => passo(id) && inteiro(n, 1, 2)),
+    ) &&
+    talvez(v.reoferta, x => Array.isArray(x) && x.every(passo)) &&
+    talvez(v.hist, x => Array.isArray(x) && x.every(semanaOk));
+
   // Confere o formato do que o app conhece. Tipos novos (de versões com mais funções)
   // passam como estão.
   const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -112,6 +143,7 @@
     if (v.type === 'acordar') return dia(v.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(v.h));
     if (v.type === 'pula') return dia(v.date) && Array.isArray(v.i) && v.i.every(num);
     if (v.type === 'agua') return dia(v.date) && num(v.n);
+    if (v.type === 'passo') return passoOk(v);
     if (v.type === 'humor')
       return dia(v.date) && ['disposto', 'normal', 'cansado'].includes(String(v.v));
     if (v.type === 'deslize') return dia(v.date);

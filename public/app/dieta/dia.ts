@@ -6,6 +6,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const p = pf(),
     G = goals(),
     o = { f: 1, extras: [] as PratoPontuado[] };
+  /* abaixo do peso: o dia mira a meta inteira; sem doença e antes dos 60, a proteína pode passar mais */
+  const magro = imc(p) > 0 && imc(p) < 18.5,
+    folga = magro && !p.doe.length && !p.pend && +p.idade < 60 ? 1.6 : teto();
   if (p.nums == 'nao' || !G.kcal) return o;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
   const soma = (n: 1 | 2, fixa: boolean) =>
@@ -21,13 +24,13 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = soma(2, false);
   if (!sintomas && base) {
-    const resto = G.kcal * 0.9 - fixoK;
+    const resto = G.kcal * (magro ? 1 : 0.9) - fixoK;
     /* a porção só encolhe quando os pratos passam 10% da meta */
     const menor =
       !p.care.noDef && base + fixoK > G.kcal * 1.1 && base * 0.75 + fixoK > G.kcal * 0.8 ? 0.75 : 1;
     o.f = clamp(Math.round((resto / base) * 4) / 4, menor, p.care.m.glp1 ? 1.25 : 1.5);
     if (protBase && G.p) {
-      const cabem = G.p * teto() - fixoP;
+      const cabem = G.p * folga - fixoP;
       o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
     }
     if (window.Compra?.ativa()) o.f = Compra.porcao(dia, o.f);
@@ -39,10 +42,10 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const cabe = (x: PratoPontuado) =>
     !usados.has(x.x[0]) &&
     k + x.x[1] <= G.kcal * 1.1 &&
-    (!G.p || pr + x.x[2] <= G.p * (teto() + (x.x[2] <= 5 ? 0.05 : 0))) &&
+    (!G.p || pr + x.x[2] <= G.p * (folga + (x.x[2] <= 5 ? 0.05 : 0))) &&
     (!sintomas || x.x[1] <= 250);
   /* as bebidas já dão parte da energia: reforço só por caloria fica de fora */
-  while (o.extras.length < 3 && (k + bebido < G.kcal * 0.85 || pr < G.p * 0.85)) {
+  while (o.extras.length < 3 && (k + bebido < G.kcal * (magro ? 0.95 : 0.85) || pr < G.p * 0.85)) {
     const falta = pr < G.p * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
     if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);

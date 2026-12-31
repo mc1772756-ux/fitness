@@ -281,7 +281,7 @@
     const m = Motivos.hoje(hoje);
     const incomodo = () => VoltaPergunta.conto(hoje, 'incomodo');
     const fontes = travado
-      ? [() => dor(hoje), () => sono(hoje, m), () => carta(hoje), incomodo]
+      ? [() => dor(hoje), () => (p.care.block ? null : sono(hoje, m)), () => carta(hoje), incomodo]
       : [
           () => dor(hoje),
           () => Dia.parecido(hoje) || sono(hoje, m),

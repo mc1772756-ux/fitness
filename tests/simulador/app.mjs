@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/[a-z-]+|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|passo|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/[a-z-]+|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 // `mais`: outros módulos e outra ponte, para simulações que precisam de mais coisas do app.
@@ -122,6 +122,17 @@ export function carregar(caminho, mais = {}) {
     guardar: (k, v) => localStorage.setItem(k, v),
     Compra, CompraTela, virarSemana: () => Compra.semana(),
     Alergia: window.Alergia, Proteina: window.Proteina, Suplementos: window.Suplementos, BebidaMenu: window.BebidaMenu, fixaDe: (p, i, wd) => fixaDe(p, i, wd), pf: () => pf(),
+    /* tudo de comida que o app põe na frente da pessoa hoje, para a auditoria */
+    sugestoes(dia) { sel = dia; const de = (o) => o?.x, p = pf();
+      const pratos = MENU.map((_, i) => ({ onde: 'prato do dia', x: pickOf(i)[0] }));
+      const extras = (planoHoje().extras || []).map((o) => ({ onde: 'reforço', x: de(o) }));
+      const trocas = MENU.flatMap((_, i) => opts(i).map((o) => ({ onde: 'opção de troca', x: o.x })));
+      const bebidas = MENU.flatMap((_, i) => [window.BebidaMenu?.da(p, i, pickOf(i)[2])].flat().filter(Boolean));
+      const h = planoHoje(), total = { k: 0, p: 0 };
+      for (const s of [...pratos, ...extras]) if (s.x) { const f = s.onde == 'reforço' ? 1 : h.f; total.k += s.x[1] * f; total.p += s.x[2] * f; }
+      return { pratos: [...pratos, ...extras, ...trocas].filter((s) => s.x), bebidas, total }; },
+    listaCompras() { return compras(semana().dias ?? [], semana().planos ?? []); },
+    FOODn: (k) => FOOD[k]?.[0] || k,
     Marmita: window.Marmita, Troca: window.Troca, Safra: window.Safra, Favoritos: window.Favoritos, Tematicas: window.Tematicas, Equipamentos: window.Equipamentos, planoHoje: () => planoHoje(),
     trocar: i => { menuPick[i]++; },
     viz: (i, k, ids) => viz(i, k, ids),

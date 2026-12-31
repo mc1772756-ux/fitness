@@ -362,7 +362,13 @@ const Compra = {
   proxima(r: CompraGuardada, sobra: Gramas): CompraGuardada {
     const p = pf(),
       de = this.mais(r.ate, 1);
-    const perfil = JSON.stringify([p, goals(), window.Favoritos?.ler(), window.Marmita?.ler()]);
+    const perfil = JSON.stringify([
+      p,
+      goals(),
+      window.Favoritos?.ler(),
+      window.Marmita?.ler(),
+      window.Passo?.assinatura(),
+    ]);
     const sig = [...perfil].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 1e9, 7);
     if (r.prox?.de === de && (r.prox.copiada || r.prox.sig === sig)) return r.prox;
     const inicio = Math.round((Date.parse(de) - Date.parse(today())) / 864e5);

@@ -73,6 +73,7 @@ const CompraTela = {
       return (
         `<details open><summary><b>Próxima compra, de ${this.data(de)} a ${this.data(ate)}` +
         `</b></summary>${this.mudancas(mudou!, r.prox)}` +
+        (window.PassoTela?.linhaCompra(mudou!) || '') +
         `<p class="dim small">Custo estimado: R$ ${R(custo)}.</p>` +
         `<details><summary>Lista completa</summary><ul>` +
         lista.map(([n, t]) => `<li>${esc(n)}: ${t}</li>`).join('') +

@@ -1,0 +1,31 @@
+/* Passo da semana: linha recolhida na aba Dieta. O miolo usa recomeco.css e padroes.css. */
+#passo {
+  padding-block: 0;
+  border-bottom: 1px solid var(--line);
+}
+#passo > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding-block: 8px;
+  cursor: pointer;
+  list-style: none;
+}
+#passo > summary::-webkit-details-marker {
+  display: none;
+}
+#passo > summary small {
+  display: block;
+  font-size: 14px;
+  color: var(--dim);
+}
+#psPontos {
+  margin-left: auto;
+  font-size: 12px;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+.ps-alvo {
+  letter-spacing: 4px;
+}

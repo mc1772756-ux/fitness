@@ -45,11 +45,22 @@
   function refeicaoAgora() {
     const d = new Date(),
       agora = d.getHours() * 60 + d.getMinutes(),
-      horas = HORAS(),
-      comidas = mealsOf(today()).map(x => x[1].name as string);
-    return horas.findIndex(
-      (h, n) => emMin(h) + 90 > agora && !comidas.includes(MENU[n][0]) && !!pickOf(n)[0],
-    );
+      horas = HORAS().map(emMin),
+      /* quem trabalha à noite come depois da meia-noite: a ordem dá a volta no relógio */
+      vira = horas.some(h => h < horas[0]!),
+      dias = vira ? [somaD(today(), -1), today()] : [today()],
+      comidas = dias
+        .flatMap(x => mealsOf(x))
+        .filter(x => !vira || d.getTime() - x[1].at! < 12 * 36e5)
+        .map(x => x[1].name as string);
+    /* minutos até o fim do prazo (90 min depois da hora) */
+    const falta = (h: number) => (vira ? (h + 90 - agora + 1440) % 1440 : h + 90 - agora);
+    let melhor = -1;
+    horas.forEach((h, n) => {
+      if (falta(h) <= 0 || comidas.includes(MENU[n][0]) || !pickOf(n)[0]) return;
+      if (melhor < 0 || (vira && falta(h) < falta(horas[melhor]!))) melhor = n;
+    });
+    return melhor;
   }
   const diaNome = (d: string) => (d == today() ? 'hoje' : Datas.extenso(d));
 
