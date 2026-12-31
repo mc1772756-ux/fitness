@@ -80,6 +80,13 @@ for (const [tipo, g] of Object.entries(juntas).sort((a, b) => b[1].quem.size - a
   );
   for (const e of g.ex) console.log('  ', e);
 }
+/* no GitHub (--anotar): o resumo vai numa anotação, que se lê sem baixar o registro */
+if (process.argv.includes('--anotar')) {
+  const curto = Object.entries(juntas).map(([tipo, g]) => [tipo, g.vezes, [...g.quem], [...g.ex]]);
+  const parou = linhas.filter(r => r.parou).map(r => [r.i, r.parou.slice(-300)]);
+  const dado = JSON.stringify({ prontas: todos.length - faltam.length, curto, parou });
+  console.log(`::notice title=simulacao::${dado.replace(/%/g, '%25').slice(0, 60000)}`);
+}
 for (const r of lista == '20' ? linhas : []) {
   console.log(`\n## ${r.i} ${r.rotulo}`);
   if (r.parou) console.log('PAROU:', r.parou);

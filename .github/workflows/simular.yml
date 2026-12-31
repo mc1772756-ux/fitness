@@ -1,0 +1,34 @@
+# Simulação de 200 pessoas por 1 ano, em 20 máquinas ao mesmo tempo (10 pessoas em cada).
+# Roda quando o último commit enviado tem [simular] na mensagem. Não publica nada.
+# O resumo de cada parte fica nas anotações da execução. Repositório público: sem custo.
+name: simular
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  parte:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.head_commit.message, '[simular]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        parte: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: node tools/gerar.mjs
+      - name: Simular
+        env:
+          PARTE: ${{ matrix.parte }}
+        run: |
+          so=$(seq -s, "$PARTE" 20 199)
+          node tests/simulador/vinte.mjs --lista=200 --so="$so" --anotar
