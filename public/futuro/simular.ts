@@ -69,9 +69,11 @@
     return r.sort((a, b) => ((a || 7) > (b || 7) ? 1 : -1));
   }
 
+  /* larga de propósito: o hábito muda de semana para semana, e o sorteio não vê isso.
+     Medido em 2 mil histórias inventadas (tests/simulador/aleatorio-futuro.mjs) */
   const faixa = (l: number[]) => {
     const o = [...l].sort((a, b) => a - b);
-    return [o[Math.floor(o.length * 0.1)], o[Math.floor(o.length * 0.9)]] as [number, number];
+    return [o[Math.floor(o.length * 0.05)], o[Math.floor(o.length * 0.95)]] as [number, number];
   };
 
   function rodar(p: PedidoFuturo, plano: number[], c: number[]) {

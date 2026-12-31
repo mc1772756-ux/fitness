@@ -11,10 +11,18 @@ const abrir = (perfil = {}, docs = {}, hora = '12:00') => {
   const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
     ponte: `Object.assign(globalThis.__app, {
       C: window.Cerebro, R: window.CerebroRegras, P: window.Replano, K: window.Conselhos,
+      M: window.RecadoDia, hora: d => horaTreino(D8(d).getDay(), 30, d)?.h,
       docs: () => docs, pfDia: d => pfDia(d), pronto: () => { loaded = true; } });`,
   });
   const base = { ...app.DEF, sexo: 'f', idade: '35', peso: '70', altura: '170', ok: ['sim'] };
-  const p = { ...base, nivel: 'int', dias: [1, 3, 5], hora: '18:00', hacorda: '07:00', hdorme: '23:00' };
+  const p = {
+    ...base,
+    nivel: 'int',
+    dias: [1, 3, 5],
+    hora: '18:00',
+    hacorda: '07:00',
+    hdorme: '23:00',
+  };
   app.estado({ ...p, ...perfil }, docs);
   app.relogio(Date.parse(`${HOJE}T${hora}:00-03:00`));
   app.pronto();
@@ -128,7 +136,8 @@ test('aceitar muda todas as abas; desfazer e virada do dia', () => {
 test('300 situações sorteadas: nunca em hora ocupada nem perto de deitar', () => {
   let s = 7;
   const r = n => ((s = (s * 48271) % 2147483647), s % n);
-  const hh = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  const hh = m =>
+    String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
   for (let i = 0; i < 300; i++) {
     const de = 13 * 60 + r(20) * 15,
       ate = de + 60 + r(8) * 30,
@@ -192,4 +201,39 @@ test('refeição que passou há muito tempo não é remarcada, nem cola no trein
   const x = abrir({}, {}, '19:40').P.propor('atraso', 19 * 60 + 40);
   assert.deepEqual(Object.keys(x.refs || {}), ['3']);
   assert.ok(x.refs[3] >= '20:30', x.refs[3]);
+});
+
+test('oferta de replano no máximo 3 dias em 7', () => {
+  const comidas = {};
+  for (let i = 1; i <= 3; i++)
+    comidas['meal-' + i] = {
+      type: 'meal',
+      date: soma(HOJE, -i),
+      name: 'Almoço',
+      items: [{ n: 'Prato', kcal: 400, p: 20, q: 1 }],
+    };
+  const oferta = n => {
+    const l = Array.from({ length: n }, (_, i) => ({ id: 'replano', d: soma(HOJE, -1 - i) }));
+    const app = abrir({}, { ...comidas, conselhos: { type: 'conselhos', l } }, '14:30');
+    return app.M.escolher(HOJE)?.id;
+  };
+  assert.equal(oferta(2), 'replano');
+  assert.notEqual(oferta(3), 'replano');
+});
+
+test('mover refeição não muda a hora do treino, e o jantar não cai dentro dele', () => {
+  const app = abrir({ hora: '21:30', hdorme: '23:30' }, {}, '21:19');
+  const antes = app.hora(HOJE);
+  const x = app.P.propor('pulou', 21 * 60 + 19);
+  if (x.refs?.[3]) assert.ok(x.refs[3] < '20:30' || x.refs[3] >= '21:45', x.refs[3]);
+  app.P.aceitar(x);
+  assert.equal(app.hora(HOJE), antes);
+});
+
+test('depois da meia-noite o replano respeita o fim do turno', () => {
+  const turno = { n: 'Trabalho', de: '20:00', ate: '00:00', dias: [1], ida: '60' };
+  const noite = { hacorda: '13:45', hdorme: '05:00', hcafe: '14:00', halm: '17:00', hlan: '19:00' };
+  const app = abrir({ ...noite, hjan: '02:00', hora: '14:30', compromissos: [turno] }, {}, '23:36');
+  const x = app.P.propor('atraso', 23 * 60 + 36);
+  if (x?.hora) assert.ok(x.hora >= '01:00' && x.hora < '05:00', x.hora);
 });
