@@ -17,7 +17,7 @@ const medir = p =>
 async function passos(altura) {
   const p = await abrir({ boneco3d: true, largura: 360 });
   await p.setViewportSize({ width: 360, height: altura });
-  await p.click('#go');
+  await p.click('#go', { timeout: 30000 });
   const vistos = [];
   for (let i = 0; i < 4; i++) {
     await p.waitForFunction(() => document.querySelector('canvas.boneco3d'), null, {
