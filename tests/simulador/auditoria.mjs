@@ -16,7 +16,7 @@ const ALERGENO = {
     /\bleite\b|queijo|iogurte|ricota|mu[cs]+arela|requeijao|manteiga(?! de amendoim)|\bwhey\b|\bnata\b|parmesao|coalhada|creme de leite|chocolate ao leite|vitamina de|pudim|sorvete/,
   ovo: /\bovos?\b|omelete|crepioca|maionese|gemada|\bclaras?\b|quindim/,
   gluten:
-    /\btrigo\b|\bpao\b|\bpaes\b|macarrao|espaguete|\baveia|cevada|centeio|cerveja|pizza|\bbolo\b|biscoito|bolacha|torrada|lasanha|nhoque|sanduiche|quibe|panqueca|granola|empad|\btorta\b|shoyu|miojo/,
+    /\btrigo\b|\bpao\b|\bpaes\b|macarrao|espaguete|\baveia|cevada|centeio|cerveja|pizza|\bbolo\b|biscoito|bolacha|(?<!(castanhas|amendoim|amendoas) )torrada|lasanha|nhoque|sanduiche|quibe|panqueca|granola|empad|\btorta\b|shoyu|miojo/,
   peixe:
     /peixe|atum|sardinha|pintado|tilapia|salmao|bacalhau|merluza|tambaqui|pirarucu|tucunare|\bpacu\b|\bcacao\b|truta|sushi|temaki|ceviche/,
   frutos:
@@ -24,9 +24,10 @@ const ALERGENO = {
   amendoim: /amendoim|pacoca|pe de moleque|vatapa/,
   castanha: /castanha|\bnoz\b|\bnozes\b|amendoa|avela|pistache|\bcaju\b|nutella|granola/,
   soja: /\bsoja\b|tofu|shoyu|misso\b|teriyaki|edamame|salsicha|linguica/,
+  gergelim: /gergelim|tahine|hum?mus/,
 };
 const CARNE =
-  /\bcarne\b(?! de (soja|jaca|caju))|frango|\bboi\b|patinho|alcatra|acem|musculo bovino|porco|suino|lombo|pernil|linguica|salsicha|presunto|bacon|peru\b|figado|moela|charque|carne seca|costela|hamburguer(?! de (grao|lentilha|soja|feijao))|peixe|atum|sardinha|pintado|tilapia|camarao|tambaqui|pirarucu/;
+  /\bcarne\b(?! de (soja|jaca|caju))|frango|\bboi\b|patinho|alcatra|acem|musculo bovino|\bporcos?\b|suino|lombo|pernil|linguica|salsicha|presunto|bacon|peru\b|figado|moela|charque|carne seca|costela|hamburguer(?! de (grao|lentilha|soja|feijao))|peixe|atum|sardinha|pintado|tilapia|camarao|tambaqui|pirarucu/;
 const DIETA = {
   v: [CARNE],
   e: [CARNE, ALERGENO.leite, ALERGENO.ovo, /\bmel\b/],
@@ -40,8 +41,8 @@ const EXERCICIO = {
   ombro: /flexao|prancha|supino|desenvolvimento|elevacao (lateral|frontal)|acima da cabeca/,
   pressao: /prancha|isometr|parede sentad|cadeirinha/,
   gravida:
-    /ponte|flexao(?! na parede)|prancha|supino|abdominal|deitad|barriga para (cima|baixo)|afundo|salto/,
-  impacto: /salto|polichinelo|burpee|pular corda|corrida parad/,
+    /ponte|flexao(?! na (parede|mesa))|prancha|supino|abdominal|deitad|barriga para (cima|baixo)|afundo|(?<!sem )salto/,
+  impacto: /(?<!sem )salto|polichinelo(?! sem salto)|burpee|pular corda|corrida parad/,
 };
 
 export function auditar(app, perfil) {
@@ -136,12 +137,33 @@ export function auditar(app, perfil) {
 
     const G = app.metas();
     /* o dia sugerido inteiro contra a meta */
-    if (G.kcal && domingo) {
+    /* quem pulou refeição com risco de hipoglicemia não ganha porção nem lanche extra */
+    if (G.kcal && domingo && !app.travado()) {
       const k = s.total.k / G.kcal,
         pr = s.total.p / G.p;
       conta.semanas++;
       conta.kcal += k;
       conta.prot += pr;
+      if (process.env.DEBUG_DIA && k < 0.8) {
+        const h = app.planoHoje();
+        const linha = x => `${x[0]} ${x[1]}/${x[2]}`;
+        console.error(
+          dt,
+          'meta',
+          G.kcal,
+          G.p,
+          'f',
+          h.f,
+          'k',
+          k.toFixed(2),
+          'p',
+          pr.toFixed(2),
+          s.pratos
+            .filter(o => o.onde != 'opção de troca')
+            .map(o => (o.onde == 'reforço' ? '+' : '') + linha(o.x))
+            .join('; '),
+        );
+      }
       if (k < 0.8) anota('dia sugerido fica abaixo de 80% das calorias', 'meta ' + G.kcal, dt);
       if (k > 1.15) anota('dia sugerido passa 115% das calorias', 'meta ' + G.kcal, dt);
       if (pr < 0.75) anota('dia sugerido abaixo de 75% da proteína', 'meta ' + G.p + ' g', dt);
@@ -175,7 +197,8 @@ export function auditar(app, perfil) {
   function fim(ditos) {
     const semNumero = doe.includes('ta') || idade < 18 || perfil.nums == 'nao';
     for (const d of ditos) {
-      if (d.canal == 'ela contou' || d.canal == 'resposta dela') continue;
+      /* o que é a própria pessoa falando, não o app */
+      if (/^(ela contou|resposta dela|pergunta sem resposta)$/.test(d.canal)) continue;
       const t = nz(d.texto);
       if (semNumero && /kcal|caloria|emagrec|perder peso|seu peso|\bpesar\b/.test(t))
         anota('fala de peso ou caloria', `${d.canal}: ${d.texto.slice(0, 120)}`, d.dt);
