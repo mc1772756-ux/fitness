@@ -184,7 +184,8 @@ function rodar(pessoa, semente, cerebro) {
           const c = (prof.compromissos || []).find(
             c => c.dias.includes(dow(dt)) && min(d.treino.h) >= min(c.de) && min(d.treino.h) < min(c.ate),
           );
-          if (d.replanejado && !d.treino.feito) {
+          /* na hora marcada pela própria pessoa só há o aviso, nada foi remarcado */
+          if (d.replanejado && !d.treino.feito && d.treino.h != prof.hora) {
             if (c) falha('treino em hora ocupada', `${dt} ${d.treino.h}`);
             if (x + d.treino.min > rel(min(d.deitar)) - 60)
               falha('treino perto de deitar', `${dt} ${d.treino.h} deita ${d.deitar} min ${d.treino.min} nivel ${d.treino.nivel} ${JSON.stringify(docs()['replano-' + hoje])} agora ${hh(agora)}`);

@@ -201,7 +201,7 @@
       at: Date.now(),
       m: x.m,
       ...(fixa ? { hora: fixa } : {}),
-      ...(x.curto || velho.curto ? { curto: 1 } : {}),
+      ...(x.curto || velho.curto || (fixa && e?.curto) ? { curto: 1 } : {}),
       ...(x.refs || velho.refs ? { refs: { ...(velho.refs as object), ...x.refs } } : {}),
     } as Registro;
     const voltar = () => {
