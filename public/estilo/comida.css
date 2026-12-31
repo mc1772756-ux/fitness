@@ -96,23 +96,6 @@
 #leVideo[hidden] {
   display: none;
 }
-/* o nome e os valores usam a linha toda; os botões ficam embaixo */
-#scan .item {
-  grid-template-columns: minmax(0, 1fr);
-}
-#scan .step {
-  justify-content: flex-end;
-}
-#scan .gramas {
-  display: block;
-  margin-top: 6px;
-  font-weight: 500;
-}
-#scan .gramas input {
-  width: 7em;
-  margin-left: 8px;
-}
-
 /* Minha rotina */
 #rotS h3 {
   margin: 22px 0 10px;

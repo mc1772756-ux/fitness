@@ -195,13 +195,13 @@ rodar({
       await p.click('#fl [data-f="arroz"]');
       A.ok((await p.textContent('#scan')).includes('128 kcal'), 'arroz 100 g = 128 kcal');
       await p.click('#scan [data-q="1"][data-i="0"]');
-      A.equal(await p.textContent('#scan output'), '125%');
+      A.equal(await p.inputValue('#scan .gramas input'), '125');
       A.ok((await p.textContent('#scan')).includes('160 kcal'), '125% deveria dar 160 kcal');
       await p.click('#scan [data-q="-1"][data-i="0"]');
       await p.click('#scan [data-q="-1"][data-i="0"]');
       await p.click('#scan [data-q="-1"][data-i="0"]');
       await p.click('#scan [data-q="-1"][data-i="0"]');
-      A.equal(await p.textContent('#scan output'), '25%', 'limite inferior 25%');
+      A.equal(await p.inputValue('#scan .gramas input'), '25', 'limite inferior 25%');
       await p.click('#scan [data-q="1"][data-i="0"]');
       await p.fill('#fq', 'feijao');
       await p.click('#fl [data-f="feijao"]');

@@ -6,10 +6,11 @@ function renderScan() {
     $('scan').innerHTML = '';
     return;
   }
-  $('scan').innerHTML =
-    `<div class="panel">${s.url ? '<img class="photo" id="phImg" alt="Foto do seu prato">' : ''}` +
-    (s.items ? htmlDaLista(s as PratoMontado) : htmlDoPedido(s)) +
-    '</div>';
+  const foto = s.url ? '<img class="photo" id="phImg" alt="Foto do seu prato">' : '';
+  $('scan').innerHTML = s.items
+    ? `<div class="panel prato">${htmlDoAlto(s as PratoMontado, foto)}` +
+      `<div class="corpo">${htmlDaLista(s as PratoMontado)}</div></div>`
+    : `<div class="panel">${foto}${htmlDoPedido(s)}</div>`;
   if (s.url) $('phImg').src = s.url;
   if ($('scanTxt')) ligarPedido(s);
   if (s.items) ligarLista(s as PratoMontado);
@@ -49,46 +50,68 @@ function htmlDoItem(x: ItemDoPrato, i: number, hide: boolean, s: AnalisePrato) {
   const nun = String(un).replace('.', ',');
   const g = (x.gr ?? 0) * x.q;
   const peso = g ? (window.Caseira?.gramas(x.n, g) ?? R(g) + ' g') : '';
-  const quantas = un ? `${nun} ${un > 1 ? 'unidades' : 'unidade'}, ` : '';
-  const valores = hide
-    ? ''
-    : `${x.gr ? ', ' : ''}${R(x.kcal * x.q)} kcal, ${R(x.p * x.q)} g de proteína`;
+  const valores = hide ? '' : `${R(x.kcal * x.q)} kcal, ${R(x.p * x.q)} g de proteína`;
+  const linha = [x.por && !peso.startsWith('<') ? esc(x.por) : '', peso, valores]
+    .filter(Boolean)
+    .join(', ');
+  /* um só controle de quantidade: gramas, unidades ou porcentagem */
+  const meio =
+    !un && x.gr
+      ? '<label class="gramas"><input type="number" inputmode="numeric" ' +
+        `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
+        `aria-label="Gramas de ${nome}"><span>g</span></label>`
+      : `<output>${un ? nun + ' un.' : Math.round(x.q * 100) + '%'}</output>`;
   return (
-    `<div class="item"><div>${window.Trocar.nome(x, i, s)}<br><span class="dim">` +
-    `${quantas}${x.por && !peso.startsWith('<') ? esc(x.por) + ', ' : ''}${peso}${valores}</span>` +
+    `<div class="item"><div class="info">${window.Trocar.nome(x, i, s)}` +
+    `<br><span class="dim small">${linha}</span>` +
+    `<button type="button" class="tira" data-rm="${i}" aria-label="Remover ${nome}">×</button>` +
     (x.costume ? `<br><span class="dim small">Pelo seu costume (IA: ${R(x.ia!)} g)</span>` : '') +
     window.Trocar.abaixo(x, i, s) +
-    (x.gr
-      ? '<label class="gramas">Gramas<input type="number" inputmode="numeric" ' +
-        `min="1" max="3000" data-g="${i}" value="${Math.round(x.gr * x.q)}" ` +
-        `aria-label="Gramas de ${nome}"></label>`
-      : '') +
-    `</div><div class="step"><button data-q="-1" data-i="${i}" ` +
-    `aria-label="Diminuir ${nome}">−</button><output>${un ? nun + ' un.' : Math.round(x.q * 100) + '%'}</output>` +
-    `<button data-q="1" data-i="${i}" aria-label="Aumentar ${nome}">+</button>` +
-    `<button data-rm="${i}" aria-label="Remover ${nome}">×</button></div></div>`
+    `</div><div class="step"><button data-q="-1" data-i="${i}" aria-label="Diminuir ${nome}">` +
+    `−</button>${meio}<button data-q="1" data-i="${i}" aria-label="Aumentar ${nome}">+</button>` +
+    '</div></div>'
   );
 }
-/* s.est === false: a pessoa marca os alimentos à mão, sem estimativa da IA */
-function tituloDaLista(s: PratoMontado) {
-  const mao = s.est === false;
-  const titulo = s.items.length ? 'Encontrei no prato' : 'Lista vazia';
+const ESTIMATIVA =
+  'É uma estimativa pela foto e pode errar, principalmente no tamanho das porções. ' +
+  'Confira os alimentos e corrija os gramas antes de salvar.';
+/* o alto: calorias grandes e a foto; a estimativa fica sempre à vista, o texto no toque.
+   s.est === false: a pessoa marca os alimentos à mão, sem estimativa da IA */
+function htmlDoAlto(s: PratoMontado, foto: string) {
+  const mao = s.est === false,
+    hide = pf().nums == 'nao',
+    T = sum(s.items);
+  const titulo = mao ? 'Monte seu prato' : s.items.length ? 'Encontrei no prato' : 'Lista vazia';
   return (
-    `<div><h2>${mao ? 'Monte seu prato' : titulo}</h2><p class="dim">` +
+    '<div class="alto"><div class="num">' +
+    (hide
+      ? '<h2>Seu prato</h2>'
+      : `<b class="grande">${R(T.kcal)} </b><p>kcal, ${R(T.p)} g de proteína</p>`) +
+    `<h2 class="${hide ? 'sr' : 'rotulo'}">${titulo}</h2>` +
     (mao
-      ? 'Toque nos alimentos e ajuste as quantidades. Valores médios aproximados.'
-      : 'Valores estimados. Confira os alimentos e ajuste a quantidade.') +
-    '</p>' +
-    (s.blob && !mao
-      ? '<p class="tip">É uma estimativa pela foto e pode errar, principalmente ' +
-        'no tamanho das porções. Corrija os gramas antes de salvar.</p>'
-      : '') +
-    '</div>'
+      ? '<p class="small">Toque nos alimentos. Valores médios aproximados.</p>'
+      : '<p class="estim">Estimativa <button type="button" class="duvida" data-est ' +
+        'aria-label="Por que é uma estimativa">?</button></p>') +
+    `</div>${foto}</div>`
   );
+}
+function explicarEstimativa() {
+  let d = $('estim') as unknown as HTMLDialogElement | null;
+  if (!d) {
+    d = document.createElement('dialog');
+    d.id = 'estim';
+    d.setAttribute('aria-label', 'Estimativa pela foto');
+    d.innerHTML =
+      `<h3>Estimativa pela foto</h3><p>${ESTIMATIVA}</p>` +
+      '<form method="dialog"><button class="ghost">Fechar</button></form>';
+    document.body.append(d);
+  }
+  d.showModal();
 }
 function htmlDaDoacao(s: AnalisePrato) {
   if (!sample?.web || !s.blob) return '';
   return (
+    `<details class="doar" ${s.doa ? 'open' : ''}><summary>Doar a foto</summary>` +
     '<label style="display:flex;gap:12px;align-items:flex-start;font-weight:500">' +
     `<input type="checkbox" id="doa" ${s.doa ? 'checked' : ''} ` +
     'style="width:24px;height:24px;flex:none">' +
@@ -96,7 +119,7 @@ function htmlDaDoacao(s: AnalisePrato) {
     'imagem e a lista de alimentos corrigida, sem nome nem dados de ' +
     'saúde. Ela fica guardada na Cloudflare, o serviço que hospeda o app, ' +
     'por até 1 ano, visível só para quem mantém o app, e você pode apagá-la na aba ' +
-    'Perfil. Não doe fotos com rostos ou documentos.</span></label>'
+    'Perfil. Não doe fotos com rostos ou documentos.</span></label></details>'
   );
 }
 /* a foto não vê o que está misturado: com alergia, o aviso aparece sempre */
@@ -115,30 +138,23 @@ function avisoAlergia(s: PratoMontado) {
 }
 function htmlDaLista(s: PratoMontado) {
   const hide = pf().nums == 'nao';
-  const T = sum(s.items);
   const refeicoes = MENU.map(
     (m, i) => `<option value="${i}" ${i == s.meal ? 'selected' : ''}>${m[0]}</option>`,
   ).join('');
   const dicas = s.items.length ? tips(s).map(t => `<p class="tip">${esc(t)}</p>`) : [];
   return (
-    tituloDaLista(s) +
     avisoAlergia(s) +
     `<div>${s.items.map((x: ItemDoPrato, i: number) => htmlDoItem(x, i, hide, s)).join('')}</div>` +
-    (hide
-      ? ''
-      : `<p><b style="font:700 26px Archivo">${R(T.kcal)} kcal</b><br>` +
-        `${R(T.p)} g de proteína</p>`) +
-    dicas.join('') +
     (s.add
       ? '<label>Buscar alimento<input id="fq" type="text" autocomplete="off" ' +
         'placeholder="Ex.: arroz"></label><div class="row flist" id="fl"></div>'
-      : '<div><button class="ghost" id="addF">Adicionar alimento</button></div>') +
-    `\n<label>Refeição<select id="scanMeal">${refeicoes}</select></label>` +
-    htmlDaDoacao(s) +
-    '<div class="row"><button class="btn" id="scanSave" ' +
+      : '<button class="linha" id="addF">+ Adicionar alimento</button>') +
+    `<label class="linha">Refeição<select id="scanMeal">${refeicoes}</select></label>` +
+    dicas.join('') +
+    '<button class="btn" id="scanSave" ' +
     `${s.items.length ? '' : 'disabled'}>Salvar refeição</button>` +
-    '<button class="link" id="scanBack">' +
-    `${s.est === false ? 'Cancelar' : 'Corrigir e analisar de novo'}</button></div>`
+    '<div class="fins"><button class="link" id="scanBack">' +
+    `${s.est === false ? 'Cancelar' : 'Analisar de novo'}</button>${htmlDaDoacao(s)}</div>`
   );
 }
 function ligarPedido(s: AnalisePrato) {
@@ -152,6 +168,8 @@ function ligarPedido(s: AnalisePrato) {
   };
 }
 function ligarLista(s: PratoMontado) {
+  const est = $('scan').querySelector<HTMLElement>('[data-est]');
+  if (est) est.onclick = explicarEstimativa;
   $('scanMeal').onchange = (e: Event) => (s.meal = +e.target!.value);
   if ($('doa')) $('doa').onchange = (e: Event) => (s.doa = e.target!.checked);
   $('scanBack').onclick = () => {

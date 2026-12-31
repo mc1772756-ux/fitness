@@ -28,7 +28,9 @@ rodar({
     const p = await abrir({ aba: 'dieta', claude: CLAUDE });
     await p.setInputFiles('#gal', __dirname + '/foto.png');
     await p.click('#scanGo:not([disabled])');
-    A.match(await p.textContent('#scan'), /estimativa pela foto/);
+    await p.click('#scan [data-est]');
+    A.match(await p.textContent('#estim'), /estimativa pela foto/);
+    await p.click('#estim button');
     await p.fill('[data-g="0"]', '250');
     await p.click('#scanSave');
     await p.waitForSelector('#meals h3');

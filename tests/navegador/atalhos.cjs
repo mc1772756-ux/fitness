@@ -35,23 +35,14 @@ rodar({
         A.equal(new URL(p.url()).search, '', 'o atalho sai do endereço');
       }
     }),
-  'o nome do alimento usa a linha toda e os botões ficam embaixo': () =>
+  'o alimento e o controle de quantidade cabem em 320 px': () =>
     com({ aba: 'dieta', largura: 320, prof: { grande: 'sim' } }, async p => {
       await p.route('**/api/prato', r => r.fulfill({ json: RESPOSTA }));
       await p.setInputFiles('#gal', __dirname + '/foto.png');
       await p.click('#scanGo');
       await p.waitForSelector('#scanSave');
-      const m = await p.evaluate(() => {
-        const [texto, botoes] = [...document.querySelector('#scan .item').children].map(e =>
-          e.getBoundingClientRect(),
-        );
-        const linha = document.querySelector('#scan .item').getBoundingClientRect();
-        return {
-          largo: texto.width / linha.width,
-          embaixo: botoes.top >= texto.bottom,
-          sobra: document.documentElement.scrollWidth - innerWidth,
-        };
-      });
-      A.ok(m.largo > 0.99 && m.embaixo && m.sobra <= 0, JSON.stringify(m));
+      const sobra = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      A.ok(sobra <= 0, String(sobra));
+      A.equal(await p.locator('#scan .item .step').count(), 1);
     }),
 });

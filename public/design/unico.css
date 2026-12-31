@@ -123,22 +123,3 @@ button:active:not(:disabled) {
 .tip {
   color: color-mix(in srgb, var(--accent) 45%, var(--ink));
 }
-
-/* prato da foto: o nome usa a linha toda; os botões ficam embaixo */
-.item:has(.gramas) {
-  grid-template-columns: minmax(0, 1fr);
-}
-.item:has(.gramas) .step {
-  justify-content: flex-end;
-}
-.item .gramas {
-  display: flex;
-  align-items: center;
-  gap: var(--vao);
-  margin-top: 6px;
-  font-weight: 500;
-}
-.item .gramas input {
-  width: 7em;
-  margin: 0;
-}

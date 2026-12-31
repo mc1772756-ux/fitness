@@ -146,6 +146,7 @@ rodar({
       await cadastrar(p, 'Moqueca secreta');
       await ler(p);
       await trocarPor(p, 'moqueca', 'Moqueca secreta');
+      await p.click('#scan .doar summary');
       await p.check('#doa');
       await salvar(p);
       await p.waitForTimeout(300);
