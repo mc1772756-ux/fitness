@@ -31,3 +31,6 @@
   gap: 8px;
   justify-items: start;
 }
+.livro-linha[hidden] {
+  display: none;
+}

@@ -14,6 +14,35 @@ const t = fn => async () => {
 const perfil = async p => (await p.dados()).prof;
 
 rodar({
+  'pesquisa: a lista fica escondida e "Ver todos" mostra e recolhe': t(async p => {
+    await p.click('#gostos summary');
+    A.ok(await p.locator('#gostoMais').isHidden());
+    const todos = p.locator('#gostosLista [data-todos]');
+    await todos.click();
+    A.ok((await p.locator('#gostosLista [data-acha]').count()) > 20);
+    await todos.click();
+    A.equal(await p.locator('#gostosLista [data-acha]').count(), 0);
+  }),
+  'pesquisa: escolhe a bebida pelo nome': t(async p => {
+    await p.evaluate(() => (location.hash = 'dieta'));
+    await p.evaluate(() => {
+      for (let d = document.querySelector('#bebidaQual'); d; d = d.parentElement)
+        if (d.tagName == 'DETAILS') d.open = true;
+    });
+    await p.locator('.pesquisa input[aria-label="Pesquisar bebida"]').fill('guarana jesus');
+    await p.click('[data-acha]');
+    A.match(await p.locator('#bebidaQual option:checked').innerText(), /Guaraná Jesus/);
+  }),
+  'pesquisa: acha o livro pelo autor': t(async p => {
+    await p.waitForFunction(() => window.ACERVO);
+    await p.evaluate(() => telaLivros(iso(new Date()), 30));
+    const todos = await p.locator('.livro-linha').count();
+    await p.fill('#livroQ', 'machado');
+    const vistos = await p.locator('.livro-linha:visible').count();
+    A.ok(vistos > 0 && vistos < todos, `${vistos}/${todos}`);
+    await p.fill('#livroQ', 'zzzz');
+    A.ok(await p.locator('#livroNada').isVisible());
+  }),
   'pesquisa: marca um preferido sem acento e por músculo': t(async p => {
     await p.click('#gostos summary');
     const campo = p.locator('#gostosLista .pesquisa input');

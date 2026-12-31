@@ -26,7 +26,7 @@ function montarTreino(voltar: () => void) {
     linhas +
       (cheio
         ? ''
-        : pesquisaHTML() +
+        : pesquisaHTML('Incluir exercício', true) +
           '<label>Incluir exercício<select id="ctMais"><option value="">Escolher…</option>' +
           livres.map(id => `<option value="${id}">${EX[id].n}</option>`).join('') +
           '</select></label>') +

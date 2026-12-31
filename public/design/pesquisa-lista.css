@@ -21,3 +21,9 @@
   text-align: left;
   padding: 10px 2px;
 }
+.pesquisa.so + label {
+  display: none;
+}
+.pesquisa button[data-todos] {
+  width: auto;
+}

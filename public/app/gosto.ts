@@ -129,7 +129,7 @@ function pintarGostos() {
     gosta.map(id => linha(id, 'gosta')).join('') +
     (fora.length ? '<p class="small dim">Não quero ver:</p>' : '') +
     fora.map(id => linha(id, 'fora')).join('') +
-    pesquisaHTML() +
+    pesquisaHTML('Marcar outro como preferido', true) +
     '<label>Marcar outro como preferido<select id="gostoMais"><option value="">Escolher…</option>' +
     livres.map(id => `<option value="${id}">${EX[id].n}</option>`).join('') +
     '</select></label>';

@@ -81,7 +81,7 @@ rodar({
   'compartilhar: monta um treino sem mexer no próprio plano': t({}, async p => {
     await p.click('#compartilhar');
     await p.click('#ctMontar');
-    await p.selectOption('#ctMais', 'ponte');
+    await p.selectOption('#ctMais', 'ponte', { force: true });
     await p.selectOption('select[data-i="0"][data-c="sets"]', '5');
     await p.click('#ctPronto');
     await p.waitForFunction(() => document.querySelector('#ctQr').width > 300);
