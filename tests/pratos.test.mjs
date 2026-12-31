@@ -36,6 +36,11 @@ for (const arq of [
 rodar('cardapio/regioes.js');
 rodar('cardapio/receitas.js');
 rodar('cardapio/receitas-mais.js');
+rodar('cardapio/receitas-air.js');
+rodar('cardapio/receitas-cafe.js');
+rodar('cardapio/receitas-almoco.js');
+rodar('cardapio/receitas-lanche.js');
+rodar('cardapio/receitas-jantar.js');
 rodar('cardapio/regioes-mais.js');
 
 // FOOD e CP são lidos de app/dieta/, para que as chaves das receitas sejam conferidas
@@ -149,7 +154,7 @@ test('nenhum prato tem nome repetido', () => {
 
 test('o preparo das receitas novas cita todos os ingredientes', () => {
   const antes = win.RECEITAS.novas;
-  assert.ok(antes.length >= 235, `só ${antes.length} receitas novas`);
+  assert.ok(antes.length >= 535, `só ${antes.length} receitas novas`);
   const faltam = [];
   for (const nome of antes) {
     const r = receitas.find(x => x[0] === nome);

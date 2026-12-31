@@ -654,6 +654,7 @@ interface ModRECEITAS {
   /** pratos que só entram na semana temática, por tema */
   temas?: Record<string, string[]>;
   juntar?: (FOOD: TabelaAlimentos, CP: Record<string, number[]>, MENU: Cardapio) => void;
+  acrescentar?: (refeicao: number, linhas: string[]) => void;
 }
 
 interface ModREGIOES {
