@@ -134,7 +134,10 @@ rodar({
     await p.waitForSelector('#baixarAviso', { timeout: 60000 });
     assert.match(await p.textContent('#baixarAviso'), /Falta espaço/);
     await fim(p);
-    await navegador.close();
-    servidor.close();
   },
+  /* mesmo com falha, fecha tudo: aberto, o teste ficava preso até o limite do GitHub */
+}).finally(async () => {
+  await navegador?.close();
+  servidor.close();
+  servidor.closeAllConnections();
 });
