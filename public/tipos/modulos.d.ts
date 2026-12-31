@@ -1477,7 +1477,7 @@ interface ModTrocar {
 
 interface ModPosso {
   responder: (comida: string) => RespostaLupa | null;
-  procurar: (comida: string) => { nome: string; kcal: number; p: number }[];
+  procurar: (comida: string) => { nome: string; alimento: string; kcal: number; p: number }[];
 }
 
 interface ModDialogo {

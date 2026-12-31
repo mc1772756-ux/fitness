@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { carregar } from './simulador/app.mjs';
 
 const abrir = (perfil = {}, docs = () => ({})) => {
-  const comida = /^(fala\/interpretar|tabela\/(dados|ibge|alergia-taco)|foto\/casar)\.js$/;
+  const comida = /^(fala\/interpretar|tabela\/(dados|ibge|extras|alergia-taco)|foto\/casar)\.js$/;
   const index = fileURLToPath(new URL('../gerado/index.html', import.meta.url));
   /* a busca por nome mexe na tela ao carregar: entra depois do app */
   const ponte = readFileSync(new URL('../gerado/tabela/tela.js', import.meta.url), 'utf8');
@@ -50,6 +50,7 @@ test('saúde marcada, alergia, sem números e menor: nunca diz que cabe', () => 
     { doe: ['has'] },
     { doe: ['ta'] },
     { rem: ['insulina'] },
+    { rem: ['glp1'] },
     { idade: '15' },
     { nums: 'nao' },
     { peso: '45' },
@@ -137,4 +138,21 @@ test('frases às cegas: entende a maioria e quase nunca chuta', () => {
   assert.ok(certo / total >= 0.88, `certo ${certo}/${total}`);
   assert.ok(errado / total <= 0.04, `errado ${errado}/${total}`);
   assert.ok(chutes / casos.fora.length <= 0.05, `chutou ${chutes}/${casos.fora.length}`);
+});
+
+test('alergia do alimento achado e dos ingredientes, mesmo sem a pergunta dizer', () => {
+  for (const comida of ['mortadela', 'empadão']) {
+    const app = abrir({ temAlergia: 'sim', alergias: ['leite'] });
+    const [r] = perguntar(app, 'posso comer ' + comida);
+    assert.match(r.t, /alergia/, comida);
+    assert.match(r.linhas.join(' '), /[Ll]eite/, comida);
+  }
+});
+
+test('quem não vê números: água e sono como no resto do app, sem caloria nem proteína', () => {
+  const app = abrir({ nums: 'nao' }, hoje => ({
+    ['sono-' + hoje]: { type: 'sono', date: hoje, como: 'mal', h: 4 },
+  }));
+  for (const t of ['por que estou cansado', 'como foi minha semana'])
+    assert.doesNotMatch(tudo(perguntar(app, t)), /kcal|caloria|prote[ií]na|\bkg\b/i, t);
 });

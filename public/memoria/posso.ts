@@ -16,6 +16,8 @@
 
   interface Achado {
     nome: string;
+    /* nome do alimento na tabela, para conferir a alergia */
+    alimento: string;
     kcal: number;
     p: number;
   }
@@ -28,6 +30,7 @@
     if (fala.itens.length && !fala.naoAchei.length)
       return fala.itens.map(i => ({
         nome: `${i.gramas} g de ${i.alimento[0]}`,
+        alimento: i.alimento[0],
         kcal: (i.alimento[1] * i.gramas) / 100,
         p: (i.alimento[2] * i.gramas) / 100,
       }));
@@ -42,26 +45,44 @@
     return [
       {
         nome: m ? `1 ${m[0]} de ${a[0]}` : `100 g de ${a[0]}`,
+        alimento: a[0],
         kcal: (a[1] * g) / 100,
         p: (a[2] * g) / 100,
       },
     ];
   }
 
-  /* saúde marcada, sem meta ou abaixo do peso: quem diz o que cabe é o profissional */
+  /* saúde ou remédio marcado, sem meta ou abaixo do peso: quem diz o que cabe é o profissional */
   function reservado() {
     const p = pf(),
       c = p.care,
       imc = +p.peso / (+p.altura / 100) ** 2;
-    return !!c.noGoal || !!c.hipo || Object.values(c.d).some(Boolean) || !!p.pend || imc < 18.5;
+    return (
+      !!c.noGoal ||
+      !!c.hipo ||
+      [...Object.values(c.d), ...Object.values(c.m)].some(Boolean) ||
+      !!p.pend ||
+      imc < 18.5
+    );
   }
 
   function responder(comida: string): RespostaLupa | null {
     if (SUPLEMENTO.test(comida)) return null;
     const achados = procurar(comida);
     if (!achados.length) return null;
-    const p = pf(),
-      renal = !!p.care.d.renal,
+    const p = pf();
+    /* o alimento achado pode ter o alérgeno que a pergunta não diz */
+    const alergia = window.Alergia?.itens(
+      p,
+      achados.map(x => ({ n: x.alimento })),
+    );
+    if (alergia?.length)
+      return {
+        t: 'Atenção: alergia',
+        linhas: [`Você marcou alergia a: ${alergia.join(', ')}.`],
+        b: [],
+      };
+    const renal = !!p.care.d.renal,
       numeros = p.nums != 'nao' && !renal && !p.care.d.gest;
     const kcal = achados.reduce((s, x) => s + x.kcal, 0),
       prot = achados.reduce((s, x) => s + x.p, 0);
