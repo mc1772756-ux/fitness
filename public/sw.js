@@ -232,6 +232,8 @@ const FILES = [
   'design/icones.js',
   'design/topo.js',
   'design/cartaz.css',
+  'design/dieta-cartaz.js',
+  'design/abas-cartaz.css',
   'design/treino-cartaz.css',
   'design/treino-cartaz.js',
   'design/foto-prato.css',

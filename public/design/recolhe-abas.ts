@@ -62,7 +62,8 @@
 
   Design.aoPintar(() => {
     for (const s of document.querySelectorAll<HTMLElement>('#dormir section, #remSec')) {
-      if (s.closest('.grupo') || s.querySelector('#snHoje, details#snDicas')) continue;
+      if (s.closest('.grupo') || s.id == 'snSete' || s.querySelector('#snHoje, details#snDicas'))
+        continue;
       s.classList.add('recolhe');
       vigiar(s, marcar);
     }

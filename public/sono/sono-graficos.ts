@@ -48,12 +48,37 @@
     );
   }
 
+  /* os últimos 7 dias, com a média das noites que têm horas */
+  function sete(docs: Record<string, Registro>, hoje: string, ruim: (r?: NoiteAnotada) => boolean) {
+    const dias = window.SonoAnalise.mes(docs, hoje).slice(-7);
+    const com = dias.filter(x => x.r?.h);
+    const media = com.length ? com.reduce((s, x) => s + x.r!.h!, 0) / com.length : 0;
+    const h = Math.floor(media),
+      m = Math.round((media - h) * 60);
+    const barras = dias
+      .map(({ r }) => {
+        const alto = r?.h ? Math.min(100, r.h * 11) : r?.como ? 12 : 4;
+        return `<i class="${ruim(r) ? 'ruim' : 'boa'}" style="height:${alto}%"></i>`;
+      })
+      .join('');
+    const letras = dias
+      .map(({ dia }) => `<span>${'DSTQQSS'[new Date(dia + 'T12:00Z').getUTCDay()]}</span>`)
+      .join('');
+    return (
+      `<div class="sn-titulo"><h2>Semana</h2>` +
+      `<b>${media ? `média ${h}h${String(m).padStart(2, '0')}` : ''}</b></div>` +
+      `<div class="sn-sete" aria-hidden="true">${barras}</div>` +
+      `<div class="sn-letras" aria-hidden="true">${letras}</div>`
+    );
+  }
+
   function pintar(
     aba: HTMLElement,
     { docs, hoje }: PedidoSono,
     { minimo, deitar }: { minimo: number; deitar: string },
     trocar: (el: Element | null, html: string) => void,
   ) {
+    trocar(aba.querySelector('#snSete'), sete(docs, hoje, window.Sono!.ruim));
     trocar(
       aba.querySelector('#snFalta'),
       `<h2>Sono em falta na semana</h2>` + semana(docs, hoje, minimo, deitar),

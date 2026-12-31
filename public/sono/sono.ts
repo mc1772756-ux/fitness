@@ -424,12 +424,11 @@ ${ruim(r) ? '<div class="note" style="margin-top:14px">' + aviso(r) + '</div>' :
 
   function montar(aba: HTMLElement) {
     aba.innerHTML =
-      `<div class="field"><div class="wrap"><h1>Sono</h1><p ` +
-      `style="margin-top:12px;font-size:17px">Descansar também faz parte ` +
-      `do treino.</p></div></div>
+      `<div class="field"><div class="wrap sn-alto"><h1 class="sr">Sono</h1>` +
+      `<p class="sn-rot">Hora de deitar</p><b class="sn-grande" id="snGrande"></b>` +
+      `<div id="snToque"></div></div></div>
 <div class="wrap" style="max-width:720px;` +
-      `padding-bottom:30px"><section class="b"><div id="snToque" style="margin-bottom:18px">` +
-      `</div><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
+      `padding-bottom:30px"><section class="b" id="snSete"></section><section class="b"><section class="b" id="snIdeal" style="margin-bottom:14px"></section><div id="snHoje"></div>` +
       `<div class="two" style="margin-top:14px"><label>Deitei às<input type="time" id="snDeitou">` +
       `</label><label>Levantei às<input type="time" id="snLevantou"></label></div>` +
       `<p class="small dim" style="margin-top:6px">Opcional. Com os dois, as horas são ` +

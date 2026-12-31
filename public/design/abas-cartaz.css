@@ -1,0 +1,142 @@
+/* Dieta, Sono e páginas sem bloco de cor, no mesmo cartaz. */
+main:not(:has(> .field:first-child)):not(.em-cartao) > :is(.wrap, section):first-child {
+  padding-top: calc(60px + env(safe-area-inset-top)) !important;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Dieta: o que ainda cabe, o prato cortado pela borda e o botão */
+#dieta .field:not(:has(.panel.prato)) {
+  overflow: hidden;
+}
+#dieta .field:not(:has(.panel.prato)) .hero {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  isolation: isolate;
+}
+#dieta .field:not(:has(.panel.prato)) .hero > .stage {
+  position: absolute;
+  z-index: -1;
+  top: -10px;
+  right: -92px;
+  width: 260px;
+  height: 260px;
+}
+#dieta .field:not(:has(.panel.prato)) .hero .txt {
+  padding-top: 96px;
+}
+#dieta h1.rotulo {
+  margin: 0;
+  font-size: var(--t-linha);
+  font-stretch: 100%;
+}
+#cabem {
+  display: block;
+  font-size: clamp(72px, 30vw, 130px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.85;
+}
+#proxima {
+  display: grid;
+  gap: var(--e2);
+  padding: var(--e3) var(--e4);
+  border-bottom: 1px solid var(--line);
+}
+#proxima h2 {
+  margin: 0;
+  font-size: var(--t-titulo);
+}
+#proxima p {
+  margin: 0;
+}
+#proxima .row {
+  gap: var(--e2);
+}
+#proxima .btn {
+  flex: 1;
+  background: var(--ink);
+  color: var(--bg);
+}
+
+/* Sono: a hora de deitar enorme, a lua cortada e a semana */
+#dormir .field {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+#dormir .field::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 260px;
+  height: 260px;
+  top: 40px;
+  right: -90px;
+  border-radius: 50%;
+  box-shadow: -70px 40px 0 -10px color-mix(in srgb, var(--fon) 22%, transparent);
+}
+.sn-alto {
+  display: grid;
+  gap: var(--e1);
+}
+.sn-rot {
+  margin: var(--e3) 0 0;
+  font-size: var(--t-linha);
+  font-weight: 700;
+}
+.sn-grande {
+  font-size: clamp(96px, 43vw, 168px);
+  font-weight: 900;
+  font-stretch: 62%;
+  line-height: 0.85;
+}
+.sn-alto #snToque .row {
+  flex-wrap: nowrap;
+  gap: var(--e2);
+  margin-top: var(--e3);
+}
+.sn-alto #snToque [data-toque='deitar'] {
+  flex: 1;
+  min-height: var(--botao);
+  background: var(--fon);
+  color: var(--field);
+}
+.sn-titulo {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+}
+.sn-titulo h2 {
+  margin: 0;
+}
+.sn-sete {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--e1);
+  height: 92px;
+  margin-top: var(--e3);
+}
+.sn-sete i {
+  flex: 1;
+  background: #8f97e8;
+}
+.sn-sete i.ruim {
+  background: #ff8f6e;
+}
+.sn-letras {
+  display: flex;
+  font-size: var(--t-apoio);
+  color: var(--dim);
+}
+.sn-letras span {
+  flex: 1;
+  text-align: center;
+}

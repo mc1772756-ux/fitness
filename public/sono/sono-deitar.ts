@@ -75,9 +75,12 @@
           `O treino de ${quando} fica mais leve.`,
         ]
       : [];
+    /* o horário vai enorme no alto; o título fica só para o leitor de tela */
+    const grande = aba.querySelector('#snGrande')!;
+    if (grande.textContent != cama) grande.textContent = cama;
     trocar(
       aba.querySelector('#snIdeal'),
-      `<h2>Deite às ${cama}</h2>` +
+      `<h2 class="sr">Deite às ${cama}</h2>` +
         (curta
           ? `<div class="note" style="margin-top:10px"><h3>Noite curta: acordar às ${acordar}` +
             `</h3>${linhas.map(l => `<p>${l}</p>`).join('')}` +
