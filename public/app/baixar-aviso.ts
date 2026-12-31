@@ -1,8 +1,7 @@
-/* Avisos do download para usar sem internet: a pergunta das músicas e a falta de espaço.
+/* O toque único do download, só onde o navegador não informa se é Wi-Fi (iPhone e computador).
    Um cartão pequeno embaixo; espera a pessoa sair de treino, tutorial ou outra janela. */
 window.AvisoBaixar = (() => {
-  let caixa: HTMLDivElement | null = null,
-    mostrouEspaco = false;
+  let caixa: HTMLDivElement | null = null;
 
   const livre = async () => {
     while (document.querySelector('dialog[open]')) await new Promise(ok => setTimeout(ok, 2000));
@@ -34,18 +33,9 @@ window.AvisoBaixar = (() => {
 
   return {
     perguntar: (mb: number) =>
-      cartao(`Baixar as músicas de caminhada e corrida para ouvir sem internet? São ${mb} MB.`, [
-        ['Baixar agora', true],
+      cartao(`No Wi-Fi? Toque para baixar ${mb} MB e usar tudo sem internet.`, [
+        ['Baixar', true],
         ['Agora não', false],
       ]),
-    semEspaco(mb: number) {
-      if (mostrouEspaco) return;
-      mostrouEspaco = true;
-      cartao(
-        `Falta espaço no celular para usar tudo sem internet. ` +
-          `Libere uns ${mb} MB e abra o app de novo.`,
-        [['Entendi', true]],
-      );
-    },
   };
 })();

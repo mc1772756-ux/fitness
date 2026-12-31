@@ -80,7 +80,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Músicas | `banda/`, `app/musicas.ts`, `app/rock.ts`; sons em `musicas/`, `faixas/`, `passos/` |
 | Modo jogo (opcional) | `jogo/` |
 | Base comum | `nucleo/guardado.ts`, `nucleo/erros.ts` |
-| Offline e versão | `sw.js`, `app/baixar*.ts`, `aparelho/versao.ts` |
+| Offline e versão | `sw.js`, `app/baixar*.ts`, `app/baixados.ts`, `aparelho/versao.ts` |
 | Segurança (CSP) | `_headers` |
 
 Scripts de apoio (músicas, vozes, tabela de alimentos, versão do cache): `tools/`.

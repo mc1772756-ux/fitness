@@ -27,12 +27,16 @@
     return true;
   }
 
-  async function baixar(andou: (feito: number, total: number) => void) {
+  /* pode: falso no meio (saiu do Wi-Fi) para sem apagar; continua na próxima vez */
+  async function baixar(andou: (feito: number, total: number) => void, pode = () => true) {
     const lista = arquivos(await ler()),
       cache = await caches.open(CACHE);
     let feito = 0;
     for (const a of lista) {
-      if (!(await cache.match(endereco(a)))) await cache.add(endereco(a));
+      if (!(await cache.match(endereco(a)))) {
+        if (!pode()) return;
+        await cache.add(endereco(a));
+      }
       andou(++feito, lista.length);
     }
     /* sobras de um modelo antigo */

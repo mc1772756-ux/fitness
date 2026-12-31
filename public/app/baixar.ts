@@ -1,57 +1,35 @@
-/* Baixa no primeiro dia o que o app precisa para funcionar sem internet, um arquivo de cada vez,
-   em segundo plano. As músicas de caminhada e corrida (as maiores) esperam o Wi-Fi; onde o celular
-   não informa a rede, como no iPhone, o app pergunta uma vez. Com economia de dados, nada baixa.
-   Quem guarda cada arquivo é o sw.js. Faixas ficam em "passo-prato-audio" e não somem quando o app
-   atualiza; para trocar uma, mude o arquivo e aumente o "v" da linha dela em passos/lista.json. */
+/* Baixa sozinho o que o app usa sem internet, um arquivo de cada vez, em segundo plano. O pacote
+   do primeiro dia vem em qualquer rede; as músicas de caminhada e corrida e a IA da lupa esperam o
+   Wi-Fi. Onde o navegador não informa a rede (iPhone e computador), a pessoa toca uma vez. Com
+   economia de dados ou sem espaço, espera e tenta depois. Quem guarda cada arquivo é o sw.js;
+   a lista está no app/baixar-grupos.js. */
 (() => {
   const CACHE_FAIXAS = 'passo-prato-audio';
   /* espera o app abrir por inteiro antes de começar */
   const INICIO = 5000;
   const PAUSA = 300;
-  /* tamanho das músicas de caminhada e corrida (conferido por um teste) */
+  /* tamanhos ditos na tela (o das músicas é conferido por um teste) */
   const MB_MUSICAS = 30;
-  /* folga pedida na mensagem de falta de espaço: tudo o que o app baixa */
-  const MB_TUDO = 70;
-  /* resposta à pergunta das músicas; vale só para este aparelho (fica fora do backup) */
-  const ESCOLHA = 'baixar-musicas';
-
-  /* guardados pelo sw.js na lista SONS dele */
-  const SONS = [
-    'vozes/voz-treino.json',
-    'vozes/voz-treino.mp3',
-    'banda.mp3',
-    'vozes/voz-conversa.json',
-    'vozes/voz-conversa.mp3',
-    'vozes/voz-fim.json',
-    'vozes/voz-fim.mp3',
-    'banda-eletronica.mp3',
-    'banda-pop.mp3',
-  ];
-  const BONECO = ['m', 'f'].flatMap(sexo =>
-    ['.json', '.bin', '-cores.png', '-relevo.png'].map(fim => `boneco3d/dados/${sexo}${fim}`),
-  );
-  const CAMERA = [
-    'vision_bundle.mjs',
-    'vision_wasm_internal.js',
-    'vision_wasm_internal.wasm',
-    'pose_landmarker_lite.task',
-  ].map(f => `camera/vendor-0.10.21/${f}`);
+  const MB_IA = 80;
+  /* espaço livre pedido antes de começar a IA */
+  const FOLGA_IA = 120 * 1024 * 1024;
+  /* resposta ao toque único, onde a rede não é informada */
+  const TOQUE = 'baixar-toque';
 
   const espera = (ms: number) => new Promise(ok => setTimeout(ok, ms));
+  const G = window.BaixarGrupos;
 
-  async function musicas() {
-    const r = await fetch('passos/lista.json');
-    const lista = r.ok ? await r.json() : {};
-    return Object.values(lista as Record<string, FaixaPasso[]>)
-      .flat()
-      .map(f => `passos/${f.arq}${f.v ? `?v=${f.v}` : ''}`);
+  /* pouca memória: a IA não desce sozinha (o iPhone não informa) */
+  const fraco = () => (navigator.deviceMemory || 8) < 4;
+
+  /* true: Wi-Fi (ou a pessoa tocou); false: esperar; null: ainda falta o toque */
+  function liberado() {
+    const rede = navigator.connection;
+    if (rede?.saveData) return false;
+    if (rede?.type) return rede.type === 'wifi' || rede.type === 'ethernet';
+    const toque = Guardado.ler(TOQUE) || Guardado.ler('baixar-musicas');
+    return toque ? toque === 'sim' : null;
   }
-  const faixas = () =>
-    Object.values(window.FAIXAS ?? {}).flatMap(f =>
-      ['base', 'guitarra', 'solo'].map(
-        camada => `faixas/${f.arq}-${camada}.mp3${f.v ? `?v=${f.v}` : ''}`,
-      ),
-    );
 
   /* apaga as faixas que saíram da lista ou mudaram de versão */
   async function limpar(urls: string[]) {
@@ -62,23 +40,20 @@
     }
   }
 
-  /* os sons são guardados com a soma do arquivo no endereço */
-  const guardado = (url: string) => caches.match(url, { ignoreSearch: SONS.includes(url) });
-
   /* o sw.js guarda logo depois de responder: dá um tempo antes de concluir que não coube */
   async function confirmar(url: string) {
     for (let i = 0; i < 20; i++) {
-      if (await guardado(url)) return true;
+      if (await G.guardado(url)) return true;
       await espera(100);
     }
     return false;
   }
 
-  /* falso: parar tudo (sem internet ou sem espaço) */
-  async function guardar(urls: string[]) {
+  /* falso: parar tudo (sem internet, sem espaço ou não é mais para baixar) */
+  async function guardar(urls: string[], pode: () => boolean) {
     for (const url of urls) {
-      if (await guardado(url)) continue;
-      if (!navigator.onLine) return false;
+      if (await G.guardado(url)) continue;
+      if (!navigator.onLine || !pode()) return false;
       let veio = false;
       try {
         const r = await fetch(url, { priority: 'low' });
@@ -87,30 +62,35 @@
       } catch {
         continue; /* um arquivo que falhou não segura os outros: tenta na próxima vez */
       }
-      if (veio && !(await confirmar(url))) {
-        window.AvisoBaixar?.semEspaco(MB_TUDO);
-        return false;
-      }
+      if (veio && !(await confirmar(url))) return false;
       await espera(PAUSA);
     }
     return true;
   }
 
-  /* músicas grandes: no Wi-Fi sempre; sem saber a rede, só se a pessoa aceitou */
-  async function podeMusicas(urls: string[]) {
-    const tipo = navigator.connection?.type;
-    if (tipo === 'wifi') return true;
-    let escolha = null;
-    escolha = Guardado.ler(ESCOLHA);
-    if (escolha) return escolha === 'sim';
-    if (tipo) return false; /* rede do celular: espera o Wi-Fi */
-    for (const url of urls) if (!(await guardado(url))) return perguntar();
-    return false;
+  async function cabe(bytes: number) {
+    const e = await navigator.storage?.estimate?.();
+    return !e?.quota || e.quota - (e.usage || 0) > bytes;
   }
+
+  /* baixar não é usar: quem carrega a IA é o entende/tela.js, só quando a lupa precisa */
+  async function ia() {
+    const pode = () => !G.apagado('ia') && !!liberado();
+    if (!pode() || fraco() || !window.EntendeGuardar) return;
+    if ((await window.EntendeGuardar.pronto()) || !(await cabe(FOLGA_IA))) return;
+    await window.EntendeGuardar.baixar(() => {}, pode);
+  }
+
   async function perguntar() {
-    const sim = await window.AvisoBaixar.perguntar(MB_MUSICAS);
-    Guardado.gravar(ESCOLHA, sim ? 'sim' : 'nao');
-    return sim;
+    const querMusicas = !G.apagado('musicas'),
+      querIa = !G.apagado('ia') && !fraco() && !(await window.EntendeGuardar?.pronto());
+    let falta = false;
+    if (querMusicas)
+      for (const url of await G.musicas()) if (!(await G.guardado(url))) falta = true;
+    if (!falta && !querIa) return;
+    const mb = (falta ? MB_MUSICAS : 0) + (querIa ? MB_IA : 0);
+    const sim = await window.AvisoBaixar.perguntar(mb);
+    Guardado.gravar(TOQUE, sim ? 'sim' : 'nao');
   }
 
   async function baixar() {
@@ -119,23 +99,39 @@
     /* na primeira visita, espera o sw.js assumir a página: é ele que guarda */
     await navigator.serviceWorker.ready;
     if (!navigator.serviceWorker.controller) return;
-    const grandes = await musicas();
-    const gravadas = faixas();
-    if (grandes.length) await limpar([...grandes, ...gravadas]);
-    if (!(await guardar([...SONS, ...gravadas, ...BONECO, ...CAMERA]))) return;
-    if (await podeMusicas(grandes)) await guardar(grandes);
+    const grandes = await G.musicas();
+    if (grandes.length) await limpar([...grandes, ...G.faixas()]);
+    if (!G.apagado('pacote'))
+      if (!(await guardar(await G.pacote(), () => !G.apagado('pacote')))) return;
+    if (liberado() === null) await perguntar();
+    const podeMusicas = () => !G.apagado('musicas') && !!liberado();
+    if (podeMusicas() && !(await guardar(grandes, podeMusicas))) return;
+    await ia();
   }
 
-  let rodando = false;
+  let rodando = false,
+    denovo = false;
   async function comecar() {
-    if (rodando) return;
-    rodando = true;
-    try {
-      await baixar();
-    } catch {
-      /* sem rede: tenta de novo na próxima vez */
+    if (rodando) {
+      denovo = true;
+      return;
     }
+    rodando = true;
+    do {
+      denovo = false;
+      try {
+        await baixar();
+      } catch {
+        /* sem rede ou sem espaço: tenta de novo na próxima vez */
+      }
+    } while (denovo);
     rodando = false;
+  }
+
+  /* toque em "Baixar" nos Ajustes: vale mesmo na rede do celular */
+  async function agora(g: 'pacote' | 'musicas') {
+    G.marcar(g, '');
+    await guardar(await G[g](), () => !G.apagado(g));
   }
 
   /* sem service worker (como no claude.ai) não há onde guardar */
@@ -143,5 +139,5 @@
   addEventListener('online', comecar);
   navigator.connection?.addEventListener?.('change', comecar);
   setTimeout(comecar, INICIO);
-  window.Baixar = { comecar };
+  window.Baixar = { comecar, agora };
 })();

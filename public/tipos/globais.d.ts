@@ -39,6 +39,7 @@ declare var Aviso: ModAviso;
 declare var AvisoBaixar: ModAvisoBaixar;
 declare var Backup: ModBackup;
 declare var Baixar: ModBaixar;
+declare var BaixarGrupos: ModBaixarGrupos;
 declare var Banda: ModBanda;
 declare var BoasVindas: ModBoasVindas;
 declare var TelaBaixar: ModTelaBaixar;
