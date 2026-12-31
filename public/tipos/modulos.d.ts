@@ -1225,6 +1225,7 @@ interface ModEntendeEscolher {
     recusas?: Record<string, number>,
   ) => SugestaoEntende | null;
   pedacos: (frase: string) => string[];
+  reservada: (frase: string) => boolean;
 }
 interface ModRespostas {
   responder: (id: string, texto: string) => RespostaLupa;

@@ -12,7 +12,7 @@ const contexto = vm.createContext({ window: janela });
 vm.runInContext(ler('palavras.js'), contexto);
 vm.runInContext(ler('escolher.js'), contexto);
 const quebrar = contexto.EntendePalavras(ler('modelo-1/vocab.txt'));
-const { escolher, pedacos } = janela.EntendeEscolher;
+const { escolher, pedacos, reservada } = janela.EntendeEscolher;
 
 test('a frase é quebrada igual ao treino da IA', () => {
   for (const [frase, ids] of casos) assert.deepEqual([...quebrar(frase)], ids, frase);
@@ -49,6 +49,20 @@ test('"Não é isso" pede mais certeza daquela função', () => {
 test('para anotar, só aparece se souber o quê', () => {
   assert.equal(escolher(saida('anotar', 0.99), cfg, []), null);
   assert.deepEqual([...escolher(saida('anotar', 0.99, 'sono'), cfg, []).fatos], ['sono']);
+});
+
+test('doença e medida do corpo não vão para a IA', () => {
+  for (const f of [
+    'sou diabético, o que como',
+    'estou grávida e cansada',
+    'pesei 82 kg hoje',
+    'minha cintura mede 90',
+    'agora meço 1,70',
+    'tenho alergia a camarão',
+  ])
+    assert.ok(reservada(f), f);
+  for (const f of ['que peso usei no supino', 'comi 2 pães', 'treinar 4 vezes'])
+    assert.ok(!reservada(f), f);
 });
 
 test('frase de um pedaço só não é repartida', () => {

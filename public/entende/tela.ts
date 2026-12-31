@@ -58,8 +58,19 @@
   // ---- lupa ----
   let motor: Worker | null = null,
     pedido = 0,
-    espera = 0;
+    espera = 0,
+    vez = 0,
+    falhas = 0,
+    folga = 0;
   const esperando = new Map<number, (d: { f?: number[]; t?: number[]; erro?: string }) => void>();
+
+  /* o modelo ocupa muita memória: sai depois de um tempo sem uso, ou se travar */
+  function parar() {
+    motor?.terminate();
+    motor = null;
+    for (const ok of esperando.values()) ok({ erro: 'parou' });
+    esperando.clear();
+  }
 
   function perguntar(cfg: CfgEntende, frase: string) {
     if (!motor) {
@@ -68,10 +79,17 @@
         esperando.get(e.data.id)?.(e.data);
         esperando.delete(e.data.id);
       };
+      motor.onerror = parar;
     }
     const id = ++pedido;
     return new Promise<{ f?: number[]; t?: number[]; erro?: string }>(ok => {
-      esperando.set(id, ok);
+      const limite = window.setTimeout(parar, 30000);
+      clearTimeout(folga);
+      esperando.set(id, d => {
+        clearTimeout(limite);
+        folga = window.setTimeout(parar, 180000);
+        ok(d);
+      });
       motor!.postMessage({ id, cfg, frase, partes: window.EntendeEscolher.pedacos(frase) });
     });
   }
@@ -79,14 +97,23 @@
   /* chamada a cada letra: só pergunta quando a pessoa para de digitar */
   function sugerir(texto: string, doCodigo: RespostaLupa[], atual: () => boolean, juntar: Juntar) {
     clearTimeout(espera);
+    /* só a resposta do pedido mais novo aparece */
+    const minha = ++vez,
+      vale = () => minha == vez && atual();
     if (texto.trim().split(/\s+/).length < 2 || texto.length > 200) return;
+    /* depois de duas falhas, só tenta de novo quando o app for reaberto */
+    if (falhas >= 2 || window.EntendeEscolher.reservada(texto)) return;
     espera = window.setTimeout(async () => {
       try {
-        if (!(await window.EntendeGuardar.pronto()) || !atual()) return;
+        if (!(await window.EntendeGuardar.pronto()) || !vale()) return;
         const cfg = await window.EntendeGuardar.ler();
         const saida = await perguntar(cfg, texto.trim());
-        if (saida.erro) throw new Error(saida.erro);
-        if (!atual()) return;
+        if (saida.erro) {
+          falhas++;
+          parar();
+          throw new Error(saida.erro);
+        }
+        if (!vale()) return;
         const feito = doCodigo.map(r => r.f).filter(Boolean) as string[];
         const probs = { f: saida.f!, t: saida.t! };
         const s = window.EntendeEscolher.escolher(probs, cfg, feito, recusas());
@@ -124,8 +151,7 @@
   if (liga && nota) {
     liga.onclick = async () => {
       if (liga.dataset.tem) {
-        motor?.terminate();
-        motor = null;
+        parar();
         await window.EntendeGuardar.apagar();
         return pintar();
       }
@@ -138,6 +164,8 @@
         await pintar();
       } catch (e) {
         Erros.anotar('entende.tela.baixar', e);
+        /* o que baixou pela metade não fica ocupando espaço */
+        await window.EntendeGuardar.apagar().catch(x => Erros.anotar('entende.tela.apagar', x));
         liga.disabled = false;
         liga.textContent = 'Tentar de novo';
         nota.textContent = 'Não baixou. Confira a internet e o espaço no aparelho.';

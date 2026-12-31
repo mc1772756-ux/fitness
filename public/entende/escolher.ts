@@ -29,5 +29,21 @@
     return p.length > 1 ? p.slice(0, 6) : [];
   };
 
-  window.EntendeEscolher = { escolher, pedacos };
+  /* doença e medida do corpo não vão para a IA, nem a do aparelho (regra de saúde) */
+  const DOENCA = new RegExp(
+    'diabet|hipertens|colesterol|triglic|renal|\\brins?\\b|dialise|cardi|coracao|infarto|asma|' +
+      'doenca|diagnost|cirurgia|depress|ansiedade|anorex|bulimi|gastrite|tireoid|lupus|cancer|' +
+      '\\bhiv\\b|gravid|gestan|amament|alerg|intoler|celiac',
+  );
+  const MEDIDA =
+    /\d\s*(kg|quilos?|cm)\b|\b(peso|pesei|pesando|altura|cintura|quadril|imc|meco)\b\D*\d|\b[12][.,]\d\d\b/;
+  function reservada(frase: string) {
+    const t = frase
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+    return DOENCA.test(t) || MEDIDA.test(t);
+  }
+
+  window.EntendeEscolher = { escolher, pedacos, reservada };
 })();
