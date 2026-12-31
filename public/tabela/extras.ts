@@ -6,7 +6,9 @@
    Sururu com leite de coco: TBCA (USP), código BRC0392E.
    Tortas e peixe à delícia: conta feita aqui, somando os ingredientes da TACO numa receita comum.
    Peixe à delícia: peixe, molho branco (leite, farinha, manteiga, cebola, creme de leite),
-   banana frita e mussarela. Proporções das receitas 8562 e 171596 do tudogostoso.com.br. */
+   banana frita e mussarela. Proporções das receitas 8562 e 171596 do tudogostoso.com.br.
+   Rocambole de carne moída: massa média, de batata com farinha, e recheio de carne. Base: receita
+   37150 do tudogostoso.com.br, com um pouco mais de farinha. Fatia: a do rocambole no IBGE. */
 (() => {
   const linha = (nome: string) => window.TABELA.find(a => a[0] === nome)!;
   /* receita: gramas de cada ingrediente em 100 g do prato pronto (o resto é água) */
@@ -54,6 +56,21 @@
         [CEBOLA, 5],
       ],
       200,
+    ),
+    receita(
+      'Rocambole de carne moída',
+      [
+        [CARNE, 30],
+        ['Batata, inglesa, cozida', 35],
+        [FARINHA, 6],
+        [OVO, 10],
+        ['Leite, de vaca, integral, pó', 2],
+        [MARGARINA, 3],
+        ['Queijo, parmesão', 1],
+        ['Tomate, molho industrializado', 6],
+        [CEBOLA, 4],
+      ],
+      100,
     ),
     ['Acerola, suco', 23, 0.4, [['copo', 250]]],
     ['Sururu, cozido', 148, 25.6, []],

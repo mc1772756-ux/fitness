@@ -163,3 +163,8 @@ test('prato "sem X" escolhido hoje sai se o resto dele tem o alérgeno', () => {
   const depois = a.escolha(achou.i);
   assert.ok(!depois?.f.some(k => k.startsWith('ovo')), depois?.x[0]);
 });
+
+test('rocambole de carne moída avisa leite, ovo, trigo e soja', () => {
+  for (const a of ['leite', 'ovo', 'gluten', 'soja'])
+    assert.ok(app.Alergia.texto(alergico([a]), 'Rocambole de carne moída').length, a);
+});

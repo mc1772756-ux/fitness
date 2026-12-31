@@ -116,6 +116,7 @@ export function buildPrompt({ temFoto, texto, objetivo, dieta, semNumeros }: Ped
       'Frituras, empanados e couve refogada já contam o próprio óleo.',
     'Cheddar (laranja) é "Queijo cheddar" ou "Cheddar cremoso", não queijo prato. ' +
       'Torta salgada: "Empadão de frango", "Empadão de carne" ou "Torta de carne".',
+    'Rolo recheado de carne é "Rocambole de carne moída", não empadão.',
     'Marisco miúdo e enrugado é "Sururu", não frango.',
     'Peixe com molho branco, queijo gratinado e banana frita é "Peixe à delícia".',
     `Objetivo da pessoa: ${OBJETIVOS[alvo]}.`,

@@ -40,6 +40,10 @@ const Fala = (() => {
     /* "com leite de coco" vira uma palavra só antes de separar os alimentos */
     ['sururu leite coco', 'Sururu com leite de coco', 120, {}],
     ['sururu', 'Sururu, cozido', 100, {}],
+    ['rocambole carne moida', 'Rocambole de carne moída', 100, { fatia: 100 }],
+    ['rocambole carne', 'Rocambole de carne moída', 100, { fatia: 100 }],
+    ['rocambole batata', 'Rocambole de carne moída', 100, { fatia: 100 }],
+    ['isca frango', 'Frango, peito, sem pele, grelhado', 100, {}],
     ['peixe a delicia', 'Peixe à delícia', 200, { fatia: 200 }],
     ['peixe delicia', 'Peixe à delícia', 200, { fatia: 200 }],
     ['salmao', 'Salmão, sem pele, fresco, grelhado', 120, {}],
@@ -180,6 +184,11 @@ const Fala = (() => {
       .replace(/\bsem\b/g, ', sem')
       .replace(/(\d),(\d)/g, '$1.$2')
       .replace(/\b(sururu)(?: cozido)?,? (?:com|no|ao|em) leite de coco\b/g, '$1 leite coco')
+      /* "rocambole com carne" é um prato só */
+      .replace(
+        /\brocambole(?: de batata| recheado| salgado)? com carne( moida)?\b/g,
+        'rocambole carne',
+      )
       .split(/\s*(?:[,;+]|\.(?!\d)|\be\b(?! (?:meio|meia)\b)|\bmais\b|\bcom\b)\s*/);
     for (const t of trechos) {
       /* palavras de conversa que sobram: "comi", "no almoço" */

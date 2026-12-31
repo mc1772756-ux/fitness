@@ -35,12 +35,16 @@ const Casar = (() => {
     [
       'Frango, peito, sem pele, grelhado',
       'frango|frango grelhado|peito frango|peito frango grelhado|file frango|file frango grelhado|' +
-        'file peito frango grelhado|frango desfiado|peito frango desfiado',
+        'file peito frango grelhado|frango desfiado|peito frango desfiado|isca frango|' +
+        'isca frango grelhada',
     ],
     ['Frango, inteiro, sem pele, assado', 'frango assado'],
     ['Frango, coxa, com pele, assada', 'coxa frango|coxa frango assada'],
     ['Frango, sobrecoxa, com pele, assada', 'sobrecoxa|sobrecoxa frango|sobrecoxa frango assada'],
-    ['Frango, filé, à milanesa', 'frango milanesa|file frango milanesa|frango empanado'],
+    [
+      'Frango, filé, à milanesa',
+      'frango milanesa|file frango milanesa|frango empanado|isca frango empanada|frango empanada',
+    ],
     ['Estrogonofe de frango', 'estrogonofe frango|strogonoff frango'],
     ['Estrogonofe de carne', 'estrogonofe carne|strogonoff carne|estrogonofe|strogonoff'],
     [
@@ -74,6 +78,13 @@ const Casar = (() => {
     ],
     ['Merluza, filé, frito', 'peixe frito|file peixe frito'],
     ['Salmão, sem pele, fresco, grelhado', 'salmao|salmao grelhado|salmao assado|file salmao'],
+    /* "rocambole" sozinho fica de fora: costuma ser o doce */
+    [
+      'Rocambole de carne moída',
+      'rocambole carne|rocambole carne moida|rocambole com carne|rocambole com carne moida|' +
+        'rocambole recheado carne moida|rocambole recheado com carne moida|rocambole batata|' +
+        'rocambole batata carne moida|rocambole batata com carne|rocambole batata com carne moida',
+    ],
     ['Peixe à delícia', 'peixe delicia|peixe delicia cearense|file peixe delicia'],
     ['Sururu, cozido', 'sururu'],
     [
