@@ -120,7 +120,8 @@ const porcaoHoje = (x: Prato, f: number, m: number) =>
     p: x[2] * f,
     gramas: (k: string) => x[5][k] * f,
   };
-const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
+/* `usados`: as escolhas já feitas das refeições antes desta, para não refazê-las */
+const pickOf = (i: number, usados?: DiaCardapio): [Prato | null, number, PratoPontuado | null] => {
   if (window.Remedios && (!Remedios.faz(pf(), i) || Remedios.puladas().includes(i)))
     return [null, 0, null];
   const fixa = window.fixaDe?.(pf(), i);
@@ -133,8 +134,8 @@ const pickOf = (i: number): [Prato | null, number, PratoPontuado | null] => {
   const trocado = window.Troca?.prato(i);
   if (trocado) return [trocado.x, 1, trocado];
   const novo = window.Prato?.escolhido(i);
-  if (novo) return [novo.x, opts(i).length, novo];
-  const a = opts(i),
+  if (novo) return [novo.x, opts(i, usados).length, novo];
+  const a = opts(i, usados),
     o = (a.length && a[menuPick[i] % a.length]) as PratoPontuado | null;
   return [o && o.x, a.length, o];
 };

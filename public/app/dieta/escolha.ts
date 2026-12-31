@@ -50,8 +50,8 @@ const teto = () => (pf().doe.length || +pf().idade >= 60 ? 1.15 : 1.3);
 /* comida de todo dia, que pode se repetir */
 const DIARIOS = 'arroz integral feijao salada tomate cenoura azeite cebola'.split(' ');
 /* 1 barato, 2 médio, 3 mais caro; almoço e jantar (ímpares) têm faixas maiores */
-function faixaPreco(x: Prato, i: number) {
-  const cu = custoX(x) * fatorRegiao();
+function faixaPreco(x: Prato, i: number, regiao = fatorRegiao()) {
+  const cu = custoX(x) * regiao;
   return cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3;
 }
 const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
@@ -78,7 +78,12 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   /* remédio perto desta refeição tira alguns alimentos dela */
   const semRemedio = window.Remedios?.analise(p, false).sem[i];
-  const antes = MENU.slice(0, i).map((_, j) => (usados ? usados[j] : pickOf(j)[2]));
+  /* cada refeição anterior é escolhida uma vez só: chamar pickOf(j) solto repetia as de antes dele */
+  const dia: DiaCardapio = [];
+  if (!usados) for (let j = 0; j < i; j++) dia[j] = pickOf(j, dia)[2];
+  const antes = MENU.slice(0, i).map((_, j) => (usados || dia)[j]);
+  /* o preço da região vale para todos os pratos: calculado uma vez */
+  const regiao = fatorRegiao();
   /* evita repetir ovo, carne ou fruta no mesmo dia */
   const ja = new Set(antes.flatMap(o => o?.f || []).map(k => Variar.nome(k)));
   /* prato que, somado ao que já veio no dia, gasta cedo a proteína e deixa faltar caloria */
@@ -88,7 +93,7 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   const L0 = (passo?.pratos || MENU[i][1])
     .map((x): PratoPontuado => {
       const f = x[4].split(' '),
-        pr = faixaPreco(x, i),
+        pr = faixaPreco(x, i, regiao),
         co = Math.max(...f.map(k => CP[k][1]));
       return {
         x,
@@ -161,7 +166,8 @@ function saudaveis(L: PratoPontuado[]) {
    para diabetes; com menos de 3 desses, a lista inteira. */
 function paraRodar(L: PratoPontuado[]) {
   const bons = saudaveis(L),
-    dm = L.filter(o => pf().care.dm && o.x[3].includes('d'));
+    diabetes = pf().care.dm,
+    dm = L.filter(o => diabetes && o.x[3].includes('d'));
   return bons.length > 6 ? bons : dm.length > 2 ? dm : L;
 }
 window.RECEITAS?.juntar!(FOOD, CP, MENU);

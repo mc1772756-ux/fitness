@@ -35,7 +35,17 @@ const Equipamentos = {
   },
 
   /* aparelhos que o prato pede */
+  /* o preparo de um prato não muda: cada um é lido uma vez */
+  lidos: new Map<string, string[]>(),
+
   pede(x: Prato): string[] {
+    const chave = `${x[0]}|${x[4]}|${x[6] || ''}`;
+    let pede = this.lidos.get(chave);
+    if (!pede) this.lidos.set(chave, (pede = this.lerPreparo(x)));
+    return pede;
+  },
+
+  lerPreparo(x: Prato): string[] {
     const preparo = x[6];
     if (!preparo) return this.pedeSemPreparo(x);
     const achados: string[] = [];
