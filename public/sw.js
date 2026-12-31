@@ -271,6 +271,7 @@ const FILES = [
   'memoria/especiais.js',
   'memoria/assunto.js',
   'memoria/posso.js',
+  'memoria/jeitos.js',
   'memoria/dialogo.js',
   'memoria/imprevistos.js',
   'memoria/imprevisto-tela.js',

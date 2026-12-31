@@ -277,7 +277,7 @@
     falta,
     quando: quandoTreinei,
     peso,
-    proximo,
+    proximo: texto => proximo('', Datas.achar(texto, today())?.de),
     quinze,
     cansado,
     dormi: () => ({
@@ -406,6 +406,7 @@
     /* "to com tontua": o alerta só aparece depois de desfazer o erro */
     if (livre?.trava == 'crise' || livre?.trava == 'mal')
       return [trava({ trava: livre.trava, ids: [] })];
+    if (window.Jeitos.NAO_SEI.test(t)) return [];
     if (livre && livre.fatos.length >= 2) return [de('anotar', window.FraseLivre!.cartao(livre))];
     const hoje = today();
     const imp = Imprevistos.achar(t, hoje);

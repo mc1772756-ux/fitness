@@ -8,6 +8,11 @@
   const nada = (t: string, ...linhas: string[]): RespostaLupa => ({ t, linhas, b: [] });
   const ir = (r: string, aba: string) => ({ r, faz: () => Memoria.ir(aba) });
 
+  const RISCO = new RegExp(
+    '\\b(dor|doendo|doente|febre|gripad\\w|gripe|lesao|machucad\\w|gravida|cirurgia|' +
+      'travad\\w|vomit\\w*|ansia|enjoo)\\b',
+  );
+
   function motivosCansaco(): string[] {
     const l: string[] = [],
       hoje = today(),
@@ -44,7 +49,7 @@
   function treinar(texto = ''): RespostaLupa {
     if (pf().care.block || pf().pend)
       return nada('Antes, a saúde', 'Peça a liberação do seu médico ou complete o Perfil.');
-    if (/\b(dor|doente|febre|gripad\w|gripe|lesao|machucad\w|gravida|cirurgia)\b/.test(texto))
+    if (RISCO.test(texto))
       return nada('Com isso eu não respondo', 'Fale com um profissional antes de treinar.');
     const d = window.Cerebro.hoje(),
       t = d.treino;
@@ -66,10 +71,12 @@
     const h = dias.map(d => noite(d)?.h).filter((x): x is number => !!x);
     const comida = dias.filter(d => mealsOf(d).some(m => !m[1].bebida)).length;
     const agua = dias.filter(d => Agua.doDia(docs, d)).length;
+    const media = horas(h.reduce((s, x) => s + x, 0) / (h.length || 1)),
+      anotadas = `${h.length} ${h.length == 1 ? 'noite anotada' : 'noites anotadas'}`;
     const linhas = [
       `Treinos: ${feitos}.`,
       h.length
-        ? `Sono: ${horas(h.reduce((s, x) => s + x, 0) / h.length)} h por noite (${h.length} ${h.length == 1 ? 'noite anotada' : 'noites anotadas'}).`
+        ? `Sono: ${media} h por noite (${anotadas}).`
         : 'Sono: nenhuma noite com horas anotadas.',
       `Comida anotada em ${comida} de 7 dias.`,
       `Água anotada em ${agua} de 7 dias.`,

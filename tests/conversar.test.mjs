@@ -98,3 +98,43 @@ test('semana e hora de deitar', () => {
   assert.match(tudo(s), /Treinos: 1\..*8 h/);
   assert.match(perguntar(app, 'que horas devo dormir')[0].t, /^Deitar às \d\d:\d\d/);
 });
+
+/* 2.640 frases escritas às cegas, com gíria e erro. "Fora" são assuntos que a lupa não responde. */
+test('frases às cegas: entende a maioria e quase nunca chuta', () => {
+  const app = abrir();
+  const { Perguntas, Respostas, Assunto } = app.M;
+  const fez = t => {
+    Assunto.fechar();
+    const e = Perguntas.entender(t);
+    if (e.trava == 'posso')
+      return Respostas.trava(e).t.startsWith('Não digo') ? 'semOpiniao' : 'posso';
+    if (e.trava) return 'trava';
+    const r = Respostas.conversa(e, t);
+    if (e.ids.length) return e.ids.join('+');
+    return r.length ? (r[0].f == 'anotar' ? 'anotar' : 'outro') : 'nada';
+  };
+  const casos = JSON.parse(
+    readFileSync(new URL('./conversar-frases.json', import.meta.url), 'utf8'),
+  );
+  let certo = 0,
+    errado = 0,
+    total = 0;
+  for (const [k, lista] of Object.entries(casos)) {
+    for (const t of lista) {
+      const f = fez(t),
+        ids = f.split('+');
+      if (k == 'fora') continue;
+      total++;
+      const ok =
+        k == 'posso'
+          ? f == 'posso' || f == 'semOpiniao'
+          : ids.includes(k) || ((k == 'dormi' || k == 'cansado') && f == 'anotar');
+      if (ok) certo++;
+      else if (f != 'nada') errado++;
+    }
+  }
+  const chutes = casos.fora.filter(t => !['nada', 'trava', 'semOpiniao'].includes(fez(t))).length;
+  assert.ok(certo / total >= 0.88, `certo ${certo}/${total}`);
+  assert.ok(errado / total <= 0.04, `errado ${errado}/${total}`);
+  assert.ok(chutes / casos.fora.length <= 0.05, `chutou ${chutes}/${casos.fora.length}`);
+});

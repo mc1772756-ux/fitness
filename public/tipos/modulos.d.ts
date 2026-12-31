@@ -1486,3 +1486,9 @@ interface ModDialogo {
   semana: () => RespostaLupa;
   dormir: () => RespostaLupa;
 }
+
+interface ModJeitos {
+  TAMBEM: Record<string, RegExp[]>;
+  MENOS: Record<string, RegExp>;
+  NAO_SEI: RegExp;
+}
