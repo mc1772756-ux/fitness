@@ -131,12 +131,20 @@
 
   const tem = (p: Perfil) => p.temAlergia === 'sim' && !!(p.alergias?.length || escritas(p).length);
 
+  /* o nome vem sozinho ou com a quantidade no fim: "Coxinha (2 × unidade)" */
+  function daTabela(n: string): string[] {
+    const tabela = window.ALERGIA_TABELA || {};
+    return (tabela[n] || tabela[n.replace(/ \([^()]*\)$/, '')] || '').split(' ');
+  }
+
   /* nomes das alergias da pessoa que aparecem no texto */
   function texto(p: Perfil, ...partes: (string | undefined)[]): string[] {
     if (!tem(p)) return [];
     const t = nz(partes.filter(Boolean).join(' . '));
+    /* alimento da tabela do IBGE: vale também o que ele pode conter além do nome */
+    const marcas = partes.flatMap(n => daTabela(n || ''));
     const lista = marcadas(p)
-      .filter(([, , re]) => re.test(t))
+      .filter(([id, , re]) => marcas.includes(id) || re.test(t))
       .map(x => x[1]);
     const s = ` ${singular(t).replace(/[^a-z0-9]+/g, ' ')} `;
     const outras = escritas(p).filter(o =>

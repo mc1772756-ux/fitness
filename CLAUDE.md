@@ -91,6 +91,7 @@ global novo: declarar em `globais.d.ts`.
 
 - Arquivo novo em `public/`: pôr a tag no `index.html` e o nome em `FILES` no `sw.js`.
 - O código do app é TypeScript, no modo rigoroso. Ficam em `.js` só `sw.js`, `tabela/dados.js`,
+  `tabela/ibge.js`,
   `faixas/lista.js` (gerados ou soltos) e bibliotecas. No `index.html` e no `sw.js` o nome é
   sempre `.js`, o do arquivo gerado.
 - Só tipos que podem ser apagados (sem `enum` nem `namespace`). Troque `any` por um tipo de
@@ -103,6 +104,8 @@ global novo: declarar em `globais.d.ts`.
   precisar entrar ali.
 - Exercício novo ou renomeado: regravar a voz e conferir a pose 3D em vários quadros.
 - `public/tabela/dados.js` é gerado (`tools/tabela.py`); não editar à mão.
+- `public/tabela/ibge.js` também (`tools/ibge.py`). Alimento novo leva as alergias junto
+  (`tools/ibge_alergia.py`; na dúvida, marcar).
 - `npm run formatar` mexe também no zxing (`public/codigo/vendor-*`) e em arquivos que você
   não tocou: formate só os seus (`npx prettier --write <arquivo>`).
 

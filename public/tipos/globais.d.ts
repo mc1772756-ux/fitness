@@ -133,6 +133,8 @@ declare var SonoPlanos: ModSonoPlanos;
 declare var SonoDeitar: ModSonoDeitar;
 declare var SonoMeu: ModSonoMeu;
 declare var TABELA: AlimentoTaco[];
+/** alergias possíveis dos alimentos do IBGE (tabela/ibge.js), pelo nome */
+declare var ALERGIA_TABELA: Record<string, string>;
 declare var Treinador: ModTreinador;
 declare var Tutorial: ModTutorial;
 declare var Variar: ModVariar;
