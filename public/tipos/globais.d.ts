@@ -253,3 +253,6 @@ declare var Memoria: ModMemoria;
 declare var RecadoDia: ModRecadoDia;
 declare var Perguntas: ModPerguntas;
 declare var Respostas: ModRespostas;
+declare var Notificacoes: ModNotificacoes;
+declare var AvisosPlano: ModAvisosPlano;
+declare var AvisosDados: ModAvisosDados;

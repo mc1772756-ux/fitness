@@ -1493,3 +1493,70 @@ interface ModJeitos {
   MENOS: Record<string, RegExp>;
   NAO_SEI: RegExp;
 }
+
+interface EscolhaAvisos {
+  treino?: boolean;
+  refeicao?: boolean;
+  agua?: boolean;
+  deitar?: boolean;
+}
+
+interface Aviso {
+  quando: number;
+  tipo: string;
+  titulo: string;
+  texto: string;
+  /** aba que o toque abre */
+  abrir: string;
+}
+
+/** o que um dia tem, para os avisos */
+interface DiaDoAviso {
+  /** hora do treino, ou vazio */
+  treino: string;
+  treinou: boolean;
+  /** café, almoço, lanche e jantar */
+  refeicoes: string[];
+  comeu: boolean[];
+  /** em minutos do dia */
+  agua: number[];
+  copos: number;
+  deitar: string;
+  /** horário preferido de treino, para o aviso de saudade */
+  hora: string;
+  acorda: number;
+  dorme: number;
+  ocupado: number[][];
+}
+
+interface ContextoAvisos {
+  agora: number;
+  hoje: string;
+  escolha: EscolhaAvisos;
+  nome: string;
+  calmo: boolean;
+  semComida: boolean;
+  ultimoTreino?: string;
+  dia: (dia: string) => DiaDoAviso;
+  dizer: (chave: string, dados: DadosFrase, onde: OndeFrase) => string;
+  dados: (tipo: string, dia: string) => DadosFrase;
+}
+
+interface ModNotificacoes {
+  ligado: (tipo: keyof EscolhaAvisos) => boolean;
+  depois: () => void;
+  sincronizar: () => Promise<void>;
+  apagar: () => Promise<void>;
+  suporta: () => boolean;
+  tipos: readonly (readonly [keyof EscolhaAvisos, string])[];
+}
+
+interface ModAvisosPlano {
+  montar: (c: ContextoAvisos) => Aviso[];
+  DIAS: number;
+}
+
+interface ModAvisosDados {
+  escolha: () => EscolhaAvisos;
+  contexto: () => ContextoAvisos;
+}

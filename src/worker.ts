@@ -1,6 +1,7 @@
 // Recebe a foto (ou a descrição) do prato e devolve a estimativa de calorias e proteínas.
 // O pedido à IA fica em instrucoes.ts.
 import { livro } from './livro.ts';
+import { enderecoValido, horasValidas } from './avisos.ts';
 import { buildPrompt, BEBIDAS, PEDIDO_COPO } from './instrucoes.ts';
 import { consumir, idValido, rede, LIVRE, OCUPADO, type Conta } from './limite.ts';
 import {
@@ -12,6 +13,7 @@ import {
 } from './limite.ts';
 
 export { buildPrompt };
+export { Avisos } from './avisos.ts';
 
 interface Env {
   AI: { run(modelo: string, entrada: unknown): Promise<unknown> };
@@ -24,6 +26,10 @@ interface Env {
   };
   LIMITE?: { limit(opcoes: { key: string }): Promise<{ success: boolean }> };
   ASSETS: { fetch(request: Request): Promise<Response> };
+  AVISOS: {
+    idFromName(nome: string): unknown;
+    get(id: unknown): { fetch(url: string, init?: RequestInit): Promise<Response> };
+  };
 }
 
 interface Item {
@@ -208,6 +214,33 @@ async function analisar(request: Request, env: Env) {
   }
 }
 
+// Todos os aparelhos ficam num objeto só.
+const agendaDeAvisos = (env: Env) => env.AVISOS.get(env.AVISOS.idFromName('todos'));
+
+async function avisos(request: Request, env: Env, caminho: string) {
+  if (caminho === '/api/avisos/chave') {
+    if (request.method !== 'GET') return json({ erro: 'metodo' }, 405);
+    const res = await agendaDeAvisos(env).fetch('https://avisos/chave');
+    return json(await res.json());
+  }
+  if (request.method !== 'POST') return json({ erro: 'metodo' }, 405);
+  const barrado = await barrar(request, env);
+  if (barrado) return barrado;
+  const { body, erro } = await lerCorpo(request, 4000);
+  if (erro) return erro;
+  const horas = horasValidas(body.horas);
+  if (!enderecoValido(body.endpoint) || !horas) return json({ erro: 'invalido' }, 400);
+  const res = await agendaDeAvisos(env).fetch('https://avisos/guardar', {
+    method: 'POST',
+    body: JSON.stringify({
+      endpoint: body.endpoint,
+      horas,
+      contato: new URL(request.url).origin,
+    }),
+  });
+  return res.ok ? json({ ok: true }) : json({ erro: 'cheio' }, 503);
+}
+
 // Muda a cada publicação; o app compara para avisar que há versão nova.
 function versao(env: Env) {
   const res = json({ v: env.VERSAO?.id || '' });
@@ -222,6 +255,8 @@ export default {
     if (pathname === '/api/versao') return versao(env);
     if (pathname.startsWith('/livro/')) return livro(request);
     try {
+      if (pathname === '/api/avisos' || pathname === '/api/avisos/chave')
+        return await avisos(request, env, pathname);
       if (pathname === '/api/foto') return await guardarFoto(request, env);
       if (pathname.startsWith('/api/foto/'))
         return await apagarFoto(request, env, pathname.slice(10));

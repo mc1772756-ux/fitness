@@ -38,6 +38,11 @@ const FILES = [
   'fontes/archivo-latin.woff2',
   'fontes/archivo-latin-ext.woff2',
   'aparelho/lembretes.js',
+  'frases/avisos.js',
+  'avisos/plano.js',
+  'avisos/dados.js',
+  'avisos/envio.js',
+  'avisos/tela.js',
   'voz/voz.js',
   'voz/conversa.js',
   'cardapio/prato.js',
@@ -469,7 +474,9 @@ const AUDIO = 'passo-prato-audio';
 // caches que não somem quando sai uma versão nova
 // audiolivros que a pessoa baixou (quem guarda é o livros/guardar.js)
 const LIVROS = 'passo-prato-livros';
-const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE, LIVROS, ENTENDE];
+// Textos dos próximos avisos, escritos pelo avisos/envio.js
+const AVISOS = 'passo-prato-avisos';
+const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE, LIVROS, ENTENDE, AVISOS];
 
 // Uma faixa pedida duas vezes ao mesmo tempo baixa uma vez só (o iPhone pede em pedaços)
 const baixandoFaixa = new Map();
@@ -611,6 +618,35 @@ async function som(pedido, f) {
   const res = salvo || (await baixarSom(url));
   return res.ok ? pedaco(pedido, res) : res;
 }
+
+// O aviso chega vazio: o texto é o que o app deixou preparado para este horário.
+async function avisoDeAgora() {
+  const res = await (await caches.open(AVISOS)).match('avisos.json');
+  const lista = res ? await res.json() : [];
+  const agora = Date.now();
+  const a = lista.filter(x => x.quando <= agora + 600000 && x.quando > agora - 2700000).pop();
+  // o navegador exige mostrar algo; isto só acontece se o app mudou sem internet
+  const texto = a ? a.texto : 'Tudo em dia por aqui.';
+  await self.registration.showNotification(a ? a.titulo : 'Passo e Prato', {
+    body: texto,
+    tag: a ? a.tipo : 'nada',
+    silent: !a,
+    icon: 'icon-192.png',
+    data: a ? a.abrir : 'inicio',
+  });
+}
+self.addEventListener('push', e => e.waitUntil(avisoDeAgora()));
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const url = new URL('./#' + (e.notification.data || 'inicio'), self.location.href).href;
+  e.waitUntil(
+    self.clients.matchAll({ type: 'window' }).then(abertas => {
+      const app = abertas[0];
+      if (!app) return self.clients.openWindow(url);
+      return app.navigate(url).then(c => (c || app).focus());
+    }),
+  );
+});
 
 self.addEventListener('install', e => e.waitUntil(instalar()));
 
