@@ -39,7 +39,24 @@
     });
     const h = window.Rotina ? t?.h : hora(pref);
     if (!h || R.desde(h, acorda) < R.desde(hora(pref), acorda)) return null;
-    return R.cabe(h, dur, acorda, deitar) ? h : null;
+    return R.cabe(h, dur, acorda, deitar) && !ocupada(dt, p, h, dur, acorda) ? h : null;
+  }
+
+  /* depois da meia-noite a agenda de hoje ainda vale (ida e volta incluídas) */
+  function ocupada(dt: string, p: Perfil, h: string, dur: number, acorda: string) {
+    const R = window.CerebroRegras,
+      wd = D8(dt).getDay(),
+      t = R.desde(h, acorda);
+    const l = window.Especiais?.compromissos(p.compromissos, dt) ?? p.compromissos ?? [];
+    return l.some(c => {
+      const dias = c.dias.map(Number),
+        amanha = min(c.de) < min(acorda) && dias.includes((wd + 1) % 7);
+      if (!dias.includes(wd) && !amanha) return false;
+      const ida = +(c.ida || 0),
+        a = R.desde(c.de, acorda) - ida,
+        fim = a + ((min(c.ate) - min(c.de) + 1440) % 1440) + 2 * ida;
+      return t < fim && t + dur > a;
+    });
   }
 
   function propor(m: MotivoReplano, agora: number): Proposta | null {
@@ -102,9 +119,13 @@
       const refs: Record<string, string> = {};
       /* a que passou há mais de 3 horas já foi: sem anotação não dá para saber, não se mexe */
       const faltam = e.refeicoes.filter(r => !r.feita && !r.pulada && rel(r.h) + 180 > jaE);
-      /* sem refeição colada no treino novo */
-      const treino = x.hora ? rel(x.hora) : null,
-        fimTreino = treino === null ? 0 : treino + (x.curto ? 15 : e.duracao);
+      /* sem refeição colada no treino, o novo ou o que já está marcado */
+      const marcado = x.hora || (!e.feito && !x.passar ? e.hora : null),
+        treino = marcado ? rel(marcado) : null,
+        fimTreino =
+          treino === null
+            ? 0
+            : treino + (x.curto || e.curto || e.replanoCurto ? Math.min(15, e.duracao) : e.duracao);
       if (m == 'pulou') {
         const atrasada = faltam.find(r => rel(r.h) + 90 <= jaE);
         if (atrasada) {
@@ -118,14 +139,20 @@
         const plano = rel(r.h);
         let novo = Math.max(plano, antes + ENTRE);
         if (plano < jaE) novo = Math.max(novo, jaE);
-        if (treino !== null && novo > treino - 60 && novo < fimTreino) novo = fimTreino;
+        /* só desvia do treino marcado quem já ia mudar */
+        const desvia = !!x.hora || novo != plano;
+        const noTreino = (n: number) => treino !== null && n > treino - 60 && n < fimTreino;
+        if (desvia && noTreino(novo)) novo = fimTreino;
         if (novo == plano) {
           antes = plano;
           continue;
         }
         novo = acima(novo);
         /* jantar não cola na hora de deitar; e nunca volta para antes de agora */
-        if (r.i == 3) novo = Math.min(novo, Math.max(plano, rel(deitar) - 150, jaE));
+        if (r.i == 3) {
+          const teto = Math.max(plano, rel(deitar) - 150, jaE);
+          if (novo > teto) novo = noTreino(teto) ? acima(fimTreino) : teto;
+        }
         if (novo >= rel(deitar) - 30) {
           if (r.i == 2) x.aviso = 'Lanche só se tiver fome.';
           continue;
@@ -135,6 +162,16 @@
         if (h == r.h) continue;
         refs[r.i] = h;
         x.linhas.push({ o: NOMES[r.i], de: r.h || PADRAO[r.i], para: h });
+      }
+      /* sem espaço para a próxima, a anterior fica como estava */
+      for (let k = faltam.length - 2; k >= 0; k--) {
+        const [a, b] = [faltam[k], faltam[k + 1]];
+        if (!(a.i in refs) && !(b.i in refs)) continue;
+        const vao = rel(refs[b.i] || b.h) - rel(refs[a.i] || a.h);
+        if (vao >= Math.min(60, rel(b.h) - rel(a.h)) || !(a.i in refs)) continue;
+        delete refs[a.i];
+        x.linhas = x.linhas.filter(l => l.o != NOMES[a.i]);
+        if (a.i == 2) x.aviso = 'Lanche só se tiver fome.';
       }
       if (Object.keys(refs).length) x.refs = refs;
     }
@@ -155,13 +192,16 @@
       antes = docs[chave] ? { ...docs[chave]! } : null,
       pulaAntes = docs['pula-' + hoje] ? { ...docs['pula-' + hoje]! } : null;
     const velho = (antes || {}) as Registro;
+    /* a hora do treino se ajusta às refeições: ao mover refeição, ela fica onde estava */
+    const e = x.refs && !x.hora && !x.passar ? window.Cerebro.ler(hoje) : null;
+    const fixa = x.hora || velho.hora || (e && !e.feito ? e.hora : null);
     const d = {
       type: 'replano',
       date: hoje,
       at: Date.now(),
       m: x.m,
-      ...(x.hora || velho.hora ? { hora: x.hora || velho.hora } : {}),
-      ...(x.curto || velho.curto ? { curto: 1 } : {}),
+      ...(fixa ? { hora: fixa } : {}),
+      ...(x.curto || velho.curto || (fixa && e?.curto) ? { curto: 1 } : {}),
       ...(x.refs || velho.refs ? { refs: { ...(velho.refs as object), ...x.refs } } : {}),
     } as Registro;
     const voltar = () => {
