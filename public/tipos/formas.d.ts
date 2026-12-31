@@ -1689,6 +1689,34 @@ interface RespostaLupa {
   b: { r: string; faz: () => void | RespostaLupa; fica?: boolean }[];
   /** perguntas prontas para continuar */
   fichas?: string[];
+  /** função do app que esta resposta atende */
+  f?: string;
+}
+
+interface CfgEntende {
+  pasta: string;
+  motor: string;
+  partes: string[];
+  funcoes: string[];
+  fatos: string[];
+  certeza: number;
+  certezaFato: number;
+}
+
+interface SugestaoEntende {
+  f: string;
+  fatos: string[];
+}
+
+/** o pouco que se usa do onnxruntime-web */
+interface OrtLeve {
+  env: { wasm: { wasmPaths: string; numThreads: number } };
+  Tensor: new (tipo: 'int64', dados: BigInt64Array, forma: number[]) => unknown;
+  InferenceSession: {
+    create: (modelo: Uint8Array) => Promise<{
+      run: (e: Record<string, unknown>) => Promise<Record<string, { data: Float32Array }>>;
+    }>;
+  };
 }
 
 interface Assunto {

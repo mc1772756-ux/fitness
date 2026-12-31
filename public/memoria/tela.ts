@@ -126,6 +126,16 @@
         if (l?.fatos.length) cartoes.push(window.FraseLivre!.cartao({ ...l, trava: undefined }));
       }
       caixa.innerHTML = cartoes.map(cartao).join('');
+      if (!e.trava)
+        window.Entende?.sugerir(
+          texto,
+          cartoes,
+          () => q.value == texto,
+          (r, antes) => {
+            caixa.insertAdjacentHTML(antes ? 'afterbegin' : 'beforeend', cartao(r));
+            fichas.innerHTML = '';
+          },
+        );
       /* numa trava, nada mais na tela */
       contagem.hidden = achados.hidden = !!e.trava;
       const semNada =

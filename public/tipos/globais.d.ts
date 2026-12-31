@@ -26,6 +26,10 @@ declare var FraseSeparar: ModFraseSeparar;
 declare var FraseSono: ModFraseSono;
 declare var FraseSinais: ModFraseSinais;
 declare var FraseLivre: ModFraseLivre;
+/** a IA opcional da lupa (entende/) */
+declare var Entende: ModEntende | undefined;
+declare var EntendeGuardar: ModEntendeGuardar;
+declare var EntendeEscolher: ModEntendeEscolher;
 declare var Agua: ModAgua;
 declare var Bebidas: ModBebidas;
 declare var Desconto: ModDesconto;

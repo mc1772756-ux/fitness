@@ -9,6 +9,8 @@ const DADOS = 'passo-prato-3d';
 // Vozes e instrumentos: guardados à parte, com a soma do arquivo no endereço (SOMAS, em somas.js).
 // Só baixam de novo quando mudam. Quem os adianta é o app/baixar.js.
 const SONS_CACHE = 'passo-prato-sons';
+// A IA opcional da lupa: quem baixa e apaga é o entende/guardar.js
+const ENTENDE = 'passo-prato-entende';
 const SONS = [
   'banda.mp3',
   'banda-eletronica.mp3',
@@ -293,6 +295,11 @@ const FILES = [
   'memoria/aprendeu.js',
   'memoria/carta-tela.js',
   'memoria/tela.js',
+  'entende/escolher.js',
+  'entende/guardar.js',
+  'entende/tela.js',
+  'entende/motor.js',
+  'entende/palavras.js',
   'memoria/conhece.js',
   'memoria/conhece-tela.js',
   'recomeco/recomeco.css',
@@ -452,7 +459,7 @@ const AUDIO = 'passo-prato-audio';
 // caches que não somem quando sai uma versão nova
 // audiolivros que a pessoa baixou (quem guarda é o livros/guardar.js)
 const LIVROS = 'passo-prato-livros';
-const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE, LIVROS];
+const FIXOS = [CAMERA, AUDIO, DADOS, SONS_CACHE, LIVROS, ENTENDE];
 
 // Uma faixa pedida duas vezes ao mesmo tempo baixa uma vez só (o iPhone pede em pedaços)
 const baixandoFaixa = new Map();
@@ -628,6 +635,16 @@ self.addEventListener('fetch', e => {
         if (res.ok) e.waitUntil(c.put(e.request, res.clone()));
         return res;
       }),
+    );
+    return;
+  }
+  // IA da lupa: só do aparelho se a pessoa baixou; sem isso, vem da rede e não é guardada aqui
+  if (/\/entende\/(vendor|modelo)-/.test(url.pathname)) {
+    e.respondWith(
+      caches
+        .open(ENTENDE)
+        .then(c => c.match(e.request.url))
+        .then(salvo => salvo || fetch(e.request)),
     );
     return;
   }

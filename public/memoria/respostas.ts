@@ -300,7 +300,12 @@
         })),
       ],
     }),
-    ia: () => nada('Não.', 'Sigo regras e uso o que você anotou.', 'Só a foto do prato usa IA.'),
+    ia: () =>
+      nada(
+        'Não.',
+        'Sigo regras e uso o que você anotou.',
+        'IA só na foto do prato e, se você baixar, para sugerir onde ir.',
+      ),
   };
 
   function trava(e: Entendido): RespostaLupa {
@@ -365,29 +370,46 @@
     return SEM_ASSUNTO();
   }
 
+  /* qual função do app o código entendeu: a IA (entende/) compara com a dela */
+  const FUNCAO: Record<string, string> = {
+    mudou: 'por_que_mudou',
+    comer: 'o_que_comer',
+    falta: 'quanto_falta',
+    quando: 'historico_treino',
+    peso: 'historico_treino',
+    proximo: 'proximo_treino',
+    quinze: 'treino_curto',
+    cansado: 'anotar',
+    dormi: 'anotar',
+    sabe: 'o_que_sabe',
+    ia: 'o_que_sabe',
+  };
+  const de = (f: string, r: RespostaLupa): RespostaLupa => ({ ...r, f });
+
   /* o que mostrar na lupa: pergunta completa ganha da continuação */
   function conversa(e: Entendido, texto: string): RespostaLupa[] {
     const t = e.t || '';
     if (!t) return [];
     const futuro = window.FuturoRespostas?.responder(t);
-    if (futuro) return [futuro];
+    if (futuro) return [de('simular_futuro', futuro)];
     /* "comi pão e dormi mal": vários fatos de uma vez, confirmados num cartão */
     const livre = window.Fala && window.FraseLivre?.ler(texto, new Date());
     /* "to com tontua": o alerta só aparece depois de desfazer o erro */
     if (livre?.trava == 'crise' || livre?.trava == 'mal')
       return [trava({ trava: livre.trava, ids: [] })];
-    if (livre && livre.fatos.length >= 2) return [window.FraseLivre!.cartao(livre)];
+    if (livre && livre.fatos.length >= 2) return [de('anotar', window.FraseLivre!.cartao(livre))];
     const hoje = today();
     const imp = Imprevistos.achar(t, hoje);
     const conto = Contos.achar(t, texto, hoje);
     /* data distante com "meu/minha" é lembrança, não imprevisto */
-    if (conto?.a == 'data') return [Contos.cartao(conto)];
-    if (imp && (imp.de || !e.ids.length)) return [ImprevistoTela.cartao(imp, texto.trim())];
-    if (e.ids.length) return e.ids.map(id => responder(id, texto));
+    if (conto?.a == 'data') return [de('anotar', Contos.cartao(conto))];
+    if (imp && (imp.de || !e.ids.length))
+      return [de('replanejar', ImprevistoTela.cartao(imp, texto.trim()))];
+    if (e.ids.length) return e.ids.map(id => de(FUNCAO[id], responder(id, texto)));
     const c = Assunto.continuar(t, hoje);
     if (c) return [continuar(c)];
-    if (conto) return [Contos.cartao(conto)];
-    return livre?.fatos.length ? [window.FraseLivre!.cartao(livre)] : [];
+    if (conto) return [de('anotar', Contos.cartao(conto))];
+    return livre?.fatos.length ? [de('anotar', window.FraseLivre!.cartao(livre))] : [];
   }
   window.Respostas = { responder, trava, conversa };
 })();
