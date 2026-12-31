@@ -6,8 +6,19 @@ const gastoTreino = (p: Perfil, k: string, min: number | undefined) =>
   p.nums == 'nao' || !+p.peso || !min || k == 'descanso'
     ? 0
     : Energia.kcal(Energia.met(k, p), +p.peso, min);
-const gastoSemana = (p: Perfil) =>
-  Object.entries(weekPlan().o).reduce((s, [wd, x]) => s + gastoTreino(p, x.k, minPlano(x, +wd)), 0);
+/* A meta é pedida muitas vezes seguidas, e montar os treinos da semana é a parte lenta (pesa mais
+   quanto mais histórico). A soma fica guardada até algo mudar: registro, perfil, dia ou local. */
+let gastoGuardado: { chave: unknown[]; soma: number } | null = null;
+function gastoSemana(p: Perfil): number {
+  const chave = [docs, prof, versaoDados, today(), lugar, p.peso, p.nivel, p.nums];
+  if (gastoGuardado?.chave.every((v, i) => v === chave[i])) return gastoGuardado.soma;
+  const soma = Object.entries(weekPlan().o).reduce(
+    (s, [wd, x]) => s + gastoTreino(p, x.k, minPlano(x, +wd)),
+    0,
+  );
+  gastoGuardado = { chave, soma };
+  return soma;
+}
 /* Quem tem uma destas travas não recebe correção automática da meta */
 const podeAjustar = (p: Perfil) =>
   p.meta != 'eu' &&

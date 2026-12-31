@@ -223,7 +223,10 @@ const KEY = 'passo-prato-v1',
   local = () => Guardado.gravarJson(KEY, { prof, docs });
 const queue: Record<string, { val: Registro | Partial<Perfil> | null }> = {},
   busy: Record<string, number> = {};
+/* conta as gravações: quem guarda uma conta pronta sabe que ela venceu */
+let versaoDados = 0;
 function save(id: string, val: Registro | Partial<Perfil> | null) {
+  versaoDados++;
   const antes = id == 'perfil' ? prof : docs[id];
   if (id == 'perfil') prof = val as Perfil | null;
   else if (val) docs[id] = val as Registro;
@@ -232,6 +235,7 @@ function save(id: string, val: Registro | Partial<Perfil> | null) {
   if (!col) {
     if (local()) return;
     // sem espaço no aparelho: volta como estava, para a tela não mostrar o que não foi salvo
+    versaoDados++;
     if (id == 'perfil') prof = antes as Perfil | null;
     else if (antes) docs[id] = antes as Registro;
     else delete docs[id];
