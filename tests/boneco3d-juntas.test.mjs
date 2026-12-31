@@ -9,7 +9,7 @@ const ler = nome => readFileSync(new URL(nome, raiz), 'utf8');
 const app = [...ler('index.html').matchAll(/<script src="(app\/[^"]+)"><\/script>/g)]
   .map(m => m[1])
   .filter(n => /app\/(boneco\/|figuras|novos\/|mais\/)/.test(n));
-const tres = ['base', 'movimento', 'cenario', 'contato'].map(n => `boneco3d/${n}.js`);
+const tres = ['base', 'natural', 'movimento', 'cenario', 'contato'].map(n => `boneco3d/${n}.js`);
 
 const { EX, B3D, articular, sexo } = new Function(`
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -99,6 +99,42 @@ for (const s of ['m', 'f'])
       /* o movimento do próprio exercício pode ser rápido; o encaixe não pode piorar muito */
       if (salto[1] > Math.max(1.3, salto[0] + 0.7))
         falhas.push(`${id}: salto ${salto[1].toFixed(2)} (sem encaixe ${salto[0].toFixed(2)})`);
+    }
+    assert.deepEqual(falhas, []);
+  });
+
+/* pele do corpo sem os braços: é o que o peso não pode atravessar */
+function semBracos({ c, k }) {
+  const dono = v => {
+    let m = 0;
+    for (let i = 1; i < 4; i++) if (k.d.peso[4 * v + i] > k.d.peso[4 * v + m]) m = i;
+    return c.ossos[k.d.osso[4 * v + m]].n;
+  };
+  return k.g.solto.filter(v => !/arm|hand|thumb|index|middle|ring|pinky/.test(dono(v)));
+}
+
+for (const s of ['m', 'f'])
+  test(`boneco 3D ${s}: os halteres não entram no corpo`, () => {
+    sexo(s);
+    const boneco = corpo3d(s),
+      { c, k } = boneco,
+      corpo = semBracos(boneco),
+      falhas = [];
+    /* no quadril, o peso fica apoiado no corpo de propósito */
+    for (const id of Object.keys(EX).filter(i => EX[i].w && !EX[i].um && i != 'pontepeso')) {
+      let folga = Infinity;
+      for (let t = 0; t < ciclo(id) * EX[id].k.length; t += ciclo(id) / 12) {
+        const art = articular(id, t);
+        B3D.mov.posar(c, art, id, s == 'm');
+        const pegadas = B3D.contato.ajustar(c, k, art, id, s == 'm');
+        const pele = B3D.contato.pele(c, k, corpo);
+        for (const { centro, eixo, presa } of pegadas)
+          for (const x of presa ? [] : [-0.72, 0.72]) {
+            const anilha = V.soma(centro, V.vezes(eixo, x));
+            for (const q of pele) folga = Math.min(folga, V.tam(V.sub(q, anilha)) - 0.45);
+          }
+      }
+      if (folga < -0.15) falhas.push(`${id}: peso dentro do corpo ${folga.toFixed(2)}`);
     }
     assert.deepEqual(falhas, []);
   });

@@ -8,18 +8,28 @@ function articular(id: string, time: number): ArtDesenho {
   let t = x - i;
   /* ritmo contínuo: quem anda não para em cada pose */
   const liso = id == 'caminhada' || id == 'marcha' || e.liso;
-  if (!liso && !e.volta) {
-    t = e.ms ? t : clamp((t - 0.12) / 0.76, 0, 1);
-    t = t * t * (3 - 2 * t);
-  }
+  const cru = t,
+    ms = e.ms || 1500;
+  if (!liso && !e.volta) t = Ritmo.trecho(id, ms, i, cru);
   let fim = e.k[(i + 1) % n];
   /* círculo: a última pose segue adiante até a primeira, sem voltar para trás */
   if (e.volta && i == n - 1) {
     fim = { ...fim };
     for (const c of ['a', 'b', 'a2', 'b2'] as const) fim[c]! -= 360;
   }
-  const p = mix(e.k[i], fim, t),
-    pin = (p.pin || e.pin)!,
+  const p = mix(e.k[i], fim, t);
+  /* braço solto: o antebraço vem um instante depois do ombro, como num braço de verdade */
+  if (!liso && !e.volta && !e.w && !e.cable && !e.hand && !e.hand2 && e.prop != 'mat') {
+    const depois = Math.sin(Math.PI * cru) * 0.07;
+    const atras = mix(e.k[i], fim, Ritmo.trecho(id, ms, i, clamp(cru - depois, 0, 1)));
+    /* sem deixar o cotovelo passar do reto */
+    for (const [c, a] of [
+      ['b', 'a'],
+      ['b2', 'a2'],
+    ] as const)
+      p[c] = Math.min(atras[c]!, Math.max(p[c]!, p[a]!));
+  }
+  const pin = (p.pin || e.pin)!,
     L = 28,
     T = 40;
   let H = [0, 0];
@@ -57,7 +67,7 @@ function articular(id: string, time: number): ArtDesenho {
       ab ? lerp(ab[i % ab.length][j] || 0, ab[((i + 1) % n) % ab.length][j] || 0, t) : 0,
     );
   /* lz2 e az2: afastamento extra da perna e do braço de trás (um lado só) */
-  return { e, p, H, S, hd, l1, l2, a1, a2, A, lz2: p.lz2 || 0, az2: p.az2 || 0 };
+  return { e, p, H, S, hd, l1, l2, a1, a2, A, lz2: p.lz2 || 0, az2: p.az2 || 0, tempo: time };
 }
 function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
   const mas = corpo == 'm',

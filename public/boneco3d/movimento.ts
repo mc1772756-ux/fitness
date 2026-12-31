@@ -180,9 +180,16 @@ B3D.mov = (() => {
   }
 
   function posar(c: Esqueleto3D, art: ArtDesenho, id: string, mas: boolean) {
+    /* caminhada e marcha têm a própria passada */
+    if (B3D.natural.andando(id)) return B3D.natural.andar(c, art, id);
     c.comeco();
     const pts = pontas(art, mas);
     tronco(c, art);
+    const [r, l] = (['r', 'l'] as const).map(s => {
+      const [ombro, cotovelo] = pts.braco[s].map(([q, z]) => ponto(q, z));
+      return V.sub(cotovelo, ombro);
+    });
+    B3D.natural.corpo(c, art.tempo || 0, { r, l });
     for (const s of ['l', 'r'] as const) {
       membro(c, [`thigh_${s}`, `calf_${s}`, `foot_${s}`], pts.perna[s], 1);
       membro(c, [`upperarm_${s}`, `lowerarm_${s}`, `hand_${s}`], pts.braco[s], -1);

@@ -33,7 +33,9 @@ const app = [
   'mais/mobilidade',
   'novos/bracos',
 ].map(n => (n === 'figuras' ? doIndex('app/figuras') : ler(`app/${n}.js`)));
-const tres = ['base', 'movimento', 'cenario', 'contato'].map(n => ler(`boneco3d/${n}.js`));
+const tres = ['base', 'natural', 'movimento', 'cenario', 'contato'].map(n =>
+  ler(`boneco3d/${n}.js`),
+);
 
 const { EX, posar } = new Function(`
   const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
