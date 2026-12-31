@@ -26,6 +26,7 @@
     `${foto('copoGal', 'Da galeria', '')}</div>` +
     '<p class="small dim">A foto é enviada a um serviço de IA da Cloudflare só para a análise.</p>' +
     '<p class="small" id="copoAviso" aria-live="polite"></p>' +
+    pesquisaHTML('Pesquisar bebida') +
     `<label>Bebida<select id="bebidaQual">${opcoes(Bebidas.LISTA.map((b, i) => [i, b[0]]))}</select></label>` +
     `<label>Tamanho<select id="bebidaMl">${opcoes(tamanhos)}</select></label>` +
     '<p class="small dim" id="bebidaPrevia" aria-live="polite"></p>' +

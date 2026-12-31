@@ -90,6 +90,10 @@
     const fichas = document.createElement('div');
     fichas.id = 'pergF';
     contagem.before(caixa, fichas);
+    const PERGUNTA = new RegExp(
+      '^(como|o que|oq|q |qual|quais|quando|quanto|quantas|por que|porque|pq|posso|devo|' +
+        'sera|da pra|onde|quem)\\b.* ',
+    );
     let botoes: NonNullable<RespostaLupa['b'][number]>[] = [];
 
     const ficha = (texto: string) =>
@@ -126,15 +130,27 @@
         if (l?.fatos.length) cartoes.push(window.FraseLivre!.cartao({ ...l, trava: undefined }));
       }
       caixa.innerHTML = cartoes.map(cartao).join('');
+      if (!e.trava)
+        window.Entende?.sugerir(
+          texto,
+          cartoes,
+          () => q.value == texto,
+          (r, antes) => {
+            caixa.insertAdjacentHTML(antes ? 'afterbegin' : 'beforeend', cartao(r));
+            fichas.innerHTML = '';
+          },
+        );
       /* numa trava, nada mais na tela */
       contagem.hidden = achados.hidden = !!e.trava;
       const semNada =
         !!texto.trim() && !cartoes.length && contagem.textContent == 'Nada encontrado.';
-      const sugerir = !e.trava && (!texto.trim() || semNada);
+      /* pergunta sem resposta: dizer que não sabe, mesmo que a busca ache alguma palavra */
+      const naoSei = semNada || (!cartoes.length && PERGUNTA.test(Perguntas.limpo(texto)));
+      const sugerir = !e.trava && (!texto.trim() || naoSei);
       fichas.innerHTML = sugerir
-        ? (semNada ? '<p>Isso eu ainda não sei responder. Sei estas:</p>' : '') +
-          ['mudou', 'comer', 'falta', 'proximo', 'peso']
-            .slice(0, semNada ? 4 : 5)
+        ? (naoSei ? '<p>Isso eu ainda não sei responder. Sei estas:</p>' : '') +
+          ['comer', 'falta', 'porque', 'treinar', 'semana']
+            .slice(0, naoSei ? 4 : 5)
             .map(
               id =>
                 `<button type="button" class="ghost" data-q="${id}">${Perguntas.titulo(id)}</button>`,

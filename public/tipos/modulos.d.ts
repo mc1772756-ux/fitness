@@ -654,6 +654,7 @@ interface ModRECEITAS {
   /** pratos que só entram na semana temática, por tema */
   temas?: Record<string, string[]>;
   juntar?: (FOOD: TabelaAlimentos, CP: Record<string, number[]>, MENU: Cardapio) => void;
+  acrescentar?: (refeicao: number, linhas: string[]) => void;
 }
 
 interface ModREGIOES {
@@ -1202,6 +1203,31 @@ interface ModPerguntas {
   limpo: (s: string) => string;
   IDS: string[];
 }
+interface ModEntende {
+  sugerir: (
+    texto: string,
+    doCodigo: RespostaLupa[],
+    atual: () => boolean,
+    juntar: (r: RespostaLupa, antes: boolean) => void,
+  ) => void;
+  botoes: (s: SugestaoEntende, texto: string) => RespostaLupa['b'];
+}
+interface ModEntendeGuardar {
+  ler: () => Promise<CfgEntende>;
+  pronto: () => Promise<boolean>;
+  baixar: (andou: (feito: number, total: number) => void) => Promise<void>;
+  apagar: () => Promise<void>;
+}
+interface ModEntendeEscolher {
+  escolher: (
+    saida: { f: number[]; t: number[] },
+    cfg: CfgEntende,
+    doCodigo: string[],
+    recusas?: Record<string, number>,
+  ) => SugestaoEntende | null;
+  pedacos: (frase: string) => string[];
+  reservada: (frase: string) => boolean;
+}
 interface ModRespostas {
   responder: (id: string, texto: string) => RespostaLupa;
   trava: (e: Entendido) => RespostaLupa;
@@ -1448,4 +1474,22 @@ interface ModTrocar {
   ligar: (s: PratoMontado) => void;
   clique: (b: HTMLElement, s: PratoMontado) => boolean;
   aprender: (itens: ItemDoPrato[]) => void;
+}
+
+interface ModPosso {
+  responder: (comida: string) => RespostaLupa | null;
+  procurar: (comida: string) => { nome: string; alimento: string; kcal: number; p: number }[];
+}
+
+interface ModDialogo {
+  porque: () => RespostaLupa;
+  treinar: (texto?: string) => RespostaLupa;
+  semana: () => RespostaLupa;
+  dormir: () => RespostaLupa;
+}
+
+interface ModJeitos {
+  TAMBEM: Record<string, RegExp[]>;
+  MENOS: Record<string, RegExp>;
+  NAO_SEI: RegExp;
 }

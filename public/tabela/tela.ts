@@ -21,7 +21,9 @@ const Tabela = {
   daTabela(texto: string, max = 20): AlimentoTaco[] {
     const palavras = this.normal(texto)
       .split(/[\s,]+/)
-      .filter(Boolean);
+      .filter(Boolean)
+      /* marca que o povo usa como nome do pó */
+      .map(p => (p == 'nescau' || p == 'toddy' ? 'achocolatado' : p));
     if (!palavras.length) return [];
     const nota = (nome: string) =>
       (nome.startsWith(palavras[0]) ? 0 : 2) + (/\bcru[as]?\b/.test(nome) ? 1 : 0);

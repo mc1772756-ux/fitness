@@ -365,6 +365,12 @@ window.RECEITAS = {
   ],
 };
 
+/* Receitas de outro arquivo: a refeição (0 a 3) e as linhas. */
+window.RECEITAS.acrescentar = function (i: number, linhas: string[]) {
+  this.menu[i] += '\n' + linhas.join('\n');
+  (this.novas ??= []).push(...linhas.map(l => l.split('|')[0]));
+};
+
 /* Junta as receitas ao cardápio: kcal, proteína e etiquetas saem dos ingredientes. */
 window.RECEITAS.juntar = function (
   FOOD: TabelaAlimentos,

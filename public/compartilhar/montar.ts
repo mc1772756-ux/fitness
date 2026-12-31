@@ -26,7 +26,8 @@ function montarTreino(voltar: () => void) {
     linhas +
       (cheio
         ? ''
-        : '<label>Incluir exercício<select id="ctMais"><option value="">Escolher…</option>' +
+        : pesquisaHTML('Incluir exercício', true) +
+          '<label>Incluir exercício<select id="ctMais"><option value="">Escolher…</option>' +
           livres.map(id => `<option value="${id}">${EX[id].n}</option>`).join('') +
           '</select></label>') +
       `<button class="btn" id="ctPronto"${montado.length ? '' : ' disabled'}>Gerar o QR</button>`,
