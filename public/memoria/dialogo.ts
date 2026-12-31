@@ -69,7 +69,7 @@
     const linhas = [
       `Treinos: ${feitos}.`,
       h.length
-        ? `Sono: ${horas(h.reduce((s, x) => s + x, 0) / h.length)} h por noite (${h.length} anotadas).`
+        ? `Sono: ${horas(h.reduce((s, x) => s + x, 0) / h.length)} h por noite (${h.length} ${h.length == 1 ? 'noite anotada' : 'noites anotadas'}).`
         : 'Sono: nenhuma noite com horas anotadas.',
       `Comida anotada em ${comida} de 7 dias.`,
       `Água anotada em ${agua} de 7 dias.`,
