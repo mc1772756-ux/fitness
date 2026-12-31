@@ -11,7 +11,8 @@ const { PERFIS, TAMANHOS, LETRAS, TELAS } = require('./perfis.cjs');
 const SAIDA = path.join(__dirname, 'saida');
 const JUNTOS = Number(process.env.JUNTOS || 4);
 const achados = new Map();
-let toques = 0,
+let fotos = 0,
+  toques = 0,
   vistas = 0;
 
 function anotar(a, contexto) {
@@ -35,6 +36,9 @@ async function entrar(perfil, tam, letra, tela) {
   });
   await p.setViewportSize({ width: tam[0], height: tam[1] });
   await p.emulateMedia({ reducedMotion: 'reduce' });
+  p.on('response', r => {
+    if (r.status() === 404 && /\.(js|css)$/.test(r.url())) p.erros.push('404: ' + r.url());
+  });
   p.on('dialog', d => d.dismiss().catch(() => {}));
   p.on('console', m => {
     if (m.type() === 'error' && !/404|Failed to load resource/.test(m.text()))
@@ -68,7 +72,7 @@ async function conferir(p, contexto) {
   }
   for (const a of await p.evaluate(olhar)) {
     if (!anotar(a, contexto) || a.tipo === 'pagina-larga') continue;
-    const foto = `${a.tipo}-${achados.size}.png`;
+    const foto = `${a.tipo}-${++fotos}.png`;
     await p.screenshot({ path: path.join(SAIDA, foto) }).catch(() => {});
     const x = achados.get(a.tipo + '|' + a.onde);
     if (x) x.foto = foto;
@@ -88,6 +92,7 @@ async function conferir(p, contexto) {
 const controles = p =>
   p.evaluate(() => {
     const raiz = document.querySelector('dialog[open]') || document.body;
+    document.querySelectorAll('[data-robo]').forEach(e => delete e.dataset.robo);
     const vistos = {};
     return [
       ...raiz.querySelectorAll(
@@ -124,7 +129,29 @@ async function tocar(p, chave) {
   if (!achou) return false;
   const alvo = p.locator('[data-robo-agora]').first();
   let ok = true;
-  await alvo.click({ timeout: 700 }).catch(() => (ok = false));
+  await alvo.click({ timeout: 700 }).catch(async () => {
+    ok = false;
+    // sumir depois de um toque é normal; continuar na tela e não aceitar o toque, não
+    // só é falha se o meio e o começo do botão estiverem cobertos por outra coisa;
+    // demora de animação com a máquina cheia não conta
+    const por = await alvo
+      .evaluate(e => {
+        if (e.matches('.pular')) return '';
+        const r = e.getBoundingClientRect();
+        const cobre = x => {
+          const q = document.elementFromPoint(x, r.top + r.height / 2);
+          if (!q || e.contains(q) || q.contains(e) || q.closest('#toast')) return '';
+          return q.id || q.closest('[id]')?.id || q.tagName;
+        };
+        return cobre(r.left + r.width / 5) && cobre(r.left + r.width / 2);
+      })
+      .catch(() => '');
+    if (por)
+      anotar(
+        { tipo: 'sem-clique', onde: chave.split('~').slice(0, 6).join('~'), detalhe: por },
+        p.ctx + ' coberto por ' + por,
+      );
+  });
   await p
     .evaluate(() =>
       document
@@ -160,6 +187,7 @@ async function explorar(perfil, tam, letra, tela) {
     await p.waitForTimeout(150);
     await p.ajeitar();
   };
+  p.ctx = ctx;
   await conferir(p, ctx);
   const primeiros = limitar(await controles(p), 3);
   const jaTocados = new Set(primeiros.map(c => c.chave));
@@ -209,12 +237,14 @@ async function treinar(perfil, tam, letra) {
   const ctx = `${perfil} ${tam.join('x')} ${letra} treino`;
   await p.click('#go', { timeout: 1500 }).catch(() => {});
   let igual = 0,
+    passos = 0,
     antes = '';
   for (let i = 0; i < 120; i++) {
     const tela = await p.evaluate(() =>
       document.querySelector('#dlg[open]') ? document.getElementById('play').innerText : null,
     );
     if (tela === null) break;
+    passos++;
     if (!(await conferir(p, ctx))) break;
     // o cronômetro muda o texto; os números não contam
     const marca = tela.replace(/\d+/g, '');
@@ -224,15 +254,31 @@ async function treinar(perfil, tam, letra) {
       anotar({ tipo: 'preso', onde: 'treino', detalhe: tela.slice(0, 80) }, ctx);
       break;
     }
-    const b = await p.$(
-      '#play #nx:visible, #play button.go:visible, #play button:visible >> nth=0',
-    );
+    // a pergunta de saúde antes do treino pede números normais
+    const campos = await p.$$('#play input[type=number]:visible, #play input[inputmode]:visible');
+    const normais = ['120', '80', '110'];
+    for (const [n, c] of campos.entries()) await c.fill(normais[n] || '1').catch(() => {});
+    if (campos.length) await p.click('#play label:has(input[type=checkbox])').catch(() => {});
+    // o botão de seguir primeiro; o primeiro da janela ("Auto", "Sair") não anda o treino
+    const b =
+      (await p.$('#play #nx:visible')) ||
+      (await p.$('#play button.go:visible')) ||
+      (await p.$('#play .in button:visible'));
     if (!b) break;
-    await b.click({ timeout: 700 }).catch(() => {});
-    toques++;
+    await b.click({ timeout: 700 }).then(
+      () => toques++,
+      () => {},
+    );
     await p.clock.fastForward(2000);
     await p.waitForTimeout(40);
   }
+  // o treino tem de abrir e chegar ao fim ("Como foi?") ou fechar
+  const resta = await p.evaluate(() =>
+    document.querySelector('#dlg[open]') ? document.getElementById('play').innerText : '',
+  );
+  if (!passos) anotar({ tipo: 'treino-nao-abriu', onde: perfil, detalhe: '' }, ctx);
+  else if (resta && !resta.includes('Como foi'))
+    anotar({ tipo: 'treino-sem-fim', onde: perfil, detalhe: resta.slice(0, 80) }, ctx);
   await p.context().close();
 }
 
@@ -286,5 +332,6 @@ function tarefas(qual) {
   const porTipo = {};
   for (const a of lista) porTipo[a.tipo] = (porTipo[a.tipo] || 0) + 1;
   console.log({ vistas, toques, achados: lista.length, porTipo, falhas });
+  if (lista.length || Object.keys(falhas).length) process.exitCode = 1;
   await rodar({});
 })();

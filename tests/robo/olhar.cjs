@@ -117,7 +117,7 @@ function aumentarLetra(f) {
     for (const r of regras) {
       if (r.cssRules) muda(r.cssRules);
       const v = r.style?.getPropertyValue('font-size');
-      if (v && !/%|em$|inherit|initial|unset/.test(v))
+      if (v && !/%|(?<!r)em$|inherit|initial|unset/.test(v))
         r.style.setProperty(
           'font-size',
           `calc((${v}) * ${f})`,
