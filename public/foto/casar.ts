@@ -81,7 +81,8 @@ const Casar = (() => {
     /* "rocambole" sozinho fica de fora: costuma ser o doce */
     [
       'Rocambole de carne moída',
-      'rocambole carne|rocambole carne moida|rocambole com carne|rocambole com carne moida|' +
+      'rolo carne|rolo carne moida|' +
+        'rocambole carne|rocambole carne moida|rocambole com carne|rocambole com carne moida|' +
         'rocambole recheado carne moida|rocambole recheado com carne moida|rocambole batata|' +
         'rocambole batata carne moida|rocambole batata com carne|rocambole batata com carne moida',
     ],

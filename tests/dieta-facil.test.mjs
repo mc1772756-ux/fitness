@@ -145,3 +145,13 @@ test('tiras e iscas de frango são reconhecidas', () => {
     assert.equal(achar(n), 'Frango, peito, sem pele, grelhado', n);
   assert.equal(achar('Iscas de frango empanadas'), 'Frango, filé, à milanesa');
 });
+
+test('fala: empanado, rolo de carne e outros recheios', () => {
+  const ver = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  for (const f of ['iscas de frango empanadas', 'tiras de frango empanadas'])
+    assert.deepEqual(ver(f), ['Frango, filé, à milanesa'], f);
+  for (const f of ['rolo de carne moída', 'rocambole recheado de carne'])
+    assert.deepEqual(ver(f), ['Rocambole de carne moída'], f);
+  for (const f of ['rocambole de batata doce', 'rocambole de frango'])
+    assert.deepEqual(ver(f), [], f);
+});

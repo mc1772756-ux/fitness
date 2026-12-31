@@ -74,7 +74,7 @@
       re(
         '\\bsoja\\b|tofu|shoyu|misso\\b|edamame|teriyaki|proteina (vegetal|texturizada)',
         'barra de proteina|linguica|salsicha|nutella|miojo|yakisoba',
-        'rocambole (de |com )?(carne|batata)',
+        'rocambole( de batata| recheado| salgado)* (de |com )?(carne|batata)',
       ),
     ],
     ['gergelim', 'Gergelim', re('gergelim|tahine|hum?mus|pasta de grao')],
