@@ -121,6 +121,19 @@
         (m.items as ItemRefeicao[]).some(x => x.n == f.item!.alimento[0]),
     );
 
+  /* comida ouvida numa frase tem o mesmo aviso de alergia da busca e da foto */
+  function alergia(fatos: Fato[]): string[] {
+    const comidas = fatos.filter(f => f.tipo == 'comida').map(f => f.item!.alimento[0]);
+    const lista = comidas.map(n => ({ n, ing: window.MeusPratos?.ingredientes(n) }));
+    const achados = window.Alergia?.itens(pf(), lista) || [];
+    const fora = window.Alergia?.duvidas(pf(), lista) || [];
+    const pode = achados.join(', ').toLowerCase();
+    return [
+      ...(pode ? [`Atenção, alergia: pode conter ${pode}. Confira antes de comer.`] : []),
+      ...(fora.length ? [`Não sei se ${fora.join(', ')} tem algo da sua alergia.`] : []),
+    ];
+  }
+
   function cartao(l: Leitura): RespostaLupa {
     const avisos = l.fatos
       .filter(f => f.tipo == 'pulou')
@@ -129,6 +142,7 @@
     const linhas = [
       ...(l.trava == 'remedio' ? ['Remédio eu não anoto: isso é com o médico.'] : []),
       ...l.fatos.map(linha),
+      ...alergia(l.fatos),
       ...(l.fatos.some(jaTem) ? ['Atenção: há comida igual anotada há pouco.'] : []),
       ...avisos,
       ...(l.antigo ? ['Anoto só hoje e ontem.'] : []),

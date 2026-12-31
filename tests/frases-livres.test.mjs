@@ -18,7 +18,7 @@ test('frases comuns, com erro, gíria e as que não podem virar fato', () => {
 test('alerta mesmo com erro, e outra pessoa nunca vira fato', () => {
   const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
     extras:
-      /^(tabela\/(dados|extras)|fala\/interpretar|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
+      /^(tabela\/(dados|extras|ibge|alergia-taco)|fala\/interpretar|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
     ponte: `Object.assign(globalThis.__app, { ler: (t, d) => window.FraseLivre.ler(t, d) });`,
   });
   const ler = t => app.ler(t, new Date('2026-01-05T12:00:00'));
@@ -53,4 +53,18 @@ test('milhares de frases montadas: jeitos de falar, gírias, erros e armadilhas'
   assert.ok(r.precisao >= 0.98, `anotados certos ${r.precisao} ${alguns()}`);
   assert.ok(r.achados >= 0.95, `encontrados ${r.achados} ${alguns()}`);
   assert.equal(r.indevidos, 0, alguns());
+});
+
+test('comida da frase com alérgeno avisa no cartão', () => {
+  const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
+    extras:
+      /^(tabela\/(dados|extras|ibge|alergia-taco)|fala\/interpretar|cardapio\/alergia|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
+    ponte: `Object.assign(globalThis.__app, {
+      cartao: (t, d) => window.FraseLivre.cartao(window.FraseLivre.ler(t, d)),
+      alergico: a => { prof = { temAlergia: 'sim', alergias: a }; } });`,
+  });
+  const linhas = () => app.cartao('almocei sardinha', new Date('2026-01-05T13:00:00')).linhas;
+  assert.ok(!linhas().some(l => l.includes('alergia')));
+  app.alergico(['peixe']);
+  assert.ok(linhas().some(l => l.startsWith('Atenção, alergia: pode conter peixe')));
 });
