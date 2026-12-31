@@ -413,6 +413,11 @@ B3D.contato = (() => {
 
   /* chamado depois de mov.posar; devolve as pegadas das duas mãos */
   function ajustar(c: Esqueleto3D, k: PeleContato, art: ArtDesenho, id: string, mas: boolean) {
+    const pegadas = () => ['r', 'l'].map(s => ({ ...pegada(c, s), presa: !!presa(art, s) }));
+    if (B3D.natural.andando(id)) {
+      B3D.natural.pisar(c, k);
+      return pegadas();
+    }
     const lista = bancos(art);
     const antes = c.mudou[1];
     const frente = apoioFrente(art);
@@ -429,8 +434,12 @@ B3D.contato = (() => {
     }
     pes(c, k, art, lista);
     maos(c, k, art, id, lista);
-    return ['r', 'l'].map(s => ({ ...pegada(c, s), presa: !!presa(art, s) }));
+    for (const s of ['l', 'r'])
+      if (!presa(art, s) && !segura(art, id) && art.e.prop != 'mat' && art.e.prop != 'wall')
+        B3D.natural.soltar(c, s);
+    B3D.natural.folga(c, k, art, pegadas);
+    return pegadas();
   }
 
-  return { preparar, pele, ajustar };
+  return { preparar, pele, ajustar, dedos };
 })();

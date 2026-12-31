@@ -666,6 +666,8 @@ interface ArtDesenho {
   H: Ponto2D;
   S: Ponto2D;
   hd: Ponto2D;
+  /** o instante pedido, em ms (respiração e passada no 3D) */
+  tempo?: number;
   /** pernas e braços: [joelho, pé] e [cotovelo, mão] */
   l1: Ponto2D[];
   l2: Ponto2D[];
@@ -786,6 +788,18 @@ interface MalhaPele {
 interface PeleContato {
   d: MalhaPele;
   g: Record<string, number[]>;
+  /** vértices do corpo sem os braços, para o peso não atravessar (calculado no primeiro uso) */
+  semBracos?: number[];
+}
+/** Uma passada do boneco 3D: [fase, graus] de cada junta. */
+interface Passada {
+  quadril: number[][];
+  joelho: number[][];
+  pe: number[][];
+  /** [meio, balanço] em graus */
+  braco: number[];
+  cotovelo: number[];
+  giro: number;
 }
 /** Banco ou degrau visto de lado. */
 interface Apoio3D {

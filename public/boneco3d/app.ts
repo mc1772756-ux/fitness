@@ -1,7 +1,7 @@
 /* Boneco 3D no app: assume os desenhos quando o aparelho aguenta; senão fica o desenho. */
 window.Boneco3D = (() => {
   const CHAVE = 'passo-prato-3d';
-  const ARQUIVOS = ['base', 'movimento', 'cenario', 'contato', 'enfeites', 'sombras', 'visor'];
+  const ARQUIVOS = ['base', 'natural', 'movimento', 'cenario', 'contato', 'enfeites', 'sombras', 'visor'];
   const PELE = '#d99e74',
     CABELO = '#1f1a17';
   let visor: InstanceType<ModB3D['Visor']> | null = null,

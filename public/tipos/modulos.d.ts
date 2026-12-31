@@ -1001,6 +1001,15 @@ interface ModB3D {
       id: string,
       mas: boolean,
     ) => { presa: boolean; centro: number[]; eixo: number[] }[];
+    dedos: (c: Esqueleto3D, s: string, jeito: string) => void;
+  };
+  natural: {
+    corpo: (c: Esqueleto3D, tempo: number, bracos: Record<string, number[]>) => void;
+    soltar: (c: Esqueleto3D, s: string) => void;
+    folga: (c: Esqueleto3D, k: PeleContato, art: ArtDesenho, pegadas: () => Pegada3D[]) => void;
+    andando: (id: string) => boolean;
+    andar: (c: Esqueleto3D, art: ArtDesenho, id: string) => void;
+    pisar: (c: Esqueleto3D, k: PeleContato) => void;
   };
   enfeites: {
     preparar: (
