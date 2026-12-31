@@ -27,7 +27,7 @@ const ALERGENO = {
   gergelim: /gergelim|tahine|hum?mus/,
 };
 const CARNE =
-  /\bcarne\b(?! de (soja|jaca|caju))|frango|\bboi\b|patinho|alcatra|acem|musculo bovino|porco|suino|lombo|pernil|linguica|salsicha|presunto|bacon|peru\b|figado|moela|charque|carne seca|costela|hamburguer(?! de (grao|lentilha|soja|feijao))|peixe|atum|sardinha|pintado|tilapia|camarao|tambaqui|pirarucu/;
+  /\bcarne\b(?! de (soja|jaca|caju))|frango|\bboi\b|patinho|alcatra|acem|musculo bovino|\bporcos?\b|suino|lombo|pernil|linguica|salsicha|presunto|bacon|peru\b|figado|moela|charque|carne seca|costela|hamburguer(?! de (grao|lentilha|soja|feijao))|peixe|atum|sardinha|pintado|tilapia|camarao|tambaqui|pirarucu/;
 const DIETA = {
   v: [CARNE],
   e: [CARNE, ALERGENO.leite, ALERGENO.ovo, /\bmel\b/],
@@ -147,8 +147,22 @@ export function auditar(app, perfil) {
       if (process.env.DEBUG_DIA && k < 0.8) {
         const h = app.planoHoje();
         const linha = x => `${x[0]} ${x[1]}/${x[2]}`;
-        console.error(dt, 'meta', G.kcal, G.p, 'f', h.f, 'k', k.toFixed(2), 'p', pr.toFixed(2),
-          s.pratos.filter(o => o.onde != 'opção de troca').map(o => (o.onde == 'reforço' ? '+' : '') + linha(o.x)).join('; '));
+        console.error(
+          dt,
+          'meta',
+          G.kcal,
+          G.p,
+          'f',
+          h.f,
+          'k',
+          k.toFixed(2),
+          'p',
+          pr.toFixed(2),
+          s.pratos
+            .filter(o => o.onde != 'opção de troca')
+            .map(o => (o.onde == 'reforço' ? '+' : '') + linha(o.x))
+            .join('; '),
+        );
       }
       if (k < 0.8) anota('dia sugerido fica abaixo de 80% das calorias', 'meta ' + G.kcal, dt);
       if (k > 1.15) anota('dia sugerido passa 115% das calorias', 'meta ' + G.kcal, dt);
