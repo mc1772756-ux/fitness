@@ -27,6 +27,7 @@
   const GENEROS = [
     ['variado', 'Variado (todos)'],
     ['rock', 'Rock'],
+    ['anos80', 'Rock anos 80'],
     ['eletronica', 'Eletrônica'],
     ['pop', 'Pop'],
   ];

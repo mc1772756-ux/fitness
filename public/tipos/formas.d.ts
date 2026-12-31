@@ -334,7 +334,7 @@ interface Musica {
   nome?: string;
   frase?: string;
   genero?: string;
-  /** segundo arranjo do mesmo gênero (banda/generos.ts) */
+  /** arranjo dentro do gênero (banda/generos.ts e banda/anos80.ts) */
   arranjo?: number;
   timbre?: string;
   /** nota MIDI da tônica */
@@ -393,6 +393,8 @@ interface FaixaGravada {
 }
 /** O que a banda entrega aos arranjos de cada gênero (banda/generos.ts). */
 interface PartesCompasso {
+  c: BaseAudioContext;
+  saida: AudioNode;
   m: Musica;
   n: number;
   /** duração de um tempo, em segundos */
@@ -406,6 +408,26 @@ interface PartesCompasso {
   soar: (quando: number, nome: string, opcoes: OpcoesNota) => void;
   afinar: (prefixo: string, bases: number[], m: number) => [string, number];
   quando: (tempo: number) => number;
+}
+/** O momento de uma música de rock anos 80 (banda/anos80.ts). */
+interface Momento80 {
+  tom: number;
+  raiz: number;
+  base: number;
+  notas: number[];
+  riff: Nota[];
+  refrao: boolean;
+  enche: boolean;
+  comGuitarra: boolean;
+}
+/** Uma nota do sintetizador (banda/estudio.ts). */
+interface NotaSintetizada {
+  midi: number;
+  dur: number;
+  v: number;
+  ataque?: number;
+  corte?: number;
+  pan?: number;
 }
 /** O momento da música: acorde do compasso e parte da forma. */
 interface Momento {
