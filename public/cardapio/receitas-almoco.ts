@@ -286,9 +286,9 @@ window.RECEITAS.acrescentar!(1, [
     'Refogue a carne moída e o tomate no azeite. Recheie a batata. Sirva com a salada.',
   'Frango no micro-ondas com legumes|frango:120 cenoura:60 abobrinha:100 doce:180 ' +
     'azeite:4|Corte o frango em cubos pequenos e tempere com alho. Cozinhe no micro-ondas ' +
-    'em vasilha tampada por 6 minutos, mexendo na metade, até o meio chegar a 74 °C (sem termômetro, ' +
-    'corte o maior: nada rosado). Cozinhe a cenoura, a abobrinha e a batata-doce no micro-ondas por 7 minutos. Regue ' +
-    'com o azeite.',
+    'em vasilha tampada por 6 minutos, mexendo na metade, até o meio chegar a 74 °C (sem ' +
+    'termômetro, corte o maior: nada rosado). Cozinhe a cenoura, a abobrinha e a ' +
+    'batata-doce no micro-ondas por 7 minutos. Regue com o azeite.',
   'Arroz, feijão, frango e salada de beterraba|arroz:100 feijao:100 frango:110 ' +
     'beterraba:80 cebola:20 azeite:8|Cozinhe a beterraba e fatie com a cebola. Grelhe o ' +
     'frango no azeite. Sirva com arroz, feijão e a salada de beterraba.',
