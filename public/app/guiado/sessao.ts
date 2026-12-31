@@ -5,6 +5,8 @@ interface Passo {
   s?: number;
   sec: number;
   warm?: number;
+  /** perfil Saúde: o minuto de respiração do fim */
+  respira?: number;
   cool?: number;
   leve?: number;
   rest?: number;
@@ -86,6 +88,9 @@ function montarPassos(ids: string[], dose: Guiado['dose'], curto: Curto, par: st
   });
   steps.pop();
   steps.push(...passosAlongar(curto ? (curto as OpcoesCurto).alongar || 60 : 180));
+  /* perfil Saúde: o treino completo termina com um minuto de respiração */
+  if (!curto && window.Perfis?.id() == 'saude')
+    steps.push({ id: 'alongar', cool: 1, respira: 1, sec: 60 });
   return steps;
 }
 /* mede o ritmo só no treino completo: o curto tem outro aquecimento.

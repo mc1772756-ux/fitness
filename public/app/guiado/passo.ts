@@ -56,7 +56,7 @@ function htmlDoPasso(g: Guiado, v: Visto) {
     `<div class="bar" style="flex:1"><i style="width:${(g.i / g.steps.length) * 100}%"></i></div>` +
     '<button class="link" id="quit">Sair</button></div>' +
     '<svg class="stage" data-live id="pf" role="img"></svg>' +
-    `<div class="in"><h2>${s.troca ? 'Troquem' : s.rest ? 'Descanse' : e.n}</h2>` +
+    `<div class="in"><h2>${s.troca ? 'Troquem' : s.rest ? 'Descanse' : s.respira ? 'Respire' : e.n}</h2>` +
     `<p>${textoDoPasso(g, v)}</p>` +
     textoSeparar(g, v) +
     (serie || s.cool ? '<button class="ghost" id="pre" hidden></button>' : '') +

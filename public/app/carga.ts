@@ -66,7 +66,7 @@ function aviso(id: string, E: Record<string, Grau>, ids: string[]) {
         ` Se a `) +
       `dor continuar, procure um profissional.</p>`
     );
-  if (e.st < 4 || cansou(id)) return '';
+  if (e.st < 4 || cansou(id) || window.Perfis?.fixoAte()) return '';
   const x = !lento(pf()) && viz(id, 1, ids);
   return x
     ? `<p class="tip">Você está pronto para ${EX[x].n.toLowerCase()}. Use o ` +

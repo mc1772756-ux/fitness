@@ -16,7 +16,8 @@ function fraseDeHoje({ p, dt, d, done, isT, M }: DiaEx) {
   if (el.hidden) return;
   el.textContent = window.Pausa?.volta(dt)
     ? F!.dizer('treino.volta', {}, { hoje: dt })
-    : F!.dizer('treino.comecar', { n: $('go')?.dataset.min || M }, { hoje: dt });
+    : window.Perfis?.frase('comecar', { hoje: dt }) ||
+      F!.dizer('treino.comecar', { n: $('go')?.dataset.min || M }, { hoje: dt });
 }
 
 /* compromisso chegando: o treino já abre menor, com cerca de 5 minutos por exercício */

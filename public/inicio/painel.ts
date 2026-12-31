@@ -130,6 +130,15 @@
     prato?: boolean;
   }
 
+  /* a frase do perfil junto dos minutos; com dor recente, volta ou bloqueio, nada */
+  function fraseDoPerfil(hj: string) {
+    const desde = somaD(hj, -7);
+    const doeu = treinosFeitos().some(t => t.date! >= desde && t.fb == 'dor');
+    if (doeu || pf().care.block || window.Pausa?.volta(hj)) return '';
+    const f = window.Perfis?.frase('comecar', { hoje: hj });
+    return f ? ` ${f}` : '';
+  }
+
   function destaque(x: ProximoInicio): Destaque {
     const hj = today(),
       p = pf(),
@@ -161,7 +170,8 @@
         t: forca ? `Treino ${d.v} às ${x.hora}` : `Caminhada às ${x.hora}`,
         s:
           `Cerca de ${forca ? mins(d.v!, wd, hj) : d.min} minutos` +
-          (forca ? `, ${ids.length} exercícios.` : '.'),
+          (forca ? `, ${ids.length} exercícios.` : '.') +
+          fraseDoPerfil(hj),
         b: p.care.block
           ? '<a class="ghost" href="#exercicio">Ver o aviso médico</a>'
           : `<button class="btn" id="inGo">Começar ${forca ? 'treino' : 'caminhada'}</button>` +

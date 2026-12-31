@@ -22,7 +22,9 @@ function passosAlongar(total: number): Passo[] {
 }
 /* texto da tela: qual é, quanto tempo e como fazer */
 function textoAlongar(g: Guiado, s: Passo) {
-  const todos = g.steps.filter(x => x.cool);
+  if (s.respira)
+    return `Respiração calma: ${s.sec} segundos.<br>Puxe o ar e solte devagar, sem prender.`;
+  const todos = g.steps.filter(x => x.cool && !x.respira);
   const lado = EX[s.id!].side ? ' de cada lado' : '';
   return (
     `Alongamento ${todos.indexOf(s) + 1} de ${todos.length}: ${s.sec} segundos${lado}.` +
