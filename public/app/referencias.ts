@@ -1,5 +1,6 @@
 /* Fontes científicas do app. Na tela, aparecem só no Perfil.
-   Conferidas no PubMed em 2026-12-24. */
+   Conferidas no PubMed em 2026-12-24.
+   Regras comparadas com as diretrizes em 2026-12-31: docs/REGRAS-SAUDE.md. */
 const SRC = {
   dm: ['Diabetes: ADA, Standards of Care 2026', 'https://doi.org/10.2337/dc26-S005'],
   ex: ['Exercício no diabetes: ADA, 2016', 'https://doi.org/10.2337/dc16-1728'],
@@ -70,6 +71,7 @@ const OUTRAS: [string, string[][]][] = [
   [
     'Comida',
     [
+      ['Energia na gravidez, amamentação e antes dos 18: IOM, 2005', doi('10.17226/10490')],
       ['Proteína: ISSN, 2017', doi('10.1186/s12970-017-0177-8')],
       ['Creatina, dose e segurança: ISSN, 2017', doi('10.1186/s12970-017-0173-z')],
       ['Creatina e massa magra, 2022', doi('10.1016/j.nut.2022.111791')],

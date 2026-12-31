@@ -82,7 +82,7 @@ function care(p: Perfil) {
     const prefira = bons.join(', ').replace(/, (?=[^,]*$)/, ' e ');
     f(
       (prefira ? `Prefira ${prefira}. ` : '') +
-        'A gordura saturada deve ficar abaixo de 7% das calorias, com 25 g de fibras por dia.',
+        'A gordura saturada deve ficar abaixo de 7% das calorias, com pelo menos 25 g de fibras por dia.',
       'dis',
     );
   }
@@ -150,12 +150,18 @@ function care(p: Perfil) {
     );
   const age = +p.idade,
     bmi = imc(p);
-  if (age && age < 18)
+  if (age && age < 18) {
     t(
       'Antes dos 18 anos, treine com um adulto ou profissional por perto e ' +
         'aprenda a técnica antes de aumentar o peso.',
       'jovem',
     );
+    t(
+      'Some em média 60 minutos de movimento por dia, contando brincar, esporte e ' +
+        'caminhada. Em 3 dias da semana ou mais, inclua esforço forte e exercícios de força.',
+      'oms',
+    );
+  }
   if (age >= 65)
     t(
       'Inclua exercícios de equilíbrio 3 vezes por semana ou mais, com um apoio firme por perto.',
