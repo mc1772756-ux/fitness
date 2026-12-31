@@ -54,7 +54,35 @@ function faixaPreco(x: Prato, i: number, regiao = fatorRegiao()) {
   const cu = custoX(x) * regiao;
   return cu <= (i % 2 ? 6 : 3) ? 1 : cu <= (i % 2 ? 9 : 5) ? 2 : 3;
 }
+/* a mesma lista era refeita mais de cem vezes para desenhar uma tela: dentro de um desenho
+   (comEscolhas) ela é guardada. A chave leva tudo o que pode mudar no meio dele. */
+let escolhas: Map<string, PratoPontuado[]> | null = null;
+function comEscolhas(fazer: () => void) {
+  if (escolhas) return fazer();
+  escolhas = new Map();
+  try {
+    fazer();
+  } finally {
+    escolhas = null;
+  }
+}
 const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
+  /* cada refeição anterior é escolhida uma vez só: chamar pickOf(j) solto repetia as de antes dele */
+  const dia: DiaCardapio = [];
+  if (!usados) for (let j = 0; j < i; j++) dia[j] = pickOf(j, dia)[2];
+  const antes = MENU.slice(0, i).map((_, j) => (usados || dia)[j]);
+  /* montando outro dia da semana, a compra muda por dentro: aí não guarda */
+  const c = window.Compra;
+  if (!escolhas || c?.alvo || Object.keys(c?.reservado || {}).length) return calcularOpts(i, antes);
+  const chave = JSON.stringify([
+    ...[i, today(), versaoDados, Guardado.versao, menuPick, !!c?.solta],
+    antes.map(o => o && [o.x[0], !!o.fixa]),
+  ]);
+  let lista = escolhas.get(chave);
+  if (!lista) escolhas.set(chave, (lista = calcularOpts(i, antes)));
+  return lista;
+};
+const calcularOpts = (i: number, antes: DiaCardapio): PratoPontuado[] => {
   const { p: meta, kcal: metaK } = goals(),
     folga = teto();
   const excesso = (prot: number) =>
@@ -78,10 +106,6 @@ const opts = (i: number, usados?: DiaCardapio): PratoPontuado[] => {
   if (c.d.gest) for (const k of ['atum', 'queijo', 'ricota']) veto.add(k);
   /* remédio perto desta refeição tira alguns alimentos dela */
   const semRemedio = window.Remedios?.analise(p, false).sem[i];
-  /* cada refeição anterior é escolhida uma vez só: chamar pickOf(j) solto repetia as de antes dele */
-  const dia: DiaCardapio = [];
-  if (!usados) for (let j = 0; j < i; j++) dia[j] = pickOf(j, dia)[2];
-  const antes = MENU.slice(0, i).map((_, j) => (usados || dia)[j]);
   /* o preço da região vale para todos os pratos: calculado uma vez */
   const regiao = fatorRegiao();
   /* evita repetir ovo, carne ou fruta no mesmo dia */

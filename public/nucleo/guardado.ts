@@ -2,6 +2,9 @@
 // Nada aqui dá erro para quem chama: em aba anônima ou sem espaço, vale o valor padrão.
 // Exceção: app/aparencia.ts, que põe o tema antes de tudo e roda sozinho.
 const Guardado = {
+  /* conta as gravações: quem reaproveita uma conta sabe quando ela venceu */
+  versao: 0,
+
   ler(chave: string, seFalhar: string | null = null): string | null {
     try {
       return localStorage.getItem(chave);
@@ -14,6 +17,7 @@ const Guardado = {
   /** false quando não deu para gravar. */
   gravar(chave: string, valor: string): boolean {
     try {
+      Guardado.versao++;
       localStorage.setItem(chave, valor);
       return true;
     } catch (e) {
@@ -61,6 +65,7 @@ const Guardado = {
 
   apagar(chave: string) {
     try {
+      Guardado.versao++;
       localStorage.removeItem(chave);
     } catch (e) {
       Erros.anotar('guardado.apagar ' + chave, e);

@@ -83,6 +83,7 @@ window.Boneco3D = (() => {
         estado = 'parado';
       }
       repintar();
+      setTimeout(adiantar, 2500);
     } catch (erro) {
       console.warn('Boneco 3D indisponível:', (erro as Error).message);
       desistir();
@@ -125,7 +126,13 @@ window.Boneco3D = (() => {
 
   /* cor de uma variável do tema, já resolvida, em números de 0 a 1 */
   const sonda = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const lidas = new Map<string, number[]>();
   function rgb(texto: string) {
+    let cor = lidas.get(texto);
+    if (!cor) lidas.set(texto, (cor = lerCor(texto)));
+    return [...cor];
+  }
+  function lerCor(texto: string) {
     sonda!.clearRect(0, 0, 1, 1);
     sonda!.fillStyle = '#000';
     sonda!.fillStyle = texto;
@@ -272,11 +279,60 @@ window.Boneco3D = (() => {
 
   const sexo = () => (corpo == 'm' ? 'm' : 'f');
 
+  const FOLGA = 300;
+  function perto(el: Element) {
+    if (!el.getClientRects().length) return false;
+    const r = el.getBoundingClientRect();
+    return r.bottom > -FOLGA && r.top < innerHeight + FOLGA;
+  }
+
+  /* miniaturas que esperam: desenhadas uma de cada vez, depois de a tela aparecer ou com o app
+     parado, para nem a abertura nem a troca de aba esperarem o 3D */
+  const esperando = new Set<SVGElement>(),
+    fila = new Set<SVGElement>();
+  let daFila = false;
+  function proximo() {
+    const [el] = fila;
+    if (!el) return;
+    fila.delete(el);
+    daFila = true;
+    try {
+      if (el.dataset.mapa !== undefined) el.dispatchEvent(new Event('boneco'));
+      else if (el.dataset.fig) pintaFig(el);
+    } finally {
+      daFila = false;
+    }
+    if (fila.size) setTimeout(proximo, 40);
+  }
+  function enfileirar(el: SVGElement) {
+    aparecer.unobserve(el);
+    esperando.delete(el);
+    if (!fila.size) setTimeout(proximo, 60);
+    fila.add(el);
+  }
+  const aparecer = new IntersectionObserver(
+    vistos => {
+      for (const v of vistos) if (v.isIntersecting) enfileirar(v.target as SVGElement);
+    },
+    { rootMargin: FOLGA + 'px' },
+  );
+  function esperar(el: SVGElement) {
+    esperando.add(el);
+    aparecer.observe(el);
+  }
+  /* passado o aperto da abertura, desenha o que ficou para trás */
+  const adiantar = () => [...esperando].filter(el => el.isConnected).forEach(enfileirar);
+
   /* devolve true quando o 3D cuidou do quadro */
   function pintar(el: Element, id: string, t: number, giro: number) {
     if (!ligado() || estado == 'falhou') return false;
     if (!visor?.corpos[sexo()]) {
       preparar(sexo());
+      return false;
+    }
+    /* miniatura fora da tela: fica o desenho 2D até ela aparecer, para não pesar a abertura */
+    if (!daFila && !el.hasAttribute('data-live') && !perto(el)) {
+      esperar(el as SVGElement);
       return false;
     }
     const caixa = el.getAttribute('viewBox')!.split(/\s+/).map(Number);

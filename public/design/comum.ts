@@ -20,8 +20,10 @@
   // eslint-disable-next-line no-global-assign
   // @ts-expect-error a função é trocada por esta, que chama a original
   render = function (this: unknown, ...a: []) {
-    original.apply(this, a);
-    repintar();
+    comEscolhas(() => {
+      original.apply(this, a);
+      repintar();
+    });
   };
   const parado = matchMedia('(prefers-reduced-motion:reduce)');
   window.Design = {

@@ -27,9 +27,16 @@ function aVista(el: Element, janelas: Element[]) {
 /* sem nada para animar, o laço dorme em vez de acordar o aparelho a cada quadro */
 const SONO = 250;
 const dormir = () => setTimeout(() => requestAnimationFrame(tick), SONO);
+/* parado há um tempo, o boneco da lista mexe com metade dos quadros: gasta menos bateria.
+   No treino guiado (janela aberta) vai sempre cheio */
+const PARADO = 20000;
+let mexeu = 0;
+for (const ev of ['pointerdown', 'keydown', 'scroll', 'hashchange'])
+  addEventListener(ev, () => (mexeu = performance.now()), { capture: true, passive: true });
 function tick(t: number) {
   if (still.matches || document.hidden || $('treino-camera')?.open) return dormir();
-  if (t - ultimo < 30) return requestAnimationFrame(tick);
+  const calmo = t - mexeu > PARADO && !document.querySelector('dialog:modal');
+  if (t - ultimo < (calmo ? 62 : 30)) return requestAnimationFrame(tick);
   ultimo = t;
   const janelas = [...document.querySelectorAll('dialog:modal')];
   const vis = [...document.querySelectorAll('svg[data-live][data-fig]')].filter(el =>

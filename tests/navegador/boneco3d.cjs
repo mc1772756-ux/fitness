@@ -27,6 +27,8 @@ rodar({
     }),
   'mapa do corpo em 3D': () =>
     com(async p => {
+      /* fora da tela, o mapa é pintado depois, com o app parado */
+      await p.clock.runFor(5000);
       A.equal(await p.locator('#mapa svg image').count(), 2);
     }),
   'desligar volta ao desenho': () =>
