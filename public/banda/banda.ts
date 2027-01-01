@@ -225,7 +225,8 @@
       });
   }
   function carregarGenero(c: BaseAudioContext, genero: string) {
-    if (genero === 'rock') return Promise.resolve(true);
+    /* o rock dos anos 80 usa os mesmos instrumentos do rock */
+    if (genero === 'rock' || genero === 'anos80') return Promise.resolve(true);
     bancos[genero] ??= { som: null };
     const banco = bancos[genero];
     banco.pedido ??= baixar(c, `banda-${genero}.mp3`)
@@ -257,15 +258,22 @@
   /* Uma sala pequena, para os instrumentos soarem juntos */
   function eco(c: BaseAudioContext, saida: AudioNode) {
     if (sala?.saida === saida) return sala.no;
-    const ir = c.createBuffer(2, (c.sampleRate * 0.7) | 0, c.sampleRate);
+    const ir = c.createBuffer(2, (c.sampleRate * 0.9) | 0, c.sampleRate);
+    /* a sala só responde um instante depois, para não embaralhar o ataque */
+    const espera = (c.sampleRate * 0.018) | 0;
     for (let k = 0; k < 2; k++) {
       const d = ir.getChannelData(k);
-      for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length) ** 3;
+      let macio = 0;
+      for (let i = espera; i < d.length; i++) {
+        /* a cauda perde o chiado */
+        macio += 0.45 * (Math.random() * 2 - 1 - macio);
+        d[i] = macio * (1 - i / d.length) ** 3;
+      }
     }
     const cv = c.createConvolver(),
       g = c.createGain();
     cv.buffer = ir;
-    g.gain.value = 0.12;
+    g.gain.value = 0.16;
     cv.connect(g).connect(saida);
     sala = { saida, no: cv };
     return cv;
@@ -348,13 +356,14 @@
     const pedido = { n, bpm, camadas, calmo, final, semBateria };
     const gravado = so ? null : window.Faixas?.compasso(c, saida, t, m.nome!, pedido);
     if (gravado) return gravado;
-    const sl = eco(c, saida);
+    const mesa = window.Estudio?.mesa(c, saida) ?? saida;
+    const sl = eco(c, mesa);
     /* sons do gênero da música; enquanto não chegam, os do rock */
     const genero = m.genero ?? 'rock';
     if (genero !== 'rock') carregarGenero(c, genero);
     const som = bancos[genero]?.som ?? rock;
     const soar = (quandoTocar: number, nome: string, opcoesNota: OpcoesNota) =>
-      tocarNota(c, saida, quandoTocar, nome, { ...opcoesNota, som });
+      tocarNota(c, mesa, quandoTocar, nome, { ...opcoesNota, som });
     const quando = (tempo: number) => Math.max(t, t + tempo * b + (Math.random() - 0.5) * 0.012);
     const bat = (tempo: number, peca: string | number, v: number, pan = 0) =>
       semBateria ||
@@ -387,9 +396,11 @@
         });
       }
     };
-    if (genero !== 'rock' && !calmo && window.Generos) {
-      const partes = { m, n, b, leve, camadas, final, sala: sl, bat, baixo, soar, afinar, quando };
-      window.Generos.compasso(genero, partes);
+    if (genero !== 'rock' && !calmo && window.Generos && window.Anos80) {
+      const pedidos = { m, n, b, leve, camadas, final, sala: sl, bat, baixo, soar, afinar, quando };
+      const partes = { ...pedidos, c, saida: mesa };
+      if (genero === 'anos80') window.Anos80.compasso(partes);
+      else window.Generos.compasso(genero, partes);
       return 4 * b;
     }
     if (calmo) {

@@ -376,6 +376,16 @@ interface ModFraseFim {
   escolher: (d: FimDoTreino, sorte?: () => number, usadas?: (string | number)[]) => string;
 }
 
+interface ModAnos80 {
+  compasso(p: PartesCompasso): void;
+  estilos: Record<number, Estilo80>;
+}
+interface ModEstudio {
+  mesa(c: BaseAudioContext, saida: AudioNode): AudioNode;
+  caixaGrande(c: BaseAudioContext, saida: AudioNode): AudioNode;
+  ecoSolo(c: BaseAudioContext, saida: AudioNode, atraso: number, t: number): AudioNode;
+  sintetizador(c: BaseAudioContext, saida: AudioNode, t: number, o: NotaSintetizada): void;
+}
 interface ModGeneros {
   compasso: (genero: string, p: PartesCompasso) => void;
 }

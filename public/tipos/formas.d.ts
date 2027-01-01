@@ -334,7 +334,7 @@ interface Musica {
   nome?: string;
   frase?: string;
   genero?: string;
-  /** segundo arranjo do mesmo gênero (banda/generos.ts) */
+  /** arranjo dentro do gênero (banda/generos.ts e banda/anos80.ts) */
   arranjo?: number;
   timbre?: string;
   /** nota MIDI da tônica */
@@ -393,6 +393,8 @@ interface FaixaGravada {
 }
 /** O que a banda entrega aos arranjos de cada gênero (banda/generos.ts). */
 interface PartesCompasso {
+  c: BaseAudioContext;
+  saida: AudioNode;
   m: Musica;
   n: number;
   /** duração de um tempo, em segundos */
@@ -406,6 +408,44 @@ interface PartesCompasso {
   soar: (quando: number, nome: string, opcoes: OpcoesNota) => void;
   afinar: (prefixo: string, bases: number[], m: number) => [string, number];
   quando: (tempo: number) => number;
+}
+/** O momento de uma música de rock anos 80 (banda/anos80.ts). */
+interface Momento80 {
+  tom: number;
+  raiz: number;
+  base: number;
+  fase: number;
+  riff: Nota[];
+  refrao: boolean;
+  enche: boolean;
+  comGuitarra: boolean;
+}
+/** As ferramentas de um compasso de rock anos 80. */
+interface Pecas80 {
+  acorde(tempo: number, nota: number, dur: number, abafado?: number, v?: number): void;
+  limpa(tempo: number, midi: number, dur: number, v: number, pan?: number): void;
+  solo(tempo: number, midi: number, dur: number, v: number, pan: number): void;
+  estouro(tempo: number, v: number): void;
+  teclado(tempo: number, o: NotaSintetizada): void;
+}
+/** Um estilo do rock anos 80 (banda/anos80-classicos.ts e anos80-mais.ts). */
+interface Estilo80 {
+  /** quem faz a melodia */
+  voz: 'guitarra' | 'gemeas' | 'teclado' | 'limpa';
+  maior?: boolean;
+  abreNoRefrao?: boolean;
+  semPrato?: boolean;
+  tocar(p: PartesCompasso, f: Pecas80, s: Momento80): void;
+  virada?(p: PartesCompasso, f: Pecas80): void;
+}
+/** Uma nota do sintetizador (banda/estudio.ts). */
+interface NotaSintetizada {
+  midi: number;
+  dur: number;
+  v: number;
+  ataque?: number;
+  corte?: number;
+  pan?: number;
 }
 /** O momento da música: acorde do compasso e parte da forma. */
 interface Momento {
