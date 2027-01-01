@@ -105,6 +105,13 @@
   font-stretch: 66%;
 }
 /* Mapa do corpo */
+.mapa .chips [aria-pressed='true'] {
+  background: #0d0f14;
+  color: #fff;
+}
+.mapa .chips + p {
+  margin-top: 10px;
+}
 .mapa-figs {
   display: grid;
   grid-template-columns: 1fr 1fr;

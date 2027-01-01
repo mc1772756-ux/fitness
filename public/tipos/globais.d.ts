@@ -220,6 +220,7 @@ interface Window {
   ComiFora: { anotar: () => void; daHora: (hora: number) => number };
   Leitura: typeof Leitura;
   Musculos: ModMusculos;
+  Recuperacao?: ModRecuperacao;
   Pausa: typeof Pausa;
   Proteina: typeof Proteina;
   Suplementos: {

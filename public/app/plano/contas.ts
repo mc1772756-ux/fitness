@@ -104,6 +104,7 @@ const poupar = (dt?: string) =>
       window.Pausa?.corte(cheio, dt!) || 0,
       window.Especiais?.leveNaVolta(dataDe(dt)!) ? 1 : 0,
       dificil,
+      window.Recuperacao ? corteRecuperacao(id, dt) : 0,
     );
     /* ajuste próprio do exercício, pelo que foi anotado (ajuste.js) */
     const aj = window.Ajuste?.de(id) || { rest: 0, reps: 0, sec: 0 };
@@ -131,6 +132,7 @@ const poupar = (dt?: string) =>
       if (window.Resposta?.forca(dia!)) cortes.push('forca');
       if (longo) cortes.push('folego');
       if (poupar(dt)) cortes.push('sono');
+      if (corteRecuperacao(id, dt)) cortes.push('recuperando');
     }
     return {
       ...d,

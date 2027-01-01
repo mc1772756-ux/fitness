@@ -62,6 +62,7 @@ function listaDoDia(x: DiaEx) {
   const sig =
     ids.join() +
     JSON.stringify([p.lim, p.gosta, humorDe(x.dt)]) +
+    JSON.stringify(ids.map(id => corteRecuperacao(id, x.dt))) +
     !!p.care.d.gest +
     JSON.stringify(D) +
     JSON.stringify(E) +
