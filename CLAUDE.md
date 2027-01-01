@@ -47,7 +47,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Aba Exercício | `app/playlist.ts` (`renderEx`), `app/exercicio/` (dia, botões, semana, lista) |
 | Compartilhar treino (QR e link) | `compartilhar/` |
 | Gosto, cansaço e pausa | `app/gosto.ts`, `app/humor.ts`, `app/pausa-ativa.ts` |
-| Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/caminhada.ts` |
+| Treino guiado | `app/treino.ts` (`play`), `app/guiado/`, `app/serie*.ts`, `app/carga.ts`, `app/anilhas.ts`, `app/caminhada.ts` |
 | Resposta ao treino | `app/resposta.ts`, `app/ajuste.ts`, `app/motivo.ts`, `app/pausa.ts` |
 | Exercícios | `app/figuras/`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
@@ -58,7 +58,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Semana temática | `cardapio/tematicas*.ts` |
 | Bebidas | `cardapio/bebida*.ts`, `cardapio/desconto.ts`, `cardapio/agua.ts` |
 | Foto do prato | `app/foto.ts`, `app/foto-tela.ts`, `foto/` (valores da TACO e costume da pessoa) |
-| Outros registros de comida | `fala/`, `fora/`, `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
+| Outros registros de comida | `fala/`, `fora/` (e "Comi fora" em `fora/comi.ts`), `codigo/`, `cardapio/repetir.ts`, `cardapio/prato.ts` |
 | Meu prato e correção da foto | `meuprato/`, `foto/nomes.ts`, `foto/trocar.ts`, `cardapio/alergia.ts` |
 | Desenhos de preparo e modo cozinha | `pratos/` |
 | Saúde e remédios | `app/saude.ts`, `remedios/`, `app/energia.ts`, `plano/energia.ts`, `plano/corpo.ts` |

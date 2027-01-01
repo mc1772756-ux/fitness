@@ -25,6 +25,9 @@ const arq = o => ({
 });
 // as fotos ficam no Perfil; o backup, nos Ajustes
 const addFoto = async (p, data, pose = 'frente') => {
+  /* vêm desligadas: liga nos Ajustes antes */
+  await p.ir('ajustes');
+  if (!(await p.locator('#fotosOn').isChecked())) await p.click('label:has(#fotosOn)');
   await p.ir('perfil');
   await p.fill('#pgData', data);
   await p.selectOption('#pgPose', pose);

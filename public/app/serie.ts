@@ -68,6 +68,7 @@ function painelSerie(s: Passo, q: Dose, depoisDe: Element | null, ultimo = false
       : campos + esforco);
   /* antes das instruções, para ficar à vista acima do botão */
   depoisDe.before(caixa);
+  window.Anilhas?.caixa(s.id!, caixa);
 }
 /* Guarda o que está na tela quando a série é concluída */
 function anotarSerie(s: Passo) {

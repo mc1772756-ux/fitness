@@ -28,7 +28,12 @@ function textoDoPasso(g: Guiado, { s, n, e, q }: Visto) {
   }
   const vez = g.par && s.s ? `<b>${n.par ? 'Vez de ' + par : 'Sua vez'}.</b> ` : '';
   if (s.leve) return vez + textoLeve(s, q);
-  if (s.warm) return vez + `Aqueça por ${s.sec / 60} minutos.`;
+  if (s.warm)
+    return (
+      vez +
+      `Aqueça por ${s.sec / 60} minutos.` +
+      (semPular(s) ? ' Pelo seu perfil, faça o tempo todo.' : '')
+    );
   if (s.cool) return textoAlongar(g, s);
   const quanto = s.sec ? s.sec + ' segundos' : q.reps + ' repetições';
   return `${vez}Série ${s.s} de ${q.sets}: ${quanto}${e.side ? ' de cada lado' : ''}`;
@@ -40,6 +45,8 @@ function textoSeparar(g: Guiado, { s, n }: Visto) {
   const coisas = separar(n.id!);
   return coisas ? `<p class="small">Separe ${coisas}.</p>` : '';
 }
+/* pressão alta ou problema no coração: o aquecimento não se pula */
+const semPular = (s: Passo) => !!s.warm && !!(pf().care.d.has || pf().care.d.cardio);
 function rotuloSeguir(s: Passo, ultimo: boolean) {
   if (s.troca) return 'Começar já';
   if (s.rest) return 'Pular descanso';
@@ -65,7 +72,8 @@ function htmlDoPasso(g: Guiado, v: Visto) {
       : (ritmada(s) ? '<div class="clock" id="reps" role="timer"></div>' : '') +
         `<p class="small">${e.s[1]} ${e.s[2]}</p>`) +
     '<p class="small" id="faixa"></p>' +
-    `<div class="row"><button class="btn" id="nx">${rotuloSeguir(s, ultimo)}</button>` +
+    `<div class="row"><button class="btn" id="nx"${semPular(s) ? ' hidden disabled' : ''}>` +
+    `${rotuloSeguir(s, ultimo)}</button>` +
     (s.sec || ritmada(s) ? '<button class="ghost" id="ps">Pausar</button>' : '') +
     (cam ? '<button class="ghost" id="cm">Contar com a câmera</button>' : '') +
     (serie ? '<button class="link" id="tr">Trocar ou pular</button>' : '') +

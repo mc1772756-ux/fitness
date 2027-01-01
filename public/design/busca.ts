@@ -19,7 +19,7 @@
     ['Modo jogo', 'niveis missoes', 'ajustes', 'modoJogoS'],
     ['Backup dos dados', 'salvar restaurar outro celular', 'ajustes', 'bkS'],
     ['Apagar meus dados', 'excluir limpar', 'ajustes', 'wipe'],
-    ['Fotos de progresso', 'antes depois', 'perfil', 'progS'],
+    ['Fotos de progresso', 'antes depois mes', 'ajustes', 'fotosOn'],
     ['Medidas: peso, pressão e glicemia', 'balanca acucar', 'perfil', 'medS'],
     ['Relatório do mês', 'pdf medico consulta', 'perfil', 'relS'],
     ['Objetivo, dias e saúde', 'perfil respostas remedio doenca horario', 'perfil', 'f'],

@@ -207,6 +207,13 @@ interface Window {
   Fala: typeof Fala;
   FalaTela: typeof FalaTela;
   Fora: typeof Fora;
+  Anilhas?: {
+    montar: (total: number, barra: number) => { lado: number[]; total: number } | null;
+    texto: (total: number, barra: number) => string;
+    caixa: (id: string, onde: Element) => void;
+    lugar: () => string;
+  };
+  ComiFora: { anotar: () => void; daHora: (hora: number) => number };
   Leitura: typeof Leitura;
   Musculos: ModMusculos;
   Pausa: typeof Pausa;
