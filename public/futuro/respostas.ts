@@ -92,6 +92,33 @@
     return r;
   }
 
+  /* bebida ou caminhada na frase: quem responde é a tela "E se eu…" */
+  function mudar(t: string, n: (s?: string) => number): RespostaLupa | null {
+    const pedido: PedidoMudanca = {};
+    const corta = /\b(cortar|tirar|parar de (tomar|beber)|ficar sem|diminuir|reduzir|menos)\b/.exec(
+      t,
+    );
+    if (corta) {
+      const como = /diminuir|reduzir|menos/.test(corta[1]) ? 'metade' : 'nenhuma';
+      for (const [id, re] of [
+        ['refri', /\brefri(gerante)?s?\b/],
+        ['suco', /\bsucos?\b/],
+        ['alcool', /\b(cervejas?|alcool|bebida alcoolica)\b/],
+      ] as const)
+        if (re.test(t)) (pedido.bebidas ||= {})[id] = como;
+    }
+    const anda = /\bcaminhar (mais )?(\d+) (min|minutos)\b/.exec(t);
+    if (anda) pedido.caminhar = Math.min(60, +anda[2]);
+    if (!pedido.bebidas && !pedido.caminhar) return null;
+    if (window.FuturoTela.semPeso())
+      return nada('Aqui eu simulo só os treinos', 'Pergunte: e se eu treinar 4 vezes?');
+    const vezes = n(/\btreinar? (\d+|[a-z]+) (vez|vezes|x|dias)\b/.exec(t)?.[1]);
+    if (vezes >= 2 && vezes <= 5) pedido.vezes = vezes;
+    const r = nada('Dá para simular', 'Vejo a faixa provável daqui a 3 meses.');
+    r.b.push({ r: 'Ver daqui a 3 meses', faz: () => window.FuturoTela.abrir(pedido) });
+    return r;
+  }
+
   /* `t` sem acento e minúsculo; null quando não é uma pergunta de futuro */
   function responder(t: string): RespostaLupa | null {
     if (!/^(e )?se (eu )?/.test(t)) return null;
@@ -100,9 +127,13 @@
     if (pf().care.block || pf().pend)
       return nada('Ainda não dá para estimar', 'Primeiro responda sobre a sua saúde no Perfil.');
     const n = (s?: string) => (s ? (NUM[s] ?? +s) : 0);
+    const mudanca = mudar(t, n);
+    if (mudanca) return mudanca;
     const vezes = /\btreinar? (\d+|[a-z]+) (vez|vezes|x|dias)\b/.exec(t);
     if (vezes && n(vezes[1])) return treinar(n(vezes[1]));
-    const p = /\b(parar|ficar sem treinar) (por )?(\d+|[a-z]+) (semana|semanas|mes|meses)\b/.exec(t);
+    const p = /\b(parar|ficar sem treinar) (por )?(\d+|[a-z]+) (semana|semanas|mes|meses)\b/.exec(
+      t,
+    );
     if (p && n(p[3])) return parar(Math.min(12, n(p[3]) * (p[4].startsWith('m') ? 4 : 1)));
     if (/\b(continuar|seguir) (assim|como estou|desse jeito)\b/.test(t)) return treinar();
     return null;

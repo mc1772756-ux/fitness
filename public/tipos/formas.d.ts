@@ -1970,6 +1970,42 @@ interface Leitura {
 }
 
 // ---- testar o futuro ----
+/** a mudança montada na tela "E se eu…" */
+interface Mudanca {
+  /** treinos por semana */
+  vezes: number;
+  /** minutos de caminhada a mais por dia */
+  caminhar: number;
+  /** bebidas por semana hoje e depois (id: quantas) */
+  hoje: Record<string, number>;
+  depois: Record<string, number>;
+}
+/** o que a frase da lupa pediu */
+interface PedidoMudanca {
+  vezes?: number;
+  caminhar?: number;
+  bebidas?: Record<string, 'metade' | 'nenhuma'>;
+}
+interface PrevisaoGuardada {
+  dia: string;
+  de: number;
+  ate: number;
+}
+interface ModFuturoConta {
+  efeito: (kcal: number, dias: number) => number;
+  peso: (
+    menos: number,
+    dias: number,
+    atual: number,
+    ritmo: number | null,
+  ) => { de: number; ate: number; meio: number };
+  forca: (
+    cargas: { date: string; kg: number }[],
+    hoje: string,
+    dias: number,
+    mais?: number,
+  ) => { hoje: number; de: number; ate: number } | null;
+}
 interface PedidoFuturo {
   docs: Record<string, Registro>;
   hoje: string;

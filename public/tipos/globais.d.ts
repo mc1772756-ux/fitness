@@ -13,6 +13,11 @@ declare var Replano: ModReplano;
 declare var Conselhos: ModConselhos;
 declare var MeuDia: ModMeuDia;
 declare var Futuro: ModFuturo;
+declare var FuturoConta: ModFuturoConta;
+declare var FuturoTela: {
+  abrir: (pedido?: PedidoMudanca) => void;
+  semPeso: () => boolean;
+};
 declare var FuturoRespostas: { responder: (t: string) => RespostaLupa | null };
 declare var EntradaPerfis: ModEntradaPerfis;
 declare var EntradaRegras: ModEntradaRegras;
