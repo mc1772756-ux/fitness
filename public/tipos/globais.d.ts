@@ -271,3 +271,6 @@ declare var Perguntas: ModPerguntas;
 declare var Respostas: ModRespostas;
 declare var PerfisRegras: ModPerfisRegras;
 declare var Perfis: ModPerfis;
+declare var Notificacoes: ModNotificacoes;
+declare var AvisosPlano: ModAvisosPlano;
+declare var AvisosDados: ModAvisosDados;

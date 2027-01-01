@@ -85,13 +85,14 @@
   const eventos = (perfil: Perfil, data: string, carimbo: string) => {
     const escolha = lerEscolha();
     const linhas = [];
-    if (escolha.agua && podeAgua(perfil)) {
+    // o que já chega por notificação não vai para o calendário
+    if (escolha.agua && podeAgua(perfil) && !window.Notificacoes?.ligado('agua')) {
       horariosDeAgua(perfil).forEach((inicio, i) => {
         const titulo = 'Beber água';
         linhas.push(...eventoDiario({ id: `agua${i}`, titulo, inicio, data, carimbo }));
       });
     }
-    if (escolha.sono) {
+    if (escolha.sono && !window.Notificacoes?.ligado('deitar')) {
       const inicio = minutos(perfil.hdorme || '23:00') - ANTES_DE_DORMIR;
       const titulo = 'Hora de se preparar para dormir';
       linhas.push(...eventoDiario({ id: 'sono', titulo, inicio, data, carimbo }));

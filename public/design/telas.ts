@@ -75,6 +75,7 @@
       'PDF e resumo para o médico',
       [() => $('relS'), () => $('resumoS')],
     ],
+    ['ajustes', 'avisos', 'Notificações', 'Lembretes com o app fechado', [() => $('avisosS')]],
     ['ajustes', 'treino', 'Treino', 'Vibração e descanso', [() => $('treinoS')]],
     [
       'ajustes',

@@ -10,6 +10,9 @@
   "version_metadata": { "binding": "VERSAO" },
   // Fotos doadas para treino. A Cloudflare cria o espaço no primeiro envio.
   "kv_namespaces": [{ "binding": "FOTOS" }],
+  // Notificações: horários dos avisos (plano grátis: Durable Object com SQLite).
+  "durable_objects": { "bindings": [{ "name": "AVISOS", "class_name": "Avisos" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Avisos"] }],
   "vars": { "MODELO": "@cf/google/gemma-4-26b-a4b-it" },
   "ratelimits": [{ "name": "LIMITE", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } }]
 }

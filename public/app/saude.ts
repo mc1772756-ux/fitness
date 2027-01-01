@@ -232,6 +232,7 @@ function save(id: string, val: Registro | Partial<Perfil> | null) {
   else if (val) docs[id] = val as Registro;
   else delete docs[id];
   render();
+  window.Notificacoes?.depois();
   if (!col) {
     if (local()) return;
     // sem espaço no aparelho: volta como estava, para a tela não mostrar o que não foi salvo
