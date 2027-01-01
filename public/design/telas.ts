@@ -154,6 +154,7 @@
       }
       b.hidden = els.every(some);
     }
+    window.Uso?.arrumar();
     if (aberto) isolar();
   }
   // Na tela do cartão fica só o caminho até os blocos dele
@@ -196,6 +197,7 @@
   let origem = 0;
   function abrir(id: string) {
     montar();
+    window.Uso?.abriu(id);
     origem = scrollY;
     aberto = id;
     try {
@@ -215,7 +217,9 @@
     voltar.remove();
     if (focar) {
       scrollTo(0, origem);
-      document.querySelector(`[data-abre="${id}"]`)?.focus({ preventScroll: true });
+      const b = document.querySelector<HTMLElement>(`[data-abre="${id}"]`);
+      b?.closest('.mais-cartoes')?.setAttribute('open', '');
+      b?.focus({ preventScroll: true });
     }
   }
   addEventListener('popstate', () => {

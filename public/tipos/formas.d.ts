@@ -1555,6 +1555,15 @@ interface EstadoInicio {
   refeicoes: { hora: string; faz: boolean; anotada: boolean }[];
 }
 /* Primeira semana guiada (inicio/semana.ts). */
+/** cartões: quando apareceram, em que dias foram abertos e a arrumação da semana */
+interface EstadoUso {
+  semana?: string;
+  visto: Record<string, string>;
+  dias: Record<string, string[]>;
+  ordem: Record<string, string[]>;
+  mais: Record<string, string[]>;
+}
+
 interface EstadoSemana {
   ini?: string;
   /** dia em que o passo atual foi mostrado */

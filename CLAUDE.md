@@ -40,7 +40,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 
 | Assunto | Arquivos |
 | --- | --- |
-| Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `chegada/` |
+| Início e navegação | `inicio/` (painel e destaque), `app/inicio.ts`, `app/acordar.ts` (horário de acordar), `design/telas.ts`, `design/abas.ts`, `design/uso*.ts` (botões que sobem ou recolhem), `chegada/` |
 | Entrada com seis perfis | `entrada/`; bonecos: `boneco3d/dados/perfil-*.json` (`tools/corpos_perfis.py`) |
 | Perfil no dia a dia (meta, ordem do Início, frases, treino) | `perfis/`, `frases/perfil.ts` |
 | Plano da semana | `app/plano/`, `app/editar.ts`, `plano/` (inteligente, viagem, rotina, duração) |

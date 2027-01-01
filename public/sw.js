@@ -240,6 +240,8 @@ const FILES = [
   'design/telas.css',
   'design/sono-suave.css',
   'design/telas.js',
+  'design/uso-regras.js',
+  'design/uso.js',
   'design/icones.js',
   'design/vazio.js',
   'design/topo.js',
