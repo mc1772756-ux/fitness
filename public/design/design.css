@@ -318,6 +318,10 @@ html[data-epoca='verao'] main > .field:first-child {
 #dlg .play:has(#serieBox) .clock.reps {
   display: none;
 }
+.carga-hoje {
+  margin: 0;
+  font-size: 18px;
+}
 #serieBox fieldset {
   border: 0;
   padding: 0;
