@@ -172,3 +172,18 @@ test('sucos: tabela igual às bebidas, fala e foto, com e sem açúcar', () => {
   assert.equal(achar('Suco de goiaba'), 'Suco de goiaba');
   assert.equal(achar('Suco de manga com açúcar'), 'Suco de manga com açúcar');
 });
+
+test('suco: adjetivo e açúcar em qualquer ordem', () => {
+  const ver = f => Fala.interpretar(f).itens.map(i => i.alimento[0]);
+  for (const f of [
+    'suco com açúcar de maracujá',
+    'suco natural de maracujá com açúcar',
+    'com açúcar suco de maracujá',
+    'suco de maracujá e com açúcar',
+    'suco de maracujá com muito açúcar',
+    'suco de maracujá com gelo e açúcar',
+  ])
+    assert.deepEqual(ver(f), ['Suco de maracujá com açúcar'], f);
+  assert.deepEqual(ver('suco natural de maracujá'), ['Suco de maracujá']);
+  assert.deepEqual(ver('suco integral de manga com açúcar'), ['Suco de manga com açúcar']);
+});

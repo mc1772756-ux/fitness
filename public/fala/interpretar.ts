@@ -224,9 +224,17 @@ const Fala = (() => {
       .replace(/\bsem\b/g, ', sem')
       .replace(/(\d),(\d)/g, '$1.$2')
       .replace(/\b(sururu)(?: cozido)?,? (?:com|no|ao|em) leite de coco\b/g, '$1 leite coco')
-      /* "suco com açúcar" é uma coisa só */
+      /* "suco natural de caju": o adjetivo não pode esconder a fruta */
+      .replace(/\bsuco(?: natural| integral| gelado)+\b/g, 'suco')
+      /* "suco com açúcar" é uma coisa só: açúcar antes, no meio ou depois */
+      .replace(/\bsuco com acucar (de [a-z]+)/g, 'suco $1 adocado')
+      .replace(/\bcom acucar,? (suco(?: de [a-z]+)?|limonada)\b/g, '$1 adocado')
       .replace(
-        /\b(suco(?: de [a-z]+)?|limonada)(?: natural| integral)?,? com acucar\b/g,
+        new RegExp(
+          '\\b(suco(?: de [a-z]+)?|limonada)(?: natural| integral| gelad[oa]| com gelo)*' +
+            '(?:,| e)? (?:com |e )(?:muito |pouco |um pouco de )?acucar\\b',
+          'g',
+        ),
         '$1 adocado',
       )
       /* "rocambole com carne" é um prato só */
