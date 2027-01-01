@@ -1,0 +1,98 @@
+/* Medir pela foto: telas em tela cheia, no visual cartaz. */
+#corpoFoto {
+  width: min(100%, 480px);
+  max-width: 100%;
+  height: 100%;
+  max-height: 100%;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: var(--pbg, Canvas);
+  color: var(--ink);
+  overflow-y: auto;
+}
+#corpoFoto .cf-alto {
+  padding: calc(12px + env(safe-area-inset-top)) 20px 20px;
+  color: #0d0f14;
+  background: #ff7e5b;
+}
+#corpoFoto .cf-alto[data-cor='fria'] {
+  background: #8bcff4;
+}
+#corpoFoto .cf-alto[data-cor='escuro'] {
+  background: #3b4252;
+  color: #fff;
+  padding-bottom: 4px;
+}
+#corpoFoto .cf-alto h2 {
+  font-size: 3rem;
+  line-height: 0.95;
+  margin: 14px 0 0;
+}
+#corpoFoto .cf-voltar {
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-weight: 800;
+  min-height: 44px;
+  padding: 0;
+}
+#corpoFoto .cf-corpo {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px 28px;
+}
+#corpoFoto .cf-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--pline, #c3c9d1);
+}
+#corpoFoto .cf-linha > span {
+  text-align: right;
+}
+#corpoFoto .cf-vista {
+  position: relative;
+  aspect-ratio: 3/4;
+  max-height: 55vh;
+  background: #222;
+  overflow: hidden;
+}
+#corpoFoto .cf-vista video,
+#corpoFoto .cf-vista svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+#corpoFoto video.espelho {
+  transform: scaleX(-1);
+}
+#corpoFoto .cf-vista svg {
+  padding: 4%;
+  box-sizing: border-box;
+  fill: #fff3;
+  stroke: #fff;
+  stroke-width: 0.6;
+}
+#corpoFoto #cfNum {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  font-size: 7rem;
+  color: #fff;
+}
+#corpoFoto .cf-vista[data-sem]::after {
+  content: attr(data-sem);
+  position: absolute;
+  inset: auto 0 0;
+  padding: 12px;
+  text-align: center;
+  color: #fff;
+  background: #000a;
+}

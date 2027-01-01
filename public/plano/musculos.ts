@@ -23,8 +23,9 @@
     return cm + ajuste(imc) < (p.sexo === 'm' ? 34 : 33);
   }
 
-  // Grupos que pedem uma série a mais (letras usadas no treino: k = panturrilhas).
-  const prioridade = (p: Perfil) => (panturrilhaBaixa(p) ? ['k'] : []);
+  /* Grupos com uma série a mais: só os que a pessoa aceitou (corpo-foto/). Medida baixa
+     vira pergunta no Perfil, nunca muda o treino sozinha. */
+  const prioridade = (p: Perfil) => (adulto(p) ? window.CorpoGuardar?.letras() || [] : []);
 
   // Só para adulto abaixo de 60 anos, sem doença, remédio ou limitação informada.
   function minutosExtra(p: Perfil) {
@@ -38,8 +39,8 @@
     const partes = [];
     if (panturrilhaBaixa(p)) {
       partes.push(
-        'Sua panturrilha ficou abaixo da referência para o seu corpo, então ela ganha ' +
-          'mais treino.' +
+        'Sua panturrilha ficou abaixo da referência para o seu corpo. No Perfil, em Meu ' +
+          'corpo, você escolhe se quer treinar mais.' +
           (+p.idade >= 60
             ? ' Depois dos 60, vale comentar com um médico: a fita não dá diagnóstico.'
             : ''),

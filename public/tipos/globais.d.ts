@@ -271,3 +271,15 @@ declare var Perguntas: ModPerguntas;
 declare var Respostas: ModRespostas;
 declare var PerfisRegras: ModPerfisRegras;
 declare var Perfis: ModPerfis;
+
+/* Medir pela foto (corpo-foto/) */
+interface Window {
+  CorpoContas?: ModCorpoContas;
+  CorpoGuardar?: ModCorpoGuardar;
+  CorpoSilhueta?: ModCorpoSilhueta;
+  CorpoRecorte?: ModCorpoRecorte;
+  CorpoCamera?: ModCorpoCamera;
+  CorpoRede?: ModCorpoRede;
+  CorpoFita?: ModCorpoFita;
+  CorpoFoto?: ModCorpoFoto;
+}

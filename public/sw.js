@@ -138,6 +138,17 @@ const FILES = [
   'perfis/perfis.css',
   'perfis/regras.js',
   'perfis/tela.js',
+  'corpo-foto/corpo-foto.css',
+  'corpo-foto/contas.js',
+  'corpo-foto/guardado.js',
+  'corpo-foto/silhueta.js',
+  'corpo-foto/camera.js',
+  'corpo-foto/recorte.js',
+  'corpo-foto/rede.js',
+  'corpo-foto/motor.js',
+  'corpo-foto/fita.js',
+  'corpo-foto/tela.js',
+  'corpo-foto/perfil.js',
   'chegada/tutorial.js',
   'chegada/ajuda.js',
   'sono/sono.js',
@@ -645,7 +656,7 @@ self.addEventListener('fetch', e => {
   )
     return;
   // Câmera e leitor de código: grandes e com a versão no nome da pasta, baixam uma vez só.
-  if (/\/(camera|codigo)\/vendor-/.test(url.pathname)) {
+  if (/\/(camera|codigo)\/vendor-|\/corpo-foto\/modelo-/.test(url.pathname)) {
     e.respondWith(
       caches.open(CAMERA).then(async c => {
         const salvo = await c.match(e.request);
