@@ -41,7 +41,7 @@ const TrocarPrato = {
     const lista = todos
       .filter(o => o.x[0] !== atual)
       .map(o => {
-        const f = Metas.porcao(o.x, meta),
+        const f = Metas.parada() ? 1 : Metas.porcao(o.x, meta),
           kcal = o.x[1] * f,
           p = o.x[2] * f,
           semProteina = !!meta.p && p < meta.p * 0.85,
@@ -145,7 +145,9 @@ const TrocarPrato = {
     const linhas = todas.slice(0, this.n).map(x => {
       const porcao = x.f != 1 ? `, porção ${vezes(x.f)}×` : '';
       const junto =
-        !x.cabe && (x.semProteina || x.semEnergia) ? this.complemento(x.semProteina) : '';
+        numeros && !x.cabe && (x.semProteina || x.semEnergia)
+          ? this.complemento(x.semProteina)
+          : '';
       return (
         `<div class="linha"><b>${esc(x.o.x[0])}</b><span>` +
         (numeros
@@ -260,7 +262,8 @@ const TrocarPrato = {
       meta = Metas.dia()[this.i],
       numeros = !!meta && Metas.mostra(),
       { nome, medida, n } = this.cabem(alimento, meta?.kcal || 0),
-      item = Tabela.item(alimento, medida, meta ? n : 1),
+      /* sem números, anota uma medida: nada de dizer quanto comer */
+      item = Tabela.item(alimento, medida, numeros ? n : medida == 'gramas' ? 100 : 1),
       alergia = window.Alergia?.itens(p, [item]) || [],
       kcal = item.kcal * item.q!,
       prot = item.p * item.q!,
@@ -298,6 +301,7 @@ const TrocarPrato = {
     }
     if (!alergia.length)
       corpo +=
+        (numeros ? '' : `<p>Anota ${esc(item.n.slice(nome.length + 2, -1))}.</p>`) +
         '<button type="button" class="btn" data-comer>Vou comer isso</button>' +
         '<p class="dim small">Porção e valores estimados, pela tabela do app.</p>';
     this.caixa().innerHTML = this.topo(miolo) + `<div class="corpo">${corpo}</div>`;

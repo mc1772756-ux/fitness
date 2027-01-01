@@ -6,7 +6,10 @@ import { fileURLToPath } from 'node:url';
 import { carregar } from './simulador/app.mjs';
 
 const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
-  ponte: 'Object.assign(globalThis.__app, { M: window.Metas, T: window.TrocarPrato });',
+  ponte:
+    'Object.assign(globalThis.__app, { M: window.Metas, T: window.TrocarPrato, ' +
+    'travar: () => (window.Remedios = { travado: () => true, faz: () => true, ' +
+    'puladas: () => [], analise: () => ({ sem: [], notas: {} }) }) && 0 });',
 });
 const abrir = (perfil = {}) => {
   app.relogio(Date.parse('2026-01-05T11:00:00'));
@@ -78,4 +81,31 @@ test('outra comida: quantas medidas cabem', () => {
   assert.deepEqual(lista([x.medida, x.n]), ['fatia', 2]);
   assert.equal(app.T.plural('colher de sopa', 3), 'colheres de sopa');
   assert.equal(app.T.plural('porção', 2), 'porções');
+});
+
+/* quem não pode ver a meta da refeição: sem rótulo, porção 1 e outra comida sem quanto comer */
+const semNumero = () => {
+  assert.equal(app.M.mostra(), false);
+  assert.equal(app.M.rotulo(1), '');
+};
+
+test('gestação e amamentação não veem calorias nem proteína', () => {
+  abrir({ doe: ['gest'] });
+  semNumero();
+  abrir({ doe: ['gest'], meta: '' });
+  semNumero();
+});
+
+test('semaglutida com enjoo: sem meta na tela e porção parada', () => {
+  abrir({ rem: ['glp1'], gi: ['enjoo'] });
+  semNumero();
+  for (const o of app.T.opcoes(1)) assert.equal(o.f, 1, o.o.x[0]);
+});
+
+test('refeição pulada com risco de hipoglicemia: sem meta e porção parada', () => {
+  abrir({ rem: ['insulina'] });
+  assert.equal(app.M.mostra(), true);
+  app.travar();
+  semNumero();
+  for (const o of app.T.opcoes(1)) assert.equal(o.f, 1, o.o.x[0]);
 });

@@ -32,9 +32,16 @@ const Metas = {
     );
   },
 
-  /* quem vê calorias e proteína de cada refeição */
+  /* a porção não pode crescer: semaglutida com enjoo ou intestino alterado, e refeição pulada
+     com risco de hipoglicemia */
+  parada(p = pf()) {
+    return !!(p.care.m.glp1 && p.gi.length) || !!window.Remedios?.travado(p);
+  },
+
+  /* quem vê calorias e proteína de cada refeição. Gestação e amamentação não têm meta; com a
+     porção parada, a meta da refeição também não aparece. */
   mostra(p = pf(), G = goals()) {
-    return p.nums != 'nao' && !!G.kcal && !p.care.d.renal;
+    return p.nums != 'nao' && !!G.kcal && !p.care.d.gest && !p.care.d.renal && !this.parada(p);
   },
 
   /* até onde a porção pode ir. Com doença ou saúde por responder, nada passa de 1,5. */
@@ -53,8 +60,8 @@ const Metas = {
   },
 
   porcao(x: Prato, meta: MetaRefeicao | null) {
-    /* semaglutida com enjoo ou intestino alterado: a porção não muda */
     const p = pf();
+    /* refeição pulada vale só para hoje: essa trava fica em planoHoje e na lista de troca */
     if (!meta || !x[1] || (p.care.m.glp1 && p.gi.length)) return 1;
     return clamp(Math.round((meta.kcal / x[1]) * 4) / 4, this.menor(x, meta), this.maior(p));
   },
