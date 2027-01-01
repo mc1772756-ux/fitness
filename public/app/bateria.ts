@@ -54,10 +54,6 @@ const tocarBateria = (() => {
       return pele.map((v, i) => 0.7 * v + 0.8 * esteira[i] * Math.exp(-i / R / 0.09));
     };
 
-  /* toms em sequência, um a cada `passo` segundos */
-  const virada = (t: number, notas: number[], passo = 0.11): [number, Peca][] =>
-    notas.map((f, k) => [t + k * passo, tambor(f, 0.35)]);
-
   /* volume de pico: botões baixos, momentos mais altos */
   const BOTAO = 0.15;
   const MOMENTO = 0.35;

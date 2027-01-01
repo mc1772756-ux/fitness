@@ -73,7 +73,6 @@ function draw(id: string, time: number, giro = EX[id].giro ?? GIRO) {
   const mas = corpo == 'm',
     K = 'var(--k)',
     G = 'var(--longe)',
-    V = 'var(--musc)',
     B = 'var(--pele)',
     hl = HL[id] || '';
   const { e, p, H, S, hd, l1, l2, a1, a2, A, lz2, az2 } = articular(id, time),

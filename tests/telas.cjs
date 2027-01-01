@@ -97,6 +97,8 @@ function medir() {
     if (
       /^(BUTTON|A|H1|H2|H3|SPAN|B|SUMMARY)$/.test(e.tagName) &&
       e.clientWidth > 0 &&
+      /* .sr: só para o leitor de tela */
+      !e.classList.contains('sr') &&
       e.scrollWidth > e.clientWidth + 2 &&
       getComputedStyle(e).display != 'inline'
     )

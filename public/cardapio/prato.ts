@@ -128,7 +128,6 @@
   function sugerir(L: PratoPontuado[], velho: Prato, slot: number): OpcaoPrato[] {
     const f = velho[4].split(' '),
       tipo = Variar.tipo(f, slot),
-      comum = (o: PratoPontuado) => o.f.filter(k => f.includes(k)).length,
       semVerdura = (o: PratoPontuado) => (verdura(f) && !verdura(o.f) ? 1 : 0),
       longe = (o: PratoPontuado) => Math.abs(o.x[1] - velho[1]) + 10 * Math.abs(o.x[2] - velho[2]);
     const [outro] = paraRodar(L.filter(o => Variar.tipo(o.f, slot) !== tipo)).sort(

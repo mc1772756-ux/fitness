@@ -12,7 +12,8 @@ interface ModAgua {
 
 interface ModBebidas {
   LISTA: Bebida[];
-  medir: (bebida: Bebida, ml: number) => BebidaMedida;
+  medir: (bebida: Bebida, ml: number, acucar?: boolean) => BebidaMedida;
+  adoca: (bebida: Bebida) => boolean;
   /** posição na lista e volume do que a IA viu; null quando não viu bebida */
   daFoto: (r: { bebida?: unknown; ml?: unknown } | null) => { i: number; ml: number } | null;
 }
@@ -62,7 +63,6 @@ interface ModAviso {
 
 interface ModAvisoBaixar {
   perguntar: (mb: number) => Promise<unknown>;
-  semEspaco: (mb: number) => void;
 }
 
 interface ModBackup {
@@ -82,8 +82,18 @@ interface ModBackup {
   juntarCodigos: (a: string | null, b: string | null) => string;
 }
 
+interface ModBaixarGrupos {
+  pacote: () => Promise<string[]>;
+  musicas: () => Promise<string[]>;
+  faixas: () => string[];
+  guardado: (url: string) => Promise<Response | undefined>;
+  apagado: (g: string) => string;
+  marcar: (g: string, motivo: string) => void;
+}
+
 interface ModBaixar {
   comecar: () => Promise<void>;
+  agora: (g: 'pacote' | 'musicas') => Promise<void>;
 }
 
 interface ModBanda {
@@ -367,6 +377,16 @@ interface ModFraseFim {
   escolher: (d: FimDoTreino, sorte?: () => number, usadas?: (string | number)[]) => string;
 }
 
+interface ModAnos80 {
+  compasso(p: PartesCompasso): void;
+  estilos: Record<number, Estilo80>;
+}
+interface ModEstudio {
+  mesa(c: BaseAudioContext, saida: AudioNode): AudioNode;
+  caixaGrande(c: BaseAudioContext, saida: AudioNode): AudioNode;
+  ecoSolo(c: BaseAudioContext, saida: AudioNode, atraso: number, t: number): AudioNode;
+  sintetizador(c: BaseAudioContext, saida: AudioNode, t: number, o: NotaSintetizada): void;
+}
 interface ModGeneros {
   compasso: (genero: string, p: PartesCompasso) => void;
 }
@@ -749,6 +769,22 @@ interface ModRotina {
   estimar: (porte: string, i: number) => number[];
 }
 
+interface ModCargaInicial {
+  inicial(id: string): number | null;
+  ajustar(
+    id: string,
+    kg: number,
+    reps: number,
+    rir: number,
+    alvo: number,
+  ): {
+    kg: number;
+    txt: string;
+  };
+  texto(id: string, kg: number): string;
+  improvisado(id: string): boolean;
+  lerPesos(texto: string): number[];
+}
 interface ModSerieTempo {
   PREPARO: number;
   anotar: (id: string | number, segundos: number, reps: number, lados: number) => void;
@@ -1217,7 +1253,7 @@ interface ModEntende {
 interface ModEntendeGuardar {
   ler: () => Promise<CfgEntende>;
   pronto: () => Promise<boolean>;
-  baixar: (andou: (feito: number, total: number) => void) => Promise<void>;
+  baixar: (andou: (feito: number, total: number) => void, pode?: () => boolean) => Promise<void>;
   apagar: () => Promise<void>;
 }
 interface ModEntendeEscolher {
@@ -1523,4 +1559,71 @@ interface ModPerfis {
   frase: (quando: 'comecar' | 'fim', onde?: OndeFrase) => string;
   fixoAte: () => string;
   id: () => string;
+}
+
+interface EscolhaAvisos {
+  treino?: boolean;
+  refeicao?: boolean;
+  agua?: boolean;
+  deitar?: boolean;
+}
+
+interface Aviso {
+  quando: number;
+  tipo: string;
+  titulo: string;
+  texto: string;
+  /** aba que o toque abre */
+  abrir: string;
+}
+
+/** o que um dia tem, para os avisos */
+interface DiaDoAviso {
+  /** hora do treino, ou vazio */
+  treino: string;
+  treinou: boolean;
+  /** café, almoço, lanche e jantar */
+  refeicoes: string[];
+  comeu: boolean[];
+  /** em minutos do dia */
+  agua: number[];
+  copos: number;
+  deitar: string;
+  /** horário preferido de treino, para o aviso de saudade */
+  hora: string;
+  acorda: number;
+  dorme: number;
+  ocupado: number[][];
+}
+
+interface ContextoAvisos {
+  agora: number;
+  hoje: string;
+  escolha: EscolhaAvisos;
+  nome: string;
+  calmo: boolean;
+  semComida: boolean;
+  ultimoTreino?: string;
+  dia: (dia: string) => DiaDoAviso;
+  dizer: (chave: string, dados: DadosFrase, onde: OndeFrase) => string;
+  dados: (tipo: string, dia: string) => DadosFrase;
+}
+
+interface ModNotificacoes {
+  ligado: (tipo: keyof EscolhaAvisos) => boolean;
+  depois: () => void;
+  sincronizar: () => Promise<void>;
+  apagar: () => Promise<void>;
+  suporta: () => boolean;
+  tipos: readonly (readonly [keyof EscolhaAvisos, string])[];
+}
+
+interface ModAvisosPlano {
+  montar: (c: ContextoAvisos) => Aviso[];
+  DIAS: number;
+}
+
+interface ModAvisosDados {
+  escolha: () => EscolhaAvisos;
+  contexto: () => ContextoAvisos;
 }

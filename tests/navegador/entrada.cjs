@@ -171,6 +171,12 @@ const T = {
       await ateSaude(p, 'musculo');
       for (let i = 0; i < 3; i++) await p.click('#bvOk');
       await fim(p);
+      /* na primeira semana a pergunta espera o passo do dia: encerra o guia */
+      await p.evaluate(() => {
+        Guardado.gravar('passo-prato-semana', '{"fim":true}');
+        render();
+      });
+      await p.click('#diaR > summary');
       await p.waitForSelector('#enDia [data-r]');
       A.match(await p.textContent('#enDia'), /Quanto você se exercita/);
       await p.click('#enDia [data-r="1"]');

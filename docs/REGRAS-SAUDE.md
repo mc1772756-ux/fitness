@@ -57,6 +57,15 @@ O app não pergunta o trimestre: 340 é menos que o 3º (452) e sobra no 1º (0)
 aviso de pressão abaixo de 90 por 60, versões fáceis aos 70+ ou IMC 40+,
 horário-limite do cochilo e a regra de quem recebe a sugestão de creatina.
 
+## Carga inicial (31/12)
+
+O peso de partida, sem histórico, é escolha do app: fração do peso corporal (no máximo o peso
+de IMC 27), menor para mulheres, 50+, menores de 18 e quem tem dor, limitação, pressão alta,
+problema no coração, gravidez ou nunca treinou. O ajuste pelas repetições que sobraram segue
+[Helms e outros, 2016][rir] (só o resumo foi lido).
+
+[rir]: https://doi.org/10.1519/SSC.0000000000000218
+
 ## Não incluído
 
 As diretrizes de hipertensão e colesterol pedem limitar álcool. O app só fala de álcool

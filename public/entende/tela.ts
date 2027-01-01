@@ -64,8 +64,19 @@
     folga = 0;
   const esperando = new Map<number, (d: { f?: number[]; t?: number[]; erro?: string }) => void>();
 
+  const ABERTA = 'baixar-ia-aberta';
+  if (Guardado.ler(ABERTA)) {
+    Guardado.apagar(ABERTA);
+    window.BaixarGrupos.marcar('ia', 'travou');
+    window.EntendeGuardar.apagar().catch(e => Erros.anotar('entende.tela.travou', e));
+  }
+  /* saindo do app, a memória é liberada (e um fechamento comum não conta como falha) */
+  addEventListener('pagehide', () => motor && parar());
+  document.addEventListener('visibilitychange', () => document.hidden && motor && parar());
+
   /* o modelo ocupa muita memória: sai depois de um tempo sem uso, ou se travar */
   function parar() {
+    Guardado.apagar(ABERTA);
     motor?.terminate();
     motor = null;
     for (const ok of esperando.values()) ok({ erro: 'parou' });
@@ -74,6 +85,8 @@
 
   function perguntar(cfg: CfgEntende, frase: string) {
     if (!motor) {
+      /* se o app fechar com esta marca, foi a IA: ela é desligada ao reabrir */
+      Guardado.gravar(ABERTA, '1');
       motor = new Worker('entende/motor.js');
       motor.onmessage = e => {
         esperando.get(e.data.id)?.(e.data);
@@ -141,21 +154,26 @@
   async function pintar() {
     if (!liga || !nota || liga.disabled) return;
     const tem = await window.EntendeGuardar.pronto();
+    const travou = window.BaixarGrupos.apagado('ia') === 'travou';
     liga.textContent = tem ? 'Apagar' : 'Baixar (80 MB)';
     liga.dataset.tem = tem ? '1' : '';
     nota.textContent = tem
       ? 'Ligado. A lupa sugere onde ir. A frase não sai do aparelho.'
-      : 'Uma IA pequena ajuda a lupa a entender o que você escreve. Use no Wi-Fi.';
+      : travou
+        ? 'Desligado: o app fechou enquanto usava a IA.'
+        : 'Uma IA pequena ajuda a lupa a entender o que você escreve. Desce no Wi-Fi.';
   }
 
   if (liga && nota) {
     liga.onclick = async () => {
       if (liga.dataset.tem) {
         parar();
+        window.BaixarGrupos.marcar('ia', 'sim');
         await window.EntendeGuardar.apagar();
         return pintar();
       }
       liga.disabled = true;
+      window.BaixarGrupos.marcar('ia', '');
       try {
         await window.EntendeGuardar.baixar((n, total) => {
           liga.textContent = `Baixando ${Math.round((n / total) * 100)}%`;

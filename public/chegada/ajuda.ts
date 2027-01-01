@@ -36,6 +36,7 @@
       [
         'Na Agenda: plano de 12 semanas, evolução e linha do tempo.',
         '<b>Adicionar ao calendário</b> cria lembretes no celular.',
+        'Em Ajustes, <b>Notificações</b> avisa treino, refeições, água e a hora de dormir.',
         'Na aba Sono, responda como dormiu. Após uma noite ruim, o treino fica mais leve.',
       ],
     ],

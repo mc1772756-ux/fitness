@@ -91,6 +91,8 @@ $('f').innerHTML =
       ) +
       (`<div id="eqcBox">` +
         fs('O que você tem em casa? Sem nada também dá.', chips('eqcasa', 'checkbox', EQCASA)) +
+        `<label>Pesos dos seus halteres, em kg (opcional)<input name="pesos" ` +
+        `autocomplete="off" placeholder="Ex.: 2 4 6"></label>` +
         `</div>` +
         (`<div id="eqaBox">` +
           fs(

@@ -16,6 +16,8 @@ interface Passo {
   /* ao voltar de "Trocar ou pular": segundos que faltavam e o lado */
   falta?: number;
   lado?: number;
+  /** peso estimado, ainda sem resposta */
+  pendente?: { kg: number; reps: number };
   feita?: boolean;
   pos?: number;
 }

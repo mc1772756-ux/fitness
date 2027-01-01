@@ -7,7 +7,7 @@ async function medir() {
   const p = await abrir();
   // CADA=10 mede só uma música em cada dez
   medidas = await p.evaluate(
-    async cada => {
+    async ({ cada, generos }) => {
       // espia o volume e o início de cada nota
       const vol = new WeakMap(),
         notas = [],
@@ -30,7 +30,7 @@ async function medir() {
         return st.call(this, t, ...r);
       };
       const out = [];
-      const todas = ['rock', 'eletronica', 'pop']
+      const todas = generos
         .flatMap(genero =>
           Object.entries(Banda.ACERVO).flatMap(([id, l]) =>
             l.filter(m => (m.genero ?? 'rock') === genero).map((m, versao) => [id, versao, genero]),
@@ -86,7 +86,10 @@ async function medir() {
       }
       return out;
     },
-    Number(process.env.CADA) || 1,
+    {
+      cada: Number(process.env.CADA) || 1,
+      generos: (process.env.GENEROS || 'rock,anos80,eletronica,pop').split(','),
+    },
   );
   A.deepEqual(p.erros, []);
   await p.context().close();

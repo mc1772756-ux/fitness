@@ -144,7 +144,7 @@
 
   function pintar(c: PedidoSono) {
     ctx = c;
-    const { docs, hoje, prof } = c,
+    const { docs, hoje } = c,
       r = docs['sono-' + hoje];
     const card = document.getElementById('sonoAviso'),
       aba = document.getElementById('dormir');

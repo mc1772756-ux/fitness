@@ -35,13 +35,43 @@ rodar({
     await p.click('#nx');
     A.equal(await p.inputValue('#sKg'), '20');
   }),
-  'iniciante não vê a pergunta de esforço': t({ prof: { ...ACAD, nivel: 'ini' } }, async p => {
-    await p.click('#go');
-    for (let i = 0; i < 12; i++) {
-      A.equal(await p.locator('#sRir').count(), 0);
+  'iniciante só vê a pergunta de esforço com peso': t(
+    { prof: { ...ACAD, nivel: 'ini' } },
+    async p => {
+      await p.click('#go');
+      /* a pergunta vem no descanso: vale se a tela anterior tinha peso */
+      let comPesoAntes = false;
+      for (let i = 0; i < 12; i++) {
+        const comPeso = (await p.locator('#sKg').count()) > 0;
+        if (!comPeso && !comPesoAntes) A.equal(await p.locator('#sRir').count(), 0);
+        comPesoAntes = comPeso;
+        await p.click('#nx');
+      }
+    },
+  ),
+  'sem histórico sugere a carga e acerta na série seguinte': t(
+    { prof: { ...ACAD, nivel: 'ini' } },
+    async p => {
+      await ateSerieComPeso(p);
+      A.match(await p.textContent('#serieBox'), /Comece com \d/);
+      const antes = +(await p.locator('#sKg').inputValue()).replace(',', '.');
+      A.ok(antes > 0);
       await p.click('#nx');
-    }
-  }),
+      await p.click('#sRir label:has-text("3 ou mais")');
+      for (let i = 0; i < 4 && !(await p.locator('#sKg').count()); i++) await p.click('#nx');
+      A.match(await p.textContent('#serieBox'), /Agora: .*subiu/);
+      A.ok(+(await p.locator('#sKg').inputValue()).replace(',', '.') > antes);
+    },
+  ),
+  'carga só estimada, sem resposta, não é anotada': t(
+    { prof: { ...ACAD, nivel: 'ini' } },
+    async p => {
+      await ateSerieComPeso(p);
+      await p.click('#nx');
+      const docs = (await p.dados()).docs;
+      A.equal(Object.values(docs).filter(d => d.type == 'carga').length, 0);
+    },
+  ),
   'volume da semana soma as séries por músculo': t(
     {
       aba: 'agenda',

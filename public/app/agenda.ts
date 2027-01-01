@@ -317,11 +317,16 @@ function calendario() {
       `DURATION:PT${t.curto ? 15 : dur}M`,
       'RRULE:FREQ=WEEKLY;BYDAY=' + BY[wd],
       'SUMMARY:' + (x.k == 'forca' ? 'Treino de força' : 'Caminhada'),
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      'DESCRIPTION:Hora de se preparar. Sem tempo? Abra e escolha a versão curta',
-      'TRIGGER:-PT15M',
-      'END:VALARM',
+      /* com a notificação ligada, o calendário não avisa de novo */
+      ...(window.Notificacoes?.ligado('treino')
+        ? []
+        : [
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:Hora de se preparar. Sem tempo? Abra e escolha a versão curta',
+            'TRIGGER:-PT15M',
+            'END:VALARM',
+          ]),
       'END:VEVENT',
     );
   }

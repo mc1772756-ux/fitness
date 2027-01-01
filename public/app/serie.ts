@@ -1,7 +1,7 @@
 /* ---------- Registro durante a série ---------- */
 /* O que foi feito no treino em andamento: séries, cargas e esforço por exercício */
-let sessao: SessaoSeries = { series: {}, rir: {}, peso: {} };
-const iniciarSeries = () => (sessao = { series: {}, rir: {}, peso: {} });
+let sessao: SessaoSeries = { series: {}, rir: {}, peso: {}, prox: {} };
+const iniciarSeries = () => (sessao = { series: {}, rir: {}, peso: {}, prox: {} });
 const CARDIO = ['marcha', 'marchasentada', 'caminhada', 'bicicleta', 'alongar'];
 const modoSimples = () => document.documentElement.hasAttribute('data-simples');
 /* Iniciante e modo simples não veem a pergunta de esforço, e a carga fica recolhida */
@@ -13,6 +13,29 @@ const RIR = [
   ['3', '3 ou mais'],
 ];
 const ultimaCarga = (id: string): SerieFeita | undefined => sessao!.peso[id] || cargas(id).at(-1);
+const semHistorico = (id: string) => !cargas(id).some(c => c.date != today());
+/* O peso do começo da série, já preenchido, e a linha que diz por quê */
+function dicaDeCarga(id: string): DicaCarga | null {
+  const CI = window.CargaInicial;
+  if (!CI) return null;
+  const feita = sessao!.peso[id];
+  if (semHistorico(id)) {
+    const prox = sessao!.prox[id];
+    if (prox) return { kg: prox.kg, linha: `Agora: ${CI.texto(id, prox.kg)}. ${prox.txt}` };
+    if (feita || cargas(id).length) return null;
+    const kg = CI.inicial(id);
+    if (!kg) return null;
+    const como = CI.improvisado(id) ? ' Use garrafas ou mochila: 1 litro pesa 1 kg.' : '';
+    return { kg, linha: `Comece com ${CI.texto(id, kg)}.${como}`, estimada: true };
+  }
+  if (feita) return null;
+  const g = sugestaoDe(id, evo()),
+    u = cargas(id).at(-1)!;
+  if (!g) return null;
+  const mudou = Math.round((g.kg - u.kg) * 100) / 100;
+  const porque = g.acao == 'subir' && mudou > 0 ? `, subiu ${virgula(mudou)} kg.` : `. ${g.txt}`;
+  return { kg: g.kg, linha: `Hoje: ${CI.texto(id, g.kg)}${porque}` };
+}
 /* quantas sobravam: perguntado no descanso, para a série não ficar cheia de campos */
 function htmlDoEsforco() {
   const cuidado = pf().care.d.has || pf().care.d.cardio || pf().care.d.gest;
@@ -29,7 +52,8 @@ function htmlDoEsforco() {
 function painelEsforco(g: Guiado, depoisDe: Element | null) {
   const s = g.steps[g.i],
     ant = g.steps[g.i - 1];
-  if (s.s || !ant?.s || ant.par || enxuto() || CARDIO.includes(ant.id!) || !depoisDe) return;
+  if (s.s || !ant?.s || ant.par || CARDIO.includes(ant.id!) || !depoisDe) return;
+  if (enxuto() && !comPeso(ant.id!)) return;
   depoisDe.insertAdjacentHTML('afterend', htmlDoEsforco());
   const caixa = $('play').querySelector('#sRir')!;
   const antes = sessao!.rir[ant.id!];
@@ -38,36 +62,45 @@ function painelEsforco(g: Guiado, depoisDe: Element | null) {
   caixa.addEventListener('change', e => {
     const rir = +(e.target as HTMLInputElement).value;
     sessao!.rir[ant.id!] = rir;
-    const peso = sessao!.peso[ant.id!];
-    if (ant.pos !== undefined && peso)
-      ant.pos = gravarCarga(ant.id!, peso.kg, peso.reps, rir, ant.pos);
+    const peso = ant.pendente || (ant.pos === undefined ? null : sessao!.peso[ant.id!]);
+    if (peso) registrarSerie(ant, peso.kg, peso.reps, rir);
+    delete ant.pendente;
   });
 }
 function painelSerie(s: Passo, q: Dose, depoisDe: Element | null, ultimo = false) {
   if (!s.s || !depoisDe || CARDIO.includes(s.id!)) return;
-  const u = comPeso(s.id!) ? ultimaCarga(s.id!) : null;
-  const campos = comPeso(s.id!)
+  const id = s.id!,
+    u = comPeso(id) ? ultimaCarga(id) : null,
+    dica = comPeso(id) ? dicaDeCarga(id) : null,
+    kg = dica?.kg ?? u?.kg;
+  const reps = u && u.kg == kg ? u.reps : q.reps;
+  const campos = comPeso(id)
     ? `<div class="two"><label>Peso (kg)<input id="sKg" inputmode="decimal" autocomplete="off" ` +
-      `value="${u ? virgula(u.kg) : ''}"></label><label>Repetições<input id="sRp" ` +
-      `inputmode="numeric" autocomplete="off" value="${u ? u.reps : q.reps}"></label></div>`
+      `value="${kg ? virgula(kg) : ''}"${dica?.estimada ? ' data-estimada' : ''}></label>` +
+      `<label>Repetições<input id="sRp" inputmode="numeric" autocomplete="off" ` +
+      `value="${u ? reps : q.reps}"></label></div>`
     : '';
-  const sug = u ? sugestaoDe(s.id!, evo())?.txt : '';
+  const hoje = dica ? `<p class="carga-hoje"><b>${dica.linha}</b></p>` : '';
   const passada = u
-    ? `<p class="small">Última vez: ${virgula(u.kg)} kg, ${u.reps} repetições. ${sug || ''}</p>`
+    ? `<p class="small">Última vez: ${virgula(u.kg)} kg, ${u.reps} repetições.</p>`
     : '';
-  /* sem descanso depois, a pergunta fica na própria série */
-  const esforco = ultimo && !enxuto() ? htmlDoEsforco() : '';
+  /* sem descanso depois, a pergunta fica na própria série.
+     Com peso, todos respondem: é o que acerta a carga, mesmo de quem está começando */
+  const esforco = ultimo && (!enxuto() || comPeso(id)) ? htmlDoEsforco() : '';
   if (!campos && !esforco) return;
   const caixa = document.createElement('div');
   caixa.id = 'serieBox';
   caixa.style.cssText = 'display:grid;gap:8px';
   caixa.innerHTML =
+    hoje +
     passada +
     (enxuto() && campos
-      ? `<details id="sAbre"><summary>Anotar peso</summary>${campos}</details>`
+      ? `<details id="sAbre"><summary>Mudar peso ou repetições</summary>${campos}</details>` +
+        esforco
       : campos + esforco);
   /* antes das instruções, para ficar à vista acima do botão */
   depoisDe.before(caixa);
+  window.Anilhas?.caixa(s.id!, caixa);
 }
 /* Guarda o que está na tela quando a série é concluída */
 function anotarSerie(s: Passo) {
@@ -78,12 +111,28 @@ function anotarSerie(s: Passo) {
   const marcado = document.querySelector('#serieBox input[name=rir]:checked');
   const rir = marcado ? +marcado.value : undefined;
   if (rir !== undefined) sessao!.rir[s.id!] = rir;
-  const abre = $('sAbre');
-  if (!$('sKg') || (abre && !abre.open)) return;
+  const abre = $('sAbre'),
+    campo = $('sKg') as HTMLInputElement | null;
+  if (!campo) return;
+  /* peso só estimado não vira histórico sem a pessoa responder ou mexer */
+  const intocado = campo.value == campo.defaultValue;
+  /* sem resposta ainda: peso só estimado, ou recolhido sem ninguém abrir */
+  const semResposta =
+    rir === undefined &&
+    ((campo.hasAttribute('data-estimada') && intocado) || (!!abre && !abre.open));
   const kg = +$('sKg').value.replace(',', '.');
   const reps = +$('sRp').value;
   if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) return;
+  /* fica à espera da resposta no descanso */
+  if (semResposta) s.pendente = { kg, reps };
+  else registrarSerie(s, kg, reps, rir);
+}
+function registrarSerie(s: Passo, kg: number, reps: number, rir: number | undefined) {
   s.pos = gravarCarga(s.id!, kg, reps, rir, s.pos);
+  if (rir !== undefined && semHistorico(s.id!) && window.CargaInicial) {
+    const alvo = doseDe(s.id!, evo()).reps;
+    sessao!.prox[s.id!] = window.CargaInicial.ajustar(s.id!, kg, reps, rir, alvo);
+  }
 }
 /* Um registro por dia: fica a série mais pesada, com o esforço da última */
 function gravarCarga(id: string, kg: number, reps: number, rir: number | undefined, pos?: number) {

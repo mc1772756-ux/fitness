@@ -42,4 +42,42 @@ rodar({
     console.log(todas.length + ' músicas; faltam: ' + ids.filter(i => !acervo[i]).join(', '));
     A.deepEqual(p.erros, []);
   },
+  'rock anos 80: os dez estilos tocam, sem estourar': async () => {
+    const p = await abrir();
+    const r = await p.evaluate(async () => {
+      const sr = 22050;
+      const saidas = [];
+      for (const arranjo of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]) {
+        const id = Object.keys(Banda.ACERVO).find(k =>
+          Banda.ACERVO[k].some(m => m.genero === 'anos80' && m.arranjo === arranjo),
+        );
+        const versao = Banda.lista(id).findIndex(m => m.genero === 'anos80');
+        const c = new OfflineAudioContext(2, sr * 25, sr);
+        await Banda.carregar(c);
+        /* dois trechos: estrofe com refrão e o último compasso com virada */
+        let t = 0;
+        for (let n = 0; n < 16; n++)
+          t += Banda.compasso(c, c.destination, t, { id, versao, dia: '2026-12-23', n, bpm: 160 });
+        const d = (await c.startRendering()).getChannelData(0);
+        let pico = 0;
+        let soma = 0;
+        for (const x of d) {
+          pico = Math.max(pico, Math.abs(x));
+          soma += x * x;
+        }
+        saidas.push({ arranjo, pico, medio: Math.sqrt(soma / d.length) });
+      }
+      const total = Object.values(Banda.ACERVO)
+        .flat()
+        .filter(m => m.genero === 'anos80').length;
+      return { saidas, total, exercicios: Object.keys(Banda.ACERVO).length };
+    });
+    console.log(r);
+    A.equal(r.total, r.exercicios, 'falta música anos 80 em algum exercício');
+    for (const x of r.saidas) {
+      A.ok(x.medio > 0.02, `arranjo ${x.arranjo} quase mudo`);
+      A.ok(x.pico < 2.5, `arranjo ${x.arranjo} alto demais`);
+    }
+    A.deepEqual(p.erros, []);
+  },
 });

@@ -321,6 +321,7 @@
                 <button class="ghost" id="abreFala">Falar o que comi</button>
                 <button class="ghost" id="abrePrato">Cadastrar meu prato</button>
                 <button class="ghost" id="abreLeitor">Ler código de barras</button>
+                <button class="ghost" id="comiFora">Comi fora</button>
               </div>
             </div>
           </div>
@@ -537,6 +538,7 @@
             ><label><input type="checkbox" id="padroesOn" /><span>Meus padrões</span></label
             ><label><input type="checkbox" id="passoOn" /><span>Passo da semana</span></label
             ><label><input type="checkbox" id="memoriaOn" /><span>Recados e aprendizado</span></label
+            ><label><input type="checkbox" id="fotosOn" /><span>Fotos de progresso</span></label
             ><label
               >Aniversário (opcional)
               <input id="aniv" placeholder="dia/mês" inputmode="numeric" maxlength="5" size="6"
@@ -552,6 +554,11 @@
           <p class="small dim" id="entendeT"></p>
           <button type="button" class="ghost" id="entendeB">Baixar (80 MB)</button>
         </section>
+        <section style="padding-bottom: 28px" id="avisosS"></section>
+        <details style="margin-bottom: 28px" id="baixadosS">
+          <summary><h2>Baixado no aparelho</h2></summary>
+          <ul id="baixadosL"></ul>
+        </details>
         <section style="padding-bottom: 28px" id="treinoS">
           <h2>Treino</h2>
           <div class="chips" id="vibraBox" style="margin-top: 6px">
@@ -637,6 +644,8 @@
             href="https://www.paho.org/pt/noticias/26-11-2020-oms-lanca-novas-diretrizes-sobre-atividade-fisica-e-comportamento-sedentario"
             >OMS/OPAS, 150 a 300 minutos por semana para adultos</a
           >. Progressão de treino: <a href="https://pubmed.ncbi.nlm.nih.gov/19204579/">ACSM</a>.
+          Carga inicial acertada pelas repetições que sobram:
+          <a href="https://doi.org/10.1519/SSC.0000000000000218">Helms e outros, 2016</a>.
           Descanso entre séries:
           <a href="https://doi.org/10.1007/s40279-017-0788-x">força, revisão de 2018</a> e
           <a href="https://doi.org/10.3389/fspor.2024.1429789">massa muscular, revisão de 2024</a>.
@@ -749,8 +758,12 @@
     <script src="plano/rotina.js"></script>
     <script src="faixas/lista.js"></script>
     <script src="banda/faixas.js"></script>
+    <script src="banda/estudio.js"></script>
     <script src="banda/banda.js"></script>
     <script src="banda/generos.js"></script>
+    <script src="banda/anos80.js"></script>
+    <script src="banda/anos80-classicos.js"></script>
+    <script src="banda/anos80-mais.js"></script>
     <script src="banda/musica-extra.js"></script>
     <script src="plano/corpo.js"></script>
     <script src="plano/musculos.js"></script>
@@ -834,6 +847,8 @@
     <script src="app/humor.js"></script>
     <script src="app/carga.js"></script>
     <script src="app/serie.js"></script>
+    <script src="app/carga-inicial.js"></script>
+    <script src="app/anilhas.js"></script>
     <script src="app/volume.js"></script>
     <script src="app/rock.js"></script>
     <script src="app/editar.js"></script>
@@ -842,7 +857,9 @@
     <script src="app/roteiros.js"></script>
     <script src="app/gravadas.js"></script>
     <script src="app/baixar-aviso.js"></script>
+    <script src="app/baixar-grupos.js"></script>
     <script src="app/baixar.js"></script>
+    <script src="app/baixados.js"></script>
     <script src="app/serie-tempo.js"></script>
     <script src="app/treino.js"></script>
     <script src="app/pausa-ativa.js"></script>
@@ -917,6 +934,7 @@
     <script src="fala/tela.js"></script>
     <script src="fora/dados.js"></script>
     <script src="fora/tela.js"></script>
+    <script src="fora/comi.js"></script>
     <script src="cardapio/despensa.js"></script>
     <script src="cardapio/tematicas.js"></script>
     <script src="cardapio/equipamentos.js"></script>
@@ -971,6 +989,11 @@
     <script src="design/relogio.js"></script>
     <script src="design/engrenagem.js"></script>
     <script src="design/topo.js"></script>
+    <script src="frases/avisos.js"></script>
+    <script src="avisos/plano.js"></script>
+    <script src="avisos/dados.js"></script>
+    <script src="avisos/envio.js"></script>
+    <script src="avisos/tela.js"></script>
     <script src="design/em-dia.js"></script>
     <script src="perfis/regras.js"></script>
     <script src="perfis/tela.js"></script>
@@ -1055,6 +1078,7 @@
     <script src="musicas/eletronica.js"></script>
     <script src="musicas/pop.js"></script>
     <script src="musicas/mais.js"></script>
+    <script src="musicas/anos80.js"></script>
     <script src="livros/acervo.js"></script>
   </body>
 </html>

@@ -82,6 +82,36 @@ const Fala = (() => {
     ['cafe', 'Café, infusão 10%', 50, { copo: 150, xicara: 50 }],
     ['refrigerante', 'Refrigerante, tipo cola', 350, { copo: 240, lata: 350 }],
     ['suco acerola', 'Acerola, suco', 240, { copo: 240 }],
+    ['suco abacaxi', 'Suco de abacaxi', 240, { copo: 240 }],
+    ['suco abacaxi adocado', 'Suco de abacaxi com açúcar', 240, { copo: 240 }],
+    ['suco tangerina', 'Suco de tangerina', 240, { copo: 240 }],
+    ['suco tangerina adocado', 'Suco de tangerina com açúcar', 240, { copo: 240 }],
+    ['suco maca', 'Suco de maçã', 240, { copo: 240 }],
+    ['suco maca adocado', 'Suco de maçã com açúcar', 240, { copo: 240 }],
+    ['suco maracuja', 'Suco de maracujá', 240, { copo: 240 }],
+    ['suco maracuja adocado', 'Suco de maracujá com açúcar', 240, { copo: 240 }],
+    ['suco goiaba', 'Suco de goiaba', 240, { copo: 240 }],
+    ['suco goiaba adocado', 'Suco de goiaba com açúcar', 240, { copo: 240 }],
+    ['suco manga', 'Suco de manga', 240, { copo: 240 }],
+    ['suco manga adocado', 'Suco de manga com açúcar', 240, { copo: 240 }],
+    ['suco caju', 'Suco de caju', 240, { copo: 240 }],
+    ['suco caju adocado', 'Suco de caju com açúcar', 240, { copo: 240 }],
+    ['suco morango', 'Suco de morango', 240, { copo: 240 }],
+    ['suco morango adocado', 'Suco de morango com açúcar', 240, { copo: 240 }],
+    ['suco mamao', 'Suco de mamão', 240, { copo: 240 }],
+    ['suco mamao adocado', 'Suco de mamão com açúcar', 240, { copo: 240 }],
+    ['suco melao', 'Suco de melão', 240, { copo: 240 }],
+    ['suco melao adocado', 'Suco de melão com açúcar', 240, { copo: 240 }],
+    ['suco melancia', 'Suco de melancia', 240, { copo: 240 }],
+    ['suco melancia adocado', 'Suco de melancia com açúcar', 240, { copo: 240 }],
+    ['suco limao', 'Suco de limão', 240, { copo: 240 }],
+    ['suco limao adocado', 'Suco de limão com açúcar', 240, { copo: 240 }],
+    ['suco uva', 'Suco de uva integral', 240, { copo: 240 }],
+    ['suco laranja adocado', 'Suco de laranja com açúcar', 240, { copo: 240 }],
+    ['suco acerola adocado', 'Suco de acerola com açúcar', 240, { copo: 240 }],
+    ['suco adocado', 'Suco de laranja com açúcar', 240, { copo: 240 }],
+    ['limonada', 'Suco de limão', 240, { copo: 240 }],
+    ['limonada adocado', 'Suco de limão com açúcar', 240, { copo: 240 }],
     ['suco laranja', 'Laranja, pêra, suco', 240, { copo: 240 }],
     ['suco', 'Laranja, pêra, suco', 240, { copo: 240 }],
     ['pera', 'Pêra, Williams, crua', 130, {}],
@@ -194,6 +224,19 @@ const Fala = (() => {
       .replace(/\bsem\b/g, ', sem')
       .replace(/(\d),(\d)/g, '$1.$2')
       .replace(/\b(sururu)(?: cozido)?,? (?:com|no|ao|em) leite de coco\b/g, '$1 leite coco')
+      /* "suco natural de caju": o adjetivo não pode esconder a fruta */
+      .replace(/\bsuco(?: natural| integral| gelado)+\b/g, 'suco')
+      /* "suco com açúcar" é uma coisa só: açúcar antes, no meio ou depois */
+      .replace(/\bsuco com acucar (de [a-z]+)/g, 'suco $1 adocado')
+      .replace(/\bcom acucar,? (suco(?: de [a-z]+)?|limonada)\b/g, '$1 adocado')
+      .replace(
+        new RegExp(
+          '\\b(suco(?: de [a-z]+)?|limonada)(?: natural| integral| gelad[oa]| com gelo)*' +
+            '(?:,| e)? (?:com |e )(?:muito |pouco |um pouco de )?acucar\\b',
+          'g',
+        ),
+        '$1 adocado',
+      )
       /* "rocambole com carne" é um prato só */
       .replace(
         /\brocambole(?: de batata| recheado| salgado)* (?:com|de) carne(?: moida)?\b/g,

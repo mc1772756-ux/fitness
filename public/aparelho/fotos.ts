@@ -39,6 +39,24 @@
     (await mexer('readonly', (s): IDBRequest<FotoProgresso[]> => s.getAll())).sort(
       (a, b) => a.data.localeCompare(b.data) || a.id.localeCompare(b.id),
     );
+  /* desligada por padrão; quem já tinha foto continua vendo */
+  const CHAVE = 'passo-prato-fotos-progresso';
+  const ligada = () => {
+    const v = Guardado.ler(CHAVE);
+    return v ? v == '1' : !!lista.length;
+  };
+  function mostrar() {
+    $('progS')!.hidden = !ligada();
+    const c = $('fotosOn') as HTMLInputElement | null;
+    if (c) c.checked = ligada();
+  }
+  /* uma por mês: avisa quando a última já tem 30 dias */
+  function lembrete() {
+    const ultima = lista.at(-1)?.data;
+    const dias = ultima ? Math.floor((Date.now() - +new Date(ultima + 'T12:00')) / 864e5) : 0;
+    $('pgMes')!.textContent =
+      dias >= 30 ? `A última foto tem ${dias} dias. Já pode tirar a deste mês.` : '';
+  }
   async function somar(novas: FotoProgresso[]) {
     await mexer('readwrite', s => {
       novas.forEach(f => s.put(f));
@@ -127,6 +145,8 @@
   async function desenhar() {
     if (!$('pgLista')) return;
     lista = await todas();
+    mostrar();
+    lembrete();
     $('pgTem')!.hidden = !lista.length;
     const linha = (f: FotoProgresso) => `
       <div class="item">
@@ -176,14 +196,14 @@
   function iniciar() {
     const s = $('progS');
     if (!s || !window.indexedDB) return;
-    s.hidden = false;
     const op = POSES.map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
     s.innerHTML = `
       <h2>Fotos de progresso</h2>
       <p class="dim" style="margin:6px 0 12px">
-        Ficam só neste aparelho e não vão para a internet nem para a IA.
+        Uma por mês basta. Ficam só neste aparelho e não vão para a internet nem para a IA.
         Quem usa este aparelho desbloqueado pode vê-las.
       </p>
+      <p id="pgMes" class="small"></p>
       <div class="two">
         <label>Posição<select id="pgPose">${op}</select></label>
         <label>Data<input type="date" id="pgData"></label>
@@ -201,6 +221,12 @@
         <div id="pgComp"></div>
         <div id="pgLista" style="margin-top:12px"></div>
       </div>`;
+    mostrar();
+    $('fotosOn')?.addEventListener('change', (e: Event) => {
+      Guardado.gravar(CHAVE, (e.target as HTMLInputElement).checked ? '1' : '0');
+      mostrar();
+      render();
+    });
     $('pgData')!.value = new Date().toLocaleDateString('sv');
     $('pgArq')!.onchange = adicionar;
     $('pgVer')!.onchange = () => {

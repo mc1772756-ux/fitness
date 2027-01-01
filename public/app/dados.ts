@@ -41,6 +41,8 @@ const DEF = {
   suplVisto: '',
   acad: [] as string[],
   eqcasa: [] as string[],
+  /* quilos dos halteres de casa, como '2 4 6' (app/carga-inicial.ts) */
+  pesos: '',
   eqacad: [
     'halteres',
     'banco',

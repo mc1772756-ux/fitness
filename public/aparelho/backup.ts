@@ -15,6 +15,7 @@
     k !== 'passo-prato-v1' &&
     k !== 'passo-prato-instalar' &&
     k !== 'passo-prato-baixar' &&
+    !k.startsWith('passo-prato-avisos') &&
     !k.startsWith('passo-prato-entende');
   // Os textos vão parar na tela: tira < e > e chaves que mexem no protótipo.
   const limpar = (v: any, n = 0): any => {

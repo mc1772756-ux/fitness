@@ -1,4 +1,4 @@
-// Treino guiado: um boneco só, e o quadro aproveita a tela sem esconder o relógio.
+// Treino guiado: um boneco só, e o quadro vai até o botão sem esconder o relógio.
 const { abrir, rodar } = require('./lib.cjs'),
   A = require('assert');
 
@@ -42,8 +42,10 @@ rodar({
   'quadro grande e relógio inteiro acima do botão': async () => {
     for (const altura of [640, 701, 844])
       for (const x of await passos(altura)) {
-        A.ok(x.quadro >= Math.floor(altura * 0.22), `${x.titulo} ${altura}: ${x.quadro}`);
-        A.ok(x.quadro <= altura * 0.52 + 1, `${x.titulo} ${altura}: ${x.quadro}`);
+        /* no descanso o boneco sai: fica o círculo que respira e o relógio */
+        if (x.titulo != 'Descanse')
+          A.ok(x.quadro >= Math.floor(altura * 0.22), `${x.titulo} ${altura}: ${x.quadro}`);
+        A.ok(x.quadro <= x.botao + 1, `${x.titulo} ${altura}: quadro atrás do botão`);
         A.ok(x.relogio <= x.botao + 1, `${x.titulo} ${altura}: relógio atrás do botão`);
       }
   },

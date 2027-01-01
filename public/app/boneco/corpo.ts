@@ -58,8 +58,7 @@ const Corpo = (() => {
     const M = mas ? Medidas.m : Medidas.f;
     const v3 = (q: Ponto2D, z: number) => [q[0], q[1], z];
     const longe = (z: number) => z * co < -3.5;
-    const QU = mas ? 5.6 : 6.4,
-      OM = mas ? 13 : 11;
+    const OM = mas ? 13 : 11;
     /* cabeça maior e mais perto dos ombros: proporção de gente */
     const CAB = 1.18,
       PESCOCO = 0.81;

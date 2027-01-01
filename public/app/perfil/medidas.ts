@@ -197,6 +197,8 @@ $('wipe').onclick = () => {
           'conexão e toque em Apagar minhas fotos doadas.',
       ),
     );
+  /* os avisos param e o servidor esquece o aparelho */
+  window.Notificacoes?.apagar().catch(e => Erros.anotar('perfil.medidas.avisos', e));
   /* a IA opcional da lupa também sai do aparelho */
   window.EntendeGuardar?.apagar().catch(e => Erros.anotar('perfil.medidas.entende', e));
   dirty = false;
