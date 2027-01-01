@@ -81,16 +81,17 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
   window.Passo?.trocarArroz(dias, pools, primeiro);
   /* dia acima do teto de proteína: troca o prato mais proteico por um com menos */
   const limite = goals().p! * teto();
-  const proteina = (d: DiaCardapio) => {
-    const { f, extras } = planoDia(d, comprados);
+  const semanaDe = (n: number) => (new Date().getDay() + inicio + n) % 7;
+  const proteina = (d: DiaCardapio, n: number) => {
+    const { f, extras } = planoDia(d, comprados, 0, semanaDe(n));
     return (
-      d.reduce((s, o) => s + (o ? o.x[2] * fatorDe(o, f) : 0), 0) +
+      d.reduce((s, o, i) => s + (o ? o.x[2] * fatorDe(o, f[i]) : 0), 0) +
       extras.reduce((s, o) => s + o.x[2], 0)
     );
   };
   for (let d = primeiro; limite && d < 7; d++) {
     const dia = dias[d];
-    for (let n = 0; n < 8 && proteina(dia) > limite; n++) {
+    for (let n = 0; n < 8 && proteina(dia, d) > limite; n++) {
       const usados = new Set(dia.map(o => o?.x[0]));
       const porProteina = dia
         .map((o, i) => i)
@@ -112,14 +113,14 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
       if (!trocou) break;
     }
   }
-  const diaCusto = (d: DiaCardapio) => {
-      const { f, extras } = planoDia(d, comprados);
+  const diaCusto = (d: DiaCardapio, n: number) => {
+      const { f, extras } = planoDia(d, comprados, 0, semanaDe(n));
       return (
-        d.reduce((s, o) => s + (o ? custo(o) * fatorDe(o, f) : 0), 0) +
+        d.reduce((s, o, i) => s + (o ? custo(o) * fatorDe(o, f[i]) : 0), 0) +
         extras.reduce((s, o) => s + custo(o), 0)
       );
     },
-    total = () => dias.reduce((s, d) => s + diaCusto(d), 0),
+    total = () => dias.reduce((s, d, n) => s + diaCusto(d, n), 0),
     orc = +p.orc || 0;
   interface Troca {
     d: number;
@@ -154,7 +155,9 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
     }
   return {
     dias,
-    planos: dias.map((d, n) => (n || inicio ? planoDia(d, comprados) : planoHoje())),
+    planos: dias.map((d, n) =>
+      n || inicio ? planoDia(d, comprados, 0, semanaDe(n)) : planoHoje(),
+    ),
     total: total(),
     orc,
   };

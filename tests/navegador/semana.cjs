@@ -69,7 +69,7 @@ rodar({
   'glp1 com enjoo: porção não cresce e os reforços são pequenos': () =>
     com({ prof: { rem: ['glp1'], gi: ['enjoo'] } }, async p => {
       const planos = await p.evaluate(() => semana().planos);
-      A.ok(planos.every(x => x.f === 1));
+      A.ok(planos.every(x => x.f.every(v => v === 1)));
       A.ok(
         planos.some(x => x.extras.length > 0),
         'sem lanche pequeno para completar',
@@ -83,7 +83,12 @@ rodar({
         const soma = l => l.reduce((a, o) => a + (o ? o.x[2] : 0), 0);
         return {
           meta: goals().p,
-          prot: dias.map((d, n) => soma(d) * planos[n].f + soma(planos[n].extras)),
+          prot: dias.map(
+            (d, n) =>
+              soma(
+                d.map((o, i) => o && { x: o.x.map((v, c) => (c == 2 ? v * planos[n].f[i] : v)) }),
+              ) + soma(planos[n].extras),
+          ),
         };
       });
       A.ok(
@@ -115,8 +120,11 @@ rodar({
     com({}, async p => {
       await p.mais();
       await p.click('#menu [data-swap="1"]');
+      await p.click('#trocarPrato [data-usar]');
       const menu = await p.$$eval('#menu article > p', ps => ps.map(x => x.textContent));
-      const hoje = (await dias(p))[0].itens.map(t => t.replace(/^[^:]+:\s*/, ''));
+      const hoje = (await dias(p))[0].itens.map(t =>
+        t.replace(/^[^:]+:\s*/, '').replace(/, porção [\d,]+×$/, ''),
+      );
       A.deepEqual(
         hoje.slice(0, 4),
         menu,
@@ -152,15 +160,17 @@ rodar({
       );
       A.equal(await p.evaluate(() => window.__clip), esperado);
     }),
-  'semana: porcoes entre 1 e 1,5 e o aviso aparece so quando passa de 1': () =>
+  'semana: cada refeicao com a sua porcao, escrita na linha quando nao e 1': () =>
     com({}, async p => {
       const f = await p.evaluate(() => semana().planos.map(x => x.f));
-      for (const v of f) A.ok(v >= 1 && v <= 1.5, 'fator fora de 1-1,5: ' + f.join(','));
-      const avisos = (await dias(p)).map(d => d.itens.filter(t => t.startsWith('Porções')).length);
+      for (const v of f.flat()) A.ok(v >= 0.75 && v <= 1.5, 'fator fora de 0,75-1,5: ' + f);
+      const marcadas = (await dias(p)).map(
+        d => d.itens.filter(t => /porção [\d,]+×/.test(t)).length,
+      );
       A.deepEqual(
-        avisos,
-        f.map(v => (v > 1 ? 1 : 0)),
-        'aviso de porcao: ' + avisos.join(',') + ' fatores: ' + f.join(','),
+        marcadas,
+        f.map(l => l.filter(v => v != 1).length),
+        'linhas com porcao: ' + marcadas + ' fatores: ' + f.join(' | '),
       );
     }),
   'reforco: lista bate com o plano e Comi isso registra Reforço': () =>
@@ -256,7 +266,7 @@ rodar({
         'numero na semana: ' + (txt.match(/.{0,20}(kcal|g de proteína|\d×).{0,10}/) || [''])[0],
       );
       /* a porcao cresce pela referencia que nao aparece na tela */
-      const f = await p.evaluate(() => semana().planos.some(x => x.f > 1));
+      const f = await p.evaluate(() => semana().planos.some(x => x.f.some(v => v > 1)));
       A.ok(f, 'porcao deveria crescer mesmo sem numeros');
       A.ok((await compras(p)).length > 5);
     }),
@@ -271,6 +281,7 @@ rodar({
       A.ok(await p.isHidden('#refazLista'));
       await p.mais();
       await p.click('#menu [data-swap="1"]');
+      await p.click('#trocarPrato [data-usar]');
       await p.click('#copiaLista');
       await p.waitForSelector('#refazLista:not([hidden])');
       const lista = await compras(p),

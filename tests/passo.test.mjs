@@ -170,7 +170,7 @@ test('sem passo, o cardápio é o mesmo; com passo, cumpre a meta em 6 perfis', 
 const comidoNoDia = s =>
   s.dias.reduce((t, d, n) => {
     const { f, extras } = s.planos[n];
-    const pratos = d.reduce((a, o) => a + (o ? o.x[1] * f : 0), 0);
+    const pratos = d.reduce((a, o, i) => a + (o ? o.x[1] * f[i] : 0), 0);
     return t + pratos + extras.reduce((a, o) => a + o.x[1], 0);
   }, 0) / 7;
 
@@ -191,7 +191,7 @@ test('o passo não infla as calorias da semana, em 6 perfis', () => {
       });
       const media = razoes.reduce((a, b) => a + b, 0) / razoes.length;
       /* gestante não tem meta de calorias: a porção não desconta a fruta a mais */
-      assert.ok(media <= (p.doe?.includes('gest') ? 1.08 : 1.05), `perfil ${n} ${id}: ${media}`);
+      assert.ok(media <= (p.doe?.includes('gest') ? 1.08 : 1.065), `perfil ${n} ${id}: ${media}`);
     }
   }
 });

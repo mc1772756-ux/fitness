@@ -229,6 +229,8 @@ interface Window {
   CompraTela: typeof CompraTela;
   Favoritos: typeof Favoritos;
   Marmita: typeof Marmita;
+  Metas: typeof Metas;
+  TrocarPrato: typeof TrocarPrato;
   Troca: typeof Troca;
   Safra: typeof Safra;
 }

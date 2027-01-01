@@ -27,7 +27,9 @@
     // só desconta o que passar do que o cardápio já deixa de folga na meta
     const excesso = Math.min(total, Math.max(0, total - sobra));
     if (!excesso) return fatores;
-    const energia = pratos.map(o => (o && !o.fixa && o.x[5] ? soma(o.x, f, 1) : 0));
+    const energia = pratos.map((o, i) =>
+      o && !o.fixa && o.x[5] ? soma(o.x, typeof f == 'number' ? f : f[i], 1) : 0,
+    );
     for (const b of bebidas) {
       const depois = energia.map((kcal, i) =>
         i >= vez(b.at) && !feitas.some(m => m.i === i && m.at < b.at) ? kcal : 0,

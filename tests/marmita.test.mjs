@@ -18,7 +18,7 @@ const abrir = (perfil = {}) => {
 const nome = (app, i) => app.escolha(i).x[0];
 const criar = (app, i, dias) => {
   const n = nome(app, i);
-  app.Marmita.criar(i, n, dias, app.planoHoje().f);
+  app.Marmita.criar(i, n, dias, app.planoHoje().f[i]);
   return n;
 };
 

@@ -87,7 +87,7 @@ test('a porção acompanha a meta do dia sem mudar a compra', () => {
   const total = s => {
     const { f, extras } = s.planos[0];
     return (
-      s.dias[0].reduce((t, o) => t + (o ? o.x[1] * f : 0), 0) +
+      s.dias[0].reduce((t, o, i) => t + (o ? o.x[1] * f[i] : 0), 0) +
       extras.reduce((t, o) => t + o.x[1], 0)
     );
   };

@@ -48,19 +48,8 @@ const foto = async (p, r) => {
   await p.waitForSelector('#scanGo:not([disabled])');
   await p.click('#scanGo');
 };
-const nomesMenu = async p => {
-  const out = [[], [], [], []];
-  for (let i = 0; i < 4; i++)
-    for (let k = 0; k < 25; k++) {
-      const n = await p.textContent(`#menu article:nth-child(${i + 1}) > p`);
-      if (out[i].includes(n)) break;
-      out[i].push(n);
-      if (!(await p.$(`#menu [data-swap="${i}"]`))) break;
-      await p.mais();
-      await p.click(`#menu [data-swap="${i}"]`);
-    }
-  return out;
-};
+/* o prato de cada refeição e todos os que podem entrar no lugar dele */
+const nomesMenu = async p => p.evaluate(() => MENU.map((_, i) => opts(i).map(o => o.x[0])));
 const todos = async p => (await nomesMenu(p)).flat();
 const MEATS = /frango|carne|peixe|atum|sardinha|bife|linguiça|lombo|moída|porco|picanha/i;
 const achou = (lista, re) => lista.filter(n => re.test(n));
@@ -251,6 +240,7 @@ rodar({
       const a = await p.textContent('#menu article:nth-child(1) > p');
       await p.mais();
       await p.click('#menu [data-swap="0"]');
+      await p.click('#trocarPrato [data-usar]');
       const b = await p.textContent('#menu article:nth-child(1) > p');
       A.notEqual(a, b, 'Trocar nao mudou');
     }),

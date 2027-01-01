@@ -43,7 +43,8 @@ function renderMenu() {
         `<button class="link" data-volta="${i}">Desfazer</button></article>`
       );
     const [x, k, o] = pickOf(i);
-    const porcao = x && porcaoHoje(x, o?.fixa ? 1 : fatorDe(o!, hoje.f), o?.marmita ? 1 : menos[i]);
+    const porcao =
+      x && porcaoHoje(x, o?.fixa ? 1 : fatorDe(o!, hoje.f[i]), o?.marmita ? 1 : menos[i]);
     const avisos =
       pulando === i
         ? `<div class="tip" role="alert">${Remedios.riscos(p, i)
@@ -89,11 +90,11 @@ function renderMenu() {
         ? `${window.Pratos?.svg?.(x[0], x[4]) || ''}<p>${x[0]}</p>` +
           `${
             p.nums == 'nao'
-              ? fatorDe(o!, hoje.f) > 1 && !o!.marmita
+              ? fatorDe(o!, hoje.f[i]) > 1 && !o!.marmita
                 ? '<span class="dim">Porção maior</span> '
                 : ''
               : `<span class="dim">${R(porcao!.kcal)} kcal, ${R(porcao!.p)} g de ` +
-                `proteína${fatorDe(o!, hoje.f) != 1 ? `, porção ${vezes(fatorDe(o!, hoje.f))}×` : ''}` +
+                `proteína${fatorDe(o!, hoje.f[i]) != 1 ? `, porção ${vezes(fatorDe(o!, hoje.f[i]))}×` : ''}` +
                 `${menos[i] < 1 && !o!.marmita ? ', menor pelas bebidas' : ''}</span>`
           }${
             o!.falta?.length

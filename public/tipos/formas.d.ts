@@ -1144,8 +1144,26 @@ interface PedidoRepetir {
   addMeal: (nome: string, itens: ItemRefeicao[]) => void;
 }
 /** Um dia da semana calculado: tamanho da porção e reforços. */
-interface PlanoDoDia {
+/** um prato na lista de troca, já na porção */
+interface OpcaoPerto {
+  o: PratoPontuado;
   f: number;
+  kcal: number;
+  p: number;
+  cabe: boolean;
+  longe: number;
+  falta: string[];
+  semProteina: boolean;
+  semEnergia: boolean;
+}
+/** calorias e proteína que uma refeição pede */
+interface MetaRefeicao {
+  kcal: number;
+  p: number;
+}
+interface PlanoDoDia {
+  /** porção de cada refeição */
+  f: number[];
   extras: PratoPontuado[];
 }
 interface RegrasBebida {
@@ -1161,7 +1179,7 @@ interface RegrasBebida {
 interface PedidoDesconto {
   /** o prato de cada refeição de hoje */
   pratos: (PratoPontuado | null)[];
-  f: number;
+  f: number | number[];
   bebidas: { kcal: number; at: number }[];
   /** refeições do cardápio já anotadas */
   feitas: { i: number; at: number }[];
@@ -1204,7 +1222,8 @@ interface CompraGuardada {
   custo: number;
   dias: Record<string, string[]>;
   extras: Record<string, string[]>;
-  porcoes: Record<string, number>;
+  /** porção de cada refeição; lista antiga: uma só por dia */
+  porcoes: Record<string, number | number[]>;
   previsto: Record<string, Gramas>;
   gasto: Record<string, Gramas>;
   refeito?: Record<string, Gramas>;
