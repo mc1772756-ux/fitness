@@ -12,7 +12,8 @@ interface ModAgua {
 
 interface ModBebidas {
   LISTA: Bebida[];
-  medir: (bebida: Bebida, ml: number) => BebidaMedida;
+  medir: (bebida: Bebida, ml: number, acucar?: boolean) => BebidaMedida;
+  adoca: (bebida: Bebida) => boolean;
   /** posição na lista e volume do que a IA viu; null quando não viu bebida */
   daFoto: (r: { bebida?: unknown; ml?: unknown } | null) => { i: number; ml: number } | null;
 }
