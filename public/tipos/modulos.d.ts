@@ -62,7 +62,6 @@ interface ModAviso {
 
 interface ModAvisoBaixar {
   perguntar: (mb: number) => Promise<unknown>;
-  semEspaco: (mb: number) => void;
 }
 
 interface ModBackup {
@@ -82,8 +81,18 @@ interface ModBackup {
   juntarCodigos: (a: string | null, b: string | null) => string;
 }
 
+interface ModBaixarGrupos {
+  pacote: () => Promise<string[]>;
+  musicas: () => Promise<string[]>;
+  faixas: () => string[];
+  guardado: (url: string) => Promise<Response | undefined>;
+  apagado: (g: string) => string;
+  marcar: (g: string, motivo: string) => void;
+}
+
 interface ModBaixar {
   comecar: () => Promise<void>;
+  agora: (g: 'pacote' | 'musicas') => Promise<void>;
 }
 
 interface ModBanda {
@@ -1217,7 +1226,7 @@ interface ModEntende {
 interface ModEntendeGuardar {
   ler: () => Promise<CfgEntende>;
   pronto: () => Promise<boolean>;
-  baixar: (andou: (feito: number, total: number) => void) => Promise<void>;
+  baixar: (andou: (feito: number, total: number) => void, pode?: () => boolean) => Promise<void>;
   apagar: () => Promise<void>;
 }
 interface ModEntendeEscolher {

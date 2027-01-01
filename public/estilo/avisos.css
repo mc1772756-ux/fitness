@@ -1,4 +1,27 @@
-/* pergunta das músicas e aviso de falta de espaço (app/baixar-aviso.js) */
+/* lista "Baixado no aparelho" nos Ajustes (app/baixados.js) */
+#baixadosS h2 {
+  display: inline;
+}
+#baixadosS summary {
+  cursor: pointer;
+  min-height: 44px;
+}
+#baixadosL {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0 0;
+}
+#baixadosL li {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding-block: 6px;
+}
+#baixadosL small {
+  display: block;
+}
+/* toque único do download (app/baixar-aviso.js) */
 #baixarAviso {
   position: fixed;
   z-index: 9;

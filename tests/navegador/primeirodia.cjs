@@ -1,4 +1,4 @@
-// Primeiro dia: tudo baixa sozinho; músicas de caminhada e corrida no Wi-Fi ou com um "sim".
+// Primeiro dia: tudo baixa sozinho; músicas e IA no Wi-Fi ou, sem saber a rede, com um toque.
 // Uso: node tests/navegador/primeirodia.cjs   (usa o service worker de verdade)
 const assert = require('assert');
 const fs = require('fs');
@@ -29,9 +29,13 @@ const MUSICAS = Object.values(lista).flat();
 
 let navegador;
 // rede: valor de navigator.connection.type ('wifi', 'cellular' ou undefined, como no iPhone)
-async function abrir(rede, extra = {}) {
+async function abrir(rede, extra = {}, memoria = 8) {
   navegador ??= await chromium.launch();
   const c = await navegador.newContext();
+  await c.addInitScript(
+    m => Object.defineProperty(navigator, 'deviceMemory', { value: m, configurable: true }),
+    memoria,
+  );
   await c.addInitScript(
     info => {
       localStorage.setItem('passo-prato-tutorial', '1');
@@ -43,7 +47,7 @@ async function abrir(rede, extra = {}) {
   );
   const p = await c.newPage();
   p.erros = [];
-  p.on('pageerror', e => p.erros.push(e.message));
+  p.on('pageerror', e => p.erros.push(e.stack || e.message));
   await p.goto(`http://localhost:${servidor.address().port}/`);
   return p;
 }
@@ -63,9 +67,10 @@ const fim = async p => {
 };
 const primeira = `passos/${MUSICAS[0].arq}?v=${MUSICAS[0].v}`;
 const ULTIMO = 'camera/vendor-0.10.21/pose_landmarker_lite.task';
+const IA = 'entende/modelo-1/m3.bin';
 
 rodar({
-  'o tamanho dito na pergunta é o das músicas': async () => {
+  'o tamanho dito na tela é o das músicas': async () => {
     await new Promise(ok => servidor.listen(0, ok));
     const bytes = MUSICAS.reduce(
       (s, f) => s + fs.statSync(path.join(pasta, 'passos', f.arq)).size,
@@ -82,6 +87,7 @@ rodar({
       assert.ok(await tem(p, u), u);
     await p.waitForTimeout(1500);
     assert.equal(await tem(p, primeira), false);
+    assert.equal(await tem(p, IA), false);
     assert.equal(await p.locator('#baixarAviso').count(), 0);
     // chegou o Wi-Fi
     await p.evaluate(() => {
@@ -97,10 +103,10 @@ rodar({
     assert.ok(ok);
     await fim(p);
   },
-  'sem saber a rede: pergunta uma vez, e o "não" é lembrado': async () => {
+  'sem saber a rede: um toque só, e o "não" é lembrado': async () => {
     const p = await abrir(undefined);
     await p.waitForSelector('#baixarAviso', { timeout: 60000 });
-    assert.match(await p.textContent('#baixarAviso'), /30 MB/);
+    assert.match(await p.textContent('#baixarAviso'), /110 MB/);
     await p.click('#baixarAviso >> text=Agora não');
     await p.reload();
     await p.waitForTimeout(8000);
@@ -108,10 +114,46 @@ rodar({
     assert.equal(await tem(p, primeira), false);
     await fim(p);
   },
-  'sem saber a rede: o "sim" baixa as músicas': async () => {
+  'sem saber a rede: o toque baixa músicas e IA': async () => {
     const p = await abrir(undefined);
-    await p.click('#baixarAviso >> text=Baixar agora', { timeout: 60000 });
+    await p.click('#baixarAviso button:text-is("Baixar")', { timeout: 60000 });
     await esperar(p, primeira);
+    await esperar(p, IA);
+    await fim(p);
+  },
+  'aparelho fraco: baixa as músicas e não baixa a IA': async () => {
+    const p = await abrir('wifi', {}, 2);
+    await esperar(p, primeira);
+    await esperar(p, `passos/${MUSICAS.at(-1).arq}?v=${MUSICAS.at(-1).v}`);
+    await p.waitForTimeout(1500);
+    assert.equal(await tem(p, IA), false);
+    await fim(p);
+  },
+  'apagado nos Ajustes não volta sozinho': async () => {
+    const p = await abrir('wifi');
+    await esperar(p, IA);
+    await p.evaluate(() => (location.hash = 'ajustes'));
+    await p.click('#baixadosS summary');
+    const musicas = p.locator('#baixadosL li', { hasText: 'Músicas' });
+    await musicas.locator('small', { hasText: 'Baixado (30 MB)' }).waitFor({ timeout: 90000 });
+    await musicas.locator('button', { hasText: 'Apagar' }).click();
+    await musicas.locator('small', { hasText: 'Apagado' }).waitFor();
+    await p.click('#entendeB');
+    await p.waitForSelector('#entendeB:has-text("Baixar")');
+    await p.reload();
+    await p.waitForTimeout(9000);
+    assert.equal(await tem(p, primeira), false);
+    assert.equal(await tem(p, IA), false);
+    await fim(p);
+  },
+  'a IA fechou o app: é desligada ao reabrir': async () => {
+    const p = await abrir('wifi');
+    await esperar(p, IA);
+    await p.evaluate(() => localStorage.setItem('baixar-ia-aberta', '1'));
+    await p.reload();
+    await p.waitForFunction(() => localStorage.getItem('baixar-apagado-ia') === 'travou');
+    await p.waitForTimeout(8000);
+    assert.equal(await tem(p, IA), false);
     await fim(p);
   },
   'economia de dados: não baixa nem pergunta': async () => {
@@ -122,7 +164,7 @@ rodar({
     assert.equal(await p.locator('#baixarAviso').count(), 0);
     await fim(p);
   },
-  'sem espaço: avisa com clareza': async () => {
+  'sem espaço: não trava nem pede nada': async () => {
     await navegador.close();
     navegador = null;
     const p = await abrir('wifi');
@@ -132,8 +174,9 @@ rodar({
       /* cabe o app (uns 6 MB guardados); os sons não cabem */
       quotaSize: 9 * 1024 * 1024,
     });
-    await p.waitForSelector('#baixarAviso', { timeout: 60000 });
-    assert.match(await p.textContent('#baixarAviso'), /Falta espaço/);
+    await p.waitForTimeout(12000);
+    assert.equal(await tem(p, IA), false);
+    assert.equal(await p.locator('#baixarAviso').count(), 0);
     await fim(p);
   },
   /* mesmo com falha, fecha tudo: aberto, o teste ficava preso até o limite do GitHub */
