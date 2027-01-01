@@ -132,7 +132,8 @@ const pf = () => {
   const p = base(),
     c = (p.care = care(p));
   p.prioridade = window.Musculos?.prioridade(p) || [];
-  if (c.d.ta || (+p.idade && +p.idade < 18)) p.nums = 'nao';
+  /* gestação e amamentação também não veem calorias, proteína nem peso */
+  if (c.d.ta || c.d.gest || (+p.idade && +p.idade < 18)) p.nums = 'nao';
   if (c.d.ta || c.d.gest) p.obj = 'saude';
   if (['nunca', '6m'].includes(p.hist) || +p.idade >= 70 || imc(p) >= 40) p.nivel = 'ini';
   p.pend = pend(p);

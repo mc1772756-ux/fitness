@@ -109,3 +109,8 @@ test('refeição pulada com risco de hipoglicemia: sem meta e porção parada', 
   semNumero();
   for (const o of app.T.opcoes(1)) assert.equal(o.f, 1, o.o.x[0]);
 });
+
+test('na gestação o app inteiro fica sem números', () => {
+  abrir({ doe: ['gest'] });
+  assert.equal(app.pf().nums, 'nao');
+});

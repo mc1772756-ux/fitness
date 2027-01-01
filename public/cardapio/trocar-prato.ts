@@ -301,7 +301,7 @@ const TrocarPrato = {
     }
     if (!alergia.length)
       corpo +=
-        (numeros ? '' : `<p>Anota ${esc(item.n.slice(nome.length + 2, -1))}.</p>`) +
+        (numeros ? '' : `<p>Anota ${medida == 'gramas' ? '100 g' : `1 ${esc(medida)}`}.</p>`) +
         '<button type="button" class="btn" data-comer>Vou comer isso</button>' +
         '<p class="dim small">Porção e valores estimados, pela tabela do app.</p>';
     this.caixa().innerHTML = this.topo(miolo) + `<div class="corpo">${corpo}</div>`;
