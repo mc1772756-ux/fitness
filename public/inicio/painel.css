@@ -171,7 +171,7 @@ body:has(main.em-cartao) #eu {
   padding-block: 0;
   gap: 0;
 }
-main .cartoes {
+main :is(.cartoes, .cartoes-mais) {
   padding-block: 16px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -190,7 +190,7 @@ main .cartoes small {
   overflow: hidden;
   clip-path: inset(50%);
 }
-html[data-grande] main .cartoes {
+html[data-grande] main :is(.cartoes, .cartoes-mais) {
   grid-template-columns: 1fr;
 }
 @media (min-width: 820px) {
@@ -218,7 +218,7 @@ html[data-grande] main .cartoes {
   #inicio .hero .ghost {
     flex: 0 1 auto;
   }
-  main .cartoes {
+  main :is(.cartoes, .cartoes-mais) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
@@ -312,7 +312,7 @@ html main:not(.em-cartao) #objS[data-cartao]:has([data-a]):not(:has([data-a^='ve
   }
 }
 @media (max-width: 339px) {
-  main .cartoes {
+  main :is(.cartoes, .cartoes-mais) {
     grid-template-columns: 1fr;
   }
 }
