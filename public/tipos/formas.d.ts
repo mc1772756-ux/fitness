@@ -2040,6 +2040,7 @@ interface PrevisaoGuardada {
   ate: number;
 }
 interface ModFuturoConta {
+  SUCO_DOCE: RegExp;
   efeito: (kcal: number, dias: number) => number;
   peso: (
     menos: number,

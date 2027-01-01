@@ -45,3 +45,10 @@ test('carga caindo não promete ganho; mais dias ajudam pouco', () => {
     b = forca(l, '2026-02-05', 91, 4 / 3);
   assert.ok(b.de > a.de && b.de - a.de < 1);
 });
+
+test('suco sem açúcar não conta como adoçado', () => {
+  const doce = n => globalThis.window.FuturoConta.SUCO_DOCE.test(n);
+  assert.ok(!doce('Suco de laranja, 250 ml'));
+  assert.ok(doce('Suco de laranja com açúcar, 250 ml'));
+  assert.ok(doce('Néctar de manga, 250 ml'));
+});

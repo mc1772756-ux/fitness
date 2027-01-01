@@ -6,7 +6,7 @@
   /* por unidade: lata de refrigerante, copo de suco e lata de cerveja */
   const BEBIDAS = [
     ['refri', 'Refrigerante', 'latas', 119, /^Refrigerante (?!zero)|^Guaraná Jesus/],
-    ['suco', 'Suco adoçado', 'copos', 100, /^(Suco|Néctar|Outro suco|Caldo de cana)/],
+    ['suco', 'Suco adoçado', 'copos', 100, window.FuturoConta.SUCO_DOCE],
     ['alcool', 'Álcool', 'latas de cerveja', 144, /^Cerveja/],
   ] as const;
   const NOMES = { 2: 'duas', 3: 'três' };

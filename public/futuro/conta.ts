@@ -57,5 +57,8 @@
     };
   }
 
-  window.FuturoConta = { efeito, peso, forca };
+  /* suco só conta como adoçado com açúcar, néctar ou caldo de cana */
+  const SUCO_DOCE = /^(Suco|Outro suco)[^,]* com açúcar|^(Néctar|Caldo de cana)/;
+
+  window.FuturoConta = { efeito, peso, forca, SUCO_DOCE };
 })();
