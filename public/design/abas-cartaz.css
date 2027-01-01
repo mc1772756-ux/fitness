@@ -98,6 +98,10 @@ main:not(:has(> .field:first-child)):not(.em-cartao) > :is(.wrap, section):first
   font-stretch: 62%;
   line-height: 0.85;
 }
+/* letras grandes: a hora ainda cabe em tela estreita */
+html[data-grande] .sn-grande {
+  font-size: clamp(80px, 37vw, 168px);
+}
 .sn-alto #snToque .row {
   flex-wrap: nowrap;
   gap: var(--e2);

@@ -48,12 +48,17 @@ const carga = (id, d, kg, reps) => ({
   },
 });
 // anda pelo treino guiado registrando o que aparece em cada passo, até a pergunta "Como foi?"
+/* com pressão alta ou problema no coração o aquecimento não se pula: o relógio anda */
+async function seguir(p) {
+  if (await p.locator('#nx:visible:enabled').count()) return p.click('#nx');
+  await p.clock.runFor(10000);
+}
 async function percorrer(p) {
   const passos = [];
   for (let n = 0; n < 150; n++) {
     if ((await telaPlay(p)).includes('Como foi')) return passos;
     passos.push({ h: await titulo(p), d: await desc(p), c: await relogio(p) });
-    await p.click('#nx');
+    await seguir(p);
   }
   throw new Error('treino guiado não terminou');
 }
@@ -555,7 +560,7 @@ rodar({
           await p.click('[data-wd="1"]');
           await p.click('#go');
           await checagem(p);
-          await p.click('#nx');
+          for (let n = 0; n < 60 && !(await p.locator('#tr').count()); n++) await seguir(p);
           await p.click('#tr');
           A.equal(
             await p

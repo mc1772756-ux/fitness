@@ -113,15 +113,18 @@ function anotarSerie(s: Passo) {
   if (rir !== undefined) sessao!.rir[s.id!] = rir;
   const abre = $('sAbre'),
     campo = $('sKg') as HTMLInputElement | null;
-  if (!campo || (abre && !abre.open && rir === undefined)) return;
+  if (!campo) return;
   /* peso só estimado não vira histórico sem a pessoa responder ou mexer */
   const intocado = campo.value == campo.defaultValue;
-  const estimada = campo.hasAttribute('data-estimada') && intocado && rir === undefined;
+  /* sem resposta ainda: peso só estimado, ou recolhido sem ninguém abrir */
+  const semResposta =
+    rir === undefined &&
+    ((campo.hasAttribute('data-estimada') && intocado) || (!!abre && !abre.open));
   const kg = +$('sKg').value.replace(',', '.');
   const reps = +$('sRp').value;
   if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) return;
   /* fica à espera da resposta no descanso */
-  if (estimada) s.pendente = { kg, reps };
+  if (semResposta) s.pendente = { kg, reps };
   else registrarSerie(s, kg, reps, rir);
 }
 function registrarSerie(s: Passo, kg: number, reps: number, rir: number | undefined) {

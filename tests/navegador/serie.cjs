@@ -39,8 +39,12 @@ rodar({
     { prof: { ...ACAD, nivel: 'ini' } },
     async p => {
       await p.click('#go');
+      /* a pergunta vem no descanso: vale se a tela anterior tinha peso */
+      let comPesoAntes = false;
       for (let i = 0; i < 12; i++) {
-        if (!(await p.locator('#sKg').count())) A.equal(await p.locator('#sRir').count(), 0);
+        const comPeso = (await p.locator('#sKg').count()) > 0;
+        if (!comPeso && !comPesoAntes) A.equal(await p.locator('#sRir').count(), 0);
+        comPesoAntes = comPeso;
         await p.click('#nx');
       }
     },
@@ -49,13 +53,13 @@ rodar({
     { prof: { ...ACAD, nivel: 'ini' } },
     async p => {
       await ateSerieComPeso(p);
-      A.match(await p.innerText('#serieBox'), /Comece com \d/);
+      A.match(await p.textContent('#serieBox'), /Comece com \d/);
       const antes = +(await p.locator('#sKg').inputValue()).replace(',', '.');
       A.ok(antes > 0);
-      await p.click('#sRir label:has-text("3 ou mais")');
       await p.click('#nx');
+      await p.click('#sRir label:has-text("3 ou mais")');
       for (let i = 0; i < 4 && !(await p.locator('#sKg').count()); i++) await p.click('#nx');
-      A.match(await p.innerText('#serieBox'), /Agora: .*subiu/);
+      A.match(await p.textContent('#serieBox'), /Agora: .*subiu/);
       A.ok(+(await p.locator('#sKg').inputValue()).replace(',', '.') > antes);
     },
   ),

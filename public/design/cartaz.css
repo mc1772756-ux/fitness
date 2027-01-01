@@ -270,7 +270,7 @@ main > .field:first-child {
   --fu: var(--c);
 }
 #dia4 b {
-  flex: 1;
+  flex: 1 0 auto;
   font-size: var(--t-linha);
 }
 #dia4 .nums {
@@ -328,6 +328,10 @@ html details#diaR:not(.ex) > summary::before {
 }
 #diaR > summary::after {
   content: '›';
+  width: 1em;
+  height: 1em;
+  line-height: 1;
+  text-align: center;
   font-size: 28px;
   font-weight: 700;
 }
