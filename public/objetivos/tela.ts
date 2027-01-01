@@ -115,7 +115,7 @@
   function historico(e: EstadoPrograma) {
     if (!e.testes?.length) return '';
     const linhas = e.testes.map(t => {
-      const [a, m, d] = t.data.split('-');
+      const [, m, d] = t.data.split('-');
       return `${d}/${m}: ${t.rotulo}: <b>${String(t.v).replace('.', ',')} ${t.un}</b>`;
     });
     return `<details><summary>Seus testes</summary>${lista(linhas)}</details>`;

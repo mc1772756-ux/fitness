@@ -9,7 +9,6 @@
     'desanim\\w*|preguica|indisposicao|disposicao|energias?|vigor|na lona|sem bateria|sem gas|' +
     'sem forcas?|sem combustivel|sem vontade|com sono|sono de dia|bate (?:o )?sono';
   const QUINZE = '15 ?(?:m|min|mins|minutos?|minutinhos?)?|quinze|quarto de hora';
-  const TREINAR = 'treinar|treino|malhar|musculacao|academia';
   const PODE = 'posso|pode|devo|da|rola|liberad[oa]|preciso|sera|consigo|recomendado|tem problema';
   const DIA_TREINO =
     'amanha|proxim[oa]|seguinte|depois|segunda|terca|quarta|quinta|sexta|sabado|domingo';

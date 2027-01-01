@@ -14,12 +14,21 @@ const custoX = (x: Prato) =>
 const fatorRegiao = () => window.REGIOES?.preco[pf().regiao] || 1;
 /* a refeição fixa não entra no custo nem nas compras */
 const custo = (o: PratoPontuado) => (o.fixa ? 0 : custoX(o.x) * fatorRegiao());
+/* o de maior nota (no empate, o primeiro); cada nota é calculada uma vez só */
+function maiorNota(L: PratoPontuado[], nota: (o: PratoPontuado) => number) {
+  let melhor: PratoPontuado | null = null,
+    maior = 0;
+  for (const o of L) {
+    const n = nota(o);
+    if (!melhor || n > maior) [melhor, maior] = [o, n];
+  }
+  return melhor;
+}
 /* Dia 0 é o cardápio de hoje (com as trocas). Nos outros, prioriza as opções indicadas para a saúde
    e varia o preparo usando, sempre que dá, os mesmos ingredientes. `antes` é a compra anterior: o
    que já estava nela não conta como novo. */
 function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}): SemanaCardapio {
   const p = pf(),
-    c = p.care,
     uso: Record<string, number> = {},
     /* a semana que começa depois de hoje não usa as trocas de hoje */
     dias: DiaCardapio[] = inicio ? [] : [MENU.map((_, i) => pickOf(i)[2] || null)],
@@ -71,7 +80,7 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
         3 * (uso[o.x[0]] || 0) -
         Variar.semana(o, i, vezesTipo, ontem[i]) -
         (ontem[i]?.x[0] == o.x[0] ? 20 : 0);
-      const o = P.length ? P.reduce((a, b) => (nota(b) > nota(a) ? b : a)) : null;
+      const o = maiorNota(P, nota);
       conta(o);
       contaTipo(o, i);
       dia.push(o);
@@ -102,7 +111,7 @@ function semana({ antes = null as Gramas | null | undefined, inicio = 0 } = {}):
         if (!menos.length) continue;
         const nota = (o: PratoPontuado) =>
           o.sc - 3 * (uso[o.x[0]] || 0) - (dias[d - 1]?.[i]?.x[0] == o.x[0] ? 20 : 0);
-        const nova = menos.reduce((a, b) => (nota(b) > nota(a) ? b : a));
+        const nova = maiorNota(menos, nota)!;
         uso[dia[i]!.x[0]]--;
         conta(nova);
         dia[i] = nova;

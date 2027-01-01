@@ -28,7 +28,7 @@ function semanaNaTela({ W }: DiaEx) {
     `${[0, 1, 2, 3, 4, 5, 6].filter(w => docs['treino-' + dateOf(w)]).length} de ` +
     `${W.n} treinos feitos${seguidas() > 1 ? ` · ${seguidas()} semanas seguidas` : ''}`;
 }
-function fatosDoPlano({ p, W, dt, D }: DiaEx) {
+function fatosDoPlano({ p, W, D }: DiaEx) {
   const days = [...p.dias]
       .map(Number)
       .sort((a, b) => (a || 7) - (b || 7))

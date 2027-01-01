@@ -211,8 +211,7 @@
     if (new Date().getHours() < 4) return null;
     const d = C.hoje(),
       p = pf(),
-      agora = new Date(),
-      min = agora.getHours() * 60 + agora.getMinutes();
+      agora = new Date();
     const R = window.CerebroRegras,
       acorda = C.ler(hoje).acorda,
       hh = `${agora.getHours()}`.padStart(2, '0') + ':' + `${agora.getMinutes()}`.padStart(2, '0');

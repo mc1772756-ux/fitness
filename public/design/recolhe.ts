@@ -5,7 +5,6 @@
   const abertos: Record<string, boolean> = {};
 
   function agrupar() {
-    const caixa = $('exBtns');
     const extras = ['porVoz', 'pouco', 'poucoOp', 'dupla', 'duplaOp'].map($).filter(Boolean);
     if (!$('go') || extras.length < 2 || $('outrasOp')) return;
     const botao = document.createElement('button');
