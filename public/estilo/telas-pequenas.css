@@ -45,6 +45,10 @@
 html[data-grande] :is(main, footer, #play, #toast) {
   zoom: 1.2;
 }
+/* as janelas também: cresce o que está dentro, não a janela */
+html[data-grande] :is(#linhaDlg, #duvida, #busca, #fim, #estim, #pdGrande, #ajuda, .cozinha) > * {
+  zoom: 1.2;
+}
 html[data-grande] h1 {
   font-size: clamp(44px, 11.5vw, 74px);
 }
