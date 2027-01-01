@@ -29,14 +29,20 @@
     pesquisaHTML('Pesquisar bebida') +
     `<label>Bebida<select id="bebidaQual">${opcoes(Bebidas.LISTA.map((b, i) => [i, b[0]]))}</select></label>` +
     `<label>Tamanho<select id="bebidaMl">${opcoes(tamanhos)}</select></label>` +
+    '<label id="bebidaDoce"><input type="checkbox" id="bebidaAcucar"> Com açúcar</label>' +
     '<p class="small dim" id="bebidaPrevia" aria-live="polite"></p>' +
     '<button type="button" class="btn" id="bebidaOk">Adicionar</button>';
   $('waterTxt').parentElement!.append(caixa);
 
   const escolhida = () =>
-    Bebidas.medir(Bebidas.LISTA[+$('bebidaQual').value], +$('bebidaMl').value);
+    Bebidas.medir(
+      Bebidas.LISTA[+$('bebidaQual').value],
+      +$('bebidaMl').value,
+      ($('bebidaAcucar') as HTMLInputElement).checked,
+    );
 
   function previa() {
+    $('bebidaDoce').hidden = !Bebidas.adoca(Bebidas.LISTA[+$('bebidaQual').value]);
     const { item, agua } = escolhida();
     const copos = agua
       ? `${Agua.mostrar(agua)} ${agua == 1 ? 'copo' : 'copos'} de água`
@@ -62,7 +68,10 @@
   }
   // trocar a bebida depois da foto não muda o volume que ela viu
   let viuVolume = false;
+  const semAcucar = () => (($('bebidaAcucar') as HTMLInputElement).checked = false);
+  $('bebidaAcucar').onchange = previa;
   $('bebidaQual').onchange = () => {
+    semAcucar();
     if (!viuVolume) return tamanhoComum();
     escolherMl(+$('bebidaMl').value);
     previa();
@@ -95,13 +104,14 @@
       const visto = Bebidas.daFoto(r);
       if (!visto) return aviso('Não vi uma bebida. Tente de novo ou escolha abaixo.');
       viuVolume = true;
+      semAcucar();
       $('bebidaQual').value = String(visto.i);
       escolherMl(visto.ml);
       previa();
       aviso(
         Bebidas.LISTA[visto.i][0] === 'Outro suco'
           ? 'Não sei qual é a bebida: usei a média dos sucos. Confira antes de adicionar.'
-          : 'Estimativa pela foto. Confira a bebida e o volume.',
+          : 'Estimativa pela foto. Confira a bebida, o volume e o açúcar.',
       );
     } catch (erro: any) {
       Erros.anotar('cardapio/bebidas.analisar', erro);
@@ -126,6 +136,7 @@
     const { item, agua } = escolhida();
     const eraAgua = Bebidas.LISTA[+$('bebidaQual').value][0] === 'Água';
     viuVolume = false;
+    semAcucar();
     $('copoAviso').textContent = '';
     caixa.open = false;
     // água pura entra na própria linha da água, com o "desfazer" de sempre

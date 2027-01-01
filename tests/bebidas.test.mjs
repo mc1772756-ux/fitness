@@ -61,3 +61,13 @@ test('foto: bebida desconhecida vira "Outro suco" e mantém o volume', () => {
 test('o pedido da IA usa os mesmos nomes da lista do app', () => {
   assert.deepStrictEqual([...LISTA.map(b => b[0])], BEBIDAS);
 });
+
+test('sucos: com e sem açúcar', () => {
+  const suco = de('Suco de maracujá');
+  assert.strictEqual(medir(suco, 250).item.kcal, 85);
+  const doce = medir(suco, 250, true).item;
+  assert.strictEqual(doce.kcal, 178);
+  assert.strictEqual(doce.n, 'Suco de maracujá com açúcar, 250 ml');
+  assert.strictEqual(medir(de('Água'), 250, true).item.kcal, 0);
+  assert.strictEqual(medir(de('Suco de uva integral'), 100, true).item.kcal, 60);
+});

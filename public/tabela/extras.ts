@@ -2,6 +2,8 @@
    Queijo cheddar: USDA FoodData Central, FDC 173414.
    Cheddar cremoso e complementos: média aproximada de rótulos (o rótulo do seu vale mais).
    Suco de acerola: USDA FoodData Central, FDC 171687.
+   Outros sucos: os mesmos valores de cardapio/bebidas.ts (um teste confere). Com açúcar: mais
+   37 kcal por 100 ml (1 colher de sopa num copo de 250 ml).
    Sururu cozido: tabela do IBGE, lida em tabelatacoonline.com.br.
    Sururu com leite de coco: TBCA (USP), código BRC0392E.
    Tortas e peixe à delícia: conta feita aqui, somando os ingredientes da TACO numa receita comum.
@@ -40,7 +42,35 @@
       150,
     );
 
+  /* [fruta, kcal e proteína por 100 ml sem açúcar, já tem linha própria] */
+  const SUCOS: [string, number, number, boolean?][] = [
+    ['laranja', 33, 0.7, true],
+    ['acerola', 23, 0.4, true],
+    ['abacaxi', 41, 0.3],
+    ['tangerina', 36, 0.5],
+    ['maçã', 46, 0.1],
+    ['maracujá', 34, 1],
+    ['goiaba', 27, 0.6],
+    ['manga', 26, 0.5],
+    ['caju', 22, 0.5],
+    ['morango', 15, 0.5],
+    ['mamão', 20, 0.3],
+    ['melão', 15, 0.4],
+    ['melancia', 33, 0.9],
+    ['limão', 4, 0.1],
+  ];
+  const COPOS: [string, number][] = [
+    ['copo médio', 240],
+    ['copo americano', 150],
+  ];
+  const sucos = SUCOS.flatMap(([fruta, kcal, p, tem]): AlimentoTaco[] => [
+    ...(tem ? [] : [[`Suco de ${fruta}`, kcal, p, COPOS] as AlimentoTaco]),
+    [`Suco de ${fruta} com açúcar`, kcal + 37, p, COPOS],
+  ]);
+
   const LINHAS: AlimentoTaco[] = [
+    ...sucos,
+    ['Suco de uva integral', 60, 0.4, COPOS],
     receita(
       'Peixe à delícia',
       [

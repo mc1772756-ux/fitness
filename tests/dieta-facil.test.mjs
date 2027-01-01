@@ -155,3 +155,20 @@ test('fala: empanado, rolo de carne e outros recheios', () => {
   for (const f of ['rocambole de batata doce', 'rocambole de frango'])
     assert.deepEqual(ver(f), [], f);
 });
+
+test('sucos: tabela igual às bebidas, fala e foto, com e sem açúcar', () => {
+  const b = {};
+  new Function('window', ler('cardapio/bebidas.js'))(b);
+  for (const [nome, , kcal] of b.Bebidas.LISTA) {
+    if (!nome.startsWith('Suco de ') || /laranja|acerola/.test(nome)) continue;
+    assert.equal(TABELA.find(a => a[0] == nome)[1], kcal, nome);
+  }
+  const ver = f => Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  assert.deepEqual(ver('um copo de suco de maracujá'), [['Suco de maracujá', 240]]);
+  assert.deepEqual(ver('suco de maracujá com açúcar'), [['Suco de maracujá com açúcar', 240]]);
+  assert.deepEqual(ver('suco de caju sem açúcar'), [['Suco de caju', 240]]);
+  assert.deepEqual(ver('suco de laranja com açúcar'), [['Suco de laranja com açúcar', 240]]);
+  assert.deepEqual(ver('limonada'), [['Suco de limão', 240]]);
+  assert.equal(achar('Suco de goiaba'), 'Suco de goiaba');
+  assert.equal(achar('Suco de manga com açúcar'), 'Suco de manga com açúcar');
+});
