@@ -12,7 +12,7 @@ const chave = s =>
 export function medir(lista) {
   const app = carregar(fileURLToPath(new URL('../gerado/index.html', import.meta.url)), {
     extras:
-      /^(tabela\/(dados|extras|ibge|alergia-taco)|fala\/interpretar|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
+      /^(tabela\/(dados|extras|almoco|ibge|alergia-taco)|fala\/interpretar|memoria\/(datas|imprevistos|perguntas)|voz\/conversa)\.js$/,
     ponte: `Object.assign(globalThis.__app, { ler: (t, d) => window.FraseLivre.ler(t, d),
       nome: t => window.Fala.interpretar(t).itens[0]?.alimento[0] || t });`,
   });

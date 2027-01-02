@@ -204,6 +204,8 @@ const Casar = (() => {
     ['Tomate, molho industrializado', 'molho tomate'],
     ['Shoyu', 'shoyu|molho shoyu|molho soja'],
     ['Açúcar, refinado', 'acucar|acucar refinado'],
+    /* tabela/almoco.ts */
+    ...(window.ALMOCO || []).map(([n, apelidos]): [string, string] => [n, apelidos]),
     ['Mel, de abelha', 'mel'],
   ];
   /* ligam palavras e não mudam o alimento; "com" fica, porque junta dois alimentos */
