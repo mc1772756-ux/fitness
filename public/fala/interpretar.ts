@@ -142,6 +142,10 @@ const Fala = (() => {
     ['ovinho', 'Ovo, de galinha, inteiro, cozido/10minutos', 50, {}],
     ['franguinho', 'Frango, peito, sem pele, grelhado', 100, {}],
     ['biscoito', 'Biscoito, salgado, cream cracker', 7, {}],
+    /* tabela/almoco.ts */
+    ...(window.ALMOCO || []).flatMap(([n, apelidos, gramas]) =>
+      apelidos.split('|').map((a): (typeof APELIDOS)[number] => [a, n, gramas, {}]),
+    ),
   ];
   /* gramas de uma medida quando o alimento não diz outra */
   const MEDIDAS: Record<string, number> = {
@@ -240,7 +244,13 @@ const Fala = (() => {
         '$1 adocado',
       )
       /* "à milanesa": o "a" não pode separar o bife do preparo */
-      .replace(/\ba milanesa\b/g, 'milanesa')
+      .replace(/\ba (milanesa|parmegiana|bolonhesa)\b/g, '$1')
+      /* pratos com "com" ou "e" no nome continuam um prato só */
+      .replace(/\bmacarrao (?:ao |no )?alho e oleo\b/g, 'macarrao alho oleo')
+      .replace(/\bfrango com quiabo\b/g, 'frango quiabo')
+      .replace(/\barroz com galinha\b/g, 'galinhada')
+      .replace(/\bcarne(?:(?: de)? panela)? com batatas?\b/g, 'carne panela batata')
+      .replace(/\b(panqueca|almondegas?) (?:com|ao) (carne|molho)\b/g, '$1 $2')
       /* "rocambole com carne" é um prato só */
       .replace(
         /\brocambole(?: de batata| recheado| salgado)* (?:com|de) carne(?: moida)?\b/g,

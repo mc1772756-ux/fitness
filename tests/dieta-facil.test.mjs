@@ -20,6 +20,7 @@ const document = { addEventListener() {}, querySelectorAll: () => [] };
 const codigo = [
   'tabela/dados.js',
   'tabela/extras.js',
+  'tabela/almoco.js',
   'foto/casar.js',
   'fala/interpretar.js',
   'cardapio/caseira.js',

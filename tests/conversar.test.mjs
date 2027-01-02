@@ -6,7 +6,8 @@ import { readFileSync } from 'node:fs';
 import { carregar } from './simulador/app.mjs';
 
 const abrir = (perfil = {}, docs = () => ({})) => {
-  const comida = /^(fala\/interpretar|tabela\/(dados|ibge|extras|alergia-taco)|foto\/casar)\.js$/;
+  const comida =
+    /^(fala\/interpretar|tabela\/(dados|ibge|extras|almoco|alergia-taco)|foto\/casar)\.js$/;
   const index = fileURLToPath(new URL('../gerado/index.html', import.meta.url));
   /* a busca por nome mexe na tela ao carregar: entra depois do app */
   const ponte = readFileSync(new URL('../gerado/tabela/tela.js', import.meta.url), 'utf8');
