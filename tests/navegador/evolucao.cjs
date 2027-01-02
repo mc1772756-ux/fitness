@@ -140,7 +140,8 @@ rodar({
 
   '3 um fácil não sobe o degrau': async () => {
     const I = await ids();
-    await com({ docs: F(serie('2026-12-22', 1), I) }, async p => {
+    /* há 7 dias: treino de ontem tiraria uma série pela recuperação muscular */
+    await com({ docs: F(serie('2026-12-16', 1), I) }, async p => {
       confere(await doses(p), I, DIA3);
     });
   },
