@@ -4,7 +4,7 @@ let sessao: SessaoSeries = { series: {}, rir: {}, peso: {}, prox: {} };
 const iniciarSeries = () => (sessao = { series: {}, rir: {}, peso: {}, prox: {} });
 const CARDIO = ['marcha', 'marchasentada', 'caminhada', 'bicicleta', 'alongar'];
 const modoSimples = () => document.documentElement.hasAttribute('data-simples');
-/* Iniciante e modo simples não veem a pergunta de esforço, e a carga fica recolhida */
+/* Iniciante e modo simples veem a carga recolhida */
 const enxuto = () => modoSimples() || pf().nivel == 'ini';
 const RIR = [
   ['0', 'Nenhuma'],
@@ -48,13 +48,41 @@ function htmlDoEsforco() {
     '</fieldset>'
   );
 }
-/* logo depois de uma série (descanso ou alongamento): o esforço dela */
+/* o peso da série feita, perguntado no descanso: o número da gaveta passa despercebido */
+function campoDoPeso(g: Guiado, ant: Passo, depoisDe: Element) {
+  const id = ant.id!;
+  if (!comPeso(id)) return depoisDe;
+  const feita = ant.pendente || (ant.pos === undefined ? undefined : sessao!.peso[id]);
+  const kg = feita?.kg ?? sessao!.prox[id]?.kg ?? window.CargaInicial?.inicial(id);
+  const mao = window.CargaInicial?.texto(id, 0).includes('mão') ? ', em cada mão' : '';
+  depoisDe.insertAdjacentHTML(
+    'afterend',
+    `<label id="sUsadoL">Peso que você usou (kg${mao})<input id="sUsado" inputmode="decimal" ` +
+      `autocomplete="off" value="${kg ? virgula(kg) : ''}"></label>`,
+  );
+  const campo = $('play').querySelector<HTMLInputElement>('#sUsado')!;
+  let visto = campo.value;
+  campo.addEventListener('change', () => {
+    const novo = +campo.value.replace(',', '.');
+    if (campo.value == visto || !(novo > 0 && novo <= 500)) return;
+    visto = campo.value;
+    /* o próximo passo sugerido valia para o peso antigo */
+    delete sessao!.prox[id];
+    delete ant.pendente;
+    registrarSerie(ant, novo, feita?.reps ?? g.dose(id).reps, sessao!.rir[id]);
+  });
+  return $('sUsadoL');
+}
+/* o tempo do descanso pode acabar com o peso ainda sendo digitado */
+const guardarPesoDigitado = () => $('sUsado')?.dispatchEvent(new Event('change'));
+/* no descanso, depois de uma série: o peso e o esforço dela. No alongamento, nada */
 function painelEsforco(g: Guiado, depoisDe: Element | null) {
   const s = g.steps[g.i],
     ant = g.steps[g.i - 1];
-  if (s.s || !ant?.s || ant.par || CARDIO.includes(ant.id!) || !depoisDe) return;
-  if (enxuto() && !comPeso(ant.id!)) return;
-  depoisDe.insertAdjacentHTML('afterend', htmlDoEsforco());
+  if (!s.rest || !ant?.s || ant.par || CARDIO.includes(ant.id!) || !depoisDe) return;
+  /* antes da série 1 de outro exercício, a pergunta parece ser sobre o que ainda não começou */
+  if (g.steps[g.i + 1]?.s == 1) return;
+  campoDoPeso(g, ant, depoisDe).insertAdjacentHTML('afterend', htmlDoEsforco());
   const caixa = $('play').querySelector('#sRir')!;
   const antes = sessao!.rir[ant.id!];
   if (antes !== undefined)
@@ -85,8 +113,8 @@ function painelSerie(s: Passo, q: Dose, depoisDe: Element | null, ultimo = false
     ? `<p class="small">Última vez: ${virgula(u.kg)} kg, ${u.reps} repetições.</p>`
     : '';
   /* sem descanso depois, a pergunta fica na própria série.
-     Com peso, todos respondem: é o que acerta a carga, mesmo de quem está começando */
-  const esforco = ultimo && (!enxuto() || comPeso(id)) ? htmlDoEsforco() : '';
+     Todos respondem: acerta a carga e, sem peso, a dificuldade */
+  const esforco = ultimo ? htmlDoEsforco() : '';
   if (!campos && !esforco) return;
   const caixa = document.createElement('div');
   caixa.id = 'serieBox';
@@ -116,12 +144,15 @@ function anotarSerie(s: Passo) {
   if (!campo) return;
   /* peso só estimado não vira histórico sem a pessoa responder ou mexer */
   const intocado = campo.value == campo.defaultValue;
-  /* sem resposta ainda: peso só estimado, ou recolhido sem ninguém abrir */
-  const semResposta =
-    rir === undefined &&
-    ((campo.hasAttribute('data-estimada') && intocado) || (!!abre && !abre.open));
   const kg = +$('sKg').value.replace(',', '.');
   const reps = +$('sRp').value;
+  /* sem resposta ainda: peso só estimado, ou recolhido sem ninguém abrir.
+     O mesmo peso já confirmado numa série anterior vale */
+  const confirmado = sessao!.peso[s.id!]?.kg == kg;
+  const semResposta =
+    rir === undefined &&
+    !confirmado &&
+    ((campo.hasAttribute('data-estimada') && intocado) || (!!abre && !abre.open));
   if (!(kg > 0 && kg <= 500 && Number.isInteger(reps) && reps > 0 && reps <= 100)) return;
   /* fica à espera da resposta no descanso */
   if (semResposta) s.pendente = { kg, reps };

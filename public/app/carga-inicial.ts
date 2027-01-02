@@ -55,6 +55,8 @@
     remadaalterna: 0.1,
     remadapalmas: 0.09,
     remadaaberta: 0.07,
+    extensora: 0.3,
+    flexora: 0.25,
     puxadafechada: 0.35,
     puxadareta: 0.2,
     remadacaboum: 0.16,
@@ -62,7 +64,7 @@
   const PERNA = 'gtk';
   const HALTERES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30];
   const APARELHO = Array.from({ length: 40 }, (_, i) => (i + 1) * 5);
-  const aparelho = (id: string) => !!(EX[id].cable || EX[id].prop == 'press');
+  const aparelho = (id: string) => !!(EX[id].cable || EX[id].maquina || EX[id].prop == 'press');
   const onde = () => lugar || pf().local;
   const improvisado = (id: string) =>
     !aparelho(id) && onde() == 'casa' && !pf().eqcasa.includes('halteres');

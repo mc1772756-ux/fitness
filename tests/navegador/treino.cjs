@@ -50,6 +50,67 @@ const semanas = n => {
   return d;
 };
 rodar({
+  '00 antes da série 1 de outro exercício o descanso não pergunta nada': t(
+    { prof: { local: 'academia' } },
+    async p => {
+      await p.evaluate(() => play(['puxada', 'remada'], today()));
+      let visto = 0;
+      for (let i = 0; i < 40 && !visto; i++) {
+        await p.evaluate(() => document.querySelector('#nx, #play .btn')?.click());
+        await p.clock.runFor(300);
+        if (/Remada.*série 1 de/.test(await txtVisivel(p))) {
+          visto = 1;
+          A.equal(await p.$('#sRir'), null);
+          A.equal(await p.$('#sUsado'), null);
+        }
+      }
+      A.equal(visto, 1);
+    },
+  ),
+  '00 no alongamento não há pergunta': t({ prof: { local: 'academia' } }, async p => {
+    await p.evaluate(() => play(['puxada'], today()));
+    let alongando = 0;
+    for (let i = 0; i < 30 && (await p.$('#nx')); i++) {
+      if (/Alongamento \d/.test(await txtVisivel(p))) {
+        alongando++;
+        A.equal(await p.$('#sRir'), null);
+        A.equal(await p.$('#sUsado'), null);
+      }
+      await p.evaluate(() => document.querySelector('#nx').click());
+      await p.clock.runFor(300);
+    }
+    A.ok(alongando > 0);
+  }),
+  '00 sem peso, o iniciante também diz quantas repetições sobraram': t(
+    { prof: { nivel: 'ini' } },
+    async p => {
+      await p.evaluate(() => play(['parede'], today()));
+      for (let i = 0; i < 20 && !(await p.$('#sRir')); i++) {
+        await p.evaluate(() => document.querySelector('#nx, #play .btn')?.click());
+        await p.clock.runFor(300);
+      }
+      A.match(await txtVisivel(p), /série 2 de/);
+      A.equal(await p.$('#sUsado'), null);
+    },
+  ),
+  '00 descanso pergunta o peso usado e guarda o que a pessoa digitar': t(
+    { prof: { local: 'academia' } },
+    async p => {
+      for (const id of ['puxada', 'extensora', 'flexora']) {
+        await p.evaluate(id => play([id], today()), id);
+        for (let i = 0; i < 20 && !(await p.$('#sUsado')); i++) {
+          await p.evaluate(() => document.querySelector('#nx, #play .btn')?.click());
+          await p.clock.runFor(300);
+        }
+        await p.fill('#sUsado', '33');
+        await p.evaluate(() => document.querySelector('#nx').click());
+        const d = await p.dados();
+        const carga = Object.values(d.docs).find(x => x.type == 'carga' && x.id == id);
+        A.equal(carga?.kg, 33, id);
+        await p.evaluate(() => sairDoGuiado());
+      }
+    },
+  ),
   '01 troca de dia: segunda força A, terça caminhada, domingo descanso': t({}, async p => {
     A.equal(await q(p, '#exTitle'), 'Hoje é dia de força, treino B');
     await p.click('[data-wd="1"]');

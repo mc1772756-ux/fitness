@@ -527,6 +527,7 @@ const EX: Record<string, Exercicio> = {
   },
   extensora: {
     n: 'Cadeira extensora',
+    maquina: 1,
     m: 'Frente da coxa',
     prop: 'stool',
     pin: ['h', 92, 104],
@@ -544,6 +545,7 @@ const EX: Record<string, Exercicio> = {
   },
   flexora: {
     n: 'Cadeira flexora',
+    maquina: 1,
     m: 'Parte de trás da coxa',
     prop: 'stool',
     pin: ['h', 92, 104],

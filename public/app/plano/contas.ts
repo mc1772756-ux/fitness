@@ -27,7 +27,8 @@ const cargas = (id: string) =>
   Object.values(docs)
     .filter(v => v.type == 'carga' && v.id == id)
     .sort((a, b) => a.at! - b.at!);
-const comPeso = (id: string) => !!(EX[id].w || EX[id].cable || EX[id].prop == 'press');
+const comPeso = (id: string) =>
+  !!(EX[id].w || EX[id].cable || EX[id].maquina || EX[id].prop == 'press');
 const virgula = (x: string | number) => String(x).replace('.', ',');
 function pintar() {
   pintarAcordar();

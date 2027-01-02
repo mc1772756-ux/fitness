@@ -78,3 +78,11 @@ test('a primeira série acerta a seguinte', () => {
   com({ care: { d: { gest: 1 } } });
   assert.equal(CI.ajustar('supino', 4, 12, 3, 12).kg, 4);
 });
+
+test('cadeira extensora e flexora contam como aparelho', () => {
+  com();
+  EX.extensora = { maquina: 1 };
+  HL.extensora = 't';
+  assert.equal(CI.inicial('extensora'), 20);
+  assert.equal(CI.texto('extensora', 20), '20 kg');
+});

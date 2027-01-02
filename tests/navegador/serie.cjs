@@ -35,20 +35,6 @@ rodar({
     await p.click('#nx');
     A.equal(await p.inputValue('#sKg'), '20');
   }),
-  'iniciante só vê a pergunta de esforço com peso': t(
-    { prof: { ...ACAD, nivel: 'ini' } },
-    async p => {
-      await p.click('#go');
-      /* a pergunta vem no descanso: vale se a tela anterior tinha peso */
-      let comPesoAntes = false;
-      for (let i = 0; i < 12; i++) {
-        const comPeso = (await p.locator('#sKg').count()) > 0;
-        if (!comPeso && !comPesoAntes) A.equal(await p.locator('#sRir').count(), 0);
-        comPesoAntes = comPeso;
-        await p.click('#nx');
-      }
-    },
-  ),
   'sem histórico sugere a carga e acerta na série seguinte': t(
     { prof: { ...ACAD, nivel: 'ini' } },
     async p => {

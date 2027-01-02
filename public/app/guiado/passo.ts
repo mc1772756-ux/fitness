@@ -89,6 +89,7 @@ function htmlDoPasso(g: Guiado, v: Visto) {
   );
 }
 function mostrarPasso(g: Guiado) {
+  guardarPesoDigitado();
   prepararFim(g);
   window.Treinador?.fechar();
   clearInterval(iv);

@@ -128,6 +128,8 @@ interface Exercicio {
   /** aparelho próprio do exercício */
   apar?: (f: FerramentasDesenho) => void;
   cable?: number[];
+  /* aparelho de musculação sem cabo desenhado (cadeira extensora e flexora) */
+  maquina?: number;
   /** vista de início, em graus */
   giro?: number;
   /** mãos e pés presos em todas as poses */

@@ -75,7 +75,7 @@ function aviso(id: string, E: Record<string, Grau>, ids: string[]) {
   return x
     ? `<p class="tip">Você está pronto para ${EX[x].n.toLowerCase()}. Use o ` +
         `botão de trocar abaixo.</p>`
-    : EX[id].w || EX[id].cable || EX[id].prop == 'press'
+    : comPeso(id)
       ? `<div><p class="tip">Hora de aumentar o peso, de 2% a 10%.</p>` +
         `<button class="ghost" data-peso="${id}">Aumentei o peso</button>` +
         `</div>`

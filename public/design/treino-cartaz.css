@@ -111,6 +111,7 @@
 #dlg.cheio .in > .pontos {
   order: 1;
 }
+#dlg.cheio .in > #sUsadoL,
 #dlg.cheio .in > #sRir,
 #dlg.cheio .in > .row,
 #dlg.cheio .in > .acao,
@@ -199,6 +200,7 @@ html #dlg.cheio details.gaveta:not(.ex) > summary::before {
 }
 #dlg.cheio.descanso .respira {
   flex-direction: column;
+  text-align: center;
   margin-top: var(--e4);
 }
 #dlg.cheio.descanso .in {
@@ -242,10 +244,18 @@ html #dlg.cheio details.gaveta:not(.ex) > summary::before {
   align-items: center;
   align-self: stretch;
 }
+/* o peso em amarelo, para saltar aos olhos em qualquer cor de fundo */
 #dlg.cheio .pontos .peso {
   margin-left: auto;
   min-height: 44px;
+  padding: 0 18px;
+  border: 2px solid #0d0f14;
+  border-radius: var(--canto);
+  background: #ffe234;
+  color: #0d0f14;
+  font-size: 22px;
   font-weight: 800;
+  text-decoration: none;
 }
 /* o boneco gira ao toque; o texto e os botões continuam por cima dele */
 #dlg.cheio .play > .stage {
@@ -271,4 +281,12 @@ html #dlg.cheio details.gaveta:not(.ex) > summary::before {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+/* com perguntas no descanso, o relógio encolhe para tudo caber; o ✕ nunca rola para fora */
+#dlg.cheio.descanso .in:has(#sRir) > .clock {
+  font-size: min(36vw, 17vh, 150px);
+}
+#dlg.cheio .play > .row:first-child {
+  position: sticky;
+  top: 0;
 }
