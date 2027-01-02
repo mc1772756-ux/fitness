@@ -1102,6 +1102,11 @@ interface ModCorpo {
   texto: (p: Perfil) => string;
 }
 
+interface ModRecuperacao {
+  faltam(treinos: Registro[], hl: Record<string, string>, agora: number): Record<string, number>;
+  prazo(horas: number): string;
+}
+
 interface ModMusculos {
   LIMITES: Record<string, [string, number, number]>;
   panturrilhaBaixa: (p: Perfil) => boolean;

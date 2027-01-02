@@ -64,6 +64,7 @@ function renderEx() {
   mudarDeDia(x);
   fraseDeHoje(x);
   humorNaTela(x);
+  recuperacaoNaTela(x);
   pintarGostos();
   pausaNaTela(x.p);
   remarcarNaTela(x);

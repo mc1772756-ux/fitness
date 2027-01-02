@@ -12,6 +12,7 @@
     dificil: () => 'Você achou o último treino difícil.',
     viagem: () => 'É o primeiro treino depois da viagem.',
     forca: () => 'Você disse que faltou força.',
+    recuperando: () => 'Um músculo de hoje ainda está se recuperando do último treino.',
     folego: () => 'Faltou fôlego: o descanso cresceu e saiu uma série.',
     sono: dt => {
       const h = docs['sono-' + dt]?.h as number | undefined;
