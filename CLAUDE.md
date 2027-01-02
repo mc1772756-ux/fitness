@@ -52,6 +52,7 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Exercícios | `app/figuras/`, `app/novos/`, `app/mais/` |
 | Bonecos | 2D em `app/boneco/`; 3D em `boneco3d/` |
 | Câmera que conta | `camera/` |
+| Medir pela foto (medidas, faltas, fita) | `corpo-foto/` (rede própria, roda no aparelho) |
 | Objetivos de 12 semanas | `objetivos/`, `plano/foco.ts` |
 | Dieta | `app/dieta/`, `cardapio/` (receitas em `receitas*.ts`, regiões, despensa, proteína, compra da semana…), `tabela/` |
 | Passo da semana (progressão da dieta) | `cardapio/passo.ts` (regras), `cardapio/passo-tela.ts` |

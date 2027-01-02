@@ -1632,3 +1632,65 @@ interface ModAvisosDados {
   escolha: () => EscolhaAvisos;
   contexto: () => ContextoAvisos;
 }
+
+interface ModCorpoContas {
+  NOMES: Record<string, string>;
+  FOLGA: Record<string, number>;
+  LETRA: Record<string, string>;
+  SO_FITA: string[];
+  esperado: (cfg: CfgCorpo, p: Perfil) => number[];
+  entrada: (cfg: CfgCorpo, p: Perfil) => number[];
+  ler: (cfg: CfgCorpo, p: Perfil, s: SaidaCorpo[]) => Record<string, LidaCorpo>;
+  situacao: (cfg: CfgCorpo, p: Perfil, g: CorpoGuardado) => { falta: string[]; forte: string[] };
+  podeOferecer: (p: Perfil, medida: string) => boolean;
+  esconder: (p: Perfil) => boolean;
+  pronto: (p: Perfil) => boolean;
+}
+interface ModCorpoGuardar {
+  ler: () => CorpoGuardado;
+  gravar: (m: Partial<CorpoGuardado>) => CorpoGuardado;
+  escolher: (medida: string, quero: boolean) => CorpoGuardado;
+  letras: () => string[];
+}
+interface ModCorpoSilhueta {
+  recortar: (m: Float32Array, w: number, h: number) => Float32Array | null;
+  conferir: (
+    vista: 'frente' | 'lado',
+    pts: PontoCorpo[] | undefined,
+    m: Float32Array,
+    w: number,
+    h: number,
+  ) => string;
+  ladosDiferentes: (s: Float32Array) => boolean;
+}
+interface ModCorpoRecorte {
+  recortar: (foto: HTMLCanvasElement) => Promise<{
+    pessoas: number;
+    pontos: PontoCorpo[] | undefined;
+    mascara: Float32Array;
+    w: number;
+    h: number;
+  }>;
+}
+interface ModCorpoCamera {
+  abrir: (
+    onde: HTMLElement,
+    vista: 'frente' | 'lado',
+    pronta: (c: HTMLCanvasElement) => void,
+  ) => () => void;
+}
+interface ModCorpoRede {
+  medir: (pares: Float32Array[], dados: number[]) => Promise<SaidaCorpo[]>;
+  config: () => Promise<CfgCorpo>;
+}
+interface ModCorpoFita {
+  html: (quais: string[], g: CorpoGuardado) => string;
+  colher: (
+    caixa: HTMLElement,
+    g: CorpoGuardado,
+  ) => { erro: string } | Pick<CorpoGuardado, 'fita' | 'lados'>;
+  diferencas: (g: CorpoGuardado) => { m: string; cm: number; menor: string }[];
+}
+interface ModCorpoFoto {
+  abrir: (onde?: 'foto' | 'resultado' | 'fita') => void;
+}

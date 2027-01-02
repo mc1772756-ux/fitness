@@ -305,3 +305,15 @@ declare var Perfis: ModPerfis;
 declare var Notificacoes: ModNotificacoes;
 declare var AvisosPlano: ModAvisosPlano;
 declare var AvisosDados: ModAvisosDados;
+
+/* Medir pela foto (corpo-foto/) */
+interface Window {
+  CorpoContas?: ModCorpoContas;
+  CorpoGuardar?: ModCorpoGuardar;
+  CorpoSilhueta?: ModCorpoSilhueta;
+  CorpoRecorte?: ModCorpoRecorte;
+  CorpoCamera?: ModCorpoCamera;
+  CorpoRede?: ModCorpoRede;
+  CorpoFita?: ModCorpoFita;
+  CorpoFoto?: ModCorpoFoto;
+}

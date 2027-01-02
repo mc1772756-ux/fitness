@@ -2128,3 +2128,62 @@ interface ResultadoPasso {
   firme?: boolean;
   naoEncaixou?: boolean;
 }
+
+/** Medir pela foto (corpo-foto/). */
+interface CfgCorpo {
+  medidas: string[];
+  sd: number[];
+  media_dados: number[];
+  desvio_dados: number[];
+  base: {
+    expoentes: number[][];
+    media: number[];
+    escala: number[];
+    coef: number[][];
+    fixo: number[];
+  };
+  limite_duvida: Record<string, number>;
+}
+interface SaidaCorpo {
+  desvio: number[];
+  log_duvida: number[];
+}
+interface LidaCorpo {
+  cm: number;
+  /** a foto não bastou: pedir a fita */
+  fita: boolean;
+}
+interface CorpoGuardado {
+  /** o que a pessoa aceitou treinar mais e o que recusou */
+  sim: string[];
+  nao: string[];
+  data?: string;
+  foto?: Record<string, LidaCorpo>;
+  fita?: Record<string, number>;
+  lados?: Record<string, [number, number]>;
+  lados_aviso?: boolean;
+}
+interface PedidoRede {
+  id: number;
+  pares: Float32Array[];
+  dados: number[];
+}
+interface SessaoCorpo {
+  run: (x: unknown) => Promise<Record<string, { data: Float32Array }>>;
+}
+interface OrtCorpo {
+  env: { wasm: { wasmPaths: string; numThreads: number } };
+  InferenceSession: { create: (m: Uint8Array) => Promise<SessaoCorpo> };
+  Tensor: new (tipo: 'float32', dados: Float32Array, forma: number[]) => unknown;
+}
+interface LeitorFoto {
+  detect: (c: HTMLCanvasElement) => {
+    landmarks?: PontoCorpo[][];
+    segmentationMasks?: {
+      width: number;
+      height: number;
+      getAsFloat32Array: () => Float32Array;
+      close: () => void;
+    }[];
+  };
+}

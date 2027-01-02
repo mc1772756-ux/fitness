@@ -12,7 +12,12 @@ test('panturrilha abaixo de 34 cm em homem e 33 cm em mulher', () => {
   assert.equal(M.panturrilhaBaixa(com({ panturrilha: '33.5' })), true);
   assert.equal(M.panturrilhaBaixa(com({ panturrilha: '34' })), false);
   assert.equal(M.panturrilhaBaixa(com({ sexo: 'f', panturrilha: '33' })), false);
+  // sozinha não muda o treino: só depois de a pessoa aceitar
+  assert.deepEqual(M.prioridade(com({ panturrilha: '32' })), []);
+  globalThis.window.CorpoGuardar = { letras: () => ['k'] };
   assert.deepEqual(M.prioridade(com({ panturrilha: '32' })), ['k']);
+  assert.deepEqual(M.prioridade(com({ idade: '16' })), []);
+  delete globalThis.window.CorpoGuardar;
 });
 
 test('corrige pelo IMC', () => {
