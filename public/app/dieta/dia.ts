@@ -1,17 +1,18 @@
 // Porções do dia, bebidas e desconto.
-/* Aproxima o dia da meta: porção maior (até 1,5; sem doença, 1,75 ou 2 com gasto muito alto; até 1,25 com
-   semaglutida) e reforços tirados das opções de lanche (até 3; até 5 se o dia ficar muito abaixo).
+/* Aproxima o dia da meta: cada refeição tem a sua porção, perto da meta dela (metas.ts; até 1,5;
+   sem doença, 1,75 ou 2 com gasto muito alto; até 1,25 com semaglutida), e reforços tirados das
+   opções de lanche (até 3; até 5 se o dia ficar muito abaixo).
    Com semaglutida e enjoo, intestino preso ou diarreia a porção não cresce: entram só lanches
    pequenos, para comer ao longo do dia. */
-function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia {
+function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0, wd?: number): PlanoDoDia {
   const p = pf(),
     G = goals(),
-    o = { f: 1, extras: [] as PratoPontuado[] };
+    o = { f: MENU.map(() => 1), extras: [] as PratoPontuado[] };
   /* abaixo do peso: o dia mira a meta inteira; sem doença e antes dos 60, a proteína pode passar mais */
   const magro = imc(p) > 0 && imc(p) < 18.5,
     folga = magro && !p.doe.length && !p.pend && +p.idade < 60 ? 1.6 : teto();
   /* sem meta na tela, as porções seguem uma referência que não é mostrada */
-  const meta = (p.nums != 'nao' && G.kcal) || referenciaKcal(p);
+  const meta = Metas.energia(p, G);
   if (!meta) return o;
   /* gasto muito alto: a meta de proteína vira uma fatia pequena da energia, e o teto dela travava as
      porções. O teto acompanha as calorias: 18% sem doença dos 18 aos 59 anos, 15% nos outros, nunca
@@ -20,14 +21,11 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const fatia = !p.doe.length && +p.idade >= 18 && +p.idade < 60 ? 0.18 : 0.15;
   const pelaEnergia = p.pend || p.care.d.renal ? 0 : Math.min((meta * fatia) / 4, 2 * +p.peso);
   const tetoP = G.p ? Math.max(G.p * folga, pelaEnergia) : 0;
-  /* com doença marcada ou saúde por responder, nada passa do de sempre: 1,5 e três reforços */
   const doente = !!p.doe.length || !!p.pend;
-  const alto = doente ? 1.5 : meta >= 3500 ? 2 : meta >= 3000 ? 1.75 : 1.5;
-  const maior = p.care.m.glp1 ? 1.25 : alto;
   /* refeição fixa e marmita contam no total, mas a porção delas não muda */
-  const soma = (n: 1 | 2, fixa: boolean) =>
+  const soma = (n: 1 | 2, fixa: boolean, f = o.f) =>
     dia.reduce(
-      (s, x) => s + (x && !!(x.fixa || x.marmita) == fixa ? x.x[n] * fatorDe(x, 1) : 0),
+      (s, x, i) => s + (x && !!(x.fixa || x.marmita) == fixa ? x.x[n] * fatorDe(x, f[i]) : 0),
       0,
     );
   const base = soma(1, false),
@@ -38,21 +36,33 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
   const sintomas = p.care.m.glp1 && p.gi.length;
   const protBase = soma(2, false);
   if (!sintomas && base) {
-    const resto = meta * (magro ? 1 : 0.9) - fixoK;
-    /* a porção só encolhe quando os pratos passam 10% da meta */
-    const menor =
-      !p.care.noDef && !!G.kcal && base + fixoK > meta * 1.1 && base * 0.75 + fixoK > meta * 0.8
-        ? 0.75
-        : 1;
-    o.f = clamp(Math.round((resto / base) * 4) / 4, menor, maior);
-    if (protBase && G.p) {
-      const cabem = tetoP - fixoP;
-      o.f = Math.min(o.f, Math.max(1, Math.floor((cabem / protBase) * 4) / 4));
-    }
+    const metas = Metas.dia(wd);
+    /* a bebida sugerida faz parte da refeição dela */
+    const comBebida = metas.map((m, i) => {
+      const b = bebidaDe(i, dia[i] || null);
+      return m && { kcal: m.kcal - (b?.kcal || 0), p: m.p - (b?.p || 0) };
+    });
+    o.f = dia.map((x, i) => (x && !x.fixa && !x.marmita ? Metas.porcao(x.x, comBebida[i]) : 1));
+    /* o dia inteiro não passa do teto de proteína nem de 110% das calorias: encolhe primeiro
+       a refeição que mais passa da meta dela */
+    const reduzir = (n: 1 | 2, limite: number, menor: (i: number) => number) => {
+      while (soma(n, false) + (n == 1 ? fixoK : fixoP) > limite) {
+        const passa = (i: number) =>
+          dia[i]!.x[n] * o.f[i] - ((n == 1 ? comBebida[i]?.kcal : comBebida[i]?.p) || 0);
+        const [i] = dia
+          .map((_, i) => i)
+          .filter(i => dia[i] && !dia[i]!.fixa && !dia[i]!.marmita && o.f[i] > menor(i))
+          .sort((a, b) => passa(b) - passa(a));
+        if (i === undefined) break;
+        o.f[i] -= 0.25;
+      }
+    };
+    reduzir(1, meta * 1.1, i => Metas.menor(dia[i]!.x, comBebida[i] || { kcal: meta, p: 0 }));
+    if (G.p) reduzir(2, tetoP, () => 1);
     if (window.Compra?.ativa()) o.f = Compra.porcao(dia, o.f);
   }
-  let k = fixoK + base * o.f,
-    pr = fixoP + protBase * o.f;
+  let k = fixoK + soma(1, false),
+    pr = fixoP + soma(2, false);
   /* sem meta de proteína, os reforços só completam a energia */
   const prot = G.p || 0;
   const usados = new Set(dia.map(x => x?.x[0]));
@@ -68,7 +78,9 @@ function planoDia(dia: DiaCardapio, casa?: Set<string>, bebido = 0): PlanoDoDia 
      abaixo de 80% das calorias; o teto de proteína continua valendo (cabe) */
   const falta3 = () => k + bebido < meta * (magro ? 0.95 : 0.85) || pr < prot * 0.85;
   const falta5 = () => !doente && !p.care.m.glp1 && k + bebido < meta * 0.8;
-  while ((o.extras.length < 3 && falta3()) || (o.extras.length < 5 && falta5())) {
+  /* dia grande: um segundo lanche, mesmo com as refeições já perto da meta */
+  const segundo = () => meta >= Metas.GRANDE && !o.extras.length && k + bebido < meta * 0.95;
+  while (segundo() || (o.extras.length < 3 && falta3()) || (o.extras.length < 5 && falta5())) {
     const falta = pr < prot * 0.85;
     let c = saudaveis(opts(2, dia).filter(cabe));
     if (window.Compra?.ativa()) c = Compra.reforcos(c, dia, o);
@@ -90,7 +102,7 @@ const PRN = ['', 'Barato', 'Preço médio', 'Mais caro'],
 /* o dia de hoje: pulando refeição com risco de hipoglicemia, as outras não crescem */
 const planoHoje = (): PlanoDoDia =>
   window.Remedios?.travado(pf())
-    ? { f: 1, extras: [] as PratoPontuado[] }
+    ? { f: MENU.map(() => 1), extras: [] as PratoPontuado[] }
     : planoDia(
         MENU.map((_, i) => pickOf(i)[2] || null),
         undefined,
@@ -105,7 +117,7 @@ const bebidasHoje = () =>
     .filter(([, m]) => m.bebida)
     .map(([, m]) => ({ kcal: sum(m.items).kcal, at: m.at! }));
 /* Com insulina, semaglutida, doença do coração ou dos rins e peso baixo, nada encolhe. */
-function descontoHoje(f: number): number[] {
+function descontoHoje(f: number[]): number[] {
   const p = pf(),
     c = p.care,
     G = goals(),
@@ -115,7 +127,7 @@ function descontoHoje(f: number): number[] {
   if (c.noDef || c.m.glp1 || c.d.cardio || c.d.renal || window.Remedios?.travado(p)) return nada;
   const pratos = MENU.map((_, i) => pickOf(i)[2] || null);
   const planejado = pratos.reduce(
-    (s, o, i) => s + (o ? o.x[1] * fatorDe(o, f) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
+    (s, o, i) => s + (o ? o.x[1] * fatorDe(o, f[i]) + (bebidaDe(i, o)?.kcal ?? 0) : 0),
     0,
   );
   return Desconto.calcular({
@@ -149,6 +161,8 @@ const pickOf = (i: number, usados?: DiaCardapio): [Prato | null, number, PratoPo
   if (pote) return [pote.x, 1, pote];
   const trocado = window.Troca?.prato(i);
   if (trocado) return [trocado.x, 1, trocado];
+  const meu = window.TrocarPrato?.escolhido(i);
+  if (meu) return [meu.x, opts(i, usados).length, meu];
   const novo = window.Prato?.escolhido(i);
   if (novo) return [novo.x, opts(i, usados).length, novo];
   const a = opts(i, usados),

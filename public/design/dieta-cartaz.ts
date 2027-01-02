@@ -33,6 +33,13 @@
     return null;
   }
 
+  /* a porção de hoje, para quem vê números */
+  const porcao = (i: number) => {
+    const o = pickOf(i)[2];
+    const f = o && Metas.mostra() ? fatorDe(o, planoHoje().f[i]) : 1;
+    return f == 1 ? '' : `, porção ${vezes(f)}×`;
+  };
+
   let mostrado = '';
   function pintar() {
     if (tab != 'dieta') return;
@@ -48,7 +55,9 @@
     numero.textContent = conta ? Math.abs(resta).toLocaleString('pt-BR') : '';
     const x = p.care.d.renal ? null : qual();
     const html = x
-      ? `<h2>${esc(x.nome)} às ${x.hora}</h2><p>${esc(x.prato)}</p>` +
+      ? `<h2>${esc(x.nome)} às ${x.hora}</h2>` +
+        (Metas.rotulo(x.i) ? `<p class="cota">${Metas.rotulo(x.i)}</p>` : '') +
+        `<p>${esc(x.prato)}${porcao(x.i)}</p>` +
         `<div class="row"><button type="button" class="btn" data-comi="${x.i}">Comi isso</button>` +
         '<button type="button" class="ghost" data-ver>Trocar</button></div>'
       : '';
@@ -61,7 +70,7 @@
     if (!b || !ready()) return;
     if (b.dataset.comi)
       $('menu').querySelector<HTMLElement>(`[data-eat="${b.dataset.comi}"]`)?.click();
-    else Design.mostrar?.($('menuSec'));
+    else TrocarPrato.abrir(+proxima.querySelector<HTMLElement>('[data-comi]')!.dataset.comi!);
   });
   Design.aoPintar(pintar);
 })();

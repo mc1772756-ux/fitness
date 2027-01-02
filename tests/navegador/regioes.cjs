@@ -14,7 +14,7 @@ const semana = p =>
   p.evaluate(() => {
     const { dias, planos, total } = semana();
     const prot = dias.map((d, n) => {
-      const pratos = d.reduce((a, o) => a + (o ? o.x[2] : 0), 0) * planos[n].f;
+      const pratos = d.reduce((a, o, i) => a + (o ? o.x[2] * planos[n].f[i] : 0), 0);
       return planos[n].extras.reduce((a, o) => a + o.x[2], pratos);
     });
     return {

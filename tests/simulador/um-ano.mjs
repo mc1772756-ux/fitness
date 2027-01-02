@@ -58,7 +58,7 @@ const app = carregar(undefined, {
       return Viagem.montar(min, { nivel: L[p.nivel], cuidado: false, pode: x => podeEx(x) && !doeu(x), dose: x => doseDe(x), EX }).ids; },
     nome: id => EX[id]?.n || id,
     prato: i => pickOf(i)[0]?.[0] || '',
-    comer(i) { const [x, , o] = pickOf(i); if (!x) return ''; const f = planoHoje().f, q = o ? fatorDe(o, f) : f,
+    comer(i) { const [x, , o] = pickOf(i); if (!x) return ''; const f = planoHoje().f[i], q = o ? fatorDe(o, f) : f,
         v = porcaoHoje(x, q, o?.fixa || o?.marmita ? 1 : descontoHoje(q)[i]);
       addMeal(MENU[i][0], [{ n: x[0], kcal: v.kcal / q, p: v.p / q, q }], true); return x[0]; },
     anotar: (i, item) => addMeal(MENU[i][0], [item], true),

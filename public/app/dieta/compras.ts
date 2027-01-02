@@ -38,13 +38,10 @@ const FORA: [RegExp, string][] = [
   [/cebolad/i, 'Cebola'],
 ];
 /* gramas prontas de cada ingrediente e o que entra "a gosto" */
-/* sem números, diz só que as porções são maiores */
-const linhaPorcoes = (f: number) =>
-  f == 1
-    ? ''
-    : pf().nums == 'nao'
-      ? '<li>Porções maiores que a média</li>'
-      : `<li>Porções ${vezes(f)}× a média</li>`;
+/* cada refeição tem a sua porção; sem números, diz só que há porções maiores */
+const porcaoDaLinha = (f: number) => (f == 1 || pf().nums == 'nao' ? '' : `, porção ${vezes(f)}×`);
+const linhaPorcoes = (f: number[]) =>
+  pf().nums == 'nao' && f.some(v => v > 1) ? '<li>Porções maiores que a média</li>' : '';
 function quantidades(dias: DiaCardapio[], planos: PlanoDoDia[]) {
   const gramas: Record<string, number> = {},
     fora = new Set<string>();
@@ -54,7 +51,7 @@ function quantidades(dias: DiaCardapio[], planos: PlanoDoDia[]) {
     FORA.forEach(([re, n]) => re.test(o.x[0]) && fora.add(n));
   };
   dias.forEach((d, n) => {
-    d.forEach(o => contar(o, o?.marmita ?? planos[n].f));
+    d.forEach((o, i) => contar(o, o?.marmita ?? planos[n].f[i]));
     planos[n].extras.forEach(o => contar(o, 1));
   });
   return { gramas, fora: [...fora].sort() };
@@ -148,6 +145,7 @@ function renderSemana() {
                 MENU[i][0] +
                 `:</b> ` +
                 (o ? esc(o.x[0]) : 'sem sugestão para suas restrições') +
+                (o && !o.fixa && !o.marmita ? porcaoDaLinha(planos[n].f[i]) : '') +
                 `</li>`,
           )
           .join('')}` +

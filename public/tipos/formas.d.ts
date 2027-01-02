@@ -1192,8 +1192,26 @@ interface PedidoRepetir {
   addMeal: (nome: string, itens: ItemRefeicao[]) => void;
 }
 /** Um dia da semana calculado: tamanho da porção e reforços. */
-interface PlanoDoDia {
+/** um prato na lista de troca, já na porção */
+interface OpcaoPerto {
+  o: PratoPontuado;
   f: number;
+  kcal: number;
+  p: number;
+  cabe: boolean;
+  longe: number;
+  falta: string[];
+  semProteina: boolean;
+  semEnergia: boolean;
+}
+/** calorias e proteína que uma refeição pede */
+interface MetaRefeicao {
+  kcal: number;
+  p: number;
+}
+interface PlanoDoDia {
+  /** porção de cada refeição */
+  f: number[];
   extras: PratoPontuado[];
 }
 interface RegrasBebida {
@@ -1209,7 +1227,7 @@ interface RegrasBebida {
 interface PedidoDesconto {
   /** o prato de cada refeição de hoje */
   pratos: (PratoPontuado | null)[];
-  f: number;
+  f: number | number[];
   bebidas: { kcal: number; at: number }[];
   /** refeições do cardápio já anotadas */
   feitas: { i: number; at: number }[];
@@ -1252,7 +1270,8 @@ interface CompraGuardada {
   custo: number;
   dias: Record<string, string[]>;
   extras: Record<string, string[]>;
-  porcoes: Record<string, number>;
+  /** porção de cada refeição; lista antiga: uma só por dia */
+  porcoes: Record<string, number | number[]>;
   previsto: Record<string, Gramas>;
   gasto: Record<string, Gramas>;
   refeito?: Record<string, Gramas>;
@@ -2008,6 +2027,43 @@ interface Leitura {
 }
 
 // ---- testar o futuro ----
+/** a mudança montada na tela "E se eu…" */
+interface Mudanca {
+  /** treinos por semana */
+  vezes: number;
+  /** minutos de caminhada a mais por dia */
+  caminhar: number;
+  /** bebidas por semana hoje e depois (id: quantas) */
+  hoje: Record<string, number>;
+  depois: Record<string, number>;
+}
+/** o que a frase da lupa pediu */
+interface PedidoMudanca {
+  vezes?: number;
+  caminhar?: number;
+  bebidas?: Record<string, 'metade' | 'nenhuma'>;
+}
+interface PrevisaoGuardada {
+  dia: string;
+  de: number;
+  ate: number;
+}
+interface ModFuturoConta {
+  SUCO_DOCE: RegExp;
+  efeito: (kcal: number, dias: number) => number;
+  peso: (
+    menos: number,
+    dias: number,
+    atual: number,
+    ritmo: number | null,
+  ) => { de: number; ate: number; meio: number };
+  forca: (
+    cargas: { date: string; kg: number }[],
+    hoje: string,
+    dias: number,
+    mais?: number,
+  ) => { hoje: number; de: number; ate: number } | null;
+}
 interface PedidoFuturo {
   docs: Record<string, Registro>;
   hoje: string;

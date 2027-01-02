@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const PUBLIC = fileURLToPath(new URL('../../gerado/', import.meta.url));
 // Módulos fora de app/ que mudam treino, cardápio ou avisos
 const EXTRAS =
-  /^(design\/pesquisa-lista|frases\/[a-z]+|aparelho\/lembretes|cardapio\/(agua|alergia|passo|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|receitas-cafe|receitas-almoco|receitas-lanche|receitas-jantar|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/[a-z-]+|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas|posso|dialogo|jeitos)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
+  /^(design\/pesquisa-lista|frases\/[a-z]+|aparelho\/lembretes|cardapio\/(metas|trocar-prato|agua|alergia|passo|bebida-menu|bebidas|proteina|suplementos|regioes|regioes-mais|porcoes|receitas|receitas-mais|receitas-air|receitas-cafe|receitas-almoco|receitas-lanche|receitas-jantar|equipamentos|variar|compra|compra-tela|repetir|prato|favoritos|marmita|safra|troca|tematicas|tematicas-receitas)|plano\/(corpo|foco|inteligente)|cerebro\/[a-z-]+|frase-livre\/[a-z-]+|futuro\/(simular|respostas|conta)|sono\/(sono-planos|sono-deitar)|sono\/(sono|sono-analise)|voz\/conversa|memoria\/(comparar|nao|validade|dia|especiais|conhece|datas|assunto|imprevistos|imprevisto-tela|contos|carta|carta-tela|avisos|antes|volta-pergunta|frases|habitos|motivos|dados|recado|perguntas|respostas|posso|dialogo|jeitos)|objetivos\/(corrida|forca|posparto|lesao|barriga|dez|flexao|postura|escada|regras))\.js$/;
 import vm from 'node:vm';
 
 // `mais`: outros módulos e outra ponte, para simulações que precisam de mais coisas do app.
@@ -130,7 +130,7 @@ export function carregar(caminho, mais = {}) {
       const trocas = MENU.flatMap((_, i) => opts(i).map((o) => ({ onde: 'opção de troca', x: o.x })));
       const bebidas = MENU.flatMap((_, i) => [window.BebidaMenu?.da(p, i, pickOf(i)[2])].flat().filter(Boolean));
       const h = planoHoje(), total = { k: 0, p: 0 };
-      for (const s of [...pratos, ...extras]) if (s.x) { const f = s.onde == 'reforço' ? 1 : h.f; total.k += s.x[1] * f; total.p += s.x[2] * f; }
+      for (const [i, s] of [...pratos, ...extras].entries()) if (s.x) { const f = s.onde == 'reforço' ? 1 : h.f[i]; total.k += s.x[1] * f; total.p += s.x[2] * f; }
       return { pratos: [...pratos, ...extras, ...trocas].filter((s) => s.x), bebidas, total }; },
     listaCompras() { return compras(semana().dias ?? [], semana().planos ?? []); },
     FOODn: (k) => FOOD[k]?.[0] || k,

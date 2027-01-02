@@ -90,6 +90,24 @@
 
   const DIETA = [
     {
+      t: 'Por que cada refeição tem a sua meta?',
+      x:
+        'Repartir a proteína ao longo do dia, em cerca de 4 refeições, é o que os estudos com ' +
+        'quem treina força sugerem. A parte de cada refeição é escolha do app.',
+      f: [['Schoenfeld e Aragon, 2018', '10.1186/s12970-018-0215-1']],
+    },
+    {
+      t: 'Como é feita a previsão de 3 meses?',
+      x:
+        'O efeito de comer ou gastar um pouco diferente chega devagar ao peso, e cada vez ' +
+        'menor. É uma estimativa em faixa, não uma promessa.',
+      f: [
+        ['Hall e Chow, 2011', '10.3945/ajcn.111.014399'],
+        ['Hall e colegas, 2011', '10.1016/S0140-6736(11)60812-X'],
+        ['Tobiassen e colegas, 2024', '10.1111/obr.13652'],
+      ],
+    },
+    {
       t: 'Como a meta de calorias é calculada?',
       x:
         'Pela fórmula de Mifflin-St Jeor. Entre as fórmulas comparadas, foi a que mais ' +
@@ -153,6 +171,8 @@
     'Avisar antes do treino com a pressão abaixo de 90 por 60.',
     'Começar pelas versões fáceis aos 70 anos ou com IMC de 40 ou mais.',
     'Mandar ao médico ou nutricionista em doença renal e em IMC abaixo de 18,5.',
+    'As calorias do dia em 25% no café, 35% no almoço, 15% no lanche e 25% no jantar.',
+    'Na previsão, contar de metade a toda a mudança e 0,5 kg de água para cada lado.',
   ];
 
   const item = (i: { t: string; x: string }) =>

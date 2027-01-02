@@ -84,7 +84,9 @@ const Compra = {
 
   usoDoDia(dia: DiaCardapio, plano: PlanoDoDia) {
     const uso: Gramas = {};
-    for (const o of dia) if (o && !o.fixa) this.somar(uso, o.x, o.marmita ?? plano.f);
+    dia.forEach((o, i) => {
+      if (o && !o.fixa) this.somar(uso, o.x, o.marmita ?? plano.f[i]);
+    });
     for (const o of plano.extras) this.somar(uso, o.x);
     return uso;
   },
@@ -132,9 +134,9 @@ const Compra = {
   },
 
   /* ingredientes que faltam para o prato, com 5% de folga no peso */
-  falta(x: Prato, resta: Gramas) {
+  falta(x: Prato, resta: Gramas, f = 1) {
     return Object.entries(this.usa(x))
-      .filter(([k, g]) => k !== 'azeite' && (resta[k] || 0) * 1.05 + 1 < g)
+      .filter(([k, g]) => k !== 'azeite' && (resta[k] || 0) * 1.05 + 1 < g * f)
       .map(([k]) => k);
   },
 
@@ -177,19 +179,22 @@ const Compra = {
       if (o && !o.fixa)
         for (const [k, g] of Object.entries(this.usa(o.x)))
           for (const q of [resta, folga]) q[k] = (q[k] || 0) - g;
+    const nome = this.previstos()[i],
+      r = this.ler(),
+      /* o previsto pode ter entrado na lista com porção menor que 1 */
+      porcoes = r!.porcoes?.[this.dia()],
+      menor = Math.min(1, (typeof porcoes == 'object' ? porcoes[i] : porcoes) || 1);
     for (const o of L) {
-      o.falta = this.falta(o.x, resta);
+      o.falta = this.falta(o.x, resta, o.x[0] === nome ? menor : 1);
       o.sc -= o.rep!;
     }
     const menos = Math.min(...L.map(o => o.falta!.length));
     const dao = paraRodar(L.filter(o => o.falta!.length === menos));
-    const nome = this.previstos()[i],
-      r = this.ler();
     /* depois do previsto, os pratos de outros dias: trocar entre eles não gasta nada a mais */
     const outros = new Set(this.depois(r!, this.dia()).map(d => r!.dias[d][i]));
     const nota = (o: PratoPontuado) =>
       (o.x[0] === nome ? 100 : outros.has(o.x[0]) && !this.alvo ? 50 : 0) +
-      (this.falta(o.x, folga).length ? 0 : 30) +
+      (this.falta(o.x, folga, o.x[0] === nome ? menor : 1).length ? 0 : 30) +
       o.sc;
     const ordem = [...dao].sort((a, b) => nota(b) - nota(a));
     if (menos) return ordem.slice(0, 5);
@@ -199,14 +204,21 @@ const Compra = {
     return [...ordem, ...quase.sort((a, b) => a.falta!.length - b.falta!.length)].slice(0, 5);
   },
 
-  /* maior porção que cabe no que resta */
-  porcao(dia: DiaCardapio, f: number) {
+  /* maiores porções que cabem no que resta */
+  porcao(dia: DiaCardapio, f: number[]) {
     const resta = this.sobraHoje(this.nomes(dia));
-    const uso = this.usoDoDia(dia, { f: 1, extras: [] });
-    const cabe = (v: number) =>
-      Object.keys(uso).every(k => k === 'azeite' || uso[k] * v <= (resta[k] || 0) * 1.05 + 1);
-    while (f > 1 && !cabe(f)) f = Math.max(1, Math.round(f * 20 - 1) / 20);
-    return f;
+    for (;;) {
+      const faltam = Object.entries(this.usoDoDia(dia, { f, extras: [] }))
+        .filter(([k, g]) => k !== 'azeite' && g > (resta[k] || 0) * 1.05 + 1)
+        .map(([k]) => k);
+      /* só encolhe a refeição que usa o que não dá */
+      const usa = (o: PratoPontuado | null) =>
+        !!o && !o.fixa && Object.keys(this.usa(o.x)).some(k => faltam.includes(k));
+      if (!f.some((v, i) => v > 1 && usa(dia[i] || null))) return f;
+      f = f.map((v, i) =>
+        v > 1 && usa(dia[i] || null) ? Math.max(1, Math.round(v * 20 - 1) / 20) : v,
+      );
+    }
   },
 
   /* reforços que cabem no que resta depois das refeições do dia */
@@ -230,7 +242,7 @@ const Compra = {
       for (let d = today(), n = 0; d <= r!.ate; d = this.mais(d, 1), n++) {
         this.alvo = n ? d : '';
         const dia = n ? this.montarDia(n) : MENU.map((_, i) => pickOf(i)[2] || null);
-        const plano = n ? planoDia(dia) : planoHoje();
+        const plano = n ? planoDia(dia, undefined, 0, (new Date().getDay() + n) % 7) : planoHoje();
         dias.push(dia);
         planos.push(plano);
         const uso = this.usoDoDia(dia, plano);
@@ -340,12 +352,14 @@ const Compra = {
       window.Prato ? Prato.versao(nome, i) : MENU[i][1].find(y => y[0] === nome);
     for (const d in dias) {
       /* cada dia tem a sua porção */
-      const f = r.porcoes?.[d] || 1;
+      /* lista antiga guardava uma porção só para o dia */
+      const porcoes = r.porcoes?.[d] ?? 1;
       dias[d].forEach((nome, i) => {
         if (nome === r.dias[d][i]) return;
         const entra = prato(nome, i),
           sai = prato(r.dias[d][i], i);
         previsto[d] = { ...previsto[d] };
+        const f = typeof porcoes == 'number' ? porcoes : porcoes[i] || 1;
         if (entra) this.somar(previsto[d], entra, f);
         if (sai) this.somar(previsto[d], sai, -f);
       });

@@ -29,7 +29,7 @@ test('gasto muito alto recebe porção maior que 1,5 e até cinco lanches', () =
   app.estado(perfil({ peso: '125', obj: 'saude', nivel: 'adv', trab: 'pesado' }), {});
   assert.ok(app.metas().kcal >= 3500, String(app.metas().kcal));
   const h = app.porcao();
-  assert.ok(h.f > 1.5 && h.f <= 2, String(h.f));
+  assert.ok(h.f.some(f => f > 1.5) && h.f.every(f => f <= 2), String(h.f));
   assert.ok(h.extras.length <= 5);
 });
 
@@ -38,7 +38,7 @@ test('com doença marcada a porção para em 1,5 e os reforços em três', () =>
     const doe = { doe: [d], lib: 'sim' };
     app.estado(perfil({ peso: '125', obj: 'saude', nivel: 'adv', trab: 'pesado', ...doe }), {});
     const h = app.porcao();
-    assert.ok(h.f <= 1.5, `${d}: ${h.f}`);
+    assert.ok(h.f.every(f => f <= 1.5), `${d}: ${h.f}`);
     assert.ok(h.extras.length <= 3, `${d}: ${h.extras.length}`);
   }
 });

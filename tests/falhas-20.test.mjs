@@ -23,7 +23,7 @@ const PONTE = `Object.assign(globalThis.__app, {
   dormiu: (dt) => save('sono-' + dt, { type: 'sono', date: dt, como: 'mal', h: 4, at: Date.now() }),
   diaKcal(wd) { sel = wd; const h = planoHoje(); let k = 0;
     MENU.forEach((_, j) => { const o = pickOf(j)[2]; if (!o) return;
-      k += o.x[1] * h.f + (bebidaDe(j, o)?.kcal || 0); });
+      k += o.x[1] * h.f[j] + (bebidaDe(j, o)?.kcal || 0); });
     h.extras.forEach(o => (k += o.x[1]));
     return k / goals().kcal; },
 });`;

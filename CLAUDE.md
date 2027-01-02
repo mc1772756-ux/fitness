@@ -71,7 +71,8 @@ Tudo o que é enviado fica visível para qualquer pessoa, inclusive o histórico
 | Meu dia, replanejar e o que funciona com a pessoa | `cerebro/` (lê quem decide; não refaz conta) |
 | IA opcional da lupa (só sugere; roda no aparelho) | `entende/` (modelo BERTimbau de 6 camadas, licença MIT) |
 | Frases livres na lupa | `frase-livre/` (lista em `tests/frases-livres.json`) |
-| "E se...?" na lupa | `futuro/` |
+| "E se...?" na lupa e futuro em 3 meses | `futuro/` |
+| Meta por refeição e troca de prato | `cardapio/metas.ts`, `cardapio/trocar-prato.ts` |
 | Meus padrões (Início) | `padroes/` |
 | Recado do dia, perguntas na lupa e o que o app aprendeu | `memoria/` |
 | Sons dos botões | `app/sons.ts` (quando tocar), `app/bateria.ts`, `app/baixo.ts`, `app/guitarra.ts`, `app/teclados.ts` |

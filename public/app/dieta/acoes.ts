@@ -11,14 +11,7 @@ $('menu').onclick = (e: MouseEvent) => {
   const b = e.target!.closest('button');
   if (!b) return;
   if (b.dataset.mais) return abrirMais(b);
-  if (b.dataset.swap) {
-    const i = +b.dataset.swap;
-    window.Prato?.soltar(i);
-    menuPick[i]++;
-    renderMenu();
-    $('menu').querySelector(`[data-swap="${b.dataset.swap}"]`)?.focus();
-    return;
-  }
+  if (b.dataset.swap) return TrocarPrato.abrir(+b.dataset.swap);
   if (b.dataset.bebe) {
     const i = +b.dataset.bebe;
     BebidaMenu.trocar(pf(), i, BebidaMenu.da(pf(), i, pickOf(i)[2])!);
@@ -43,10 +36,10 @@ $('menu').onclick = (e: MouseEvent) => {
     save(feita, null);
     return toast('Refeição tirada.', 'Desfazer', () => save(feita, antes));
   }
-  const f = planoHoje().f,
+  const f = planoHoje().f[i],
     q = o ? fatorDe(o, f) : f,
     /* a fixa e a marmita não mudam; as outras levam o desconto das bebidas */
-    v = porcaoHoje(x!, q, o?.fixa || o?.marmita ? 1 : descontoHoje(q)[i]);
+    v = porcaoHoje(x!, q, o?.fixa || o?.marmita ? 1 : descontoHoje(planoHoje().f)[i]);
   const bebe = bebidaDe(i, o);
   const itens = [{ n: x![0], kcal: v.kcal / q, p: v.p / q, q }, ...(bebe ? [bebe] : [])];
   /* a confirmação é o próprio botão: sem aviso */
@@ -83,7 +76,7 @@ function marmitaClique(b: HTMLElement) {
     nome = pickOf(i)[0]?.[0];
   if (!nome) return;
   /* a porção da marmita é a de hoje e fica igual em todos os potes */
-  Marmita.criar(i, nome, +b.dataset.dias!, planoHoje().f);
+  Marmita.criar(i, nome, +b.dataset.dias!, planoHoje().f[i]);
   redesenharSemana();
   toast('Marmita criada. A lista de compras foi refeita.');
 }
