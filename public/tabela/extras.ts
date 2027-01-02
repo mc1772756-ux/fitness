@@ -10,7 +10,8 @@
    Peixe à delícia: peixe, molho branco (leite, farinha, manteiga, cebola, creme de leite),
    banana frita e mussarela. Proporções das receitas 8562 e 171596 do tudogostoso.com.br.
    Rocambole de carne moída: massa média, de batata com farinha, e recheio de carne. Base: receita
-   37150 do tudogostoso.com.br, com um pouco mais de farinha. Fatia: a do rocambole no IBGE. */
+   37150 do tudogostoso.com.br, com um pouco mais de farinha. Fatia: a do rocambole no IBGE.
+   Bife à milanesa: os valores do contra-filé à milanesa da TACO, com o nome que o povo usa. */
 (() => {
   const linha = (nome: string) => window.TABELA.find(a => a[0] === nome)!;
   /* receita: gramas de cada ingrediente em 100 g do prato pronto (o resto é água) */
@@ -68,8 +69,11 @@
     [`Suco de ${fruta} com açúcar`, kcal + 37, p, COPOS],
   ]);
 
+  const milanesa = linha('Carne, bovina, contra-filé, à milanesa');
+
   const LINHAS: AlimentoTaco[] = [
     ...sucos,
+    ['Bife à milanesa', milanesa[1], milanesa[2], [['bife', 100]]],
     ['Suco de uva integral', 60, 0.4, COPOS],
     receita(
       'Peixe à delícia',

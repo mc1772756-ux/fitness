@@ -9,6 +9,7 @@
     ['gluten leite ovo soja', 'Croquete, de carne, cru|Croquete, de carne, frito'],
     ['gluten leite ovo', 'Carne, bovina, contra-filé, à milanesa|Frango, filé, à milanesa'],
     /* receitas de tabela/extras.ts: o que vai dentro e o nome não diz */
+    ['gluten leite ovo', 'Bife à milanesa'],
     ['gluten leite ovo soja', 'Empadão de frango|Empadão de carne|Torta de carne'],
     ['gluten leite peixe', 'Peixe à delícia'],
     ['ovo', 'Bife à cavalo, com contra filé|Maria mole|Maria mole, coco queimado'],

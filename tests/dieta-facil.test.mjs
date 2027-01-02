@@ -187,3 +187,15 @@ test('suco: adjetivo e açúcar em qualquer ordem', () => {
   assert.deepEqual(ver('suco natural de maracujá'), ['Suco de maracujá']);
   assert.deepEqual(ver('suco integral de manga com açúcar'), ['Suco de manga com açúcar']);
 });
+
+test('bife à milanesa: busca, foto, fala, alergia e pedido à IA', () => {
+  const B = 'Bife à milanesa';
+  const [, kcal, p, medidas] = TABELA.find(a => a[0] == B);
+  assert.deepEqual([kcal, p, medidas], [352, 20.6, [['bife', 100]]]);
+  for (const n of [B, 'Bife a milanesa', 'bife empanado', 'Carne à milanesa'])
+    assert.equal(achar(n), B, n);
+  const ver = f => Fala.interpretar(f).itens.map(i => [i.alimento[0], i.gramas]);
+  for (const f of ['bife a milanesa', 'um bife à milanesa', 'bife empanado'])
+    assert.deepEqual(ver(f), [[B, 100]], f);
+  assert.match(buildPrompt({ temFoto: true }), /Bife empanado é "Bife à milanesa"/);
+});

@@ -52,7 +52,7 @@ const Casar = (() => {
       'bife|bife grelhado|bife bovino|bife bovino grelhado|contrafile|contrafile grelhado|' +
         'carne grelhada|carne bovina grelhada',
     ],
-    ['Carne, bovina, contra-filé, à milanesa', 'bife milanesa|carne milanesa|bife empanado'],
+    ['Bife à milanesa', 'bife milanesa|carne milanesa|bife empanado'],
     ['Carne, bovina, miolo de alcatra, sem gordura, grelhado', 'alcatra|alcatra grelhada'],
     ['Carne, bovina, picanha, com gordura, grelhada', 'picanha|picanha grelhada|picanha assada'],
     [

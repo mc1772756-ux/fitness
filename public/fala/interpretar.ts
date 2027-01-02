@@ -43,6 +43,8 @@ const Fala = (() => {
     ['rocambole carne moida', 'Rocambole de carne moída', 100, { fatia: 100 }],
     ['rocambole carne', 'Rocambole de carne moída', 100, { fatia: 100 }],
     ['rocambole batata', 'Rocambole de carne moída', 100, { fatia: 100 }],
+    ['bife milanesa', 'Bife à milanesa', 100, { bife: 100 }],
+    ['bife empanado', 'Bife à milanesa', 100, { bife: 100 }],
     ['isca frango', 'Frango, peito, sem pele, grelhado', 100, {}],
     ['tira frango', 'Frango, peito, sem pele, grelhado', 100, {}],
     ['isca frango empanada', 'Frango, filé, à milanesa', 100, {}],
@@ -237,6 +239,8 @@ const Fala = (() => {
         ),
         '$1 adocado',
       )
+      /* "à milanesa": o "a" não pode separar o bife do preparo */
+      .replace(/\ba milanesa\b/g, 'milanesa')
       /* "rocambole com carne" é um prato só */
       .replace(
         /\brocambole(?: de batata| recheado| salgado)* (?:com|de) carne(?: moida)?\b/g,
