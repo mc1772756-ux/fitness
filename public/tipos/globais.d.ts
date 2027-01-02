@@ -175,6 +175,16 @@ declare var Voz: ModVoz;
 declare var pintarRelatorio: () => void;
 
 interface Window {
+  UsoRegras: {
+    abrir: (e: EstadoUso | null, id: string, hoje: string) => EstadoUso;
+    atualizar: (
+      e: EstadoUso | null,
+      abas: Record<string, string[]>,
+      visiveis: string[],
+      hoje: string,
+    ) => EstadoUso;
+  };
+  Uso?: { arrumar: () => void; abriu: (id: string) => void };
   Alergia?: ModAlergia;
   PerfilPassos?: { mostrar: (el: Element) => void };
   Ajuste: typeof Ajuste;
